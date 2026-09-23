@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Debating Club of BUBT | Voice of Logic</title>
 <!-- ========================================== -->
-<!-- [IMAGE] 1. FAVICON LOGO -->
+<!-- [IMAGE] 1. FAVICON LOGO (ব্রাউজারের ট্যাবের আইকন) -->
 <!-- ========================================== -->
-<link rel="icon" href="Ei_Khane_Favicon_Logo_Diben.png" type="image/png">
+<link rel="icon" href="assets/Logo/dcbubtWithBorder.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
-<!-- Reliable CDN -->
+<!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- EmailJS SDK -->
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <script type="text/javascript">
+  /* Ei khane apnar EmailJS Public Key ache */
   (function(){ emailjs.init("bROxb0FadQKUIuxU2"); })();
 </script>
 
@@ -28,6 +31,7 @@
      CSS VARIABLES (DARK & LIGHT MODE)
      ========================================= */
   :root {
+    /* Light Mode Variables */
     --bg-main: #f8fafc;
     --card-bg: #ffffff;
     --border-color: #e2e8f0;
@@ -40,6 +44,7 @@
   }
 
   html.dark {
+    /* Dark Mode Variables */
     --bg-main: #09090b; 
     --card-bg: #18181b; 
     --border-color: #27272a; 
@@ -66,9 +71,19 @@
 
   h1, h2, h3, h4, .font-display { font-family: 'Playfair Display', serif; }
 
+  /* Utility Classes */
   .container-custom { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.2rem; }
   @media(min-width: 640px) { .container-custom { padding: 0 1.5rem; } }
+  .text-center { text-align: center; }
   .flex { display: flex; }
+  .flex-col { display: flex; flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .w-full { width: 100%; }
   .print-hidden { display: block; }
   @media print { .print-hidden { display: none !important; } }
 
@@ -77,11 +92,12 @@
   .loader-spinner { width: 46px; height: 46px; border: 3px solid rgba(190, 18, 60, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Radar */
+  /* Live Radar Ticker */
   .radar-bar { background-color: var(--primary); color: white; padding: 0.5rem 1rem; display: flex; align-items: center; position: relative; z-index: 60; }
   .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; }
   .ticker-text { display: inline-block; padding-left: 100%; animation: ticker 35s linear infinite; font-size: 0.85rem; font-weight: 500; }
   @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+  .ticker-wrap:hover .ticker-text { animation-play-state: paused; }
 
   /* =========================================
      FLAT HEADER & MOBILE MENU
@@ -98,7 +114,7 @@
   .nav-logo-box img { width: 100%; height: 100%; object-fit: contain; }
   .nav-title { font-family: 'Playfair Display', serif; font-size: 0.9rem; font-weight: 700; color: var(--text-main); line-height: 1; margin-bottom: 0.2rem;}
   @media(min-width: 640px) { .nav-title { font-size: 1.1rem; } }
-  .nav-subtitle { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; }
+  .nav-subtitle { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; margin-top: 3px; }
 
   .nav-center { display: none; align-items: center; gap: 1.5rem; }
   @media(min-width: 768px) { .nav-center { display: flex; gap: 2rem; } }
@@ -156,8 +172,10 @@
   /* Sections & Layouts */
   .section-py { padding: 3.5rem 0; border-top: 1px solid var(--border-color); }
   @media(min-width: 640px) { .section-py { padding: 4.5rem 0; } }
+  
   .section-header { text-align: center; margin-bottom: 2.5rem; padding: 0 1rem; }
   @media(min-width: 640px) { .section-header { margin-bottom: 3.5rem; padding: 0; } }
+  
   .section-header h2 { font-size: clamp(1.6rem, 3.5vw, 2.6rem); font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;}
   .section-header p { color: var(--text-muted); font-size: 0.9rem; max-width: 600px; margin: 0 auto; }
   @media(min-width: 640px) { .section-header p { font-size: 0.95rem; } }
@@ -303,7 +321,7 @@
   .page-view { display: none; flex-grow: 1; }
   .active-view { display: block; animation: fadeEnter 0.4s ease forwards; }
   .hidden-section { display: none !important; }
-  @keyframes fadeEnter { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
   /* Toast & Modals */
   #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; left: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none;}
@@ -314,9 +332,12 @@
 
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0, 0.7); backdrop-filter: blur(5px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
   .modal-overlay.active { display: flex; }
-  .modal-content { background: var(--card-bg); width: 100%; max-width: 420px; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); transform: scale(0.95) translateY(20px); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .modal-content { background: var(--card-bg); width: 100%; max-width: 450px; border-radius: 1.5rem; padding: 1.5rem; border: 1px solid var(--border-color); position: relative;}
   @media(min-width: 640px) { .modal-content { border-radius: 1.5rem; padding: 2rem; } }
-  .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.6rem; font-size: 0.8rem;}
+  @media(min-width: 640px) { .receipt-row { padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;} }
+  .receipt-label { color: var(--text-muted); }
+  .receipt-value { color: var(--text-main); font-weight: 700; }
 
   /* Footer */
   .footer-custom { background-color: var(--card-bg); border-top: 1px solid var(--border-color); padding: 3rem 1.5rem 1.5rem; margin-top: auto; }
@@ -337,12 +358,6 @@
   .whatsapp-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; width: 45px; height: 45px; background: #25D366; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; text-decoration: none; box-shadow: 0 8px 25px rgba(37,211,102,0.3); transition: transform 0.2s; }
   @media(min-width: 640px) { .whatsapp-btn { width: 52px; height: 52px; font-size: 1.8rem; } }
   .whatsapp-btn:hover { transform: scale(1.08); }
-
-  /* Receipt Modal specifically */
-  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.6rem; font-size: 0.8rem;}
-  @media(min-width: 640px) { .receipt-row { padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;} }
-  .receipt-label { color: var(--text-muted); }
-  .receipt-value { color: var(--text-main); font-weight: 700; }
 
   /* =========================================
      DARK MODE OVERRIDES
@@ -396,7 +411,7 @@
       <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
       <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
     </span>
-    <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.3); padding-right: 0.5rem; flex-shrink: 0;">Live Updates</span>
+    <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.3); padding-right: 0.5rem; flex-shrink: 0;" class="sm:text-[0.7rem] sm:mr-4 sm:pr-4">Live Updates</span>
     <div class="ticker-wrap w-full">
       <div class="ticker-text text-white">
         📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT! &nbsp;&nbsp; | &nbsp;&nbsp; 🏆 1st Best Club at BUBT for two consecutive years! &nbsp;&nbsp; | &nbsp;&nbsp; 🎤 Join the flagship stage to master public speaking and leadership.
@@ -412,7 +427,7 @@
       <!-- ========================================== -->
       <!-- [IMAGE] 2. NAVBAR LOGO -->
       <!-- ========================================== -->
-      <img src="Ei_Khane_Navbar_Logo_Diben.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
+      <img src="assets/Logo/dcbubtWithBorder.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
     </div>
     <div style="display: none;" class="sm:block">
       <h1 class="nav-title">Debating Club of BUBT</h1>
@@ -465,9 +480,9 @@
         <!-- ========================================== -->
         <!-- [IMAGE] 3. HERO SLIDER IMAGES (৩টি স্লাইড) -->
         <!-- ========================================== -->
-        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_1_Diben.jpg" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
-        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_2_Diben.jpg" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
-        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_3_Diben.jpg" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/IMG_2408 (1).JPG" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/IMG_2513.JPG" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
       </div>
     </div>
     <div class="hero-overlay"></div>
@@ -534,7 +549,7 @@
         <!-- ========================================== -->
         <!-- [IMAGE] 4. VC SIR PHOTO -->
         <!-- ========================================== -->
-        <img src="Ei_Khane_VC_Sir_Er_Photo_Diben.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
+        <img src="assets/Home/vc bubt.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
         <div>
           <h4 style="font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Prof. Dr. A B M Shawkat Ali</h4>
           <span style="color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">VC</span>
@@ -550,11 +565,11 @@
              <!-- ========================================== -->
              <!-- [IMAGE] 5. ADVISOR PHOTOS -->
              <!-- ========================================== -->
-            <img src="Ei_Khane_Chief_Advisor_Photo_Diben.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/chief moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
-              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Prof. Syed Anwarul Huq</h4>
-              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Advisor</span>
-              <p style="font-size: 0.75rem; color: var(--text-muted);">Dean, Faculty of Arts & Humanities</p>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;"> Prof. Dr. Syed Masud Husain</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Moderator</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Dean - Faculty of Business & Economics</p>
             </div>
           </div>
           <p class="card-desc" style="font-style: italic;">"Debate is not just about arguing; it is about discovering truth. I encourage students to engage in research and create positive impact."</p>
@@ -562,11 +577,11 @@
         
         <div class="elegant-card">
           <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
-            <img src="Ei_Khane_Advisor_Photo_Diben.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/deputy chief moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
-              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ei_Khane_Advisor_Name_Diben</h4>
-              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Advisor</span>
-              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor, Dept of CSE</p>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ariful Islam</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Deputy Chief Moderator</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor - Department of Law & Justice</p>
             </div>
           </div>
           <p class="card-desc" style="font-style: italic;">"A vibrant community is built through dedication. I hope every member takes advantage of this platform to enhance professional growth."</p>
@@ -574,11 +589,11 @@
         
         <div class="elegant-card">
           <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
-            <img src="Ei_Khane_Chief_Moderator_Photo_Diben.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
-              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ei_Khane_Moderator_Name_Diben</h4>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Moderator</h4>
               <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Moderator</span>
-              <p style="font-size: 0.75rem; color: var(--text-muted);">Lecturer, Dept of English</p>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor - Department of English</p>
             </div>
           </div>
           <p class="card-desc" style="font-style: italic;">"It is a privilege to serve as the Chief Moderator. Let us foster critical thinking where every student can grow."</p>
@@ -605,12 +620,12 @@
         <!-- ========================================== -->
         <div class="event-card">
           <div class="event-img-wrap">
-            <img src="Ei_Khane_Event_Photo_1_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
+            <img src="assets/Events/761858804_122312907584195685_5668800948289094182_n.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
             <div class="event-badge">Aug 2026</div>
           </div>
           <div class="event-info">
-            <h3 class="event-title">Ei_Khane_Event_1_Name_Diben</h3>
-            <p class="event-desc">Ei_Khane_Event_1_Details_Diben.</p>
+            <h3 class="event-title">ATN Bangla Debate Champions | BUBT</h3>
+            <p class="event-desc">Pure joy and unity! Celebrating BUBT's incredible championship win at the ATN Bangla Debate</p>
           </div>
         </div>
         
@@ -647,8 +662,8 @@
   <section class="section-py">
     <div class="container-custom">
       <div class="section-header">
-        <h2>Executive Committee</h2>
-        <p>Meet the 17 dedicated leaders shaping the future of Debating Club of BUBT.</p>
+        <h2>2nd ELECTED Executive Committee 2026 - 2027 </h2>
+        <p>Meet the 16 dedicated leaders shaping the future of Debating Club of BUBT.</p>
       </div>
       
       <div class="grid-cards">
@@ -659,15 +674,15 @@
         <!-- Member 1 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_1_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/PRESIDENT.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">President</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Md. Miel Mahmud Sifat</div>
+            <div class="comm-name">MUSTAFIJUL ISLAM EMON</div>
             <div class="comm-dept">CSE • Intake 52</div>
           </div>
           <div class="comm-socials">
-            <a href="Ei_Khane_FB_Link_1" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://www.facebook.com/mustafijul.islam.emon" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
             <a href="Ei_Khane_LinkedIn_Link_1" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
           </div>
         </div>
@@ -675,11 +690,11 @@
         <!-- Member 2 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_2_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/GS.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">General Secretary</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_2</div>
+            <div class="comm-name">AMAN ULLAH AMAN</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -691,11 +706,11 @@
         <!-- Member 3 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_3_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Vice President</div>
+            <img src="assets/Executive-Committee/VP MALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Vice President(MALE)</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_3</div>
+            <div class="comm-name">OMAR FARUK JIHAD</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -705,13 +720,29 @@
         </div>
 
         <!-- Member 4 -->
-        <div class="committee-card">
+         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_4_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Joint Secretary</div>
+            <img src="assets/Executive-Committee/VP FEMALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Vice President(FEMALE)</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_4</div>
+            <div class="comm-name">BETIYA AMIN BITU</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_3" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_3" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">TREASURER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MD. ABDULLA AL MAMUN</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -720,14 +751,14 @@
           </div>
         </div>
 
-        <!-- Member 5 -->
+        <!-- Member 6 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_5_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Organizing Sec.</div>
+            <img src="assets/Executive-Committee/JOINT SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">JOINT SECRETARY</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_5</div>
+            <div class="comm-name">RAJDIP RAHA</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -736,14 +767,14 @@
           </div>
         </div>
 
-        <!-- Member 6 -->
+        <!-- Member 7 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_6_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Finance Sec.</div>
+            <img src="assets/Executive-Committee/JOINT TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">JOINT TREASURER</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_6</div>
+            <div class="comm-name">ABDUL HADI</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -752,14 +783,14 @@
           </div>
         </div>
 
-        <!-- Member 7 -->
+        <!-- Member 8 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_7_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Media & Pub.</div>
+            <img src="assets/Executive-Committee/ORGANIZING SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">ORGANIZING SECRETARY</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_7</div>
+            <div class="comm-name">MD. TANVIR AHMED</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -768,14 +799,14 @@
           </div>
         </div>
 
-        <!-- Member 8 -->
+        <!-- Member 9 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_8_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">IT Secretary</div>
+            <img src="assets/Executive-Committee/OFFICE SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">OFFICE SECRETARY </div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_8</div>
+            <div class="comm-name">MD PARVES</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -784,14 +815,14 @@
           </div>
         </div>
 
-        <!-- Member 9 -->
+        <!-- Member 10 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_9_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Debate Sec.</div>
+            <img src="assets/Executive-Committee/EVENT SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EVENT SECRETARY</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_9</div>
+            <div class="comm-name">ARIF BILLAH RIFAT</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -800,14 +831,14 @@
           </div>
         </div>
 
-        <!-- Member 10 -->
+        <!-- Member 11 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_10_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Workshop Sec.</div>
+            <img src="assets/Executive-Committee/MEDIA & PUBLICATION SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">MEDIA & PUBLICATION SECRETARY </div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_10</div>
+            <div class="comm-name">ABDULLAH AL NOMAN</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -816,14 +847,14 @@
           </div>
         </div>
 
-        <!-- Member 11 -->
+        <!-- Member 12 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_11_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Office Sec.</div>
+            <img src="assets/Executive-Committee/SOCIAL WALFARE SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">SOCIAL WELFARE SECRETARY</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_11</div>
+            <div class="comm-name">JINAT ZAHAN ZERIN</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -832,14 +863,14 @@
           </div>
         </div>
 
-        <!-- Member 12 -->
+        <!-- Member 13 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_12_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
+            <img src="assets/Executive-Committee/EXECUTIVE MEMBER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_12</div>
+            <div class="comm-name">SOHAN TALUKDER</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -848,14 +879,14 @@
           </div>
         </div>
 
-        <!-- Member 13 -->
+        <!-- Member 14 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_13_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
+            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 2.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_13</div>
+            <div class="comm-name">KHADIZA AKTER</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -864,14 +895,14 @@
           </div>
         </div>
 
-        <!-- Member 14 -->
+        <!-- Member 15 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_14_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
+            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 3.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_14</div>
+            <div class="comm-name">MD. ARIFUR RAHMAN RATUL</div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
@@ -880,51 +911,19 @@
           </div>
         </div>
 
-        <!-- Member 15 -->
+        <!-- Member 16 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_15_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
+            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 4.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_15</div>
+            <div class="comm-name">ARAF SAAD ZAMAN </div>
             <div class="comm-dept">Dept • Intake</div>
           </div>
           <div class="comm-socials">
             <a href="Ei_Khane_FB_Link_15" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
             <a href="Ei_Khane_LinkedIn_Link_15" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
-          </div>
-        </div>
-
-        <!-- Member 16 -->
-        <div class="committee-card">
-          <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_16_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
-          </div>
-          <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_16</div>
-            <div class="comm-dept">Dept • Intake</div>
-          </div>
-          <div class="comm-socials">
-            <a href="Ei_Khane_FB_Link_16" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="Ei_Khane_LinkedIn_Link_16" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
-          </div>
-        </div>
-
-        <!-- Member 17 -->
-        <div class="committee-card">
-          <div class="comm-img-wrap">
-            <img src="Ei_Khane_Committee_Photo_17_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
-            <div class="comm-badge">Exec. Member</div>
-          </div>
-          <div class="comm-info">
-            <div class="comm-name">Ei_Khane_Name_Diben_17</div>
-            <div class="comm-dept">Dept • Intake</div>
-          </div>
-          <div class="comm-socials">
-            <a href="Ei_Khane_FB_Link_17" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="Ei_Khane_LinkedIn_Link_17" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
           </div>
         </div>
 
@@ -1153,8 +1152,8 @@
       <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">Bangladesh University of Business and Technology</p>
       <p style="font-size: 0.85rem; color: var(--text-main); font-weight: bold; margin-bottom: 1rem;">Debating Club of BUBT</p>
       <div style="display: flex; gap: 0.75rem;">
-        <a href="Ei_Khane_Club_FB_Page_Link_Diben" target="_blank" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="mailto:Ei_Khane_Club_Email_Diben@example.com" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-solid fa-envelope"></i></a>
+        <a href="https://www.facebook.com/DebatingClubofBUBT" target="_blank" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="mailto:debatingclub@bubt.edu.bd" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-solid fa-envelope"></i></a>
       </div>
     </div>
   </div>
@@ -1165,12 +1164,12 @@
     </p>
     <div style="text-align: right;">
       <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-        Developed by <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-main); font-weight: bold; text-decoration: none;">Md. Adnan Sami</a>
+        Developed by <a href="https://adnansami.vercel.app/" target="_blank" style="color: var(--text-main); font-weight: bold; text-decoration: none;">Md. Adnan Sami</a>
       </p>
-      <div class="footer-socials" style="display: flex; gap: 0.75rem; justify-content: center; align-items: center;">
-        <a href="Ei_Khane_Apnar_FB_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-facebook"></i></a>
-        <a href="Ei_Khane_Apnar_LinkedIn_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-linkedin"></i></a>
-        <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-solid fa-briefcase"></i></a>
+      <div class="footer-socials" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <a href="https://www.facebook.com/adnansami68" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://www.linkedin.com/in/adnansami68/" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://adnansami.vercel.app/" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-solid fa-briefcase"></i></a>
       </div>
     </div>
   </div>
@@ -1193,9 +1192,7 @@
   </div>
 </div>
 
-<!-- ========================================== -->
 <!-- MONEY RECEIPT MODAL -->
-<!-- ========================================== -->
 <div id="receipt-modal" class="modal-overlay">
   <div class="modal-content" style="border-top: 4px solid var(--primary);">
     <button id="close-receipt" class="print-hidden" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -1217,13 +1214,12 @@
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 <script>
-  // Preloader
   const preloader = document.getElementById('preloader');
   function removePreloader() { if(preloader && preloader.style.display !== 'none') { preloader.style.opacity = '0'; setTimeout(() => { preloader.style.display = 'none'; }, 400); } }
   window.addEventListener('load', removePreloader);
   setTimeout(removePreloader, 1500);
 
-  // Background Slider - Sliding Effect
+  // Background Slider - Sliding Effect setup
   new Swiper("#hero-slider", { 
     effect: "slide", 
     autoplay: { delay: 3500, disableOnInteraction: false }, 
@@ -1274,27 +1270,20 @@
 
   // View Navigation
   function navigate(page) {
-    // Hide all views explicitly
     document.querySelectorAll('.page-view').forEach(el => {
-      el.style.display = 'none';
       el.classList.remove('active-view');
     });
     
-    // Show Target View
     const target = document.getElementById(`view-${page}`);
     if(target) {
-      target.style.display = 'block';
-      void target.offsetWidth; // Trigger reflow
       target.classList.add('active-view');
     }
     
-    // Handle Mobile Menu Close
     if(mobileMenu.classList.contains('active')) {
       mobileMenu.classList.remove('active');
       mobileMenuBtn.querySelector('i').classList.replace('fa-xmark', 'fa-bars');
     }
 
-    // Manage Links active states
     document.querySelectorAll('.nav-link, .mobile-link').forEach(l => l.classList.remove('active-link'));
     if(['home','events','committee','gallery', 'admin'].includes(page)) {
       const deskLink = document.getElementById(`nav-${page}`);
@@ -1346,7 +1335,6 @@
     });
   });
 
-  // Admin Dashboard Display Logic
   onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
     if(user){ 
@@ -1364,9 +1352,6 @@
     $("admin-pass").value = "";
   });
 
-  // ==========================================
-  // Form Submit (READ PERMISSION FIX: Auto Tracking ID assigned instead of Serial No)
-  // ==========================================
   $("registration-form").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("btn-submit");
@@ -1428,9 +1413,7 @@
     btn.disabled = false; btn.innerHTML = origText;
   };
 
-  // ==========================================
-  // Download Receipt as Image Logic (html2canvas)
-  // ==========================================
+  // Download Receipt as Image Logic
   window.downloadReceipt = () => {
     const modalContent = document.querySelector("#receipt-modal .modal-content");
     const closeBtn = document.getElementById("close-receipt");
