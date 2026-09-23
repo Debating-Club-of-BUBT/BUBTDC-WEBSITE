@@ -1,15 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Debating Club of BUBT | Voice of Logic</title>
-<link rel="icon" href="assets/Logo/dcbubtWithBorder.png" type="image/png">
-<script src="https://cdn.tailwindcss.com"></script>
+<!-- ========================================== -->
+<!-- [IMAGE] 1. FAVICON LOGO -->
+<!-- ========================================== -->
+<link rel="icon" href="Ei_Khane_Favicon_Logo_Diben.png" type="image/png">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<!-- FontAwesome for Social Icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- Swiper CSS for Slider -->
+
+<!-- FontAwesome & Swiper -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 
 <!-- EmailJS SDK -->
@@ -20,433 +26,412 @@
 
 <style>
   :root {
-    --bg-dark: #09090b; 
-    --card-dark: #18181b; 
-    --border-dark: #27272a; 
-    --primary: #be123c; /* Crimson Red */
-    --primary-hover: #9f1239; 
+    --bg-main: #09090b; 
+    --card-bg: #18181b; 
+    --border-color: #27272a; 
     --text-main: #f4f4f5; 
     --text-muted: #a1a1aa; 
+    --primary: #be123c; 
+    --primary-hover: #9f1239; 
+    --overlay: rgba(9, 9, 11, 0.95);
+    --input-bg: #09090b;
   }
+
+  html.light-mode {
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --overlay: rgba(255, 255, 255, 0.95);
+    --input-bg: #f1f5f9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--bg-dark);
+    background-color: var(--bg-main);
     color: var(--text-main); 
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
     overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s, color 0.3s;
   }
 
-  h1, h2, h3, .font-display { font-family: 'Playfair Display', serif; letter-spacing: -0.02em; }
+  h1, h2, h3, h4, .font-display { font-family: 'Playfair Display', serif; }
 
-  /* Premium Preloader */
-  #preloader {
-    position: fixed; inset: 0; z-index: 99999;
-    background-color: var(--bg-dark);
-    display: flex; justify-content: center; align-items: center;
-    transition: opacity 0.5s ease;
-  }
-  .loader-spinner {
-    width: 50px; height: 50px;
-    border: 3px solid rgba(190, 18, 60, 0.3);
-    border-radius: 50%;
-    border-top-color: var(--primary);
-    animation: spin 1s ease-in-out infinite;
-  }
+  .container-custom { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+  .text-center { text-align: center; }
+  .flex { display: flex; }
+  .justify-center { justify-content: center; }
+  .w-full { width: 100%; }
+
+  /* Preloader */
+  #preloader { position: fixed; inset: 0; z-index: 99999; background-color: var(--bg-main); display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
+  .loader-spinner { width: 46px; height: 46px; border: 3px solid rgba(190, 18, 60, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Live Radar Animation */
-  .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; box-sizing: border-box; }
-  .ticker-text { display: inline-block; padding-left: 100%; animation: ticker 35s linear infinite; }
-  @keyframes ticker {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(-100%, 0, 0); }
-  }
+  /* Live Radar Ticker */
+  .radar-bar { background-color: var(--primary); color: white; padding: 0.5rem 1rem; display: flex; align-items: center; position: relative; z-index: 60; }
+  .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; }
+  .ticker-text { display: inline-block; padding-left: 100%; animation: ticker 35s linear infinite; font-size: 0.85rem; font-weight: 500; }
+  @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
   .ticker-wrap:hover .ticker-text { animation-play-state: paused; }
 
-  /* Modern Floating Glass Header */
-  .glass-header-container {
-    position: sticky; top: 1.5rem; z-index: 50;
-    padding: 0 1rem; width: 100%; max-width: 1280px; margin: 0 auto;
-  }
-  .glass-header { 
-    background: rgba(24, 24, 27, 0.85); 
-    backdrop-filter: blur(16px); 
-    border: 1px solid rgba(63, 63, 70, 0.4); 
-    border-radius: 9999px; padding: 0.5rem 1rem;
-    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
-  }
+  /* Flat Header */
+  .flat-header { position: sticky; top: 0; z-index: 50; width: 100%; background: var(--overlay); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+  @media(min-width: 1024px) { .flat-header { padding: 0.75rem 3rem; } }
   
-  /* Background Slider (Hero Section) */
-  #hero-slider {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    z-index: -1;
-  }
-  .hero-overlay {
-    position: absolute; inset: 0;
-    background: linear-gradient(to bottom, rgba(9,9,11,0.7) 0%, rgba(9,9,11,0.9) 100%);
-    z-index: 0;
-  }
-  
-  /* Main Cards */
-  .pro-card { 
-    background: var(--card-dark); 
-    border: 1px solid var(--border-dark); 
-    border-radius: 1.25rem; transition: all 0.3s ease; 
-  }
-  
-  /* Input Fields */
-  .input-group { position: relative; margin-bottom: 1.25rem; }
-  .field-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;}
-  .required-dot::after { content: "*"; color: var(--primary); margin-left: 4px; }
-  .field-input { width: 100%; border-radius: 0.75rem; border: 1px solid var(--border-dark); background: #09090b; padding: 0.875rem 1rem; font-size: 0.95rem; font-weight: 500; color: #ffffff; transition: all 0.25s ease; }
-  .field-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.15); }
-  select.field-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.2em; }
-  
-  /* Custom Scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg-dark); }
-  ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  .nav-left { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+  .nav-logo-box { width: 48px; height: 48px; border-radius: 6px; background: white; padding: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--border-color); }
+  .nav-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+  .nav-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--text-main); line-height: 1; }
+  .nav-subtitle { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; margin-top: 3px; }
 
-  /* Payment & Skills Grid */
-  .payment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
-  .pay-card { position: relative; border: 2px solid var(--border-dark); border-radius: 0.75rem; padding: 1rem; cursor: pointer; text-align: center; transition: all 0.2s; background: #09090b; }
+  .nav-center { display: none; align-items: center; gap: 2rem; }
+  @media(min-width: 768px) { .nav-center { display: flex; } }
+  .nav-link { font-weight: 600; color: var(--text-main); text-decoration: none; font-size: 0.95rem; cursor: pointer; transition: color 0.2s; position: relative; }
+  .nav-link:hover, .nav-link.active-link { color: var(--primary); }
+
+  .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+  .btn-icon { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); background: var(--card-bg); cursor: pointer; transition: all 0.2s; }
+  .btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-solid { background: var(--primary); color: white; padding: 0.5rem 1.25rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-solid:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+  /* Hero Section */
+  .hero-section { position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 5rem 1.5rem 3rem; }
+  #hero-slider { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  #hero-slider img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, var(--bg-main) 100%); z-index: -1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9999px; padding: 0.35rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-main); margin-bottom: 1.5rem; }
+  .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+  .hero-title { font-size: clamp(2.5rem, 6vw, 4.8rem); font-weight: 700; color: #ffffff; line-height: 1.15; margin-bottom: 1rem; }
+  .hero-subtitle { font-style: italic; color: var(--text-muted); font-weight: 400; }
+  .hero-desc { font-size: 1.1rem; color: #d4d4d8; max-width: 650px; margin: 0 auto 2rem; line-height: 1.6; font-weight: 400; }
+
+  .btn-primary { background: var(--primary); color: #ffffff; font-weight: 600; border-radius: 9999px; padding: 0.85rem 2.2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; border: none; cursor: pointer; font-size: 0.95rem; transition: all 0.25s ease; text-decoration: none; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(190, 18, 60, 0.4); }
+
+  .achievement-box { background: rgba(190, 18, 60, 0.06); border: 1px solid rgba(190, 18, 60, 0.25); border-radius: 1.25rem; padding: 3rem 2rem; text-align: center; max-width: 850px; margin: 4rem auto; }
+  .achievement-icon { font-size: 3.5rem; color: var(--primary); margin-bottom: 1.25rem; }
+  .achievement-text { font-size: clamp(1.1rem, 2.5vw, 1.45rem); font-weight: 500; color: var(--text-main); line-height: 1.6; }
+
+  /* Sections */
+  .section-py { padding: 4.5rem 0; border-top: 1px solid var(--border-color); }
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-header h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+  .section-header p { color: var(--text-muted); font-size: 0.95rem; max-width: 600px; margin: 0 auto; }
+
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+  .grid-cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+
+  .elegant-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem 1.5rem; position: relative; transition: all 0.3s ease; overflow: hidden; }
+  .elegant-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); border-color: var(--primary); }
+  .card-icon { font-size: 2rem; color: var(--primary); margin-bottom: 1.25rem; }
+  .card-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem; font-family: 'Inter', sans-serif;}
+  .card-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* Mentors */
+  .vc-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1.25rem; padding: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; max-width: 800px; margin: 0 auto 3rem; text-align: center; }
+  @media(min-width: 640px) { .vc-card { flex-direction: row; text-align: left; align-items: flex-start; } }
+  .vc-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); flex-shrink: 0; }
+  .vc-quote { border-left: 2px solid var(--primary); padding-left: 1rem; color: var(--text-main); font-style: italic; font-size: 0.95rem; margin-top: 0.75rem; }
+
+  /* Committee */
+  .committee-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; transition: all 0.3s ease; display: flex; flex-direction: column; }
+  .committee-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .comm-img-wrap { position: relative; height: 280px; width: 100%; overflow: hidden; }
+  .img-cover { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .committee-card:hover .img-cover { transform: scale(1.05); }
+  .comm-badge { position: absolute; bottom: 0.75rem; left: 0.75rem; background: var(--primary); color: white; font-size: 0.7rem; font-weight: 700; padding: 0.3rem 0.85rem; border-radius: 9999px; text-transform: uppercase; }
+  .comm-info { padding: 1.25rem; text-align: center; }
+  .comm-name { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem; }
+  .comm-dept { font-size: 0.78rem; color: var(--text-muted); }
+  .comm-socials { display: flex; justify-content: center; gap: 0.75rem; padding-bottom: 1.25rem; }
+  .comm-socials a { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 0.8rem; transition: all 0.2s; }
+  .comm-socials a:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* Events */
+  .event-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; position: relative; transition: all 0.3s ease; }
+  .event-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+  .event-img-wrap { height: 220px; overflow: hidden; position: relative; }
+  .event-card:hover .img-cover { transform: scale(1.05); }
+  .event-badge { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); color: white; font-size: 0.7rem; font-weight: 700; padding: 0.3rem 0.85rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); }
+  .event-info { padding: 1.5rem; }
+  .event-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+  .event-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* Gallery */
+  .gallery-columns { column-count: 1; column-gap: 1.25rem; }
+  @media(min-width: 600px) { .gallery-columns { column-count: 2; } }
+  @media(min-width: 900px) { .gallery-columns { column-count: 3; } }
+  .gallery-item { margin-bottom: 1.25rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--border-color); break-inside: avoid; }
+  .gallery-item img { width: 100%; height: auto; display: block; transition: opacity 0.3s; }
+  .gallery-item img:hover { opacity: 0.85; }
+
+  /* Portal Form Styling */
+  .portal-wrapper { max-width: 800px; margin: 3rem auto; padding: 0 1.5rem; }
+  .portal-header { text-align: center; margin-bottom: 2.5rem; }
+  .portal-badge { display: inline-block; background: var(--primary); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.9rem; border-radius: 9999px; text-transform: uppercase; margin-bottom: 1rem; }
+  .portal-title { font-size: 2.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+  .portal-desc { color: var(--text-muted); font-size: 0.95rem; }
+
+  .form-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1.25rem; padding: 2.5rem; }
+  .section-title-form { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; font-family: 'Inter', sans-serif;}
+  
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media(min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .required-dot::after { content: " *"; color: var(--primary); }
+  .form-input { width: 100%; border-radius: 0.65rem; border: 1px solid var(--border-color); background: var(--input-bg); padding: 0.8rem 1rem; color: var(--text-main); font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+  .form-input:focus { border-color: var(--primary); }
+
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  @media(min-width: 640px) { .skills-grid { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+  .skill-card { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.6rem 0.8rem; cursor: pointer; transition: all 0.2s; background: var(--input-bg); }
+  .skill-card input { width: 1.1rem; height: 1.1rem; cursor: pointer; accent-color: var(--primary); }
+  .skill-card .skill-name { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
+  .skill-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
+  .skill-card:has(input:checked) .skill-name { color: var(--primary); font-weight: 700;}
+
+  .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .pay-card { position: relative; border: 2px solid var(--border-color); border-radius: 0.75rem; padding: 1rem; cursor: pointer; text-align: center; transition: all 0.2s; background: var(--input-bg); }
   .pay-card input { position: absolute; opacity: 0; cursor: pointer; }
-  .pay-card .pay-content { font-weight: 600; color: var(--text-muted); font-size: 0.85rem; transition: color 0.3s ease;}
+  .pay-card .pay-content { font-weight: 600; color: var(--text-muted); font-size: 0.85rem; }
   .pay-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
   .pay-card:has(input:checked) .pay-content { color: var(--primary); }
-  .pay-card:has(input:checked)::after { content: "✓"; position: absolute; top: -8px; right: -8px; background: var(--primary); color: white; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
 
-  .skill-card { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border-dark); border-radius: 0.5rem; padding: 0.6rem 0.8rem; cursor: pointer; transition: all 0.2s; background: #09090b; }
-  .skill-card input { width: 1.1rem; height: 1.1rem; cursor: pointer; accent-color: var(--primary); }
-  .skill-card .skill-name { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); transition: color 0.2s ease;}
-  .skill-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
-  .skill-card:has(input:checked) .skill-name { color: var(--primary); }
+  /* Admin Table */
+  .admin-header { display: flex; flex-direction: column; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 1rem; }
+  @media(min-width: 640px) { .admin-header { flex-direction: row; } }
+  .admin-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; justify-content: center;}
+  .btn-export { background: #10b981; color: white; font-weight: 700; border-radius: 99px; padding: 0.5rem 1.2rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+  .btn-logout { background: var(--primary); color: white; font-weight: 600; border-radius: 99px; padding: 0.5rem 1.2rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
 
-  /* Buttons */
-  .btn-primary { background: var(--primary); color: white; font-weight: 600; border-radius: 9999px; padding: 0.875rem 2rem; transition: all 0.3s ease; display: inline-flex; justify-content: center; align-items: center; gap: 0.5rem; cursor: pointer;}
-  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(190, 18, 60, 0.6); }
-  .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+  .table-responsive { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+  th { padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; background: var(--bg-main);}
+  td { padding: 1rem; border-bottom: 1px solid var(--border-color); }
+  .action-btn { background: transparent; border: none; cursor: pointer; font-size: 1rem; margin: 0 0.25rem; }
+  .btn-approve { color: #10b981; }
+  .btn-edit { color: #3b82f6; }
+  .btn-delete { color: #ef4444; }
 
-  .btn-export, .btn-danger { background: #18181b; border: 1px solid var(--border-dark); color: white; font-weight: 600; border-radius: 999px; padding: 0.5rem 1.2rem; transition: all 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;}
-  .btn-export:hover { border-color: #10b981; color: #10b981; }
-  .btn-danger:hover { border-color: var(--primary); color: var(--primary); }
+  /* Pages Toggle */
+  .page-view { display: none; flex-grow: 1; }
+  .active-view { display: block; animation: fadeEnter 0.4s ease forwards; }
+  @keyframes fadeEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Nav Pills & Links */
-  .nav-pill { padding: 0.5rem 1.2rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; transition: all 0.3s ease; color: var(--text-muted); cursor: pointer; }
-  .nav-pill.active { background: var(--primary); color: #ffffff; }
-  .nav-pill:not(.active):hover { color: #ffffff; }
-  
-  .nav-link { font-weight: 500; color: var(--text-muted); transition: all 0.3s; cursor: pointer; font-size: 0.9rem; position: relative; }
-  .nav-link:hover, .nav-link.active-link { color: #ffffff; }
-  .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 2px; background: var(--primary); transition: width 0.3s; }
-  .nav-link.active-link::after { width: 100%; }
+  /* Toast & Modal */
+  #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.75rem; pointer-events: none;}
+  .toast { padding: 1rem 1.5rem; border-radius: 1rem; color: white; font-weight: 500; font-size: 0.85rem; animation: slideUp 0.3s ease forwards; display: flex; align-items: center; gap: 0.75rem; pointer-events: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);}
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-  /* Tables */
-  table thead tr { background: var(--card-dark); color: var(--text-muted); border-bottom: 1px solid var(--border-dark); }
-  tbody tr { border-bottom: 1px solid var(--border-dark); transition: all 0.2s; }
-  tbody tr:hover { background-color: #121214; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.active { display: flex; }
+  .modal-content { background: var(--card-bg); width: 100%; max-width: 450px; border-radius: 1.5rem; padding: 2rem; border: 1px solid var(--border-color); position: relative;}
+  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;}
 
-  /* Modal */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.9); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; transition: all 0.3s ease; }
-  .modal-overlay.active { opacity: 1; pointer-events: auto; }
-  .modal-content { background: var(--card-dark); width: 100%; max-width: 450px; border-radius: 1.5rem; padding: 2rem; border: 1px solid var(--border-dark); transform: scale(0.95); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-  .modal-overlay.active .modal-content { transform: scale(1); }
-  
-  /* View Logic */
-  .hidden-section { display: none !important; }
-  .page-view { animation: fadeEnter 0.6s ease-out forwards; }
-  @keyframes fadeEnter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Toast Notification */
-  #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; left: 1.5rem; sm:left: auto; z-index: 9999; display: flex; flex-direction: column; gap: 0.75rem; pointer-events: none;}
-  @media (min-width: 640px) { #toast-container { left: auto; max-width: 350px; } }
-  .toast { padding: 1rem 1.5rem; border-radius: 1rem; color: white; font-weight: 500; font-size: 0.85rem; animation: slideUp 0.3s ease forwards; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5); pointer-events: auto;}
-
-  /* Elegant Card Hover Effects */
-  .elegant-card {
-    background: var(--card-dark); border: 1px solid var(--border-dark); border-radius: 1rem;
-    overflow: hidden; transition: all 0.4s ease; position: relative;
-  }
-  .elegant-card::before {
-    content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; z-index: 10;
-  }
-  .elegant-card:hover { transform: translateY(-5px); border-color: #3f3f46; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5); }
-  .elegant-card:hover::before { transform: scaleX(1); }
-
-  .committee-card .social-links { opacity: 0; transform: translateY(10px); transition: all 0.3s ease; }
-  .committee-card:hover .social-links { opacity: 1; transform: translateY(0); }
-
-  /* Print Styles for Digital Receipt */
-  @media print {
-    body * { visibility: hidden; }
-    #receipt-modal, #receipt-modal * { visibility: visible; }
-    #receipt-modal { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; align-items: flex-start; padding-top: 2rem; }
-    .modal-overlay { background: transparent; backdrop-filter: none; }
-    .modal-content { border: 1px solid #e2e8f0 !important; transform: none !important; background: white !important; color: black !important; max-width: 100% !important; border-radius: 0 !important;}
-    .print\:hidden { display: none !important; }
-    #receipt-content { background-color: #f8fafc !important; border-color: #e2e8f0 !important; color: black !important;}
-    .text-slate-500, .text-muted, .text-\[var\(--text-muted\)\] { color: #64748b !important; }
-    .text-slate-800, .text-slate-900, .text-white { color: #0f172a !important; }
-  }
+  /* Footer */
+  .footer-custom { background-color: var(--card-bg); border-top: 1px solid var(--border-color); padding: 4rem 1.5rem 2rem; margin-top: auto; }
+  .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2.5rem; max-width: 1200px; margin: 0 auto 3rem; }
+  .footer-col h4 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-main); margin-bottom: 1.25rem; }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 0.65rem; }
+  .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; cursor: pointer; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--primary); }
+  .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; max-width: 1200px; margin: 0 auto;}
+  @media(min-width: 768px) { .footer-bottom { flex-direction: row; } }
 </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
 <!-- Preloader -->
-<div id="preloader">
-  <div class="loader-spinner"></div>
-</div>
+<div id="preloader"><div class="loader-spinner"></div></div>
 
-<!-- Live Radar / Announcement Ticker -->
-<div class="bg-[var(--primary)] text-white border-b border-[#9f1239] relative z-[60] overflow-hidden print:hidden">
-  <div class="max-w-7xl mx-auto flex items-center px-4 py-2.5">
-    <span class="flex h-2.5 w-2.5 relative mr-3 flex-shrink-0">
-      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+<!-- Live Radar -->
+<div class="radar-bar">
+  <div class="container-custom" style="display: flex; align-items: center; padding: 0;">
+    <span style="display: flex; height: 10px; width: 10px; position: relative; margin-right: 0.75rem;">
+      <span style="animation: ping 1s infinite; position: absolute; height: 100%; width: 100%; border-radius: 50%; background-color: white; opacity: 0.75;"></span>
+      <span style="position: relative; border-radius: 50%; height: 10px; width: 10px; background-color: white;"></span>
     </span>
-    <span class="text-[11px] font-bold uppercase tracking-widest text-white mr-4 flex-shrink-0 border-r border-white/30 pr-4">Live Updates</span>
+    <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 1rem; border-right: 1px solid rgba(255,255,255,0.3); padding-right: 1rem;">Live Updates</span>
     <div class="ticker-wrap">
-      <div class="ticker-text text-sm font-medium">
-        📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT! &nbsp;&nbsp; | &nbsp;&nbsp; 🏆 Get ready for the flagship "5th Inter Department Debate Competition-2026" coming soon! &nbsp;&nbsp; | &nbsp;&nbsp; 🎤 Join the biggest intellectual campus stage to master public speaking, critical thinking, and leadership.
+      <div class="ticker-text">
+        📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT! &nbsp;&nbsp; | &nbsp;&nbsp; 🏆 1st Best Club at BUBT for two consecutive years! &nbsp;&nbsp; | &nbsp;&nbsp; 🎤 Join the flagship stage to master public speaking and leadership.
       </div>
     </div>
   </div>
 </div>
 
-<!-- Floating Navigation (Updated for better spacing) -->
-<div class="glass-header-container print:hidden">
-  <nav class="glass-header flex justify-between items-center h-16 sm:h-20 px-2 sm:px-6 lg:px-8">
-    
-    <!-- Logo & Title -->
-    <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="navigate('home')">
-      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center bg-white p-1 overflow-hidden shrink-0 shadow-sm">
-        <img src="assets/Logo/dcbubtWithBorder.png" alt="DC Logo" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/150?text=DC'">
-      </div>
-      <div class="hidden sm:block">
-        <h1 class="font-display font-bold text-sm md:text-base lg:text-lg text-white leading-none whitespace-nowrap">Debating Club of BUBT</h1>
-        <p class="text-[9px] sm:text-[10px] font-semibold tracking-widest text-[var(--primary)] uppercase mt-1">Voice of Logic</p>
-      </div>
+<!-- Flat Navigation -->
+<header class="flat-header">
+  <div class="nav-left" onclick="navigate('home')">
+    <div class="nav-logo-box">
+      <!-- ========================================== -->
+      <!-- [IMAGE] 2. NAVBAR LOGO -->
+      <!-- ========================================== -->
+      <img src="Ei_Khane_Navbar_Logo_Diben.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
     </div>
-    
-    <!-- Center Links -->
-    <div class="hidden md:flex items-center justify-center gap-4 lg:gap-8 flex-1 px-4" id="main-nav-links">
-      <a id="nav-home" onclick="navigate('home')" class="nav-link active-link whitespace-nowrap">Home</a>
-      <a id="nav-events" onclick="navigate('events')" class="nav-link whitespace-nowrap">Events</a>
-      <a id="nav-committee" onclick="navigate('committee')" class="nav-link whitespace-nowrap">Committee</a>
-      <a id="nav-gallery" onclick="navigate('gallery')" class="nav-link whitespace-nowrap">Gallery</a>
+    <div>
+      <h1 class="nav-title">Debating Club of BUBT</h1>
+      <p class="nav-subtitle">Voice of Logic</p>
     </div>
+  </div>
+  
+  <div class="nav-center">
+    <a id="nav-home" onclick="navigate('home')" class="nav-link active-link">Home</a>
+    <a id="nav-events" onclick="navigate('events')" class="nav-link">Events</a>
+    <a id="nav-committee" onclick="navigate('committee')" class="nav-link">Committee</a>
+    <a id="nav-gallery" onclick="navigate('gallery')" class="nav-link">Gallery</a>
+  </div>
 
-    <!-- Right: Portal & Admin -->
-    <div class="flex items-center gap-1 bg-[#09090b] p-1 rounded-full border border-[var(--border-dark)] shrink-0">
-      <button id="nav-portal" class="nav-pill" onclick="navigate('portal')">Portal</button>
-      <button id="nav-admin" class="nav-pill" onclick="navigate('admin')">Admin</button>
-    </div>
-    
-  </nav>
-</div>
+  <div class="nav-right">
+    <button id="theme-toggle" class="btn-icon" title="Toggle Theme">
+      <i class="fa-solid fa-moon" id="theme-icon"></i>
+    </button>
+    <button class="btn-icon" onclick="navigate('admin')" title="Admin Dashboard">
+      <i class="fa-solid fa-user-shield"></i>
+    </button>
+    <button class="btn-solid" onclick="navigate('portal')">Portal</button>
+  </div>
+</header>
 
 <!-- ========================================== -->
 <!-- 1. HOME VIEW                               -->
 <!-- ========================================== -->
-<div id="view-home" class="page-view flex-grow relative">
-  
-  <!-- HERO SECTION WITH BACKGROUND SLIDER -->
-  <section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden pt-20 pb-16 text-center">
-    
-    <!-- Swiper Background -->
-    <div class="swiper heroSwiper" id="hero-slider">
+<div id="view-home" class="page-view active-view">
+  <section class="hero-section">
+    <div class="swiper" id="hero-slider">
       <div class="swiper-wrapper">
-        <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1544531586-fde5298cdd40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="w-full h-full object-cover"></div>
-        <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1551818255-e6e10975bc17?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="w-full h-full object-cover"></div>
-        <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="w-full h-full object-cover"></div>
+        <!-- ========================================== -->
+        <!-- [IMAGE] 3. HERO SLIDER IMAGES (৩টি স্লাইড) -->
+        <!-- ========================================== -->
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_1_Diben.jpg" alt="Slider 1"></div>
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_2_Diben.jpg" alt="Slider 2"></div>
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_3_Diben.jpg" alt="Slider 3"></div>
       </div>
     </div>
-    <div class="hero-overlay"></div> <!-- Dark Gradient Overlay -->
+    <div class="hero-overlay"></div>
 
-    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center gap-2 bg-[var(--card-dark)]/50 backdrop-blur border border-[var(--border-dark)] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6 shadow-xl">
-        <span class="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse"></span> Est. 2011 • BUBT
-      </span>
-      <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-tight mb-6 drop-shadow-2xl">
-        The Art of Eloquence.<br>
-        <span class="italic text-gray-300 font-normal text-4xl md:text-6xl lg:text-7xl">The Power of Logic.</span>
-      </h1>
-      <p class="text-gray-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed font-light drop-shadow-md">
-        Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.
+    <div style="position: relative; z-index: 10;">
+      <div class="hero-badge"><span class="hero-badge-dot"></span> Est. 2011 • BUBT</div>
+      <h1 class="hero-title">The Art of Eloquence.<br><span class="hero-subtitle">The Power of Logic.</span></h1>
+      <p class="hero-desc">Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.</p>
+      <div class="flex justify-center w-full">
+         <button onclick="navigate('portal')" class="btn-primary">Apply for Membership <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-custom">
+    <div class="achievement-box">
+      <i class="fa-solid fa-trophy achievement-icon"></i>
+      <h2 style="font-size: 2.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">Our Achievements</h2>
+      <p class="achievement-text">
+        Proud to be recognized as the <strong style="color: white; background: var(--primary); padding: 0.2rem 0.6rem; border-radius: 4px;">1st Best Club</strong> at BUBT for <strong>two consecutive years</strong>. We continue to uphold the legacy of excellence and intellect.
       </p>
-      <div class="flex flex-wrap justify-center gap-4">
-        <button onclick="navigate('portal')" class="btn-primary w-auto text-lg px-8 py-4">
-          Apply for Membership <i class="fa-solid fa-arrow-right text-sm ml-2"></i>
-        </button>
+    </div>
+  </div>
+
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Our Core Activities</h2>
+        <p>Building the ultimate stage for your voice, from regular campus grooming to national television.</p>
+      </div>
+      <div class="grid-cards">
+        <div class="elegant-card">
+          <i class="fa-solid fa-microphone-lines card-icon"></i>
+          <h3 class="card-title">Weekly Sessions</h3>
+          <p class="card-desc">Rigorous practice, mock debates, and specialized skill grooming conducted every week on campus.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-scale-balanced card-icon"></i>
+          <h3 class="card-title">Inter-Department</h3>
+          <p class="card-desc">The fierce battle of logic and reasoning among different departments of the university.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-globe card-icon"></i>
+          <h3 class="card-title">National Fests</h3>
+          <p class="card-desc">Proudly representing BUBT in prestigious inter-university national debate tournaments.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-tv card-icon"></i>
+          <h3 class="card-title">TV Debates</h3>
+          <p class="card-desc">Active participation in ATN Bangla public parliamentary debates and national media programs.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ACHIEVEMENTS SECTION (NEW) -->
-  <section class="border-t border-[var(--border-dark)] py-20 bg-[var(--bg-dark)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <div class="inline-block bg-[var(--primary)]/10 border border-[var(--primary)]/30 rounded-2xl p-8 sm:p-12 shadow-2xl relative overflow-hidden max-w-4xl mx-auto">
-        <!-- Decoration -->
-        <div class="absolute top-0 right-0 w-32 h-32 bg-[var(--primary)] rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2"></div>
-        <div class="absolute bottom-0 left-0 w-32 h-32 bg-[var(--primary)] rounded-full blur-3xl opacity-20 translate-y-1/2 -translate-x-1/2"></div>
+  <section class="section-py" style="background: var(--bg-main);">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Guidance from our leaders</h2>
+        <p>The visionaries who guide us with their wisdom and continuous support.</p>
+      </div>
+
+      <div class="vc-card">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 4. VC SIR PHOTO -->
+        <!-- ========================================== -->
+        <img src="Ei_Khane_VC_Sir_Er_Photo_Diben.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
+        <div>
+          <h4 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Prof. Dr. Ali Noor</h4>
+          <span style="color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Chief Patron (VC)</span>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; margin-top: 0.5rem;">Honorable Vice Chancellor, BUBT</p>
+          <p class="vc-quote">"The Debating Club of BUBT reflects our university's commitment to critical thinking, eloquence, and student empowerment in logic and reasoning."</p>
+        </div>
+      </div>
+
+      <div class="grid-cards-3" style="margin-bottom: 2rem;">
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+             <!-- ========================================== -->
+             <!-- [IMAGE] 5. ADVISOR PHOTOS -->
+             <!-- ========================================== -->
+            <img src="Ei_Khane_Chief_Advisor_Photo_Diben.jpg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <div>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Prof. Syed Anwarul Huq</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Advisor</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Dean, Faculty of Arts & Humanities</p>
+            </div>
+          </div>
+          <p class="card-desc" style="font-style: italic;">"Debate is not just about arguing; it is about discovering truth. I encourage students to engage in research and create positive impact."</p>
+        </div>
         
-        <i class="fa-solid fa-trophy text-5xl sm:text-6xl text-[var(--primary)] mb-6 drop-shadow-lg"></i>
-        <h2 class="font-display text-4xl sm:text-5xl font-bold text-white mb-4">Our Achievements</h2>
-        <p class="text-xl sm:text-2xl font-light text-gray-300 leading-relaxed">
-          Proud to be recognized as the <strong class="text-white font-bold bg-[var(--primary)] px-2 py-1 rounded">1st Best Club</strong> at BUBT for <strong class="text-white">two consecutive years</strong>. We continue to uphold the legacy of excellence and intellect.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURES / ACTIVITIES -->
-  <section class="border-t border-[var(--border-dark)] py-20 bg-[var(--card-dark)]/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16">
-        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4">Our Core Activities</h2>
-        <p class="text-[var(--text-muted)] max-w-2xl mx-auto">Building the ultimate stage for your voice, from regular campus grooming to national television.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="elegant-card p-8">
-          <i class="fa-solid fa-microphone-lines text-3xl text-[var(--primary)] mb-6"></i>
-          <h3 class="font-bold text-lg text-white mb-3">Weekly Sessions</h3>
-          <p class="text-sm text-[var(--text-muted)] leading-relaxed">Rigorous practice, mock debates, and specialized skill grooming conducted every week on campus.</p>
-        </div>
-        <div class="elegant-card p-8">
-          <i class="fa-solid fa-scale-balanced text-3xl text-[var(--primary)] mb-6"></i>
-          <h3 class="font-bold text-lg text-white mb-3">Inter-Department</h3>
-          <p class="text-sm text-[var(--text-muted)] leading-relaxed">The fierce battle of logic and reasoning among different departments of the university.</p>
-        </div>
-        <div class="elegant-card p-8">
-          <i class="fa-solid fa-globe text-3xl text-[var(--primary)] mb-6"></i>
-          <h3 class="font-bold text-lg text-white mb-3">National Fests</h3>
-          <p class="text-sm text-[var(--text-muted)] leading-relaxed">Proudly representing BUBT in prestigious inter-university national debate tournaments.</p>
-        </div>
-        <div class="elegant-card p-8">
-          <i class="fa-solid fa-tv text-3xl text-[var(--primary)] mb-6"></i>
-          <h3 class="font-bold text-lg text-white mb-3">TV Debates</h3>
-          <p class="text-sm text-[var(--text-muted)] leading-relaxed">Active participation in ATN Bangla public parliamentary debates and television programs.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MENTORS / GUIDANCE SECTION -->
-  <section class="border-t border-[var(--border-dark)] py-20 bg-[var(--bg-dark)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16">
-        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4">Guidance from our leaders</h2>
-        <p class="text-[var(--text-muted)] max-w-2xl mx-auto">The visionaries who guide us with their wisdom and continuous support.</p>
-      </div>
-      
-      <!-- 1. VC Section -->
-      <div class="max-w-4xl mx-auto mb-12">
-        <div class="elegant-card p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
-          <img src="https://via.placeholder.com/150" alt="VC" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-[var(--border-dark)] object-cover shrink-0">
-          <div>
-            <h4 class="font-display font-bold text-white text-xl sm:text-2xl mb-1">Prof. Dr. Ali Noor</h4>
-            <span class="text-[var(--primary)] text-xs font-bold uppercase tracking-widest block mb-2">Chief Patron (VC)</span>
-            <p class="text-sm text-[var(--text-muted)] mb-4">Honorable Vice Chancellor, BUBT</p>
-            <p class="text-[15px] text-[#e4e4e7] italic font-light leading-relaxed border-l-2 border-[var(--primary)] pl-4">
-              "The Debating Club of BUBT reflects our university's commitment to critical thinking, eloquence, and student empowerment in logic and reasoning."
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Advisors Section -->
-      <div class="mb-12">
-        <h3 class="text-lg font-bold text-white mb-6 uppercase tracking-widest text-[var(--text-muted)] border-b border-[var(--border-dark)] pb-2">Advisors</h3>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="elegant-card p-6">
-            <div class="flex gap-4 items-start mb-4">
-              <img src="https://via.placeholder.com/150" class="w-16 h-16 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
-              <div>
-                <h4 class="font-bold text-white text-lg">Prof. Syed Anwarul Huq</h4>
-                <p class="text-[var(--primary)] text-[10px] font-bold uppercase tracking-wider mb-1">Chief Advisor</p>
-                <p class="text-xs text-[var(--text-muted)]">Dean, Faculty of Arts & Humanities</p>
-              </div>
-            </div>
-            <p class="text-sm text-[#e4e4e7] italic font-light">"Debate is not just about arguing; it is about discovering truth. I encourage students to engage in research and create a positive impact."</p>
-          </div>
-          <div class="elegant-card p-6">
-            <div class="flex gap-4 items-start mb-4">
-              <img src="https://via.placeholder.com/150" class="w-16 h-16 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
-              <div>
-                <h4 class="font-bold text-white text-lg">Mr. XYZ</h4>
-                <p class="text-[var(--primary)] text-[10px] font-bold uppercase tracking-wider mb-1">Advisor</p>
-                <p class="text-xs text-[var(--text-muted)]">Assistant Professor, Dept of CSE</p>
-              </div>
-            </div>
-            <p class="text-sm text-[#e4e4e7] italic font-light">"A vibrant community is built through dedication. I hope every member takes advantage of this platform to enhance their professional growth."</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Moderators Section -->
-      <div class="mb-12">
-        <h3 class="text-lg font-bold text-white mb-6 uppercase tracking-widest text-[var(--text-muted)] border-b border-[var(--border-dark)] pb-2">Moderators</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="elegant-card p-6">
-            <div class="flex gap-4 items-center mb-4">
-              <img src="https://via.placeholder.com/150" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
-              <div>
-                <h4 class="font-bold text-white">Mr. ABC</h4>
-                <p class="text-[var(--primary)] text-[10px] font-bold uppercase">Chief Moderator</p>
-              </div>
-            </div>
-            <p class="text-sm text-[var(--text-muted)] italic">"It is a privilege to serve as the Chief Moderator. Let us foster critical thinking where every student can grow."</p>
-          </div>
-          <div class="elegant-card p-6">
-            <div class="flex gap-4 items-center mb-4">
-              <img src="https://via.placeholder.com/150" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
-              <div>
-                <h4 class="font-bold text-white">Mr. DEF</h4>
-                <p class="text-[var(--primary)] text-[10px] font-bold uppercase">Moderator</p>
-              </div>
-            </div>
-            <p class="text-sm text-[var(--text-muted)] italic">"Logic grows through curiosity. I encourage members to embrace challenges and actively contribute."</p>
-          </div>
-          <div class="elegant-card p-6">
-            <div class="flex gap-4 items-center mb-4">
-              <img src="https://via.placeholder.com/150" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
-              <div>
-                <h4 class="font-bold text-white">Ms. GHI</h4>
-                <p class="text-[var(--primary)] text-[10px] font-bold uppercase">Moderator</p>
-              </div>
-            </div>
-            <p class="text-sm text-[var(--text-muted)] italic">"Every great achievement begins with a willingness to learn. Let us continue exploring knowledge."</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Student Advisors -->
-      <div>
-        <h3 class="text-lg font-bold text-white mb-6 uppercase tracking-widest text-[var(--text-muted)] border-b border-[var(--border-dark)] pb-2">Student Advisors</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="elegant-card p-6 flex gap-4 items-start">
-            <img src="https://via.placeholder.com/150" class="w-14 h-14 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+            <img src="Ei_Khane_Advisor_Photo_Diben.jpg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
-              <h4 class="font-bold text-white mb-1">Md. Rahadul Islam</h4>
-              <p class="text-[var(--primary)] text-[10px] font-bold uppercase tracking-wider mb-2">Student Advisor</p>
-              <p class="text-xs text-[var(--text-muted)] italic">"Stay curious and contribute to making Debating Club of BUBT a great platform."</p>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ei_Khane_Advisor_Name_Diben</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Advisor</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor, Dept of CSE</p>
             </div>
           </div>
-          <div class="elegant-card p-6 flex gap-4 items-start">
-            <img src="https://via.placeholder.com/150" class="w-14 h-14 rounded-full object-cover shrink-0 border border-[var(--border-dark)]">
+          <p class="card-desc" style="font-style: italic;">"A vibrant community is built through dedication. I hope every member takes advantage of this platform to enhance professional growth."</p>
+        </div>
+        
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+            <img src="Ei_Khane_Chief_Moderator_Photo_Diben.jpg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
-              <h4 class="font-bold text-white mb-1">Md Mahmudul Hasan</h4>
-              <p class="text-[var(--primary)] text-[10px] font-bold uppercase tracking-wider mb-2">Student Advisor</p>
-              <p class="text-xs text-[var(--text-muted)] italic">"Support each other and continuously improve our leadership skills."</p>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ei_Khane_Moderator_Name_Diben</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Moderator</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Lecturer, Dept of English</p>
             </div>
           </div>
+          <p class="card-desc" style="font-style: italic;">"It is a privilege to serve as the Chief Moderator. Let us foster critical thinking where every student can grow."</p>
         </div>
       </div>
-      
     </div>
   </section>
 </div>
@@ -454,42 +439,48 @@
 <!-- ========================================== -->
 <!-- 2. EVENTS VIEW                             -->
 <!-- ========================================== -->
-<div id="view-events" class="page-view hidden-section flex-grow">
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-    <div class="text-center mb-16">
-      <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">Activities & Events</h2>
-      <p class="text-[var(--text-muted)] max-w-2xl mx-auto">Highlights and archives from our prestigious stages.</p>
-    </div>
-    
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="elegant-card overflow-hidden group">
-        <div class="h-56 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-          <div class="absolute top-4 right-4 bg-black/70 backdrop-blur text-white text-[10px] font-bold px-3 py-1.5 rounded-full border border-[var(--border-dark)]">Aug 2026</div>
-        </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-xl text-white mb-2">5th Inter-Dept Debate</h3>
-          <p class="text-sm text-[var(--text-muted)] line-clamp-2">The biggest flagship intra-university debate tournament organized by Debating Club of BUBT.</p>
-        </div>
+<div id="view-events" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Activities & Events</h2>
+        <p>Highlights and archives from our prestigious debate tournaments.</p>
       </div>
-      <div class="elegant-card overflow-hidden group">
-        <div class="h-56 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-          <div class="absolute top-4 right-4 bg-black/70 backdrop-blur text-white text-[10px] font-bold px-3 py-1.5 rounded-full border border-[var(--border-dark)]">Jul 2026</div>
+      <div class="grid-cards-3">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 6. EVENTS PHOTOS (৩টি ইভেন্ট) -->
+        <!-- ========================================== -->
+        <div class="event-card">
+          <div class="event-img-wrap">
+            <img src="Ei_Khane_Event_Photo_1_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
+            <div class="event-badge">Aug 2026</div>
+          </div>
+          <div class="event-info">
+            <h3 class="event-title">Ei_Khane_Event_1_Name_Diben</h3>
+            <p class="event-desc">Ei_Khane_Event_1_Details_Diben.</p>
+          </div>
         </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-xl text-white mb-2">July Uprising Memorial</h3>
-          <p class="text-sm text-[var(--text-muted)] line-clamp-2">Debating Club of BUBT represented at the National Museum organized by PUNAB.</p>
+        
+        <div class="event-card">
+          <div class="event-img-wrap">
+            <img src="Ei_Khane_Event_Photo_2_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
+            <div class="event-badge">Jul 2026</div>
+          </div>
+          <div class="event-info">
+            <h3 class="event-title">Ei_Khane_Event_2_Name_Diben</h3>
+            <p class="event-desc">Ei_Khane_Event_2_Details_Diben.</p>
+          </div>
         </div>
-      </div>
-      <div class="elegant-card overflow-hidden group">
-        <div class="h-56 overflow-hidden relative">
-          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-          <div class="absolute top-4 right-4 bg-black/70 backdrop-blur text-white text-[10px] font-bold px-3 py-1.5 rounded-full border border-[var(--border-dark)]">Jun 2026</div>
-        </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-xl text-white mb-2">1st National Debate Fest</h3>
-          <p class="text-sm text-[var(--text-muted)] line-clamp-2">Hosting university teams from all over the country at BUBT campus.</p>
+        
+        <div class="event-card">
+          <div class="event-img-wrap">
+            <img src="Ei_Khane_Event_Photo_3_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
+            <div class="event-badge">Jun 2026</div>
+          </div>
+          <div class="event-info">
+            <h3 class="event-title">Ei_Khane_Event_3_Name_Diben</h3>
+            <p class="event-desc">Ei_Khane_Event_3_Details_Diben.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -497,17 +488,294 @@
 </div>
 
 <!-- ========================================== -->
-<!-- 3. COMMITTEE VIEW                          -->
+<!-- 3. COMMITTEE VIEW (১৭ জনের কার্ড)          -->
 <!-- ========================================== -->
-<div id="view-committee" class="page-view hidden-section flex-grow">
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-    <div class="text-center mb-16">
-      <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">Executive Committee</h2>
-      <p class="text-[var(--text-muted)] max-w-2xl mx-auto">Meet the 17 dedicated leaders shaping the future of Debating Club of BUBT.</p>
-    </div>
-    
-    <div id="committee-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <!-- Rendered by JS -->
+<div id="view-committee" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Executive Committee</h2>
+        <p>Meet the 17 dedicated leaders shaping the future of Debating Club of BUBT.</p>
+      </div>
+      
+      <div class="grid-cards">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 7. COMMITTEE PHOTOS (১৭ জনের কার্ড) -->
+        <!-- ========================================== -->
+        
+        <!-- Member 1 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_1_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">President</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Md. Miel Mahmud Sifat</div>
+            <div class="comm-dept">CSE • Intake 52</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_1" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_1" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_2_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">General Secretary</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_2</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_2" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_2" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_3_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Vice President</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_3</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_3" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_3" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_4_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Joint Secretary</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_4</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_4" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_4" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_5_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Organizing Sec.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_5</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_5" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_5" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 6 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_6_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Finance Sec.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_6</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_6" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_6" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 7 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_7_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Media & Pub.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_7</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_7" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_7" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 8 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_8_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">IT Secretary</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_8</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_8" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_8" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 9 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_9_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Debate Sec.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_9</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_9" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_9" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 10 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_10_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Workshop Sec.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_10</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_10" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_10" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 11 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_11_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Office Sec.</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_11</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_11" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_11" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 12 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_12_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_12</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_12" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_12" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 13 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_13_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_13</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_13" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_13" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 14 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_14_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_14</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_14" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_14" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 15 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_15_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_15</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_15" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_15" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 16 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_16_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_16</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_16" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_16" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 17 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="Ei_Khane_Committee_Photo_17_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Exec. Member</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">Ei_Khane_Name_Diben_17</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="Ei_Khane_FB_Link_17" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="Ei_Khane_LinkedIn_Link_17" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+      </div>
     </div>
   </section>
 </div>
@@ -515,18 +783,23 @@
 <!-- ========================================== -->
 <!-- 4. GALLERY VIEW                            -->
 <!-- ========================================== -->
-<div id="view-gallery" class="page-view hidden-section flex-grow">
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-    <div class="text-center mb-12">
-      <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">Photo Gallery</h2>
-      <p class="text-[var(--text-muted)]">Moments captured in our journey of logic.</p>
-    </div>
-    <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-      <img class="w-full rounded-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer border border-[var(--border-dark)]" src="https://images.unsplash.com/photo-1544531586-fde5298cdd40?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80">
-      <img class="w-full rounded-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer border border-[var(--border-dark)]" src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=800&q=80">
-      <img class="w-full rounded-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer border border-[var(--border-dark)]" src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80">
-      <img class="w-full rounded-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer border border-[var(--border-dark)]" src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=700&q=80">
-      <img class="w-full rounded-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer border border-[var(--border-dark)]" src="https://images.unsplash.com/photo-1551818255-e6e10975bc17?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80">
+<div id="view-gallery" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Photo Gallery</h2>
+        <p>Moments captured in our journey of logic and leadership.</p>
+      </div>
+      <div class="gallery-columns">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 8. GALLERY PHOTOS (৫টি ছবি) -->
+        <!-- ========================================== -->
+        <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_1_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x400'"></div>
+        <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_2_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x800'"></div>
+        <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_3_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x600'"></div>
+        <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_4_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x700'"></div>
+        <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_5_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x500'"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -534,104 +807,75 @@
 <!-- ========================================== -->
 <!-- 5. PORTAL & REGISTRATION VIEW              -->
 <!-- ========================================== -->
-<div id="view-portal" class="page-view hidden-section flex-grow">
-  <main class="container mx-auto px-4 py-12 max-w-4xl">
-    <div class="text-center mb-10">
-      <span class="inline-block bg-[var(--primary)] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-widest mb-4">Fall 2026</span>
-      <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">Membership Portal</h2>
-      <p class="text-[var(--text-muted)] text-sm">Join the legacy. Fill in your details below.</p>
+<div id="view-portal" class="page-view">
+  <div class="portal-wrapper">
+    <div class="portal-header">
+      <span class="portal-badge">Fall 2026</span>
+      <h2 class="portal-title">Membership Portal</h2>
+      <p class="portal-desc">Join the legacy. Fill in your details below.</p>
     </div>
 
-    <div class="pro-card p-6 sm:p-10">
+    <div class="form-card">
       <form id="registration-form">
-        <!-- Personal Info -->
-        <div class="mb-10">
-          <h3 class="font-display text-xl text-white mb-6 border-b border-[var(--border-dark)] pb-3">Student Information</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div class="input-group">
-              <label class="field-label required-dot">Full Name</label>
-              <input type="text" id="reg-name" required class="field-input" placeholder="Ahnaf Rahman">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Student ID</label>
-              <input type="number" id="reg-studentid" required class="field-input" placeholder="212020000" minlength="9" maxlength="11">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Department</label>
-              <input type="text" id="reg-dept" required class="field-input" placeholder="CSE">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Intake / Batch</label>
-              <input type="text" id="reg-intake" required class="field-input" placeholder="52nd">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Date of Birth</label>
-              <input type="date" id="reg-dob" required class="field-input">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Gender</label>
-              <select id="reg-gender" required class="field-input">
-                <option value="" disabled selected>Select gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Contact Number</label>
-              <input type="tel" id="reg-phone" required class="field-input" placeholder="01XXXXXXXXX" pattern="01[3-9][0-9]{8}">
-            </div>
-            <div class="input-group">
-              <label class="field-label required-dot">Email Address</label>
-              <input type="email" id="reg-email" required class="field-input" placeholder="student@example.com">
-            </div>
+        <h3 class="section-title-form"><i class="fa-solid fa-user text-sm mr-2"></i>Student Information</h3>
+        
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label required-dot">Full Name</label><input type="text" id="reg-name" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="number" id="reg-studentid" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="reg-dept" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input type="text" id="reg-intake" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Date of Birth</label><input type="date" id="reg-dob" required class="form-input"></div>
+          <div class="form-group">
+            <label class="form-label required-dot">Gender</label>
+            <select id="reg-gender" required class="form-input">
+              <option value="" disabled selected>Select gender</option>
+              <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+            </select>
           </div>
-          
-          <div class="input-group mt-4">
-            <label class="field-label required-dot">Key Skills</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
-              <label class="skill-card"><input type="checkbox" name="skills" value="Public Speaking"><span class="skill-name">Public Speaking</span></label>
-              <label class="skill-card"><input type="checkbox" name="skills" value="Critical Thinking"><span class="skill-name">Critical Thinking</span></label>
-              <label class="skill-card"><input type="checkbox" name="skills" value="Research"><span class="skill-name">Research</span></label>
-              <label class="skill-card"><input type="checkbox" name="skills" value="Leadership"><span class="skill-name">Leadership</span></label>
-              <label class="skill-card"><input type="checkbox" name="skills" value="Content Writing"><span class="skill-name">Content Writing</span></label>
-              <label class="skill-card"><input type="checkbox" name="skills" value="Event Mgmt"><span class="skill-name">Event Mgmt</span></label>
-            </div>
+          <div class="form-group"><label class="form-label required-dot">Contact Number</label><input type="tel" id="reg-phone" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Email Address</label><input type="email" id="reg-email" required class="form-input"></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label class="form-label required-dot">Key Skills (Select multiple)</label>
+          <div class="skills-grid">
+            <label class="skill-card"><input type="checkbox" name="skills" value="Public Speaking"><span class="skill-name">Public Speaking</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Critical Thinking"><span class="skill-name">Critical Thinking</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Research & Analysis"><span class="skill-name">Research</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Leadership"><span class="skill-name">Leadership</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Content Writing"><span class="skill-name">Content Writing</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Event Mgmt"><span class="skill-name">Event Mgmt</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Problem Solving"><span class="skill-name">Problem Solving</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Media Mgmt"><span class="skill-name">Media Mgmt</span></label>
           </div>
         </div>
 
-        <!-- Debating Profile -->
-        <div class="mb-10">
-          <h3 class="font-display text-xl text-white mb-6 border-b border-[var(--border-dark)] pb-3">Debating Profile</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div class="input-group mb-0">
-              <label class="field-label required-dot">Debate Experience</label>
-              <select id="reg-experience" required class="field-input">
-                <option value="" disabled selected>Select level</option>
-                <option value="Beginner">Beginner (No experience)</option>
-                <option value="School/College Level">School / College Level</option>
-                <option value="University Level">University / National Level</option>
-              </select>
-            </div>
-            <div class="input-group mb-0">
-              <label class="field-label required-dot">Preferred Format</label>
-              <select id="reg-format" required class="field-input">
-                <option value="" disabled selected>Select format</option>
-                <option value="AP">Asian Parliamentary (AP)</option>
-                <option value="BP">British Parliamentary (BP)</option>
-                <option value="Bangla Traditional">Bangla Traditional</option>
-                <option value="Open">Not Sure / Open to All</option>
-              </select>
-            </div>
+        <h3 class="section-title-form" style="margin-top: 2rem;"><i class="fa-solid fa-microphone-lines text-sm mr-2"></i>Debating Profile</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label required-dot">Debate Experience</label>
+            <select id="reg-experience" required class="form-input">
+              <option value="" disabled selected>Select level</option>
+              <option value="Beginner (No prior experience)">Beginner (No prior experience)</option>
+              <option value="School/College Level">School / College Level</option>
+              <option value="University/National Level">University / National Level</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label required-dot">Preferred Format</label>
+            <select id="reg-format" required class="form-input">
+              <option value="" disabled selected>Select format</option>
+              <option value="Asian Parliamentary (AP)">Asian Parliamentary (AP)</option>
+              <option value="British Parliamentary (BP)">British Parliamentary (BP)</option>
+              <option value="Bangla Traditional">Bangla Traditional</option>
+              <option value="Not Sure / Open to All">Not Sure / Open to All</option>
+            </select>
           </div>
         </div>
 
-        <!-- Payment -->
-        <div class="mb-10 bg-[var(--bg-dark)] rounded-xl p-6 border border-[var(--border-dark)] relative">
-          <div class="absolute top-0 right-0 bg-[var(--primary)] text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-xl">Fee: 150 BDT</div>
-          <h3 class="font-display text-xl text-white mb-6">Payment Info</h3>
-
-          <label class="field-label">Method</label>
+        <h3 class="section-title-form" style="margin-top: 2rem;"><i class="fa-solid fa-wallet text-sm mr-2"></i>Payment Info</h3>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
           <div class="payment-grid">
             <label class="pay-card">
               <input type="radio" name="payment_method" value="Cash" checked>
@@ -643,424 +887,370 @@
             </label>
           </div>
 
-          <div id="bkash-instruction" class="hidden-section bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs p-4 rounded-lg mb-5">
-            <strong>Instruction:</strong> Send Money (155 BDT) to <strong>01784511988</strong> (Personal).
+          <div id="bkash-instruction" style="display: none; background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.3); color: #ef4444; font-size: 0.8rem; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.25rem;">
+            <strong>Instruction:</strong> Please Send Money (155 BDT) to <strong>01784511988</strong> (Personal) and enter your Transaction ID below.
           </div>
 
-          <div class="input-group mb-0">
-            <label class="field-label required-dot" id="payment-label">Received By (Volunteer Name)</label>
-            <input type="text" id="reg-payment-ref" required class="field-input" placeholder="e.g. Adnan Sami">
+          <div class="form-group mb-0">
+            <label class="form-label required-dot" id="payment-label">Received By (Volunteer Name)</label>
+            <input type="text" id="reg-payment-ref" required class="form-input" placeholder="e.g. Adnan Sami">
           </div>
         </div>
 
-        <button type="submit" id="btn-submit" class="btn-primary w-full py-4 text-lg">
-          Submit Application
-        </button>
+        <button type="submit" id="btn-submit" class="btn-primary" style="margin-top: 2rem; width: 100%; border-radius: 0.75rem;"><i class="fa-solid fa-circle-check"></i> Confirm & Submit Entry</button>
       </form>
     </div>
-  </main>
+  </div>
 </div>
 
 <!-- ========================================== -->
 <!-- 6. ADMIN VIEW                              -->
 <!-- ========================================== -->
-<div id="view-admin" class="page-view hidden-section flex-grow">
-  <main class="container mx-auto px-4 py-12 max-w-7xl">
+<div id="view-admin" class="page-view">
+  <div class="container-custom" style="padding: 4rem 1.5rem;">
     <!-- Admin Login -->
-    <div id="admin-login" class="pro-card p-8 max-w-md mx-auto text-center">
-      <i class="fa-solid fa-shield-halved text-4xl text-[var(--primary)] mb-4"></i>
-      <h2 class="font-display text-2xl font-bold text-white mb-6">Admin Login</h2>
+    <div id="admin-login" class="form-card" style="max-width: 420px; margin: 0 auto; text-align: center;">
+      <i class="fa-solid fa-shield-halved" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem;">Admin Login</h2>
       <form id="login-form">
-        <div class="input-group text-left mb-4">
-          <label class="field-label">Email</label>
-          <input type="email" id="admin-email" required class="field-input">
-        </div>
-        <div class="input-group text-left">
-          <label class="field-label">Password</label>
-          <input type="password" id="admin-pass" required class="field-input">
-        </div>
-        <button type="submit" id="btn-login" class="btn-primary w-full mt-6">Access Dashboard</button>
+        <div class="form-group" style="text-align: left;"><label class="form-label">Email</label><input type="email" id="admin-email" required class="form-input"></div>
+        <div class="form-group" style="text-align: left;"><label class="form-label">Password</label><input type="password" id="admin-pass" required class="form-input"></div>
+        <button type="submit" id="btn-login" class="btn-primary" style="margin-top: 1.5rem; width: 100%; border-radius: 0.75rem;">Access Dashboard</button>
       </form>
     </div>
 
-    <!-- Admin Dashboard -->
-    <div id="admin-dashboard" class="hidden-section">
-      <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-        <h2 class="font-display text-3xl font-bold text-white">Member Directory</h2>
-        <div class="flex gap-3">
-          <button id="btn-export" class="btn-export"><i class="fa-solid fa-download mr-2"></i>Export</button>
-          <button id="btn-logout" class="btn-danger"><i class="fa-solid fa-power-off mr-2"></i>Logout</button>
-          <div class="bg-[var(--card-dark)] px-4 py-2 rounded-full border border-[var(--border-dark)] flex items-center gap-2">
-            <span class="text-xs font-bold text-[var(--text-muted)]">TOTAL:</span>
-            <span id="total-count" class="text-white font-bold">0</span>
+    <!-- Admin Dashboard (HIDDEN UNTIL LOGIN) -->
+    <div id="admin-dashboard" style="display: none;">
+      <div class="admin-header">
+        <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Member Directory</h2>
+        <div class="admin-controls">
+          <button id="btn-export" class="btn-export"><i class="fa-solid fa-file-excel"></i> Export</button>
+          <button id="btn-logout" class="btn-logout"><i class="fa-solid fa-power-off"></i> Logout</button>
+          <div style="background: var(--card-bg); padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total:</span>
+            <span id="total-count" style="font-weight: 700; color: var(--text-main);">0</span>
           </div>
         </div>
       </div>
-
-      <div class="pro-card overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left whitespace-nowrap text-sm">
+      
+      <div class="form-card" style="padding: 1rem;">
+        <div class="table-responsive">
+          <table>
             <thead>
               <tr>
-                <th class="p-4">Serial</th>
-                <th class="p-4">Applicant</th>
-                <th class="p-4">Profile</th>
-                <th class="p-4">Payment</th>
-                <th class="p-4">Status</th>
-                <th class="p-4 text-center">Actions</th>
+                <th>Serial</th>
+                <th>Applicant</th>
+                <th>Profile</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th style="text-align: center;">Actions</th>
               </tr>
             </thead>
-            <tbody id="members-table-body" class="text-[var(--text-muted)]">
+            <tbody id="members-table-body">
+              <!-- Rendered via JS -->
             </tbody>
           </table>
         </div>
       </div>
     </div>
-  </main>
+  </div>
 </div>
 
 <!-- ========================================== -->
-<!-- 7. ELEGANT FOOTER                          -->
+<!-- 7. FOOTER                                  -->
 <!-- ========================================== -->
-<footer class="mt-auto border-t border-[var(--border-dark)] bg-[#050505] pt-16 pb-8 print:hidden">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-16">
-      
-      <!-- Brand -->
-      <div>
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-12 h-12 rounded bg-white p-1 overflow-hidden shrink-0">
-            <img src="assets/Logo/dcbubtWithBorder.png" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/150'">
-          </div>
-          <h4 class="font-display font-bold text-xl text-white">BUBT DC</h4>
+<footer class="footer-custom">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: white; padding: 4px; overflow: hidden; border: 1px solid var(--border-color);">
+          <!-- ========================================== -->
+          <!-- [IMAGE] 9. FOOTER LOGO -->
+          <!-- ========================================== -->
+          <img src="Ei_Khane_Footer_Logo_Diben.png" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='https://via.placeholder.com/150'">
         </div>
-        <p class="text-sm text-[var(--text-muted)] leading-relaxed">
-          A vibrant community dedicated to critical thinking, eloquence, and empowering future leaders through the art of debate.
-        </p>
+        <h4 style="margin-bottom: 0; font-family: 'Playfair Display', serif; font-size: 1.2rem;">Debating Club of BUBT</h4>
       </div>
-
-      <!-- Quick Links -->
-      <div>
-        <h4 class="font-bold text-white text-sm uppercase tracking-widest mb-6 border-l-2 border-[var(--primary)] pl-3">Quick Links</h4>
-        <ul class="space-y-3 text-sm text-[var(--text-muted)]">
-          <li><a onclick="navigate('home')" class="hover:text-white cursor-pointer transition-colors">Home</a></li>
-          <li><a onclick="navigate('events')" class="hover:text-white cursor-pointer transition-colors">Events & Archives</a></li>
-          <li><a onclick="navigate('committee')" class="hover:text-white cursor-pointer transition-colors">Executive Committee</a></li>
-          <li><a onclick="navigate('gallery')" class="hover:text-white cursor-pointer transition-colors">Photo Gallery</a></li>
-        </ul>
-      </div>
-
-      <!-- Community -->
-      <div>
-        <h4 class="font-bold text-white text-sm uppercase tracking-widest mb-6 border-l-2 border-[var(--primary)] pl-3">Community</h4>
-        <ul class="space-y-3 text-sm text-[var(--text-muted)]">
-          <li><a onclick="navigate('portal')" class="hover:text-white cursor-pointer transition-colors">Join The Club</a></li>
-          <li><a onclick="navigate('admin')" class="hover:text-white cursor-pointer transition-colors">Admin Login</a></li>
-          <li><a href="mailto:debatingclub@bubt.edu.bd" class="hover:text-white transition-colors">Support & Contact</a></li>
-        </ul>
-      </div>
-
-      <!-- Connect -->
-      <div>
-        <h4 class="font-bold text-white text-sm uppercase tracking-widest mb-6 border-l-2 border-[var(--primary)] pl-3">Connect With Us</h4>
-        <p class="text-sm font-bold text-white mb-1">Debating Club of BUBT</p>
-        <p class="text-sm text-[var(--text-muted)] mb-6 leading-relaxed">
-          Bangladesh University of Business and Technology
-        </p>
-        <div class="flex items-center gap-3">
-          <a href="https://www.facebook.com/share/19ZDw9z2TC/" target="_blank" class="w-10 h-10 rounded-full border border-[var(--border-dark)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--primary)] hover:text-white hover:border-[var(--primary)] transition-all">
-            <i class="fa-brands fa-facebook-f text-sm"></i>
-          </a>
-          <a href="mailto:debatingclub@bubt.edu.bd" class="w-10 h-10 rounded-full border border-[var(--border-dark)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--primary)] hover:text-white hover:border-[var(--primary)] transition-all">
-            <i class="fa-solid fa-envelope text-sm"></i>
-          </a>
-        </div>
-      </div>
-
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+        A vibrant community dedicated to critical thinking, eloquence, and empowering future leaders through the art of debate.
+      </p>
     </div>
     
-    <div class="border-t border-[var(--border-dark)] pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-      <p class="text-xs text-[var(--text-muted)] tracking-wider">
-        &copy; 2026 Debating Club of BUBT. All rights reserved.
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a onclick="navigate('home')">Home</a></li>
+        <li><a onclick="navigate('events')">Events & Archives</a></li>
+        <li><a onclick="navigate('committee')">Executive Committee</a></li>
+        <li><a onclick="navigate('gallery')">Photo Gallery</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul class="footer-links">
+        <li><a onclick="navigate('portal')">Join The Club</a></li>
+        <li><a onclick="navigate('admin')">Admin Login</a></li>
+        <li><a href="mailto:Ei_Khane_Club_Email_Diben@example.com">Support & Contact</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-col">
+      <h4>Connect With Us</h4>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">Bangladesh University of Business and Technology</p>
+      <p style="font-size: 0.85rem; color: var(--text-main); font-weight: bold; margin-bottom: 1rem;">Debating Club of BUBT</p>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="Ei_Khane_Club_FB_Page_Link_Diben" target="_blank" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="mailto:Ei_Khane_Club_Email_Diben@example.com" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p style="font-size: 0.8rem; color: var(--text-muted);">
+      &copy; 2026 Debating Club of BUBT. All rights reserved.
+    </p>
+    <div style="text-align: right;">
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+        Developed by <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-main); font-weight: bold; text-decoration: none;">Md. Adnan Sami</a>
       </p>
-      <p class="text-xs text-[#3f3f46]">Developed by Debating Club of BUBT Admin</p>
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <a href="Ei_Khane_Apnar_FB_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-facebook"></i></a>
+        <a href="Ei_Khane_Apnar_LinkedIn_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-solid fa-briefcase"></i></a>
+      </div>
     </div>
   </div>
 </footer>
 
-<!-- Floating WhatsApp Button -->
-<a href="#" target="_blank" class="fixed bottom-6 right-6 z-[9999] bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center text-3xl shadow-[0_10px_20px_rgba(37,211,102,0.3)] hover:-translate-y-1 transition-transform cursor-pointer print:hidden">
-  <i class="fa-brands fa-whatsapp"></i>
-  <span class="absolute top-0 right-0 bg-red-500 border-2 border-[#09090b] text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">1</span>
-</a>
+<a href="Ei_Khane_Club_WhatsApp_Link_Diben" target="_blank" class="whatsapp-btn"><i class="fa-brands fa-whatsapp"></i></a>
 
-<!-- Modals (Hidden) -->
-<div id="edit-modal" class="modal-overlay print:hidden">
-  <div class="modal-content relative">
-    <button id="close-modal" class="absolute top-4 right-4 text-[var(--text-muted)] hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-    <h3 class="font-display text-xl text-white mb-4">Edit Record</h3>
+<!-- Modals -->
+<div id="edit-modal" class="modal-overlay">
+  <div class="modal-content">
+    <button id="close-modal" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem;">Edit Record</h3>
     <form id="edit-form">
       <input type="hidden" id="edit-id">
-      <div class="input-group">
-        <label class="field-label">Name</label>
-        <input type="text" id="edit-name" class="field-input">
-      </div>
-      <div class="input-group">
-        <label class="field-label">ID</label>
-        <input type="text" id="edit-studentid" class="field-input">
-      </div>
-      <div class="input-group">
-        <label class="field-label">Phone</label>
-        <input type="text" id="edit-phone" class="field-input">
-      </div>
-      <button type="submit" class="btn-primary w-full mt-4">Save</button>
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="edit-name" class="form-input"></div>
+      <div class="form-group"><label class="form-label">ID</label><input type="text" id="edit-studentid" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="edit-phone" class="form-input"></div>
+      <button type="submit" class="btn-primary" style="margin-top: 1rem; width: 100%; border-radius: 0.75rem;">Save Changes</button>
     </form>
   </div>
 </div>
 
 <div id="receipt-modal" class="modal-overlay">
-  <div class="modal-content relative border-t-4 border-[var(--primary)]">
-    <button id="close-receipt" class="absolute top-4 right-4 text-[var(--text-muted)] hover:text-white print:hidden"><i class="fa-solid fa-xmark text-xl"></i></button>
-    <div class="text-center mb-6">
-      <div class="w-14 h-14 mx-auto bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-3 text-3xl print:hidden"><i class="fa-solid fa-check"></i></div>
-      <h3 class="font-display text-2xl text-white">Success!</h3>
+  <div class="modal-content" style="border-top: 4px solid var(--primary);">
+    <button id="close-receipt" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div style="width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(34, 197, 94, 0.2); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class="fa-solid fa-check"></i></div>
+      <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Success!</h3>
     </div>
-    <div id="receipt-content" class="bg-[var(--bg-dark)] p-6 rounded-xl border border-[var(--border-dark)] text-sm space-y-3"></div>
-    <button onclick="window.print()" class="btn-primary w-full mt-6 print:hidden"><i class="fa-solid fa-print"></i> Print</button>
+    <div id="receipt-content" style="background: var(--bg-main); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); font-size: 0.85rem;"></div>
+    <button onclick="window.print()" class="btn-primary" style="margin-top: 1.5rem; width: 100%; border-radius: 0.75rem;"><i class="fa-solid fa-print"></i> Print Receipt</button>
   </div>
 </div>
 
-<div id="toast-container" class="print:hidden"></div>
+<div id="toast-container"></div>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 <script>
-  // Preloader Logic (1.5s max timeout)
   const preloader = document.getElementById('preloader');
-  function removePreloader() {
-    if(preloader && preloader.style.display !== 'none') {
-      preloader.style.opacity = '0';
-      setTimeout(() => { preloader.style.display = 'none'; }, 500);
-    }
-  }
+  function removePreloader() { if(preloader && preloader.style.display !== 'none') { preloader.style.opacity = '0'; setTimeout(() => { preloader.style.display = 'none'; }, 400); } }
   window.addEventListener('load', removePreloader);
   setTimeout(removePreloader, 1500);
 
-  // Swiper Init (Background Slider for Hero)
+  // Background Slider
   new Swiper("#hero-slider", { 
-    effect: "fade", // smooth fade effect instead of sliding
-    fadeEffect: { crossFade: true },
-    autoplay: { delay: 4000, disableOnInteraction: false }, 
-    loop: true,
-    allowTouchMove: false // Prevent user from swiping the background manually
+    effect: "slide", 
+    autoplay: { delay: 3500, disableOnInteraction: false }, 
+    loop: true, allowTouchMove: false 
   });
 
-  // Navigation Logic
-  function navigate(page) {
-    document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden-section'));
-    document.getElementById(`view-${page}`).classList.remove('hidden-section');
-    
-    document.querySelectorAll('.nav-link, .nav-pill').forEach(l => l.classList.remove('active-link', 'active'));
-    
-    if(['home','events','committee','gallery'].includes(page)) {
-      document.getElementById(`nav-${page}`).classList.add('active-link');
+  // Dark/Light Mode
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+  
+  if(localStorage.getItem('color-theme') === 'light') {
+    document.documentElement.classList.add('light-mode');
+    themeIcon.classList.replace('fa-moon', 'fa-sun');
+  }
+
+  themeBtn.onclick = () => {
+    document.documentElement.classList.toggle('light-mode');
+    if(document.documentElement.classList.contains('light-mode')) {
+      themeIcon.classList.replace('fa-moon', 'fa-sun');
+      localStorage.setItem('color-theme', 'light');
     } else {
-      document.getElementById(`nav-${page}`).classList.add('active');
+      themeIcon.classList.replace('fa-sun', 'fa-moon');
+      localStorage.setItem('color-theme', 'dark');
     }
+  };
+
+  // View Navigation
+  function navigate(page) {
+    document.querySelectorAll('.page-view').forEach(el => {
+      el.style.display = 'none';
+      el.classList.remove('active-view');
+    });
+    
+    const target = document.getElementById(`view-${page}`);
+    if(target) {
+      target.style.display = 'block';
+      void target.offsetWidth;
+      target.classList.add('active-view');
+    }
+    
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-link'));
+    const currentLink = document.getElementById(`nav-${page}`);
+    if(currentLink) currentLink.classList.add('active-link');
+    
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Sanitization Function for XSS Protection
   function escapeHTML(str) {
     if (!str) return '';
-    return str.toString().replace(/[&<>'"]/g, 
-      tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag] || tag)
-    );
+    return str.toString().replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
   }
-
-  // Dynamic Committee Generator
-  const committeeMembers = [
-    { name: "Md. Miel Mahmud Sifat", role: "President", dept: "CSE", intake: "52", img: "assets/Committee/president.jpg", fb: "#", in: "#", web: "#" },
-    { name: "Member 2", role: "General Secretary", dept: "EEE", intake: "54", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 3", role: "Vice President", dept: "English", intake: "53", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 4", role: "Joint Secretary", dept: "BBA", intake: "56", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 5", role: "Organizing Sec.", dept: "CSE", intake: "55", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 6", role: "Finance Sec.", dept: "Economics", intake: "52", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 7", role: "Media & Pub.", dept: "Law", intake: "55", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 8", role: "IT Secretary", dept: "CSE", intake: "57", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 9", role: "Debate Sec.", dept: "Textile", intake: "54", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 10", role: "Workshop Sec.", dept: "Civil", intake: "56", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 11", role: "Office Sec.", dept: "BBA", intake: "58", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 12", role: "Exec. Member", dept: "English", intake: "59", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 13", role: "Exec. Member", dept: "EEE", intake: "58", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 14", role: "Exec. Member", dept: "CSE", intake: "60", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 15", role: "Exec. Member", dept: "Economics", intake: "61", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 16", role: "Exec. Member", dept: "Law", intake: "60", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" },
-    { name: "Member 17", role: "Exec. Member", dept: "CSE", intake: "62", img: "https://via.placeholder.com/400x500", fb: "#", in: "#", web: "#" }
-  ];
-  
-  const committeeGrid = document.getElementById("committee-grid");
-  committeeMembers.forEach(m => {
-    committeeGrid.innerHTML += `
-      <div class="elegant-card committee-card group flex flex-col h-full border-none bg-transparent sm:bg-[var(--card-dark)] sm:border sm:border-[var(--border-dark)] pb-4 sm:pb-0">
-        <div class="relative h-72 sm:h-80 w-full overflow-hidden rounded-t-xl">
-          <img src="${escapeHTML(m.img)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://via.placeholder.com/400x500?text=Photo'">
-          <div class="absolute bottom-3 left-3 bg-[var(--primary)] text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">${escapeHTML(m.role)}</div>
-        </div>
-        <div class="p-5 text-center flex-grow">
-          <h3 class="font-bold text-white text-lg mb-1">${escapeHTML(m.name)}</h3>
-          <p class="text-[12px] text-[var(--text-muted)]">${escapeHTML(m.dept)} • Intake ${escapeHTML(m.intake)}</p>
-        </div>
-        <div class="social-links border-t border-[var(--border-dark)] p-4 flex justify-center gap-3 bg-[var(--bg-dark)]/50 sm:absolute sm:bottom-0 sm:left-0 sm:w-full">
-          <a href="${escapeHTML(m.fb)}" class="w-8 h-8 rounded-full border border-[var(--border-dark)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--primary)] hover:text-white transition-all"><i class="fa-brands fa-facebook-f text-xs"></i></a>
-          <a href="${escapeHTML(m.in)}" class="w-8 h-8 rounded-full border border-[var(--border-dark)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--primary)] hover:text-white transition-all"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
-          <a href="${escapeHTML(m.web)}" class="w-8 h-8 rounded-full border border-[var(--border-dark)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--primary)] hover:text-white transition-all"><i class="fa-solid fa-globe text-xs"></i></a>
-        </div>
-      </div>`;
-  });
 </script>
 
-<!-- Firebase SDK & App Logic -->
+<!-- Firebase Application Logic -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, getDocs, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   
   const app = initializeApp({ apiKey: "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0", authDomain: "bubt-dc-portal.firebaseapp.com", projectId: "bubt-dc-portal", storageBucket: "bubt-dc-portal.firebasestorage.app", messagingSenderId: "264749246353", appId: "1:264749246353:web:1f36f4c06e78fb347f5c30" });
-  const db = getFirestore(app); 
+  const db = getFirestore(app);
   const auth = getAuth(app);
-  let membersList = []; 
-  let isAdmin = false; 
+
   const $ = (id) => document.getElementById(id);
+  let isAdmin = false;
+  let membersList = [];
 
-  // Form Payment Method Change Logic
-  document.querySelectorAll('input[name="payment_method"]').forEach(r => {
-    r.addEventListener('change', (e) => {
-      $("payment-label").innerText = e.target.value === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID (TrxID)";
-      $("reg-payment-ref").placeholder = e.target.value === "Cash" ? "e.g. Adnan Sami" : "e.g. 8J5KL2MN0";
-      e.target.value === "Cash" ? $("bkash-instruction").classList.add("hidden-section") : $("bkash-instruction").classList.remove("hidden-section");
-    });
-  });
-
-  // Toast Notification
   function showToast(msg, type = "success") {
     const t = document.createElement("div");
     t.className = `toast ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+    t.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
     t.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check':'fa-xmark'}"></i> <span>${msg}</span>`;
     $("toast-container").appendChild(t); 
     setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
   }
 
-  // Authentication State Observer
+  document.querySelectorAll('input[name="payment_method"]').forEach(r => {
+    r.addEventListener('change', (e) => {
+      $("payment-label").innerText = e.target.value === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID (TrxID)";
+      $("reg-payment-ref").placeholder = e.target.value === "Cash" ? "e.g. Adnan Sami" : "e.g. 8J5KL2MN0";
+      $("bkash-instruction").style.display = e.target.value === "Cash" ? "none" : "block";
+    });
+  });
+
   onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
     if(user){ 
-      $("admin-login").classList.add("hidden-section"); 
-      $("admin-dashboard").classList.remove("hidden-section"); 
+      $("admin-login").style.display = "none";
+      $("admin-dashboard").style.display = "block";
       loadAdminData(); 
     } else { 
-      $("admin-login").classList.remove("hidden-section"); 
-      $("admin-dashboard").classList.add("hidden-section"); 
+      $("admin-login").style.display = "block";
+      $("admin-dashboard").style.display = "none";
     }
   });
 
-  $("btn-logout").onclick = () => signOut(auth).then(() => showToast("Logged out successfully"));
-  $("close-receipt").onclick = (e) => { e.preventDefault(); $("receipt-modal").classList.remove("active"); };
+  $("btn-logout").onclick = () => signOut(auth).then(() => {
+    showToast("Logged out successfully");
+    $("admin-pass").value = "";
+  });
 
-  // Form Submission Logic
   $("registration-form").onsubmit = async (e) => {
-    e.preventDefault(); 
-    const btn = $("btn-submit"); 
-    const origText = btn.innerHTML; 
-    btn.disabled = true; 
+    e.preventDefault();
+    const btn = $("btn-submit");
+    const origText = btn.innerHTML;
     btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...`;
-    
+    btn.disabled = true;
+
     const skills = Array.from(document.querySelectorAll('input[name="skills"]:checked')).map(c => c.value);
-    if (!skills.length) { 
-      showToast("Please select at least one skill", "error"); 
-      btn.disabled=false; 
-      btn.innerHTML=origText; 
-      return; 
-    }
-    
+    if (!skills.length) { showToast("Please select at least one skill", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
+
     try {
-      // Duplicate Check
       const qSnap = await getDocs(query(collection(db, "members"), where("student_id", "==", $("reg-studentid").value.trim())));
-      if (!qSnap.empty) { 
-        showToast("Student ID already registered!", "error"); 
-        btn.disabled=false; 
-        btn.innerHTML=origText; 
-        return; 
-      }
-      
-      let pMethod = "Cash"; 
+      if (!qSnap.empty) { showToast("Student ID already registered!", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
+
+      let pMethod = "Cash";
       document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
       
       const studentData = {
-        name: escapeHTML($("reg-name").value.trim()), 
-        student_id: escapeHTML($("reg-studentid").value.trim()), 
-        department: escapeHTML($("reg-dept").value.trim()), 
+        name: escapeHTML($("reg-name").value.trim()),
+        student_id: escapeHTML($("reg-studentid").value.trim()),
+        department: escapeHTML($("reg-dept").value.trim()),
         intake: escapeHTML($("reg-intake").value.trim()),
-        dob: escapeHTML($("reg-dob").value), 
-        gender: escapeHTML($("reg-gender").value), 
-        phone: escapeHTML($("reg-phone").value.trim()), 
+        dob: escapeHTML($("reg-dob").value),
+        gender: escapeHTML($("reg-gender").value),
+        phone: escapeHTML($("reg-phone").value.trim()),
         email: escapeHTML($("reg-email").value.trim()),
-        skills: skills.map(escapeHTML), 
-        experience: escapeHTML($("reg-experience").value), 
-        format: escapeHTML($("reg-format").value), 
-        payment_method: pMethod, 
+        skills: skills.map(escapeHTML),
+        experience: escapeHTML($("reg-experience").value),
+        format: escapeHTML($("reg-format").value),
+        payment_method: pMethod,
         payment_ref: escapeHTML($("reg-payment-ref").value.trim()),
-        status: "Pending", 
-        serial_no: null, 
+        status: "Pending",
+        serial_no: null,
         timestamp: Date.now()
       };
 
       await addDoc(collection(db, "members"), studentData);
-      showToast("Registration saved successfully!");
+      showToast("Registration Submitted Successfully!");
       
       const amount = pMethod === "bKash" ? "155 BDT" : "150 BDT";
       const dateStr = new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString('en-US');
       
       $("receipt-content").innerHTML = `
-        <div class="flex justify-between border-b border-[var(--border-dark)] pb-2"><span class="text-[var(--text-muted)]">Date:</span><span class="text-white font-bold">${dateStr}</span></div>
-        <div class="flex justify-between border-b border-[var(--border-dark)] pb-2"><span class="text-[var(--text-muted)]">Name:</span><span class="text-white font-bold">${studentData.name}</span></div>
-        <div class="flex justify-between border-b border-[var(--border-dark)] pb-2"><span class="text-[var(--text-muted)]">ID:</span><span class="text-white font-bold">${studentData.student_id}</span></div>
-        <div class="flex justify-between border-b border-[var(--border-dark)] pb-2"><span class="text-[var(--text-muted)]">Dept:</span><span class="text-white font-bold">${studentData.department} (${studentData.intake})</span></div>
-        <div class="flex justify-between border-b border-[var(--border-dark)] pb-2"><span class="text-[var(--text-muted)]">Payment Mode:</span><span class="text-white font-bold">${pMethod}</span></div>
-        <div class="flex justify-between pt-2"><span class="text-[var(--text-muted)]">Amount:</span><span class="text-green-400 font-bold">${amount}</span></div>`;
+        <div class="receipt-row"><span class="receipt-label">Date:</span><span class="receipt-value">${dateStr}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Name:</span><span class="receipt-value">${studentData.name}</span></div>
+        <div class="receipt-row"><span class="receipt-label">ID:</span><span class="receipt-value">${studentData.student_id}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Dept:</span><span class="receipt-value">${studentData.department} (${studentData.intake})</span></div>
+        <div class="receipt-row"><span class="receipt-label">Payment Mode:</span><span class="receipt-value">${pMethod}</span></div>
+        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>`;
       
-      $("receipt-modal").classList.add("active"); 
+      $("receipt-modal").classList.add("active");
       $("registration-form").reset();
-    } catch(e) { 
-      showToast("Failed to save data. Check network.", "error"); 
-      console.error(e);
+    } catch(err) {
+      showToast("Failed to submit. Check internet.", "error");
     }
-    btn.disabled = false; 
-    btn.innerHTML = origText;
+    btn.disabled = false; btn.innerHTML = origText;
   };
 
-  // Admin Login Submission
   $("login-form").onsubmit = (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
     $("btn-login").innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...`;
     signInWithEmailAndPassword(auth, $("admin-email").value, $("admin-pass").value)
-      .then(() => { showToast("Authentication Successful"); $("btn-login").innerText = "Access Dashboard"; })
-      .catch(() => { showToast("Invalid Login!", "error"); $("btn-login").innerText = "Access Dashboard"; });
+      .then(() => { 
+        showToast("Authentication Successful"); 
+        $("btn-login").innerText = "Access Dashboard";
+        $("admin-login").style.display = "none";
+        $("admin-dashboard").style.display = "block";
+        loadAdminData(); 
+      })
+      .catch(() => { 
+        showToast("Invalid Login Credentials", "error"); 
+        $("btn-login").innerText = "Access Dashboard"; 
+      });
   };
 
-  // Real-time Database Listener
+  $("close-receipt").onclick = () => $("receipt-modal").classList.remove("active");
+  $("close-modal").onclick = () => $("edit-modal").classList.remove("active");
+
   let unsub = null;
   function loadAdminData() {
     if(unsub) unsub();
     unsub = onSnapshot(query(collection(db, "members"), orderBy("timestamp", "desc")), snap => {
-      membersList = snap.docs.map(d => ({id: d.id, ...d.data()})); 
+      membersList = snap.docs.map(d => ({id: d.id, ...d.data()}));
       renderTable();
     });
   }
 
-  // Admin Actions (Sanitized execution)
   window.approveMember = async (id) => {
     if (!isAdmin) return;
     let max = 0; 
@@ -1074,11 +1264,7 @@
       
       if(m.email) { 
         await emailjs.send("service_ozjdhuk", "template_5x2lrfh", { 
-          to_email: m.email, 
-          to_name: m.name, 
-          student_id: m.student_id, 
-          department: m.department, 
-          serial_no: `#${max+1}` 
+          to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${max+1}` 
         }); 
         showToast(`Approved & Email Sent!`); 
       } else { 
@@ -1092,69 +1278,52 @@
   window.openEdit = (id) => { 
     const m = membersList.find(x=>x.id===id); 
     if(m){ 
-      $("edit-id").value = m.id; 
-      $("edit-name").value = m.name; 
-      $("edit-studentid").value = m.student_id; 
-      $("edit-phone").value = m.phone; 
+      $("edit-id").value = m.id; $("edit-name").value = m.name; $("edit-studentid").value = m.student_id; $("edit-phone").value = m.phone; 
       $("edit-modal").classList.add("active"); 
     }
   };
-
-  $("close-modal").onclick = (e) => { e.preventDefault(); $("edit-modal").classList.remove("active"); };
   
   $("edit-form").onsubmit = async (e) => { 
     e.preventDefault(); 
     if(isAdmin){ 
       await updateDoc(doc(db, "members", $("edit-id").value), { 
-        name: escapeHTML($("edit-name").value), 
-        student_id: escapeHTML($("edit-studentid").value), 
-        phone: escapeHTML($("edit-phone").value) 
+        name: escapeHTML($("edit-name").value), student_id: escapeHTML($("edit-studentid").value), phone: escapeHTML($("edit-phone").value) 
       }); 
-      showToast("Record updated successfully!"); 
-      $("edit-modal").classList.remove("active"); 
+      showToast("Record updated successfully!"); $("edit-modal").classList.remove("active"); 
     }
   };
 
   window.deleteMember = async (id) => { 
     if(isAdmin && confirm("Are you sure you want to permanently delete this record?")) { 
-      await deleteDoc(doc(db, "members", id)); 
-      showToast("Deleted successfully!"); 
+      await deleteDoc(doc(db, "members", id)); showToast("Deleted successfully!"); 
     }
   };
   
-  // Export to CSV
   $("btn-export").onclick = () => {
     if (!membersList.length) return showToast("No data available to export", "error");
     let csv = "Serial No,Name,Student ID,Department,Batch,DOB,Gender,Contact,Email,Skills,Experience,Format,Payment Method,Payment Ref,Status\n";
     [...membersList].sort((a,b)=>(a.serial_no||999)-(b.serial_no||999)).forEach(m => {
-      csv += `${m.serial_no||"Pending"},"${m.name}","=${m.student_id}","${m.department}","${m.intake}","${m.dob}","${m.gender}","=${m.phone}","${m.email}","${(m.skills||[]).join(';')}","${m.experience}","${m.format}","${m.payment_method}","${m.payment_ref}","${m.status}"\n`;
+      csv += `${m.serial_no||"Pending"},"${m.name}","=${m.student_id}","${m.department}","${m.intake}","${m.dob}","${m.gender}","=${m.phone}","${m.email}","${(m.skills||[]).join('; ')}","${m.experience}","${m.format}","${m.payment_method}","${m.payment_ref}","${m.status}"\n`;
     });
-    const a = document.createElement("a"); 
-    a.href = encodeURI("data:text/csv;charset=utf-8,"+csv); 
-    a.download = "Debating_Club_BUBT_Members.csv"; 
-    a.click();
+    const a = document.createElement("a"); a.href = encodeURI("data:text/csv;charset=utf-8,"+csv); a.download = "Debating_Club_BUBT_Members.csv"; a.click();
   };
 
-  // Render HTML safely
   function renderTable() {
     $("total-count").innerText = membersList.length; 
-    
     if(membersList.length === 0) {
-      $("members-table-body").innerHTML = `<tr><td colspan="6" class="p-4 text-center text-[var(--text-muted)]">No records found in database.</td></tr>`;
-      return;
+      $("members-table-body").innerHTML = `<tr><td colspan="6" style="padding: 1rem; text-align: center; color: var(--text-muted);">No records found in database.</td></tr>`; return;
     }
-
     $("members-table-body").innerHTML = membersList.map(m => `
       <tr>
-        <td class="p-4">${m.status==="Approved" ? `<span class="bg-[var(--primary)]/20 text-[var(--primary)] px-2 py-1 rounded font-bold">#${escapeHTML(m.serial_no)}</span>` : `<span class="text-[var(--text-muted)]">--</span>`}</td>
-        <td class="p-4"><div class="font-bold text-white">${escapeHTML(m.name)}</div><div class="text-xs text-[var(--text-muted)]">${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div></td>
-        <td class="p-4"><div class="text-white">${escapeHTML(m.department)} (${escapeHTML(m.intake)})</div><div class="text-[10px] text-[var(--text-muted)]">Exp: ${escapeHTML(m.experience?.split(' ')[0])} | Fmt: ${escapeHTML(m.format?.split(' ')[0])}</div></td>
-        <td class="p-4"><div class="text-xs text-white">${escapeHTML(m.payment_method)}</div><div class="text-[10px] text-[var(--text-muted)]">${escapeHTML(m.payment_ref)}</div></td>
-        <td class="p-4">${m.status==="Approved" ? `<span class="text-green-400 font-bold text-xs"><i class="fa-solid fa-check"></i> OK</span>` : `<span class="text-amber-400 font-bold text-xs">Pending</span>`}</td>
-        <td class="p-4 text-center">
-          ${m.status!=="Approved" ? `<button onclick="approveMember('${escapeHTML(m.id)}')" class="text-green-400 mx-1 hover:scale-110 transition" title="Approve"><i class="fa-solid fa-check"></i></button>` : ''}
-          <button onclick="openEdit('${escapeHTML(m.id)}')" class="text-blue-400 mx-1 hover:scale-110 transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
-          <button onclick="deleteMember('${escapeHTML(m.id)}')" class="text-red-400 mx-1 hover:scale-110 transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
+        <td>${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.2); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
+        <td><div style="font-weight: bold; color: var(--text-main);">${escapeHTML(m.name)}</div><div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div></td>
+        <td><div style="color: var(--text-main);">${escapeHTML(m.department)} (${escapeHTML(m.intake)})</div><div style="font-size: 0.65rem; color: var(--text-muted);">Exp: ${escapeHTML(m.experience?.split(' ')[0])} | Fmt: ${escapeHTML(m.format?.split(' ')[0])}</div></td>
+        <td><div style="font-size: 0.75rem; color: var(--text-main);">${escapeHTML(m.payment_method)}</div><div style="font-size: 0.65rem; color: var(--text-muted);">${escapeHTML(m.payment_ref)}</div></td>
+        <td>${m.status==="Approved" ? `<span style="color: #10b981; font-weight: bold; font-size: 0.75rem;"><i class="fa-solid fa-check"></i> OK</span>` : `<span style="color: #f59e0b; font-weight: bold; font-size: 0.75rem;">Pending</span>`}</td>
+        <td style="text-align: center;">
+          ${m.status!=="Approved" ? `<button onclick="approveMember('${escapeHTML(m.id)}')" class="action-btn btn-approve" title="Approve"><i class="fa-solid fa-check"></i></button>` : ''}
+          <button onclick="openEdit('${escapeHTML(m.id)}')" class="action-btn btn-edit" title="Edit"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="deleteMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
         </td>
       </tr>`).join('');
   }
