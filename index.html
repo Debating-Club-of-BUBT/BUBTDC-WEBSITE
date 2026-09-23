@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO (ব্রাউজারের ট্যাবের আইকন) -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/dcbubtWithBorder.png" type="image/png">
+<link rel="icon" href="Ei_Khane_Favicon_Logo_Diben.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,14 +123,12 @@
   .hero-section { position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 5rem 1.5rem 3rem; }
   #hero-slider { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
   #hero-slider img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, var(--bg-main) 100%); z-index: -1; }
-  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9999px; padding: 0.35rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-main); margin-bottom: 1.5rem; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.8) 100%); z-index: -1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px; padding: 0.35rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #ffffff; margin-bottom: 1.5rem; }
   .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
-  .hero-title { font-size: clamp(2.5rem, 6vw, 4.8rem); font-weight: 700; color: var(--text-main); line-height: 1.15; margin-bottom: 1rem; }
-  html.dark .hero-title { color: #ffffff; }
-  .hero-subtitle { font-style: italic; color: var(--text-muted); font-weight: 400; }
-  .hero-desc { font-size: 1.1rem; color: var(--text-main); max-width: 650px; margin: 0 auto 2rem; line-height: 1.6; font-weight: 500; }
-  html.dark .hero-desc { color: #d4d4d8; }
+  .hero-title { font-size: clamp(2.5rem, 6vw, 4.8rem); font-weight: 700; color: #ffffff !important; line-height: 1.15; margin-bottom: 1rem; }
+  .hero-subtitle { font-style: italic; color: #cbd5e1 !important; font-weight: 400; }
+  .hero-desc { font-size: 1.1rem; color: #e2e8f0 !important; max-width: 650px; margin: 0 auto 2rem; line-height: 1.6; font-weight: 400; }
 
   .btn-primary { background: var(--primary); color: #ffffff; font-weight: 600; border-radius: 9999px; padding: 0.85rem 2.2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; border: none; cursor: pointer; font-size: 0.95rem; transition: all 0.25s ease; text-decoration: none; }
   .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(190, 18, 60, 0.4); }
@@ -228,12 +226,13 @@
   .admin-header { display: flex; flex-direction: column; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 1rem; }
   @media(min-width: 640px) { .admin-header { flex-direction: row; } }
   .admin-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; justify-content: center;}
-  
+  .btn-export { background: #10b981; color: white; font-weight: 700; border-radius: 99px; padding: 0.5rem 1.2rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+  .btn-logout { background: var(--primary); color: white; font-weight: 600; border-radius: 99px; padding: 0.5rem 1.2rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+
   .table-responsive { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
   th { padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; background: var(--bg-main);}
   td { padding: 1rem; border-bottom: 1px solid var(--border-color); }
-  
   .action-btn { background: transparent; border: none; cursor: pointer; font-size: 1rem; margin: 0 0.25rem; transition: transform 0.2s; }
   .action-btn:hover { transform: scale(1.1); }
   .btn-approve { color: #10b981; }
@@ -241,10 +240,10 @@
   .btn-delete { color: #ef4444; }
 
   /* View Logic */
-  .page-view { display: none; animation: fadeEnter 0.4s ease forwards; flex-grow: 1; }
-  .active-view { display: block; }
+  .page-view { display: none; flex-grow: 1; }
+  .active-view { display: block; animation: fadeEnter 0.4s ease forwards; }
   .hidden-section { display: none !important; }
-  @keyframes fadeEnter { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
   /* Toast & Modals */
   #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.75rem; pointer-events: none;}
@@ -254,6 +253,7 @@
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0, 0.7); backdrop-filter: blur(5px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
   .modal-overlay.active { display: flex; }
   .modal-content { background: var(--card-bg); width: 100%; max-width: 450px; border-radius: 1.5rem; padding: 2rem; border: 1px solid var(--border-color); position: relative;}
+  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;}
 
   /* Footer */
   .footer-custom { background-color: var(--card-bg); border-top: 1px solid var(--border-color); padding: 4rem 1.5rem 2rem; margin-top: auto; }
@@ -269,34 +269,18 @@
   .whatsapp-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; width: 52px; height: 52px; background: #25D366; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; text-decoration: none; box-shadow: 0 8px 25px rgba(37,211,102,0.3); transition: transform 0.2s; }
   .whatsapp-btn:hover { transform: scale(1.08); }
 
-  /* Receipt Modal specifically */
-  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;}
-  .receipt-label { color: var(--text-muted); }
-  .receipt-value { color: var(--text-main); font-weight: 700; }
-
-  /* =========================================
-     DARK MODE OVERRIDES
-     ========================================= */
-  html.dark { color-scheme: dark; } 
-  html.dark body { background-color: #09090b; background-image: none; color: #f4f4f5; }
-  html.dark #preloader { background-color: #09090b; }
-  html.dark .glass-header { background: rgba(24, 24, 27, 0.85); border-bottom: 1px solid #27272a; }
-  html.dark .pro-card, html.dark .elegant-card, html.dark .committee-card, html.dark .vc-card, html.dark .event-card { background: #18181b; border-color: #27272a; }
-  html.dark .text-slate-900, html.dark .text-slate-800 { color: #ffffff; }
-  html.dark .text-slate-600, html.dark .text-slate-500 { color: #a1a1aa; }
-  html.dark .bg-slate-50, html.dark .bg-white { background-color: #18181b; }
-  html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #27272a; }
-  
-  html.dark .field-input { background: #09090b; border-color: #27272a; color: #ffffff; }
-  html.dark .field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.3); }
-  html.dark .field-label { color: #e4e4e7; }
-  html.dark .pay-card, html.dark .skill-card { background: #09090b; border-color: #27272a; }
-  html.dark .pay-card .pay-content, html.dark .skill-card .skill-name { color: #cbd5e1; }
-  html.dark .modal-content { background: #18181b; border: 1px solid #27272a; }
-  html.dark table thead tr { background: #09090b; color: #e4e4e7; border-color: #27272a; }
-  html.dark tbody tr { border-color: #27272a; }
-  html.dark tbody tr.hover\:bg-slate-50:hover, html.dark tr:hover { background-color: #09090b; }
-  html.dark .hero-overlay { background: linear-gradient(to bottom, rgba(9,9,11,0.6) 0%, #09090b 100%); }
+  /* Print Styles */
+  @media print {
+    body * { visibility: hidden; }
+    #receipt-modal, #receipt-modal * { visibility: visible; }
+    #receipt-modal { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; align-items: flex-start; padding-top: 2rem; }
+    .modal-overlay { background: transparent; backdrop-filter: none; }
+    .modal-content { box-shadow: none !important; border: 1px solid #e2e8f0 !important; transform: none !important; max-width: 100% !important; background: white !important; }
+    .print-hidden { display: none !important; }
+    html.dark #receipt-modal, html.dark .modal-content { background-color: white !important; color: black !important; }
+    html.dark #receipt-content { background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-white { color: #0f172a !important; }
+  }
 </style>
 </head>
 <body>
@@ -320,26 +304,26 @@
   </div>
 </div>
 
-<!-- Flat Full-Width Navigation -->
+<!-- Flat Navigation -->
 <header class="flat-header print-hidden">
   <div class="nav-left" onclick="navigate('home')">
     <div class="nav-logo-box">
       <!-- ========================================== -->
-      <!-- [IMAGE] 2. NAVBAR LOGO -->
+      <!-- [IMAGE] 1. NAVBAR LOGO -->
       <!-- ========================================== -->
-      <img src="assets/Logo/dcbubtWithBorder.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
+      <img src="Ei_Khane_Navbar_Logo_Diben.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
     </div>
-    <div class="nav-title" style="display: none;" class="sm:block">
+    <div style="display: none;" class="sm:block">
       <h1 class="nav-title">Debating Club of BUBT</h1>
       <p class="nav-subtitle">Voice of Logic</p>
     </div>
   </div>
   
   <div class="nav-center" id="main-nav-links">
-    <a id="nav-home" onclick="navigate('home')" class="nav-link active-link">Home</a>
-    <a id="nav-events" onclick="navigate('events')" class="nav-link">Events</a>
-    <a id="nav-committee" onclick="navigate('committee')" class="nav-link">Committee</a>
-    <a id="nav-gallery" onclick="navigate('gallery')" class="nav-link">Gallery</a>
+    <a onclick="navigate('home')" id="nav-home" class="nav-link active-link">Home</a>
+    <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
+    <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
+    <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
   </div>
 
   <div class="nav-right">
@@ -364,11 +348,11 @@
     <div class="swiper" id="hero-slider">
       <div class="swiper-wrapper">
         <!-- ========================================== -->
-        <!-- [IMAGE] 3. HERO SLIDER IMAGES (৩টি স্লাইড) -->
+        <!-- [IMAGE] 2. HERO SLIDER IMAGES (৩টি স্লাইড) -->
         <!-- ========================================== -->
-        <div class="swiper-slide"><img src="assets/Home/IMG_2513.JPG" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
-        <div class="swiper-slide"><img src="assets/Home/IMG_4309.JPG" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
-        <div class="swiper-slide"><img src="assets/Home/IMG_2408 (1).JPG" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_1_Diben.jpg" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_2_Diben.jpg" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="Ei_Khane_Hero_Slider_Photo_3_Diben.jpg" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
       </div>
     </div>
     <div class="hero-overlay"></div>
@@ -377,7 +361,7 @@
       <div class="hero-badge"><span class="hero-badge-dot"></span> Est. 2011 • BUBT</div>
       <h1 class="hero-title">The Art of Eloquence.<br><span class="hero-subtitle">The Power of Logic.</span></h1>
       <p class="hero-desc">Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.</p>
-      <div class="flex justify-center w-full">
+      <div style="display: flex; justify-content: center; width: 100%;">
          <button onclick="navigate('portal')" class="btn-primary" style="width: auto;">Apply for Membership <i class="fa-solid fa-arrow-right ml-2"></i></button>
       </div>
     </div>
@@ -437,7 +421,7 @@
       <!-- VC Card -->
       <div class="vc-card">
         <!-- ========================================== -->
-        <!-- [IMAGE] 4. VC SIR PHOTO -->
+        <!-- [IMAGE] 3. VC SIR PHOTO -->
         <!-- ========================================== -->
         <img src="Ei_Khane_VC_Sir_Er_Photo_Diben.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
         <div>
@@ -454,7 +438,7 @@
         <div class="elegant-card">
           <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
              <!-- ========================================== -->
-             <!-- [IMAGE] 5. ADVISOR PHOTOS -->
+             <!-- [IMAGE] 4. ADVISOR PHOTOS -->
              <!-- ========================================== -->
             <img src="Ei_Khane_Chief_Advisor_Photo_Diben.jpg" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
@@ -507,7 +491,7 @@
       </div>
       <div class="grid-cards-3">
         <!-- ========================================== -->
-        <!-- [IMAGE] 6. EVENTS PHOTOS (৩টি ইভেন্ট) -->
+        <!-- [IMAGE] 5. EVENTS PHOTOS (৩টি ইভেন্ট) -->
         <!-- ========================================== -->
         <div class="event-card">
           <div class="event-img-wrap">
@@ -559,7 +543,7 @@
       
       <div class="grid-cards">
         <!-- ========================================== -->
-        <!-- [IMAGE] 7. COMMITTEE PHOTOS (১৭ জনের কার্ড) -->
+        <!-- [IMAGE] 6. COMMITTEE PHOTOS (১৭ জনের কার্ড) -->
         <!-- ========================================== -->
         
         <!-- Member 1 -->
@@ -851,7 +835,7 @@
       </div>
       <div class="gallery-columns">
         <!-- ========================================== -->
-        <!-- [IMAGE] 8. GALLERY PHOTOS (৫টি ছবি) -->
+        <!-- [IMAGE] 7. GALLERY PHOTOS (৫টি ছবি) -->
         <!-- ========================================== -->
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_1_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x400'"></div>
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_2_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x800'"></div>
@@ -978,13 +962,13 @@
       </form>
     </div>
 
-    <!-- Admin Dashboard (HIDDEN UNTIL LOGIN) -->
+    <!-- Admin Dashboard -->
     <div id="admin-dashboard" class="hidden-section">
       <div class="admin-header">
         <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Member Directory</h2>
         <div class="admin-controls">
           <button id="btn-export" class="btn-export"><i class="fa-solid fa-file-excel"></i> Export</button>
-          <button id="btn-logout" class="btn-logout"><i class="fa-solid fa-power-off"></i> Logout</button>
+          <button id="btn-logout" class="btn-danger"><i class="fa-solid fa-power-off"></i> Logout</button>
           <div style="background: var(--card-bg); padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem;">
             <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total:</span>
             <span id="total-count" style="font-weight: 700; color: var(--text-main);">0</span>
@@ -992,7 +976,6 @@
         </div>
       </div>
       
-      <!-- Fixed Table View -->
       <div class="form-card" style="padding: 1rem;">
         <div class="table-responsive">
           <table>
@@ -1025,7 +1008,7 @@
       <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
         <div style="width: 48px; height: 48px; border-radius: 50%; background: white; padding: 4px; overflow: hidden; border: 1px solid var(--border-color);">
           <!-- ========================================== -->
-          <!-- [IMAGE] 9. FOOTER LOGO -->
+          <!-- [IMAGE] 8. FOOTER LOGO -->
           <!-- ========================================== -->
           <img src="Ei_Khane_Footer_Logo_Diben.png" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='https://via.placeholder.com/150'">
         </div>
@@ -1074,7 +1057,7 @@
       <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">
         Developed by <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-main); font-weight: bold; text-decoration: none;">Md. Adnan Sami</a>
       </p>
-      <div class="footer-socials">
+      <div class="footer-socials" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
         <a href="Ei_Khane_Apnar_FB_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-facebook"></i></a>
         <a href="Ei_Khane_Apnar_LinkedIn_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-linkedin"></i></a>
         <a href="Ei_Khane_Apnar_Portfolio_Link_Diben" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-solid fa-briefcase"></i></a>
@@ -1112,7 +1095,6 @@
     </div>
     <div id="receipt-content" style="background: var(--bg-main); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); font-size: 0.85rem;"></div>
     
-    <!-- Receipt Action Buttons -->
     <div id="receipt-actions" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;" class="print-hidden">
       <button onclick="window.print()" class="btn-primary" style="width: 100%; border-radius: 0.75rem; background: var(--border-color); color: var(--text-main);"><i class="fa-solid fa-print"></i> Print</button>
       <button onclick="downloadReceipt()" class="btn-primary" style="width: 100%; border-radius: 0.75rem;"><i class="fa-solid fa-download"></i> Save Image</button>
@@ -1131,7 +1113,7 @@
   window.addEventListener('load', removePreloader);
   setTimeout(removePreloader, 1500);
 
-  // Background Slider - Sliding Effect setup
+  // Background Slider - Sliding Effect
   new Swiper("#hero-slider", { 
     effect: "slide", 
     autoplay: { delay: 3500, disableOnInteraction: false }, 
@@ -1141,47 +1123,45 @@
   // Dark Mode System
   const themeBtn = document.getElementById('theme-toggle');
   const themeIcon = document.getElementById('theme-icon');
+  const htmlDoc = document.documentElement;
   
   if(localStorage.getItem('color-theme') === 'light') {
-    document.documentElement.classList.add('light-mode');
-    themeIcon.classList.replace('fa-moon', 'fa-sun');
+    htmlDoc.classList.remove('dark');
+    themeIcon.classList.remove('fa-moon');
+    themeIcon.classList.add('fa-sun');
+  } else {
+    htmlDoc.classList.add('dark');
+    themeIcon.classList.remove('fa-sun');
+    themeIcon.classList.add('fa-moon');
   }
 
   themeBtn.onclick = () => {
-    document.documentElement.classList.toggle('light-mode');
-    if(document.documentElement.classList.contains('light-mode')) {
-      themeIcon.classList.replace('fa-moon', 'fa-sun');
+    if(htmlDoc.classList.contains('dark')) {
+      htmlDoc.classList.remove('dark');
       localStorage.setItem('color-theme', 'light');
+      themeIcon.classList.replace('fa-moon', 'fa-sun');
     } else {
-      themeIcon.classList.replace('fa-sun', 'fa-moon');
+      htmlDoc.classList.add('dark');
       localStorage.setItem('color-theme', 'dark');
+      themeIcon.classList.replace('fa-sun', 'fa-moon');
     }
   };
 
-  // View Navigation (FIXED CLASH)
+  // View Navigation
   function navigate(page) {
-    // Hide all views explicitly
     document.querySelectorAll('.page-view').forEach(el => {
-      el.style.display = 'none';
       el.classList.remove('active-view');
     });
     
-    // Show Target View
     const target = document.getElementById(`view-${page}`);
     if(target) {
-      target.style.display = 'block';
-      void target.offsetWidth; // Trigger reflow
       target.classList.add('active-view');
     }
     
-    // Manage Links active states
-    document.querySelectorAll('.nav-link, .nav-pill').forEach(l => l.classList.remove('active-link', 'active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-link'));
     if(['home','events','committee','gallery'].includes(page)) {
       document.getElementById(`nav-${page}`).classList.add('active-link');
-    } else {
-      document.getElementById(`nav-${page}`).classList.add('active');
     }
-    
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1225,16 +1205,16 @@
     });
   });
 
-  // Admin Dashboard Display Logic
+  // Admin Dashboard Display Logic FIX
   onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
     if(user){ 
-      $("admin-login").style.display = "none";
-      $("admin-dashboard").style.display = "block";
+      $("admin-login").classList.add("hidden-section");
+      $("admin-dashboard").classList.remove("hidden-section");
       loadAdminData(); 
     } else { 
-      $("admin-login").style.display = "block";
-      $("admin-dashboard").style.display = "none";
+      $("admin-login").classList.remove("hidden-section");
+      $("admin-dashboard").classList.add("hidden-section");
     }
   });
 
@@ -1244,7 +1224,7 @@
   });
 
   // ==========================================
-  // Form Submit (AUTO SERIAL NUMBER LOGIC ADDED)
+  // Form Submit (READ PERMISSION FIX: Auto Tracking ID assigned instead of Serial No)
   // ==========================================
   $("registration-form").onsubmit = async (e) => {
     e.preventDefault();
@@ -1257,21 +1237,11 @@
     if (!skills.length) { showToast("Please select at least one skill", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
 
     try {
-      const qSnap = await getDocs(query(collection(db, "members"), where("student_id", "==", $("reg-studentid").value.trim())));
-      if (!qSnap.empty) { showToast("Student ID already registered!", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
-
-      // Get current max serial number directly on registration
-      let maxSerial = 0; 
-      const allMembersSnap = await getDocs(collection(db, "members"));
-      allMembersSnap.forEach(d => { 
-        let s = parseInt(d.data().serial_no);
-        if(!isNaN(s) && s > maxSerial) maxSerial = s; 
-      });
-      const newSerialNo = maxSerial + 1; // Assign new serial instantly
-
       let pMethod = "Cash";
       document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
       
+      const trackingID = Math.floor(100000 + Math.random() * 900000);
+
       const studentData = {
         name: escapeHTML($("reg-name").value.trim()),
         student_id: escapeHTML($("reg-studentid").value.trim()),
@@ -1287,7 +1257,8 @@
         payment_method: pMethod,
         payment_ref: escapeHTML($("reg-payment-ref").value.trim()),
         status: "Pending",
-        serial_no: newSerialNo, // Saving serial to database instantly
+        tracking_id: trackingID,
+        serial_no: null,
         timestamp: Date.now()
       };
 
@@ -1297,9 +1268,8 @@
       const amount = pMethod === "bKash" ? "155 BDT" : "150 BDT";
       const dateStr = new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString('en-US');
       
-      // Update Receipt Details with Serial Number
       $("receipt-content").innerHTML = `
-        <div class="receipt-row"><span class="receipt-label">Serial No:</span><span class="receipt-value" style="color: var(--primary);">#${newSerialNo}</span></div>
+        <div class="receipt-row"><span class="receipt-label">App Tracking ID:</span><span class="receipt-value" style="color: var(--primary);">#${trackingID}</span></div>
         <div class="receipt-row"><span class="receipt-label">Date:</span><span class="receipt-value">${dateStr}</span></div>
         <div class="receipt-row"><span class="receipt-label">Name:</span><span class="receipt-value">${studentData.name}</span></div>
         <div class="receipt-row"><span class="receipt-label">ID:</span><span class="receipt-value">${studentData.student_id}</span></div>
@@ -1307,12 +1277,11 @@
         <div class="receipt-row"><span class="receipt-label">Payment Mode:</span><span class="receipt-value">${pMethod}</span></div>
         <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>`;
       
-      // Save ID globally for download filename
       window.currentStudentID = studentData.student_id;
-
       $("receipt-modal").classList.add("active");
       $("registration-form").reset();
     } catch(err) {
+      console.error(err);
       showToast("Failed to submit. Check internet.", "error");
     }
     btn.disabled = false; btn.innerHTML = origText;
@@ -1326,21 +1295,18 @@
     const closeBtn = document.getElementById("close-receipt");
     const actions = document.getElementById("receipt-actions");
 
-    // Hide UI buttons temporarily before taking screenshot
     if (closeBtn) closeBtn.style.display = 'none';
     if (actions) actions.style.display = 'none';
 
     html2canvas(modalContent, { 
-      scale: 2, // High resolution
+      scale: 2, 
       useCORS: true, 
-      backgroundColor: document.documentElement.classList.contains('light-mode') ? '#ffffff' : '#18181b' 
+      backgroundColor: document.documentElement.classList.contains('dark') ? '#18181b' : '#ffffff' 
     }).then(canvas => {
         const link = document.createElement('a');
         link.download = `Receipt_${window.currentStudentID || 'BUBT_DC'}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-
-        // Restore UI buttons
         if (closeBtn) closeBtn.style.display = 'block';
         if (actions) actions.style.display = 'flex';
     }).catch(err => {
@@ -1357,8 +1323,8 @@
       .then(() => { 
         showToast("Authentication Successful"); 
         $("btn-login").innerText = "Access Dashboard";
-        $("admin-login").style.display = "none";
-        $("admin-dashboard").style.display = "block";
+        $("admin-login").classList.add("hidden-section");
+        $("admin-dashboard").classList.remove("hidden-section");
         loadAdminData(); 
       })
       .catch(() => { 
@@ -1381,14 +1347,19 @@
 
   window.approveMember = async (id) => {
     if (!isAdmin) return;
+    let max = 0; 
+    const snap = await getDocs(collection(db, "members"));
+    snap.forEach(d => { 
+      if(d.data().status==="Approved" && d.data().serial_no>max) max=d.data().serial_no; 
+    });
+    
     try {
       const m = membersList.find(x => x.id === id); 
-      // Only updating status to Approved, Serial is already generated
-      await updateDoc(doc(db, "members", id), { status: "Approved" });
+      await updateDoc(doc(db, "members", id), { status: "Approved", serial_no: max+1 });
       
       if(m.email) { 
         await emailjs.send("service_ozjdhuk", "template_5x2lrfh", { 
-          to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${m.serial_no}` 
+          to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${max+1}` 
         }); 
         showToast(`Approved & Email Sent!`); 
       } else { 
@@ -1439,7 +1410,7 @@
     }
     document.getElementById("members-table-body").innerHTML = membersList.map(m => `
       <tr class="hover:bg-slate-50 dark:hover:bg-[#121214] transition-colors border-b border-slate-200 dark:border-[#27272a]">
-        <td class="p-4"><span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span></td>
+        <td class="p-4">${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
         <td class="p-4"><div style="font-weight: bold; color: var(--text-main);">${escapeHTML(m.name)}</div><div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div></td>
         <td class="p-4"><div style="color: var(--text-main);">${escapeHTML(m.department)} (${escapeHTML(m.intake)})</div><div style="font-size: 0.65rem; color: var(--text-muted);">Exp: ${escapeHTML(m.experience?.split(' ')[0])} | Fmt: ${escapeHTML(m.format?.split(' ')[0])}</div></td>
         <td class="p-4"><div style="font-size: 0.75rem; color: var(--text-main);">${escapeHTML(m.payment_method)}</div><div style="font-size: 0.65rem; color: var(--text-muted);">${escapeHTML(m.payment_ref)}</div></td>
