@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Debating Club of BUBT | Voice of Logic</title>
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO (ব্রাউজারের ট্যাবের আইকন) -->
@@ -629,27 +629,7 @@
           </div>
         </div>
         
-        <div class="event-card">
-          <div class="event-img-wrap">
-            <img src="Ei_Khane_Event_Photo_2_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
-            <div class="event-badge">Jul 2026</div>
-          </div>
-          <div class="event-info">
-            <h3 class="event-title">Ei_Khane_Event_2_Name_Diben</h3>
-            <p class="event-desc">Ei_Khane_Event_2_Details_Diben.</p>
-          </div>
-        </div>
         
-        <div class="event-card">
-          <div class="event-img-wrap">
-            <img src="Ei_Khane_Event_Photo_3_Diben.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
-            <div class="event-badge">Jun 2026</div>
-          </div>
-          <div class="event-info">
-            <h3 class="event-title">Ei_Khane_Event_3_Name_Diben</h3>
-            <p class="event-desc">Ei_Khane_Event_3_Details_Diben.</p>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -946,11 +926,13 @@
         <!-- ========================================== -->
         <!-- [IMAGE] 8. GALLERY PHOTOS (৫টি ছবি) -->
         <!-- ========================================== -->
+        <!--
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_1_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x400'"></div>
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_2_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x800'"></div>
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_3_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x600'"></div>
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_4_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x700'"></div>
         <div class="gallery-item"><img src="Ei_Khane_Gallery_Photo_5_Diben.jpg" onerror="this.src='https://via.placeholder.com/600x500'"></div>
+        -->
       </div>
     </div>
   </section>
@@ -1045,6 +1027,11 @@
 
           <div class="form-group mb-0">
             <label class="form-label required-dot" id="payment-label">Received By (Volunteer Name)</label>
+            <!-- 
+            ====================================================
+            [UPDATE] No names allowed when TrxID is selected
+            ====================================================
+            -->
             <input type="text" id="reg-payment-ref" required class="form-input" placeholder="e.g. Adnan Sami">
           </div>
         </div>
@@ -1329,9 +1316,20 @@
 
   document.querySelectorAll('input[name="payment_method"]').forEach(r => {
     r.addEventListener('change', (e) => {
+      const refInput = $("reg-payment-ref");
       $("payment-label").innerText = e.target.value === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID (TrxID)";
-      $("reg-payment-ref").placeholder = e.target.value === "Cash" ? "e.g. Adnan Sami" : "e.g. 8J5KL2MN0";
-      $("bkash-instruction").style.display = e.target.value === "Cash" ? "none" : "block";
+      
+      if (e.target.value === "Cash") {
+        refInput.placeholder = "e.g. Adnan Sami";
+        refInput.removeAttribute("pattern");
+        refInput.removeAttribute("title");
+        $("bkash-instruction").style.display = "none";
+      } else {
+        refInput.placeholder = "e.g. 8J5KL2MN0";
+        refInput.setAttribute("pattern", "^[A-Za-z0-9]{8,15}$");
+        refInput.setAttribute("title", "Invalid Transaction ID! Please enter a valid 8-15 character alphanumeric TrxID without spaces.");
+        $("bkash-instruction").style.display = "block";
+      }
     });
   });
 
@@ -1362,9 +1360,23 @@
     const skills = Array.from(document.querySelectorAll('input[name="skills"]:checked')).map(c => c.value);
     if (!skills.length) { showToast("Please select at least one skill", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
 
+    let pMethod = "Cash";
+    document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
+    const paymentRef = $("reg-payment-ref").value.trim();
+
+    // Additional JS Validation for bKash TrxID
+    if (pMethod === "bKash") {
+        const trxIdRegex = /^[A-Za-z0-9]{8,15}$/;
+        if (!trxIdRegex.test(paymentRef)) {
+            showToast("Invalid Transaction ID! Name or spaces are not allowed.", "error");
+            btn.disabled = false; btn.innerHTML = origText;
+            return;
+        }
+    }
+
     try {
-      let pMethod = "Cash";
-      document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
+      const qSnap = await getDocs(query(collection(db, "members"), where("student_id", "==", $("reg-studentid").value.trim())));
+      if (!qSnap.empty) { showToast("Student ID already registered!", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
       
       const trackingID = Math.floor(100000 + Math.random() * 900000);
 
@@ -1381,7 +1393,7 @@
         experience: escapeHTML($("reg-experience").value),
         format: escapeHTML($("reg-format").value),
         payment_method: pMethod,
-        payment_ref: escapeHTML($("reg-payment-ref").value.trim()),
+        payment_ref: escapeHTML(paymentRef),
         status: "Pending",
         tracking_id: trackingID,
         serial_no: null,
@@ -1413,7 +1425,6 @@
     btn.disabled = false; btn.innerHTML = origText;
   };
 
-  // Download Receipt as Image Logic
   window.downloadReceipt = () => {
     const modalContent = document.querySelector("#receipt-modal .modal-content");
     const closeBtn = document.getElementById("close-receipt");
