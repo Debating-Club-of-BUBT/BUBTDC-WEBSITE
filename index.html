@@ -7,7 +7,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO (ব্রাউজারের ট্যাবের আইকন) -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/dcbubtWithBorder.png" type="image/png">
+<link rel="icon" href="assets/Logo/Untitled design (7).png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,14 @@
 <script type="text/javascript">
   /* Ei khane apnar EmailJS Public Key ache */
   (function(){ emailjs.init("bROxb0FadQKUIuxU2"); })();
+</script>
+
+<!-- Tailwind Config for Dark Mode -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+  }
 </script>
 
 <style>
@@ -427,7 +435,7 @@
       <!-- ========================================== -->
       <!-- [IMAGE] 2. NAVBAR LOGO -->
       <!-- ========================================== -->
-      <img src="assets/Logo/dcbubtWithBorder.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
+      <img src="assets/Logo/Untitled design (7).png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
     </div>
     <div style="display: none;" class="sm:block">
       <h1 class="nav-title">Debating Club of BUBT</h1>
@@ -954,10 +962,10 @@
         <h3 class="section-title-form"><i class="fa-solid fa-user" style="margin-right: 8px;"></i>Student Information</h3>
         
         <div class="form-grid">
-          <div class="form-group"><label class="form-label required-dot">Full Name</label><input type="text" id="reg-name" required class="form-input"></div>
-          <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="number" id="reg-studentid" required class="form-input"></div>
-          <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="reg-dept" required class="form-input"></div>
-          <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input type="text" id="reg-intake" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Full Name</label><input type="text" id="reg-name" required class="form-input" placeholder="e.g. Ahnaf Rahman"></div>
+          <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="number" id="reg-studentid" required class="form-input" placeholder="e.g. 212020000"></div>
+          <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="reg-dept" required class="form-input" placeholder="e.g. CSE"></div>
+          <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input type="text" id="reg-intake" required class="form-input" placeholder="e.g. 52nd"></div>
           <div class="form-group"><label class="form-label required-dot">Date of Birth</label><input type="date" id="reg-dob" required class="form-input"></div>
           <div class="form-group">
             <label class="form-label required-dot">Gender</label>
@@ -966,8 +974,8 @@
               <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
             </select>
           </div>
-          <div class="form-group"><label class="form-label required-dot">Contact Number</label><input type="tel" id="reg-phone" required class="form-input"></div>
-          <div class="form-group"><label class="form-label required-dot">Email Address</label><input type="email" id="reg-email" required class="form-input"></div>
+          <div class="form-group"><label class="form-label required-dot">Contact Number</label><input type="tel" id="reg-phone" required class="form-input" placeholder="01XXXXXXXXX"></div>
+          <div class="form-group"><label class="form-label required-dot">Email Address</label><input type="email" id="reg-email" required class="form-input" placeholder="student@example.com"></div>
         </div>
 
         <div class="form-group" style="margin-top: 1rem;">
@@ -1021,17 +1029,13 @@
             </label>
           </div>
 
+          <!-- bKash Instruction Box -->
           <div id="bkash-instruction" style="display: none; background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.3); color: #ef4444; font-size: 0.8rem; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.25rem;">
-            <strong>Instruction:</strong> Please Send Money (155 BDT) to <strong>01784511988</strong> (Personal) and enter your Transaction ID below.
+            <strong style="color: #b91c1c;">Payment Instruction:</strong> Please Send Money (155 BDT) to <strong style="color: #b91c1c;">01784511988</strong> (Personal) and enter your strict Transaction ID below.
           </div>
 
           <div class="form-group mb-0">
             <label class="form-label required-dot" id="payment-label">Received By (Volunteer Name)</label>
-            <!-- 
-            ====================================================
-            [UPDATE] No names allowed when TrxID is selected
-            ====================================================
-            -->
             <input type="text" id="reg-payment-ref" required class="form-input" placeholder="e.g. Adnan Sami">
           </div>
         </div>
@@ -1078,9 +1082,10 @@
             <thead>
               <tr>
                 <th>Serial</th>
-                <th>Applicant</th>
-                <th>Profile</th>
-                <th>Payment</th>
+                <th>Applicant Info</th>
+                <th>Academic & Profile</th>
+                <th>Payment & Ref</th>
+                <th>Registration Time</th>
                 <th>Status</th>
                 <th style="text-align: center;">Actions</th>
               </tr>
@@ -1106,7 +1111,7 @@
           <!-- ========================================== -->
           <!-- [IMAGE] 9. FOOTER LOGO -->
           <!-- ========================================== -->
-          <img src="Ei_Khane_Footer_Logo_Diben.png" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='https://via.placeholder.com/150'">
+          <img src="assets/Logo/Untitled design (7).png" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='https://via.placeholder.com/150'">
         </div>
         <h4 style="margin-bottom: 0; font-family: 'Playfair Display', serif; font-size: 1.2rem;">Debating Club of BUBT</h4>
       </div>
@@ -1130,7 +1135,7 @@
       <ul class="footer-links">
         <li><a onclick="navigate('portal')">Join The Club</a></li>
         <li><a onclick="navigate('admin')">Admin Login</a></li>
-        <li><a href="mailto:Ei_Khane_Club_Email_Diben@example.com">Support & Contact</a></li>
+        <li><a href="mailto:debatingclub@bubt.edu.bd">Support & Contact</a></li>
       </ul>
     </div>
     
@@ -1162,7 +1167,7 @@
   </div>
 </footer>
 
-<a href="Ei_Khane_Club_WhatsApp_Link_Diben" target="_blank" class="whatsapp-btn print-hidden"><i class="fa-brands fa-whatsapp"></i></a>
+<a href="https://wa.me/8801784511988" target="_blank" class="whatsapp-btn print-hidden"><i class="fa-brands fa-whatsapp"></i></a>
 
 <!-- Modals -->
 <div id="edit-modal" class="modal-overlay print-hidden">
@@ -1181,13 +1186,17 @@
 
 <!-- MONEY RECEIPT MODAL -->
 <div id="receipt-modal" class="modal-overlay">
-  <div class="modal-content" style="border-top: 4px solid var(--primary);">
+  <div class="modal-content" style="border-top: 4px solid var(--primary); padding: 1.5rem;">
     <button id="close-receipt" class="print-hidden" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
-    <div style="text-align: center; margin-bottom: 1.5rem;">
-      <div style="width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(34, 197, 94, 0.2); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;" class="print-hidden"><i class="fa-solid fa-check"></i></div>
-      <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Success!</h3>
+    
+    <div id="receipt-capture-area" style="background: var(--card-bg); padding: 1rem; border-radius: 0.5rem;">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(34, 197, 94, 0.2); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class="fa-solid fa-check"></i></div>
+        <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Success!</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Your digital payment receipt</p>
+      </div>
+      <div id="receipt-content" style="background: var(--input-bg); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); font-size: 0.85rem;"></div>
     </div>
-    <div id="receipt-content" style="background: var(--bg-main); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); font-size: 0.85rem;"></div>
     
     <div id="receipt-actions" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;" class="print-hidden">
       <button onclick="window.print()" class="btn-primary" style="width: 100%; border-radius: 0.75rem; background: var(--border-color); color: var(--text-main);"><i class="fa-solid fa-print" style="margin-right: 8px;"></i> Print</button>
@@ -1314,21 +1323,29 @@
     setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
   }
 
+  // ===============================================
+  // STRICT BKASH VALIDATION & ATTRIBUTES UPDATE
+  // ===============================================
   document.querySelectorAll('input[name="payment_method"]').forEach(r => {
     r.addEventListener('change', (e) => {
       const refInput = $("reg-payment-ref");
+      const bkashInst = $("bkash-instruction");
       $("payment-label").innerText = e.target.value === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID (TrxID)";
       
       if (e.target.value === "Cash") {
         refInput.placeholder = "e.g. Adnan Sami";
         refInput.removeAttribute("pattern");
         refInput.removeAttribute("title");
-        $("bkash-instruction").style.display = "none";
+        refInput.removeAttribute("minlength");
+        refInput.removeAttribute("maxlength");
+        bkashInst.style.display = "none";
       } else {
         refInput.placeholder = "e.g. 8J5KL2MN0";
         refInput.setAttribute("pattern", "^[A-Za-z0-9]{8,15}$");
         refInput.setAttribute("title", "Invalid Transaction ID! Please enter a valid 8-15 character alphanumeric TrxID without spaces.");
-        $("bkash-instruction").style.display = "block";
+        refInput.setAttribute("minlength", "8");
+        refInput.setAttribute("maxlength", "15");
+        bkashInst.style.display = "block";
       }
     });
   });
@@ -1362,9 +1379,11 @@
 
     let pMethod = "Cash";
     document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
-    const paymentRef = $("reg-payment-ref").value.trim();
+    let paymentRef = $("reg-payment-ref").value.trim();
 
-    // Additional JS Validation for bKash TrxID
+    // ===============================================
+    // JS STRICT REGEX & UPPERCASE CONVERSION
+    // ===============================================
     if (pMethod === "bKash") {
         const trxIdRegex = /^[A-Za-z0-9]{8,15}$/;
         if (!trxIdRegex.test(paymentRef)) {
@@ -1372,6 +1391,7 @@
             btn.disabled = false; btn.innerHTML = origText;
             return;
         }
+        paymentRef = paymentRef.toUpperCase(); // Save to database in Uppercase
     }
 
     try {
@@ -1393,7 +1413,7 @@
         experience: escapeHTML($("reg-experience").value),
         format: escapeHTML($("reg-format").value),
         payment_method: pMethod,
-        payment_ref: escapeHTML(paymentRef),
+        payment_ref: escapeHTML(paymentRef), // Used Uppercase TrxID
         status: "Pending",
         tracking_id: trackingID,
         serial_no: null,
@@ -1408,16 +1428,28 @@
       
       $("receipt-content").innerHTML = `
         <div class="receipt-row"><span class="receipt-label">App Tracking ID:</span><span class="receipt-value" style="color: var(--primary);">#${trackingID}</span></div>
-        <div class="receipt-row"><span class="receipt-label">Date:</span><span class="receipt-value">${dateStr}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Date:</span><span class="receipt-value">${escapeHTML(dateStr)}</span></div>
         <div class="receipt-row"><span class="receipt-label">Name:</span><span class="receipt-value">${studentData.name}</span></div>
         <div class="receipt-row"><span class="receipt-label">ID:</span><span class="receipt-value">${studentData.student_id}</span></div>
         <div class="receipt-row"><span class="receipt-label">Dept:</span><span class="receipt-value">${studentData.department} (${studentData.intake})</span></div>
         <div class="receipt-row"><span class="receipt-label">Payment Mode:</span><span class="receipt-value">${pMethod}</span></div>
-        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>`;
+        <div class="receipt-row"><span class="receipt-label">${pMethod === "Cash" ? "Received By:" : "TrxID:"}</span><span class="receipt-value">${studentData.payment_ref}</span></div>
+        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>
+        <div style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:1rem; border-top:1px dashed var(--border-color); padding-top:0.75rem;">Status: Pending Verification</div>`;
       
       window.currentStudentID = studentData.student_id;
       $("receipt-modal").classList.add("active");
       $("registration-form").reset();
+      
+      // Reset payment fields visibility
+      $("payment-label").innerText = "Received By (Volunteer Name)";
+      $("reg-payment-ref").placeholder = "e.g. Adnan Sami";
+      $("reg-payment-ref").removeAttribute("pattern");
+      $("reg-payment-ref").removeAttribute("title");
+      $("reg-payment-ref").removeAttribute("minlength");
+      $("reg-payment-ref").removeAttribute("maxlength");
+      $("bkash-instruction").style.display = "none";
+      
     } catch(err) {
       console.error(err);
       showToast("Failed to submit. Check internet.", "error");
@@ -1425,15 +1457,16 @@
     btn.disabled = false; btn.innerHTML = origText;
   };
 
+  // ===============================================
+  // RECEIPT IMAGE DOWNLOAD WITH HTML2CANVAS
+  // ===============================================
   window.downloadReceipt = () => {
-    const modalContent = document.querySelector("#receipt-modal .modal-content");
-    const closeBtn = document.getElementById("close-receipt");
-    const actions = document.getElementById("receipt-actions");
+    const captureArea = document.getElementById("receipt-capture-area");
+    const btn = event.currentTarget;
+    const origText = btn.innerHTML;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
 
-    if (closeBtn) closeBtn.style.display = 'none';
-    if (actions) actions.style.display = 'none';
-
-    html2canvas(modalContent, { 
+    html2canvas(captureArea, { 
       scale: 2, 
       useCORS: true, 
       backgroundColor: document.documentElement.classList.contains('dark') ? '#18181b' : '#ffffff' 
@@ -1442,12 +1475,11 @@
         link.download = `Receipt_${window.currentStudentID || 'BUBT_DC'}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        if (closeBtn) closeBtn.style.display = 'block';
-        if (actions) actions.style.display = 'flex';
+        btn.innerHTML = origText;
+        showToast("Receipt Downloaded Successfully!");
     }).catch(err => {
+        btn.innerHTML = origText;
         showToast("Error saving receipt", "error");
-        if (closeBtn) closeBtn.style.display = 'block';
-        if (actions) actions.style.display = 'flex';
     });
   };
 
@@ -1468,6 +1500,10 @@
       });
   };
 
+  // Outside click close for Modals
+  $("receipt-modal").addEventListener("click", (e) => { if(e.target === $("receipt-modal")) $("receipt-modal").classList.remove("active"); });
+  $("edit-modal").addEventListener("click", (e) => { if(e.target === $("edit-modal")) $("edit-modal").classList.remove("active"); });
+  
   $("close-receipt").onclick = () => $("receipt-modal").classList.remove("active");
   $("close-modal").onclick = () => $("edit-modal").classList.remove("active");
 
@@ -1479,6 +1515,35 @@
       renderTable();
     });
   }
+
+  const fmtDate = (ts) => ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
+  const fmtTime = (ts) => ts ? new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+
+  window.viewReceipt = (id) => {
+    const m = membersList.find(x => x.id === id);
+    if (!m) return;
+
+    const amount = m.payment_method === "bKash" ? "155 BDT" : "150 BDT";
+    const receiptNo = "MR-" + (m.serial_no ? String(m.serial_no).padStart(4, "0") : m.id.slice(-6).toUpperCase());
+    const isApproved = m.status === "Approved";
+
+    const row = (label, value) => `<div class="receipt-row"><span class="receipt-label">${label}</span><span class="receipt-value">${escapeHTML(value || "N/A")}</span></div>`;
+
+    $("receipt-content").innerHTML = `
+      ${row("Receipt No:", receiptNo)}
+      ${row("Date & Time:", fmtDate(m.timestamp) + " " + fmtTime(m.timestamp))}
+      ${row("Applicant Name:", m.name)}
+      ${row("Student ID:", m.student_id)}
+      ${row("Department:", m.department + " (" + m.intake + ")")}
+      ${row("Payment Mode:", m.payment_method)}
+      ${row(m.payment_method === "Cash" ? "Received By:" : "Transaction ID:", m.payment_ref)}
+      <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Total Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>
+      <div style="text-align:center; font-size:0.75rem; font-weight:bold; color: ${isApproved ? '#10b981' : '#f59e0b'}; margin-top:1rem; border-top:1px dashed var(--border-color); padding-top:0.75rem;">Status: ${isApproved ? "Approved & Verified" : "Pending Verification"}</div>
+    `;
+    
+    window.currentStudentID = m.student_id;
+    $("receipt-modal").classList.add("active");
+  };
 
   window.approveMember = async (id) => {
     if (!isAdmin) return;
@@ -1496,9 +1561,9 @@
         await emailjs.send("service_ozjdhuk", "template_5x2lrfh", { 
           to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${max+1}` 
         }); 
-        showToast(`Approved & Email Sent!`); 
+        showToast(`Approved & Email Sent! Serial: #${max+1}`); 
       } else { 
-        showToast(`Approved successfully!`); 
+        showToast(`Approved successfully! Serial: #${max+1}`); 
       }
     } catch(e) { 
       showToast("Error approving member.", "error"); 
@@ -1536,24 +1601,52 @@
       csv += `${m.serial_no||"Pending"},"${m.name}","=${m.student_id}","${m.department}","${m.intake}","${m.dob}","${m.gender}","=${m.phone}","${m.email}","${(m.skills||[]).join('; ')}","${m.experience}","${m.format}","${m.payment_method}","${m.payment_ref}","${m.status}"\n`;
     });
     const a = document.createElement("a"); a.href = encodeURI("data:text/csv;charset=utf-8,"+csv); a.download = "Debating_Club_BUBT_Members.csv"; a.click();
+    showToast("Data exported successfully!");
   };
 
   function renderTable() {
     document.getElementById("total-count").innerText = membersList.length; 
     if(membersList.length === 0) {
-      document.getElementById("members-table-body").innerHTML = `<tr><td colspan="6" style="padding: 1rem; text-align: center; color: var(--text-muted);">No records found in database.</td></tr>`; return;
+      document.getElementById("members-table-body").innerHTML = `<tr><td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">No records found in database.</td></tr>`; return;
     }
     document.getElementById("members-table-body").innerHTML = membersList.map(m => `
       <tr class="hover:bg-slate-50 dark:hover:bg-[#121214] transition-colors border-b border-slate-200 dark:border-[#27272a]">
-        <td class="p-4">${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
-        <td class="p-4"><div style="font-weight: bold; color: var(--text-main);">${escapeHTML(m.name)}</div><div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div></td>
-        <td class="p-4"><div style="color: var(--text-main);">${escapeHTML(m.department)} (${escapeHTML(m.intake)})</div><div style="font-size: 0.65rem; color: var(--text-muted);">Exp: ${escapeHTML(m.experience?.split(' ')[0])} | Fmt: ${escapeHTML(m.format?.split(' ')[0])}</div></td>
-        <td class="p-4"><div style="font-size: 0.75rem; color: var(--text-main);">${escapeHTML(m.payment_method)}</div><div style="font-size: 0.65rem; color: var(--text-muted);">${escapeHTML(m.payment_ref)}</div></td>
-        <td class="p-4">${m.status==="Approved" ? `<span style="color: #10b981; font-weight: bold; font-size: 0.75rem;"><i class="fa-solid fa-check"></i> OK</span>` : `<span style="color: #f59e0b; font-weight: bold; font-size: 0.75rem;">Pending</span>`}</td>
+        <td class="p-4">${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.3rem 0.6rem; border-radius: 6px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
+        
+        <td class="p-4">
+          <div style="font-weight: 700; color: var(--text-main); font-size:0.9rem;">${escapeHTML(m.name)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">ID: ${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-weight: 600; color: var(--text-main); font-size:0.85rem;">${escapeHTML(m.department)} <span style="font-weight:normal; font-size:0.75rem; color:var(--text-muted);">(${escapeHTML(m.intake)})</span></div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top:0.2rem; display:flex; gap:4px; flex-wrap:wrap;">
+            <span style="background:var(--input-bg); border:1px solid var(--border-color); padding:1px 4px; border-radius:3px;">Exp: ${escapeHTML(m.experience?.split(' ')[0])}</span>
+            <span style="background:var(--input-bg); border:1px solid var(--border-color); padding:1px 4px; border-radius:3px;">Fmt: ${escapeHTML(m.format?.split(' ')[0])}</span>
+          </div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-main); margin-bottom:0.2rem;">${m.payment_method === 'Cash' ? '💵 Cash' : '📱 bKash'}</div>
+          <div style="font-size: 0.7rem; background:var(--input-bg); padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); display:inline-block; font-family:monospace; color:var(--text-muted);">${escapeHTML(m.payment_ref)}</div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-weight: 600; color: var(--text-main); font-size:0.8rem;">${escapeHTML(fmtDate(m.timestamp))}</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHTML(fmtTime(m.timestamp))}</div>
+        </td>
+
+        <td class="p-4">
+          ${m.status==="Approved" ? `<span style="color: #10b981; font-weight: bold; font-size: 0.75rem; background:rgba(16,185,129,0.1); padding:0.2rem 0.5rem; border-radius:99px;"><i class="fa-solid fa-check"></i> Approved</span>` : `<span style="color: #f59e0b; font-weight: bold; font-size: 0.75rem; background:rgba(245,158,11,0.1); padding:0.2rem 0.5rem; border-radius:99px;">Pending</span>`}
+        </td>
+        
         <td class="p-4 text-center">
-          ${m.status!=="Approved" ? `<button onclick="approveMember('${escapeHTML(m.id)}')" class="action-btn btn-approve" title="Approve"><i class="fa-solid fa-check"></i></button>` : ''}
-          <button onclick="openEdit('${escapeHTML(m.id)}')" class="action-btn btn-edit" title="Edit"><i class="fa-solid fa-pen"></i></button>
-          <button onclick="deleteMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+          <div style="display:flex; justify-content:center; gap:6px;">
+            ${m.status!=="Approved" ? `<button onclick="approveMember('${escapeHTML(m.id)}')" class="action-btn btn-approve" title="Approve" style="background:rgba(16,185,129,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-check"></i></button>` : ''}
+            <button onclick="viewReceipt('${escapeHTML(m.id)}')" class="action-btn" title="View Receipt" style="color:var(--text-muted); background:var(--input-bg); border:1px solid var(--border-color); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-file-invoice"></i></button>
+            <button onclick="openEdit('${escapeHTML(m.id)}')" class="action-btn btn-edit" title="Edit" style="background:rgba(59,130,246,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Delete" style="background:rgba(239,68,68,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </td>
       </tr>`).join('');
   }
