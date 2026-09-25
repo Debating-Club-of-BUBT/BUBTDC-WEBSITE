@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Debating Club of BUBT | Voice of Logic</title>
 <!-- ========================================== -->
-<!-- [IMAGE] 1. FAVICON LOGO (Fixed) -->
+<!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/logo.png" type="image/png">
+<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,14 +50,13 @@
   }
 
   html.dark {
-    /* New Deep Blue Variables based on user image */
-    --bg-main: #132F51; 
-    --card-bg: #1A3B66; 
-    --border-color: #264D87; 
-    --text-main: #f8fafc; 
-    --text-muted: #cbd5e1; 
-    --overlay: rgba(19, 47, 81, 0.95);
-    --input-bg: #0F2540;
+    --bg-main: #09090b; 
+    --card-bg: #18181b; 
+    --border-color: #27272a; 
+    --text-main: #f4f4f5; 
+    --text-muted: #a1a1aa; 
+    --overlay: rgba(9, 9, 11, 0.95);
+    --input-bg: #09090b;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -299,8 +298,30 @@
   .pay-card input { position: absolute; opacity: 0; cursor: pointer; }
   .pay-card .pay-content { font-weight: 600; color: var(--text-muted); font-size: 0.8rem; }
   @media(min-width: 640px) { .pay-card .pay-content { font-size: 0.85rem; } }
-  .pay-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
+  
+  /* =========================================
+     FIXED: PAYMENT HIGHLIGHT & CHECKMARK
+     ========================================= */
+  .pay-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(190, 18, 60, 0.1); }
   .pay-card:has(input:checked) .pay-content { color: var(--primary); }
+  .pay-card:has(input:checked)::after { 
+    content: "\f00c"; 
+    font-family: "Font Awesome 6 Free"; 
+    font-weight: 900; 
+    position: absolute; 
+    top: -8px; 
+    right: -8px; 
+    background: var(--primary); 
+    color: white; 
+    width: 22px; 
+    height: 22px; 
+    border-radius: 50%; 
+    font-size: 11px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+  }
 
   /* Admin Table */
   .admin-header { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; gap: 1rem; }
@@ -396,15 +417,25 @@
   html.dark .field-input { background: #0F2540; border-color: #264D87; color: #ffffff; }
   html.dark .field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.3); }
   html.dark .field-label { color: #e2e8f0; }
+  
+  /* ===============================================
+     FIXED: DARK MODE HIGHLIGHT & CHECKMARK
+     =============================================== */
   html.dark .pay-card, html.dark .skill-card { background: #0F2540; border-color: #264D87; }
   html.dark .pay-card .pay-content, html.dark .skill-card .skill-name { color: #cbd5e1; }
+  html.dark .pay-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.25); }
+
   html.dark .mobile-menu { background: #132F51; border-color: #264D87; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
   html.dark .mobile-link { color: #f8fafc; border-color: #264D87; }
   html.dark .modal-content { background: #1A3B66; border: 1px solid #264D87; }
   html.dark table thead tr { background: #132F51; color: #f8fafc; border-color: #264D87; }
   html.dark tbody tr { border-color: #264D87; }
   html.dark tbody tr.hover\:bg-slate-50:hover, html.dark tr:hover { background-color: #112B4A; }
-  html.dark .hero-overlay { background: linear-gradient(to bottom, rgba(19, 47, 81, 0.6) 0%, #132F51 100%); }
+  
+  /* ===============================================
+     FIXED: OPACITY OF OVERLAY TO SHOW IMAGE BETTER
+     =============================================== */
+  html.dark .hero-overlay { background: linear-gradient(to bottom, rgba(19, 47, 81, 0.5) 0%, rgba(19, 47, 81, 0.9) 100%); }
 
   /* Print Styles */
   @media print {
@@ -502,7 +533,7 @@
         <!-- [IMAGE] 3. HERO SLIDER IMAGES (৩টি স্লাইড) -->
         <!-- ========================================== -->
         <div class="swiper-slide"><img src="assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
-        <div class="swiper-slide"><img src="assets/Home/IMG_2408 (1).JPG" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/IMG_2408%20(1).JPG" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
         <div class="swiper-slide"><img src="assets/Home/IMG_2513.JPG" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
       </div>
     </div>
@@ -570,7 +601,7 @@
         <!-- ========================================== -->
         <!-- [IMAGE] 4. VC SIR PHOTO -->
         <!-- ========================================== -->
-        <img src="assets/Home/vc bubt.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
+        <img src="assets/Home/vc%20bubt.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
         <div>
           <h4 style="font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Prof. Dr. A B M Shawkat Ali</h4>
           <span style="color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">VC</span>
@@ -586,7 +617,7 @@
              <!-- ========================================== -->
              <!-- [IMAGE] 5. ADVISOR PHOTOS -->
              <!-- ========================================== -->
-            <img src="assets/Home/chief moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/chief%20moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
               <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;"> Prof. Dr. Syed Masud Husain</h4>
               <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Moderator</span>
@@ -598,7 +629,7 @@
         
         <div class="elegant-card">
           <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
-            <img src="assets/Home/deputy chief moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
               <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ariful Islam</h4>
               <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Deputy Chief Moderator</span>
@@ -610,7 +641,7 @@
         
         <div class="elegant-card">
           <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
-            <img src="assets/Home/moderator bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <img src="assets/Home/moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
             <div>
               <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;"> Md. Sabbir Ahmad </h4>
               <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;"> Moderator </span>
@@ -706,7 +737,7 @@
         <!-- Member 3 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/VP MALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/VP%20MALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">Vice President(MALE)</div>
           </div>
           <div class="comm-info">
@@ -722,7 +753,7 @@
         <!-- Member 4 -->
          <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/VP FEMALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/VP%20FEMALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">Vice President(FEMALE)</div>
           </div>
           <div class="comm-info">
@@ -754,7 +785,7 @@
         <!-- Member 6 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/JOINT SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/JOINT%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">JOINT SECRETARY</div>
           </div>
           <div class="comm-info">
@@ -770,7 +801,7 @@
         <!-- Member 7 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/JOINT TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/JOINT%20TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">JOINT TREASURER</div>
           </div>
           <div class="comm-info">
@@ -786,7 +817,7 @@
         <!-- Member 8 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/ORGANIZING SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/ORGANIZING%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">ORGANIZING SECRETARY</div>
           </div>
           <div class="comm-info">
@@ -802,7 +833,7 @@
         <!-- Member 9 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/OFFICE SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/OFFICE%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">OFFICE SECRETARY </div>
           </div>
           <div class="comm-info">
@@ -818,7 +849,7 @@
         <!-- Member 10 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/EVENT SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/EVENT%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">EVENT SECRETARY</div>
           </div>
           <div class="comm-info">
@@ -834,7 +865,7 @@
         <!-- Member 11 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/MEDIA & PUBLICATION SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/MEDIA%20%26%20PUBLICATION%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">MEDIA & PUBLICATION SECRETARY </div>
           </div>
           <div class="comm-info">
@@ -850,7 +881,7 @@
         <!-- Member 12 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/SOCIAL WALFARE SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/SOCIAL%20WALFARE%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">SOCIAL WELFARE SECRETARY</div>
           </div>
           <div class="comm-info">
@@ -866,7 +897,7 @@
         <!-- Member 13 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/EXECUTIVE MEMBER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
@@ -882,7 +913,7 @@
         <!-- Member 14 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 2.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%202.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
@@ -898,7 +929,7 @@
         <!-- Member 15 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 3.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%203.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
@@ -914,7 +945,7 @@
         <!-- Member 16 -->
         <div class="committee-card">
           <div class="comm-img-wrap">
-            <img src="assets/Executive-Committee/EXECUTIVE MEMBER 4.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%204.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
             <div class="comm-badge">EXECUTIVE MEMBER</div>
           </div>
           <div class="comm-info">
