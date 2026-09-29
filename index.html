@@ -4,840 +4,1716 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Debating Club of BUBT | Voice of Logic</title>
-<meta name="description" content="Official website and membership portal of the Debating Club of BUBT (BUBT DC). Join the ultimate stage for public speaking, logic, and leadership.">
-<meta property="og:title" content="Debating Club of BUBT | Voice of Logic">
-<meta property="og:description" content="The most prestigious intellectual community at BUBT. Master the art of public speaking and lead with conviction.">
-<meta property="og:image" content="assets/Logo/logo.png">
-<meta name="theme-color" content="#be123c">
-<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
+<!-- ========================================== -->
+<!-- [IMAGE] 1. FAVICON LOGO -->
+<!-- ========================================== -->
+<link rel="icon" href="assets/Logo/Untitled%20design%20(7).png" type="image/png">
+
+<!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+<!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-<script>emailjs.init("bROxb0FadQKUIuxU2");</script>
+
+<!-- EmailJS SDK -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script type="text/javascript">
+  (function(){ emailjs.init("bROxb0FadQKUIuxU2"); })();
+</script>
+
+<!-- Tailwind Config for Dark Mode -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+  }
+</script>
+
 <style>
-:root{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#475569;--brand:#be123c;--brand-d:#9f1239;--input:#f1f5f9;--glass:rgba(255,255,255,.95)}
-html.dark{--bg:#132F51;--card:#1A3B66;--line:#264D87;--text:#f8fafc;--muted:#cbd5e1;--input:#0F2540;--glass:rgba(19,47,81,.9);color-scheme:dark}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;transition:background .3s,color .3s}
-h1,h2,h3,h4{font-family:'Playfair Display',serif}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 1.2rem}
-.center{text-align:center}.hidden{display:none!important}
-.row{display:flex;align-items:center;gap:.75rem}
-.full{width:100%}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* =========================================
+     CSS VARIABLES (DARK & LIGHT MODE)
+     ========================================= */
+  :root {
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --primary: #be123c; 
+    --primary-hover: #9f1239;
+    --overlay: rgba(255, 255, 255, 0.95);
+    --input-bg: #f1f5f9;
+  }
 
-/* Loader & ticker */
-#preloader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;justify-content:center;align-items:center;transition:opacity .4s}
-.spinner{width:46px;height:46px;border:3px solid rgba(190,18,60,.2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ticker{background:var(--brand);color:#fff;padding:.5rem 1rem;display:flex;align-items:center;gap:.75rem;font-size:.85rem}
-.ticker b{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;border-right:1px solid rgba(255,255,255,.3);padding-right:.75rem;flex-shrink:0}
-.ticker-wrap{overflow:hidden;white-space:nowrap;flex:1}
-.ticker-text{display:inline-block;padding-left:100%;animation:tick 35s linear infinite}
-.ticker-wrap:hover .ticker-text{animation-play-state:paused}
-@keyframes tick{to{transform:translateX(-100%)}}
+  html.dark {
+    --bg-main: #09090b; 
+    --card-bg: #18181b; 
+    --border-color: #27272a; 
+    --text-main: #f4f4f5; 
+    --text-muted: #a1a1aa; 
+    --overlay: rgba(9, 9, 11, 0.95);
+    --input-bg: #09090b;
+  }
 
-/* Header */
-header{position:sticky;top:0;z-index:50;background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center}
-@media(min-width:1024px){header{padding:.75rem 3rem}}
-.brand{cursor:pointer;background:none;border:0;color:inherit;text-align:left}
-.logo{width:44px;height:44px;border-radius:6px;background:#fff;padding:2px;border:1px solid var(--line);overflow:hidden;flex-shrink:0}
-.logo img{width:100%;height:100%;object-fit:contain}
-.brand-name{font:700 1.05rem 'Playfair Display',serif;display:none}
-.brand-tag{font-size:.6rem;font-weight:700;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
-@media(min-width:640px){.brand-name{display:block}}
-.nav{display:none;gap:1.5rem}
-@media(min-width:900px){.nav{display:flex}}
-.nav a,.mlink{font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;transition:color .2s}
-.nav a:hover,.nav a.on{color:var(--brand)}
-.btn-ic{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;display:grid;place-items:center;transition:.2s}
-.btn-ic:hover{border-color:var(--brand);color:var(--brand)}
-.desk{display:none}
-@media(min-width:900px){.desk{display:grid}.burger{display:none}}
-.btn{background:var(--brand);color:#fff;font:600 .9rem Inter,sans-serif;border:0;border-radius:999px;padding:.6rem 1.4rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:.2s;text-decoration:none}
-.btn:hover{background:var(--brand-d);transform:translateY(-1px)}
-.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
-.btn.block{width:100%;border-radius:.75rem;margin-top:1rem}
-.btn.lg{padding:.9rem 2.2rem;font-size:1rem}
-.btn.grey{background:var(--line);color:var(--text)}
-.menu{display:none;flex-direction:column;position:absolute;top:100%;left:0;width:100%;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 10px 25px rgba(0,0,0,.3)}
-.menu.open{display:flex}
-.mlink{padding:1rem 1.5rem;border-bottom:1px solid var(--line)}
-.mlink i{margin-right:8px;width:1.1em}
-.mlink:hover,.mlink.on{color:var(--brand);background:rgba(190,18,60,.06)}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Views */
-.view{display:none;flex:1}
-.view.on{display:block;animation:fade .4s ease}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.sec{padding:4rem 0;border-top:1px solid var(--line)}
-.sec-head{text-align:center;margin-bottom:2.5rem}
-.sec-head h2{font-size:clamp(1.6rem,3.5vw,2.6rem);margin-bottom:.5rem}
-.sec-head p{color:var(--muted);max-width:600px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
-.grid.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.75rem 1.5rem;transition:.3s;overflow:hidden}
-a.card{text-decoration:none;display:block}
-.card:hover{transform:translateY(-4px);border-color:var(--brand);box-shadow:0 15px 35px rgba(0,0,0,.15)}
-.card>i{font-size:2rem;color:var(--brand);margin-bottom:1rem;display:block}
-.card h3{font:700 1.15rem Inter,sans-serif;margin-bottom:.6rem}
-.card p,.muted{font-size:.9rem;color:var(--muted);line-height:1.6}
-.brandtxt{color:var(--brand);font-weight:700;font-size:.75rem;text-transform:uppercase}
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main); 
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s, color 0.3s;
+    width: 100%;
+    max-width: 100vw;
+  }
 
-/* Hero */
-.hero{position:relative;min-height:85vh;display:grid;place-items:center;text-align:center;padding:5rem 1rem 3rem;color:#fff;overflow:hidden}
-#hero-slider{position:absolute;inset:0;z-index:-2}
-#hero-slider img{width:100%;height:100%;object-fit:cover}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.8))}
-html.dark .hero::before{background:linear-gradient(rgba(19,47,81,.5),rgba(19,47,81,.9))}
-.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:.35rem 1rem;font-size:.75rem;font-weight:700;text-transform:uppercase;margin-bottom:1.5rem}
-.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
-.hero h1{font-size:clamp(2rem,6vw,4.8rem);line-height:1.15;margin-bottom:1rem}
-.hero h1 span{font-style:italic;font-weight:400;color:#cbd5e1}
-.hero p{max-width:650px;margin:0 auto 2rem;color:#e2e8f0;font-size:1.1rem;line-height:1.6}
-.achieve{background:rgba(190,18,60,.08);border:1px solid rgba(190,18,60,.3);border-radius:1.25rem;padding:3rem 1.5rem;text-align:center;max-width:850px;margin:3rem auto 0}
-.achieve>i{font-size:3.2rem;color:var(--brand);margin-bottom:1rem}
-.achieve h2{font-size:clamp(1.8rem,4vw,2.2rem);margin-bottom:.75rem}
-.achieve p{font-size:clamp(1rem,2.5vw,1.4rem);line-height:1.6}
-.achieve mark{background:var(--brand);color:#fff;padding:.2rem .6rem;border-radius:4px}
+  h1, h2, h3, h4, .font-display { font-family: 'Playfair Display', serif; }
 
-/* People */
-.person{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem}
-.avatar{width:60px;height:60px;min-width:60px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
-.vc{display:flex;flex-direction:column;align-items:center;gap:1.25rem;max-width:800px;margin:0 auto 3rem;text-align:center;padding:2rem 1.5rem}
-@media(min-width:640px){.vc{flex-direction:row;text-align:left;align-items:flex-start;padding:2.5rem}}
-.vc .avatar{width:90px;height:90px;min-width:90px;border-width:2px}
-.quote{border-left:2px solid var(--brand);padding-left:1rem;font-style:italic;font-size:.95rem;margin-top:.75rem;text-align:left}
-.comm{padding:0}
-.comm .ph{position:relative;height:280px}
-.comm img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
-.comm:hover img{transform:scale(1.05)}
-.comm .tag{position:absolute;bottom:.75rem;left:.75rem;background:var(--brand);color:#fff;font-size:.7rem;font-weight:700;padding:.3rem .85rem;border-radius:99px;text-transform:uppercase}
-.comm .info{padding:1.25rem 1rem .5rem;text-align:center}
-.comm .info b{display:block;margin-bottom:.25rem}
-.socials{display:flex;justify-content:center;gap:.75rem;padding:.5rem 0 1.25rem}
-.socials a,.round{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:.2s}
-.socials a:hover,.round:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
-.event{padding:0}
-.event .ph{height:220px;position:relative;overflow:hidden}
-.event img{width:100%;height:100%;object-fit:cover}
-.event .when{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.7);color:#fff;font-size:.7rem;font-weight:700;padding:.3rem .85rem;border-radius:99px}
-.event .body{padding:1.5rem}
-.event h3{font-family:'Playfair Display',serif!important;font-size:1.25rem!important}
-.gallery{columns:1;column-gap:1.25rem}
-@media(min-width:600px){.gallery{columns:2}}@media(min-width:900px){.gallery{columns:3}}
-.gallery img{width:100%;display:block;margin-bottom:1.25rem;border-radius:1rem;border:1px solid var(--line)}
+  /* Utility Classes */
+  .container-custom { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.2rem; }
+  @media(min-width: 640px) { .container-custom { padding: 0 1.5rem; } }
+  .text-center { text-align: center; }
+  .flex { display: flex; }
+  .flex-col { display: flex; flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .w-full { width: 100%; }
+  .print-hidden { display: block; }
+  @media print { .print-hidden { display: none !important; } }
 
-/* Forms */
-.portal{max-width:800px;margin:3rem auto;padding:0 1rem}
-.portal-head{text-align:center;margin-bottom:2.5rem}
-.portal-head .pill{display:inline-block;background:var(--brand);color:#fff;font-size:.75rem;font-weight:700;padding:.3rem .9rem;border-radius:99px;text-transform:uppercase;margin-bottom:1rem}
-.portal-head h2{font-size:2.2rem;margin-bottom:.5rem}
-.form{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem}
-@media(min-width:640px){.form{padding:2.5rem}}
-.form h3{font:700 1.15rem Inter,sans-serif;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:.5rem;margin:2rem 0 1.25rem}
-.form h3:first-child{margin-top:0}
-.fgrid{display:grid;gap:1rem}
-@media(min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
-.field{margin-bottom:1rem}
-label.lbl{display:block;font-size:.8rem;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
-.req::after{content:" *";color:var(--brand)}
-.input{width:100%;border-radius:.65rem;border:1px solid var(--line);background:var(--input);padding:.8rem 1rem;color:var(--text);font:inherit;font-size:.95rem;transition:border-color .2s}
-.input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 2px rgba(190,18,60,.25)}
-.input.ok{border-color:#10b981}.input.bad{border-color:#ef4444}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-@media(min-width:640px){.opts.four{grid-template-columns:repeat(4,1fr)}}
-.opt{position:relative;display:flex;align-items:center;gap:.5rem;border:2px solid var(--line);border-radius:.6rem;padding:.65rem .8rem;cursor:pointer;background:var(--input);font-size:.8rem;font-weight:500;color:var(--muted);transition:.2s}
-.opt input{accent-color:var(--brand);width:1.1rem;height:1.1rem}
-.opt.pay{justify-content:center;font-weight:600;padding:1rem}
-.opt.pay input{position:absolute;opacity:0}
-.opt:has(input:checked){border-color:var(--brand);background:rgba(190,18,60,.12);color:var(--brand);font-weight:700}
-.opt.pay:has(input:checked)::after{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;top:-8px;right:-8px;background:var(--brand);color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;display:grid;place-items:center}
-.note{display:none;background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#ef4444;font-size:.85rem;padding:1rem;border-radius:.75rem;margin:1rem 0 1.25rem}
+  /* Preloader */
+  #preloader { position: fixed; inset: 0; z-index: 99999; background-color: var(--bg-main); display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
+  .loader-spinner { width: 46px; height: 46px; border: 3px solid rgba(190, 18, 60, 0.2); border-radius: 50%; border-top-color: var(--primary); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Dashboard, notices, leaderboard */
-.idcard{max-width:380px;margin:0 auto;background:linear-gradient(135deg,#be123c,#881337);border-radius:1.25rem;padding:1.5rem;color:#fff;box-shadow:0 15px 35px rgba(0,0,0,.35)}
-html.dark .idcard{background:linear-gradient(135deg,#1A3B66,#112B4A);border:1px solid var(--line)}
-.idhead{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,.3);padding-bottom:1rem;margin-bottom:1.25rem}
-.idhead img{height:35px;background:#fff;padding:2px;border-radius:4px}
-.idcard .pic{width:85px;height:85px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#fff}
-.idcard h3{font-size:1.15rem;text-transform:uppercase;margin-bottom:.25rem}
-.idstat{background:rgba(0,0,0,.25);padding:.6rem;border-radius:.5rem;text-align:center;font-size:.85rem}
-.idact{display:flex;gap:10px;justify-content:center;margin-top:1.25rem}
-.idact button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1rem;border-radius:.5rem;font-size:.8rem;font-weight:600;cursor:pointer}
-.idact button:hover{background:rgba(255,255,255,.35)}
-.notice{border-left:3px solid var(--brand);background:var(--card);padding:1rem 1rem 1rem 1.25rem;margin-bottom:1.5rem;border-radius:0 .5rem .5rem 0}
-.notice .brandtxt{margin-bottom:.25rem}
-.notice h3{font:700 1.1rem Inter,sans-serif;margin-bottom:.5rem}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:3rem 0}
-.podium div{display:flex;flex-direction:column;align-items:center;width:100px;font-weight:700;font-size:.9rem}
-.podium img{width:70px;height:70px;border-radius:50%;border:3px solid var(--brand);object-fit:cover;margin-bottom:.5rem}
-.podium em{width:100%;display:grid;place-items:center;color:#fff;font-style:normal;border-radius:.5rem .5rem 0 0;margin-top:.5rem}
-.p1 img{width:90px;height:90px;border-color:#fbbf24}.p1 em{height:120px;background:#fbbf24;font-size:1.5rem}
-.p2 em{height:90px;background:#94a3b8}.p3 em{height:70px;background:#b45309}
+  /* Live Radar Ticker */
+  .radar-bar { background-color: var(--primary); color: white; padding: 0.5rem 1rem; display: flex; align-items: center; position: relative; z-index: 60; }
+  .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; }
+  .ticker-text { display: inline-block; padding-left: 100%; animation: ticker 35s linear infinite; font-size: 0.85rem; font-weight: 500; }
+  @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+  .ticker-wrap:hover .ticker-text { animation-play-state: paused; }
 
-/* Admin */
-.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
-.filters{display:flex;flex-wrap:wrap;gap:10px;background:var(--card);padding:1rem;border-radius:1rem;border:1px solid var(--line);margin-bottom:1.5rem}
-.filters .input{flex:1;min-width:180px}.filters select{flex:0 0 auto;min-width:150px}
-.scroll{overflow-x:auto}
-table{width:100%;min-width:700px;border-collapse:collapse;font-size:.85rem;text-align:left}
-th{padding:1rem;border-bottom:1px solid var(--line);color:var(--muted);text-transform:uppercase;font-size:.75rem}
-td{padding:1rem;border-bottom:1px solid var(--line);vertical-align:top}
-tbody tr:hover{background:rgba(127,127,127,.08)}
-.chip{display:inline-block;font-size:.7rem;font-family:monospace;background:var(--input);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--muted)}
-.s-ok{color:#10b981;background:rgba(16,185,129,.12)}.s-wait{color:#f59e0b;background:rgba(245,158,11,.12)}
-.status{font-weight:700;font-size:.75rem;padding:.2rem .6rem;border-radius:99px}
-.acts{display:flex;gap:6px;justify-content:center}
-.acts button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--input);cursor:pointer;color:var(--muted)}
-.acts .a{color:#10b981}.acts .e{color:#3b82f6}.acts .d{color:#ef4444}
-.acts button:hover{filter:brightness(1.3)}
+  /* =========================================
+     FLAT HEADER & MOBILE MENU
+     ========================================= */
+  .flat-header { position: sticky; top: 0; z-index: 50; width: 100%; background: var(--overlay); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+  @media(min-width: 1024px) { .flat-header { padding: 0.75rem 3rem; } }
+  
+  .nav-left { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  @media(min-width: 640px) { .nav-left { gap: 0.75rem; } }
+  
+  .nav-logo-box { width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 6px; background: white; padding: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--border-color); }
+  @media(min-width: 640px) { .nav-logo-box { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } }
+  
+  .nav-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+  .nav-title { font-family: 'Playfair Display', serif; font-size: 0.9rem; font-weight: 700; color: var(--text-main); line-height: 1; margin-bottom: 0.2rem;}
+  @media(min-width: 640px) { .nav-title { font-size: 1.1rem; } }
+  .nav-subtitle { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; margin-top: 3px; }
 
-/* Modal, toast, footer */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
-.modal.on{display:flex}
-.modal-box{background:var(--card);width:100%;max-width:450px;border-radius:1.5rem;padding:2rem;border:1px solid var(--line);position:relative;max-height:92vh;overflow:auto}
-.x{position:absolute;top:1rem;right:1rem;background:none;border:0;color:var(--muted);font-size:1.3rem;cursor:pointer}
-.rrow{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin-bottom:.7rem;font-size:.85rem}
-.rrow span:first-child{color:var(--muted)}.rrow span:last-child{font-weight:700;text-align:right}
-#toasts{position:fixed;bottom:1.5rem;left:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.6rem;pointer-events:none}
-@media(min-width:640px){#toasts{left:auto}}
-.toast{padding:1rem 1.5rem;border-radius:1rem;color:#fff;font-weight:500;font-size:.85rem;display:flex;gap:.6rem;align-items:center;box-shadow:0 10px 25px rgba(0,0,0,.5);animation:fade .3s;transition:opacity .3s}
-footer{background:var(--card);border-top:1px solid var(--line);padding:4rem 1.5rem 2rem;margin-top:auto}
-.fgrid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2.5rem;max-width:1200px;margin:0 auto 3rem}
-footer h4{font:700 .85rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.1rem}
-footer ul{list-style:none}footer li{margin-bottom:.65rem}
-footer li a{color:var(--muted);text-decoration:none;font-size:.9rem;cursor:pointer}footer li a:hover{color:var(--brand)}
-.fbot{max-width:1200px;margin:0 auto;border-top:1px solid var(--line);padding-top:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted)}
-.wa{position:fixed;bottom:1.5rem;right:1.5rem;z-index:900;width:52px;height:52px;background:#25D366;color:#fff;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;text-decoration:none;box-shadow:0 8px 25px rgba(37,211,102,.35);transition:transform .2s}
-.wa:hover{transform:scale(1.08)}
-@media print{body *{visibility:hidden}#receipt-modal,#receipt-modal *{visibility:visible}#receipt-modal{position:absolute;inset:0;background:#fff;align-items:flex-start}.noprint{display:none!important}.modal-box{background:#fff;color:#000;box-shadow:none}}
+  .nav-center { display: none; align-items: center; gap: 1.5rem; }
+  @media(min-width: 768px) { .nav-center { display: flex; gap: 2rem; } }
+  .nav-link { font-weight: 600; color: var(--text-main); text-decoration: none; font-size: 0.95rem; cursor: pointer; transition: color 0.2s; position: relative; }
+  .nav-link:hover, .nav-link.active-link { color: var(--primary); }
+
+  .nav-right { display: flex; align-items: center; gap: 0.5rem; }
+  
+  .btn-icon { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-main); background: var(--card-bg); cursor: pointer; transition: all 0.2s; }
+  @media(min-width: 640px) { .btn-icon { width: 38px; height: 38px; } }
+  .btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+  
+  .btn-solid { background: var(--primary); color: white; padding: 0.4rem 1rem; border-radius: 999px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; transition: all 0.2s; }
+  @media(min-width: 640px) { .btn-solid { padding: 0.5rem 1.25rem; font-size: 0.9rem; } }
+  .btn-solid:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+  /* Mobile Menu Styles */
+  .hide-on-mobile { display: none; }
+  @media(min-width: 768px) { .hide-on-mobile { display: flex; } }
+  
+  .mobile-menu-btn { display: flex; justify-content: center; align-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-color); color: var(--text-main); background: var(--card-bg); cursor: pointer; transition: 0.2s; }
+  @media(min-width: 768px) { .mobile-menu-btn { display: none; } }
+  
+  .mobile-menu { display: none; flex-direction: column; background: var(--bg-main); border-bottom: 1px solid var(--border-color); position: absolute; top: 100%; left: 0; width: 100%; z-index: 49; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+  html.dark .mobile-menu { box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .mobile-menu.active { display: flex; animation: slideDown 0.3s ease forwards; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  .mobile-link { padding: 1rem 1.5rem; color: var(--text-main); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; cursor: pointer; transition: 0.2s;}
+  .mobile-link:last-child { border-bottom: none; }
+  .mobile-link:hover, .mobile-link.active-link { color: var(--primary); background: rgba(190, 18, 60, 0.05); border-left: 4px solid var(--primary); padding-left: calc(1.5rem - 4px); }
+
+  /* Hero Section */
+  .hero-section { position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 5rem 1rem 3rem; }
+  @media(min-width: 640px) { .hero-section { padding: 5rem 1.5rem 3rem; } }
+  #hero-slider { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  #hero-slider img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.8) 100%); z-index: -1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px; padding: 0.35rem 1rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #ffffff; margin-bottom: 1.5rem; }
+  .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+  .hero-title { font-size: clamp(2rem, 6vw, 4.8rem); font-weight: 700; color: #ffffff !important; line-height: 1.15; margin-bottom: 1rem; }
+  .hero-subtitle { font-style: italic; color: #cbd5e1 !important; font-weight: 400; }
+  .hero-desc { font-size: 1rem; color: #e2e8f0 !important; max-width: 650px; margin: 0 auto 2rem; line-height: 1.5; font-weight: 400; padding: 0 1rem; }
+  @media(min-width: 640px) { .hero-desc { font-size: 1.1rem; line-height: 1.6; padding: 0; } }
+
+  .btn-primary { background: var(--primary); color: #ffffff; font-weight: 600; border-radius: 9999px; padding: 0.8rem 2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; border: none; cursor: pointer; font-size: 0.95rem; transition: all 0.25s ease; text-decoration: none; }
+  @media(min-width: 640px) { .btn-primary { padding: 0.85rem 2.2rem; } }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(190, 18, 60, 0.4); }
+
+  .achievement-box { background: rgba(190, 18, 60, 0.06); border: 1px solid rgba(190, 18, 60, 0.25); border-radius: 1.25rem; padding: 2.5rem 1.5rem; text-align: center; max-width: 850px; margin: 3rem auto 0; }
+  @media(min-width: 640px) { .achievement-box { padding: 3rem 2rem; margin: 4rem auto 0; } }
+  .achievement-icon { font-size: 3rem; color: var(--primary); margin-bottom: 1rem; }
+  @media(min-width: 640px) { .achievement-icon { font-size: 3.5rem; margin-bottom: 1.25rem; } }
+  .achievement-text { font-size: clamp(1rem, 2.5vw, 1.45rem); font-weight: 500; color: var(--text-main); line-height: 1.6; }
+
+  /* Sections & Layouts */
+  .section-py { padding: 3.5rem 0; border-top: 1px solid var(--border-color); margin-top: 3.5rem;}
+  @media(min-width: 640px) { .section-py { padding: 4.5rem 0; margin-top: 4.5rem;} }
+  
+  .section-header { text-align: center; margin-bottom: 2.5rem; padding: 0 1rem; }
+  @media(min-width: 640px) { .section-header { margin-bottom: 3.5rem; padding: 0; } }
+  
+  .section-header h2 { font-size: clamp(1.6rem, 3.5vw, 2.6rem); font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;}
+  .section-header p { color: var(--text-muted); font-size: 0.9rem; max-width: 600px; margin: 0 auto; }
+  @media(min-width: 640px) { .section-header p { font-size: 0.95rem; } }
+
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+  @media(min-width: 640px) { .grid-cards { gap: 1.5rem; } }
+  .grid-cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+  @media(min-width: 640px) { .grid-cards-3 { gap: 1.5rem; } }
+
+  .elegant-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; position: relative; transition: all 0.3s ease; overflow: hidden; }
+  @media(min-width: 640px) { .elegant-card { padding: 2rem 1.5rem; } }
+  .elegant-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); border-color: var(--primary); }
+  .card-icon { font-size: 1.8rem; color: var(--primary); margin-bottom: 1rem; }
+  @media(min-width: 640px) { .card-icon { font-size: 2rem; margin-bottom: 1.25rem; } }
+  .card-title { font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; font-family: 'Inter', sans-serif;}
+  @media(min-width: 640px) { .card-title { font-size: 1.15rem; margin-bottom: 0.75rem; } }
+  .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  @media(min-width: 640px) { .card-desc { font-size: 0.88rem; line-height: 1.6; } }
+
+  /* Mentors/Committee Cards */
+  .vc-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1.25rem; padding: 2rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; max-width: 800px; margin: 0 auto 3rem; text-align: center; transition: 0.3s; }
+  @media(min-width: 640px) { .vc-card { flex-direction: row; text-align: left; align-items: flex-start; padding: 2.5rem; gap: 1.5rem; } }
+  .vc-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); flex-shrink: 0; }
+  @media(min-width: 640px) { .vc-avatar { width: 90px; height: 90px; } }
+  .vc-quote { border-left: 2px solid var(--primary); padding-left: 0.75rem; color: var(--text-main); font-style: italic; font-size: 0.9rem; margin-top: 0.75rem; }
+  @media(min-width: 640px) { .vc-quote { padding-left: 1rem; font-size: 0.95rem; } }
+
+  .committee-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; transition: all 0.3s ease; display: flex; flex-direction: column; }
+  .committee-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .comm-img-wrap { position: relative; height: 260px; width: 100%; overflow: hidden; }
+  @media(min-width: 640px) { .comm-img-wrap { height: 280px; } }
+  .img-cover { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .committee-card:hover .img-cover { transform: scale(1.05); }
+  .comm-badge { position: absolute; bottom: 0.75rem; left: 0.75rem; background: var(--primary); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 9999px; text-transform: uppercase; }
+  @media(min-width: 640px) { .comm-badge { font-size: 0.7rem; padding: 0.3rem 0.85rem; } }
+  .comm-info { padding: 1rem; text-align: center; }
+  @media(min-width: 640px) { .comm-info { padding: 1.25rem; } }
+  .comm-name { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem; }
+  @media(min-width: 640px) { .comm-name { font-size: 1.05rem; } }
+  .comm-dept { font-size: 0.75rem; color: var(--text-muted); }
+  @media(min-width: 640px) { .comm-dept { font-size: 0.78rem; } }
+  .comm-socials { display: flex; justify-content: center; gap: 0.75rem; padding-bottom: 1rem; }
+  @media(min-width: 640px) { .comm-socials { padding-bottom: 1.25rem; } }
+  .comm-socials a { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 0.8rem; transition: all 0.2s; }
+  .comm-socials a:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* Event Cards */
+  .event-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; position: relative; transition: all 0.3s ease; }
+  .event-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+  .event-img-wrap { height: 200px; overflow: hidden; position: relative; }
+  @media(min-width: 640px) { .event-img-wrap { height: 220px; } }
+  .event-card:hover .img-cover { transform: scale(1.05); }
+  .event-badge { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); }
+  @media(min-width: 640px) { .event-badge { font-size: 0.7rem; padding: 0.3rem 0.85rem; } }
+  .event-info { padding: 1.25rem; }
+  @media(min-width: 640px) { .event-info { padding: 1.5rem; } }
+  .event-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;}
+  @media(min-width: 640px) { .event-title { font-size: 1.25rem; } }
+  .event-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  @media(min-width: 640px) { .event-desc { font-size: 0.9rem; line-height: 1.6; } }
+
+  /* Gallery */
+  .gallery-columns { column-count: 1; column-gap: 1.25rem; }
+  @media(min-width: 600px) { .gallery-columns { column-count: 2; } }
+  @media(min-width: 900px) { .gallery-columns { column-count: 3; } }
+  .gallery-item { margin-bottom: 1.25rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--border-color); break-inside: avoid; }
+  .gallery-item img { width: 100%; height: auto; display: block; transition: opacity 0.3s; }
+  .gallery-item img:hover { opacity: 0.85; }
+
+  /* Forms & Portal */
+  .portal-wrapper { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+  @media(min-width: 640px) { .portal-wrapper { margin: 3rem auto; padding: 0 1.5rem; } }
+  .portal-header { text-align: center; margin-bottom: 2rem; }
+  @media(min-width: 640px) { .portal-header { margin-bottom: 2.5rem; } }
+  .portal-badge { display: inline-block; background: var(--primary); color: white; font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.8rem; border-radius: 9999px; text-transform: uppercase; margin-bottom: 0.75rem; }
+  @media(min-width: 640px) { .portal-badge { font-size: 0.75rem; padding: 0.3rem 0.9rem; margin-bottom: 1rem; } }
+  .portal-title { font-size: 1.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif; }
+  @media(min-width: 640px) { .portal-title { font-size: 2.2rem; } }
+  .portal-desc { color: var(--text-muted); font-size: 0.9rem; }
+  @media(min-width: 640px) { .portal-desc { font-size: 0.95rem; } }
+
+  .form-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1.25rem; padding: 1.5rem; }
+  @media(min-width: 640px) { .form-card { padding: 2.5rem; } }
+  .section-title-form { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; font-family: 'Inter', sans-serif;}
+  @media(min-width: 640px) { .section-title-form { font-size: 1.15rem; margin-bottom: 1.5rem; } }
+  
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media(min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .form-group { margin-bottom: 1rem; }
+  @media(min-width: 640px) { .form-group { margin-bottom: 1.25rem; } }
+  .form-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; }
+  @media(min-width: 640px) { .form-label { font-size: 0.8rem; } }
+  .required-dot::after { content: " *"; color: var(--primary); }
+  .form-input { width: 100%; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--input-bg); padding: 0.75rem 0.85rem; color: var(--text-main); font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+  @media(min-width: 640px) { .form-input { border-radius: 0.65rem; padding: 0.8rem 1rem; font-size: 0.95rem; } }
+  .form-input:focus { border-color: var(--primary); }
+
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media(min-width: 640px) { .skills-grid { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; } }
+  .skill-card { display: flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.5rem 0.6rem; cursor: pointer; transition: all 0.2s; background: var(--input-bg); }
+  @media(min-width: 640px) { .skill-card { gap: 0.5rem; padding: 0.6rem 0.8rem; } }
+  .skill-card input { width: 1rem; height: 1rem; cursor: pointer; accent-color: var(--primary); }
+  @media(min-width: 640px) { .skill-card input { width: 1.1rem; height: 1.1rem; } }
+  .skill-card .skill-name { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); }
+  @media(min-width: 640px) { .skill-card .skill-name { font-size: 0.75rem; } }
+  .skill-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
+  .skill-card:has(input:checked) .skill-name { color: var(--primary); font-weight: 700;}
+
+  .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+  @media(min-width: 640px) { .payment-grid { gap: 0.75rem; margin-bottom: 1.25rem; } }
+  .pay-card { position: relative; border: 2px solid var(--border-color); border-radius: 0.5rem; padding: 0.85rem; cursor: pointer; text-align: center; transition: all 0.2s; background: var(--input-bg); }
+  @media(min-width: 640px) { .pay-card { border-radius: 0.75rem; padding: 1rem; } }
+  .pay-card input { position: absolute; opacity: 0; cursor: pointer; }
+  .pay-card .pay-content { font-weight: 600; color: var(--text-muted); font-size: 0.8rem; }
+  @media(min-width: 640px) { .pay-card .pay-content { font-size: 0.85rem; } }
+  .pay-card:has(input:checked) { border-color: var(--primary); background: rgba(190, 18, 60, 0.05); }
+  .pay-card:has(input:checked) .pay-content { color: var(--primary); }
+
+  /* Admin Table */
+  .admin-header { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; gap: 1rem; }
+  @media(min-width: 640px) { .admin-header { flex-direction: row; align-items: center; margin-bottom: 2rem; } }
+  .admin-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; width: 100%; justify-content: space-between;}
+  @media(min-width: 640px) { .admin-controls { gap: 0.75rem; width: auto; justify-content: flex-end;} }
+  .btn-export { background: #10b981; color: white; font-weight: 700; border-radius: 99px; padding: 0.4rem 1rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+  @media(min-width: 640px) { .btn-export { padding: 0.5rem 1.2rem; gap: 0.4rem; font-size: 0.85rem; } }
+  .btn-logout { background: var(--primary); color: white; font-weight: 600; border-radius: 99px; padding: 0.4rem 1rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+  @media(min-width: 640px) { .btn-logout { padding: 0.5rem 1.2rem; gap: 0.4rem; font-size: 0.85rem; } }
+
+  .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;}
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8rem; min-width: 600px; }
+  @media(min-width: 640px) { table { font-size: 0.9rem; } }
+  th { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.7rem; background: var(--bg-main);}
+  @media(min-width: 640px) { th { padding: 1rem; font-size: 0.8rem; } }
+  td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); }
+  @media(min-width: 640px) { td { padding: 1rem; } }
+  .action-btn { background: transparent; border: none; cursor: pointer; font-size: 1rem; margin: 0 0.25rem; transition: transform 0.2s; }
+  .action-btn:hover { transform: scale(1.1); }
+  .btn-approve { color: #10b981; }
+  .btn-edit { color: #3b82f6; }
+  .btn-delete { color: #ef4444; }
+
+  /* View Logic */
+  .page-view { display: none; flex-grow: 1; }
+  .active-view { display: block; animation: fadeEnter 0.4s ease forwards; }
+  .hidden-section { display: none !important; }
+  @keyframes fadeEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Toast & Modals */
+  #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; left: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none;}
+  @media (min-width: 640px) { #toast-container { left: auto; gap: 0.75rem; } }
+  .toast { padding: 0.85rem 1.25rem; border-radius: 0.75rem; color: white; font-weight: 500; font-size: 0.8rem; animation: slideUp 0.3s ease forwards; display: flex; align-items: center; gap: 0.5rem; pointer-events: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);}
+  @media(min-width: 640px) { .toast { padding: 1rem 1.5rem; border-radius: 1rem; font-size: 0.85rem; gap: 0.75rem; } }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0, 0.7); backdrop-filter: blur(5px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.active { display: flex; }
+  .modal-content { background: var(--card-bg); width: 100%; max-width: 450px; border-radius: 1.5rem; padding: 1.5rem; border: 1px solid var(--border-color); position: relative;}
+  @media(min-width: 640px) { .modal-content { border-radius: 1.5rem; padding: 2rem; } }
+  .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.6rem; font-size: 0.8rem;}
+  @media(min-width: 640px) { .receipt-row { padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;} }
+  .receipt-label { color: var(--text-muted); }
+  .receipt-value { color: var(--text-main); font-weight: 700; }
+
+  /* Footer */
+  .footer-custom { background-color: var(--card-bg); border-top: 1px solid var(--border-color); padding: 3rem 1.5rem 1.5rem; margin-top: auto; }
+  @media(min-width: 640px) { .footer-custom { padding: 4rem 1.5rem 2rem; } }
+  .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto 2.5rem; }
+  @media(min-width: 640px) { .footer-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2.5rem; margin: 0 auto 3rem; } }
+  .footer-col h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-main); margin-bottom: 1rem; }
+  @media(min-width: 640px) { .footer-col h4 { font-size: 0.85rem; margin-bottom: 1.25rem; } }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 0.5rem; }
+  @media(min-width: 640px) { .footer-links li { margin-bottom: 0.65rem; } }
+  .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; cursor: pointer; transition: color 0.2s; }
+  @media(min-width: 640px) { .footer-links a { font-size: 0.88rem; } }
+  .footer-links a:hover { color: var(--primary); }
+  .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; max-width: 1200px; margin: 0 auto; text-align: center;}
+  @media(min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left;} }
+
+  .whatsapp-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; width: 45px; height: 45px; background: #25D366; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; text-decoration: none; box-shadow: 0 8px 25px rgba(37,211,102,0.3); transition: transform 0.2s; }
+  @media(min-width: 640px) { .whatsapp-btn { width: 52px; height: 52px; font-size: 1.8rem; } }
+  .whatsapp-btn:hover { transform: scale(1.08); }
+
+  /* =========================================
+     SCROLL ANIMATION UTILITIES (NEW)
+     ========================================= */
+  .animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .animate-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* =========================================
+     DARK MODE OVERRIDES
+     ========================================= */
+  html.dark { color-scheme: dark; } 
+  html.dark body { background-color: #09090b; background-image: none; color: #f4f4f5; }
+  html.dark #preloader { background-color: #09090b; }
+  html.dark .glass-header { background: rgba(24, 24, 27, 0.85); border-bottom: 1px solid #27272a; }
+  html.dark .pro-card, html.dark .elegant-card, html.dark .committee-card, html.dark .vc-card, html.dark .event-card { background: #18181b; border-color: #27272a; }
+  html.dark .text-slate-900, html.dark .text-slate-800 { color: #ffffff; }
+  html.dark .text-slate-600, html.dark .text-slate-500 { color: #a1a1aa; }
+  html.dark .bg-slate-50, html.dark .bg-white { background-color: #18181b; }
+  html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #27272a; }
+  
+  html.dark .field-input { background: #09090b; border-color: #27272a; color: #ffffff; }
+  html.dark .field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.3); }
+  html.dark .field-label { color: #e4e4e7; }
+  html.dark .pay-card, html.dark .skill-card { background: #09090b; border-color: #27272a; }
+  html.dark .pay-card .pay-content, html.dark .skill-card .skill-name { color: #cbd5e1; }
+  html.dark .mobile-menu { background: #09090b; border-color: #27272a; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  html.dark .mobile-link { color: #f4f4f5; border-color: #27272a; }
+  html.dark .modal-content { background: #18181b; border: 1px solid #27272a; }
+  html.dark table thead tr { background: #09090b; color: #e4e4e7; border-color: #27272a; }
+  html.dark tbody tr { border-color: #27272a; }
+  html.dark tbody tr.hover\:bg-slate-50:hover, html.dark tr:hover { background-color: #09090b; }
+  html.dark .hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, #09090b 100%); }
+
+  /* Print Styles */
+  @media print {
+    body * { visibility: hidden; }
+    #receipt-modal, #receipt-modal * { visibility: visible; }
+    #receipt-modal { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; align-items: flex-start; padding-top: 2rem; }
+    .modal-overlay { background: transparent; backdrop-filter: none; }
+    .modal-content { box-shadow: none !important; border: 1px solid #e2e8f0 !important; transform: none !important; max-width: 100% !important; background: white !important; }
+    .print-hidden { display: none !important; }
+    html.dark #receipt-modal, html.dark .modal-content { background-color: white !important; color: black !important; }
+    html.dark #receipt-content { background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-white { color: #0f172a !important; }
+  }
 </style>
 </head>
 <body>
 
-<div id="preloader"><div class="spinner" role="status" aria-label="Loading"></div></div>
+<!-- Preloader -->
+<div id="preloader"><div class="loader-spinner"></div></div>
 
-<div class="ticker noprint">
-  <span class="brandtxt" style="color:#fff">●</span><b>Live Updates</b>
-  <div class="ticker-wrap"><div class="ticker-text">📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT! &nbsp;|&nbsp; 🏆 1st Best Club at BUBT for two consecutive years! &nbsp;|&nbsp; 🎤 Join the flagship stage to master public speaking and leadership.</div></div>
+<!-- Live Radar -->
+<div class="radar-bar print-hidden">
+  <div class="container-custom flex items-center w-full" style="padding: 0;">
+    <span class="flex h-2 w-2 relative mr-2 flex-shrink-0">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+    </span>
+    <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.3); padding-right: 0.5rem; flex-shrink: 0;" class="sm:text-[0.7rem] sm:mr-4 sm:pr-4">Live Updates</span>
+    <div class="ticker-wrap w-full">
+      <div class="ticker-text text-white">
+        📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT! &nbsp;&nbsp; | &nbsp;&nbsp; 🏆 1st Best Club at BUBT for two consecutive years! &nbsp;&nbsp; | &nbsp;&nbsp; 🎤 Join the flagship stage to master public speaking and leadership.
+      </div>
+    </div>
+  </div>
 </div>
 
-<header class="noprint">
-  <button class="brand row" onclick="navigate('home')" aria-label="Go to home">
-    <span class="logo"><img src="assets/Logo/logo.png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'"></span>
-    <span><span class="brand-name">Debating Club of BUBT</span><span class="brand-tag">Voice of Logic</span></span>
-  </button>
-  <nav class="nav" aria-label="Main">
-    <a onclick="navigate('home')" id="nav-home" class="on">Home</a>
-    <a onclick="navigate('events')" id="nav-events">Events</a>
-    <a onclick="navigate('committee')" id="nav-committee">Committee</a>
-    <a onclick="navigate('resources')" id="nav-resources">Resources</a>
-    <a onclick="navigate('notices')" id="nav-notices">Notices</a>
-    <a onclick="navigate('leaderboard')" id="nav-leaderboard">Leaderboard</a>
-    <a onclick="navigate('gallery')" id="nav-gallery">Gallery</a>
-  </nav>
-  <div class="row" style="gap:.5rem">
-    <button id="theme-toggle" class="btn-ic" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
-    <button class="btn-ic desk" onclick="navigate('dashboard')" title="Member Dashboard" aria-label="Member Dashboard"><i class="fa-solid fa-user"></i></button>
-    <button class="btn-ic desk" onclick="navigate('admin')" title="Admin Dashboard" aria-label="Admin Dashboard"><i class="fa-solid fa-user-shield"></i></button>
-    <button class="btn" onclick="navigate('portal')">Portal</button>
-    <button id="mobile-menu-btn" class="btn-ic burger" title="Menu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+<!-- Flat Navigation with Mobile Menu -->
+<header class="flat-header print-hidden">
+  <div class="nav-left" onclick="navigate('home')">
+    <div class="nav-logo-box">
+      <!-- ========================================== -->
+      <!-- [IMAGE] 2. NAVBAR LOGO -->
+      <!-- ========================================== -->
+      <img src="assets/Logo/Untitled%20design%20(7).png" alt="DC Logo" onerror="this.src='https://via.placeholder.com/150?text=DC'">
+    </div>
+    <div style="display: none;" class="sm:block">
+      <h1 class="nav-title">Debating Club of BUBT</h1>
+      <p class="nav-subtitle">Voice of Logic</p>
+    </div>
   </div>
-  <div id="mobile-menu" class="menu">
-    <a onclick="navigate('home')" id="mob-nav-home" class="mlink on"><i class="fa-solid fa-house"></i>Home</a>
-    <a onclick="navigate('dashboard')" id="mob-nav-dashboard" class="mlink" style="color:var(--brand)"><i class="fa-solid fa-id-card"></i>Member Dashboard</a>
-    <a onclick="navigate('resources')" id="mob-nav-resources" class="mlink"><i class="fa-solid fa-book"></i>Resources</a>
-    <a onclick="navigate('notices')" id="mob-nav-notices" class="mlink"><i class="fa-solid fa-bell"></i>Notice Board</a>
-    <a onclick="navigate('leaderboard')" id="mob-nav-leaderboard" class="mlink"><i class="fa-solid fa-ranking-star"></i>Leaderboard</a>
-    <a onclick="navigate('events')" id="mob-nav-events" class="mlink"><i class="fa-solid fa-calendar-days"></i>Events</a>
-    <a onclick="navigate('committee')" id="mob-nav-committee" class="mlink"><i class="fa-solid fa-users"></i>Committee</a>
-    <a onclick="navigate('gallery')" id="mob-nav-gallery" class="mlink"><i class="fa-solid fa-images"></i>Gallery</a>
-    <a onclick="navigate('admin')" id="mob-nav-admin" class="mlink"><i class="fa-solid fa-user-shield"></i>Admin Login</a>
+  
+  <div class="nav-center" id="main-nav-links">
+    <a onclick="navigate('home')" id="nav-home" class="nav-link active-link">Home</a>
+    <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
+    <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
+    <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
+  </div>
+
+  <div class="nav-right">
+    <!-- Dark/Light Mode Toggle Button -->
+    <button id="theme-toggle" class="btn-icon" title="Toggle Theme">
+      <i class="fa-solid fa-moon" id="theme-icon"></i>
+    </button>
+    <!-- Admin Button (Hidden on Mobile for Space) -->
+    <button class="btn-icon hide-on-mobile" onclick="navigate('admin')" title="Admin Dashboard">
+      <i class="fa-solid fa-user-shield"></i>
+    </button>
+    <button class="btn-solid" onclick="navigate('portal')">Portal</button>
+    
+    <!-- Mobile Menu Hamburger Button -->
+    <button id="mobile-menu-btn" class="mobile-menu-btn" title="Menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobile-menu" class="mobile-menu">
+    <a onclick="navigate('home')" id="mob-nav-home" class="mobile-link active-link"><i class="fa-solid fa-house" style="margin-right: 8px;"></i> Home</a>
+    <a onclick="navigate('events')" id="mob-nav-events" class="mobile-link"><i class="fa-solid fa-calendar-days" style="margin-right: 8px;"></i> Events</a>
+    <a onclick="navigate('committee')" id="mob-nav-committee" class="mobile-link"><i class="fa-solid fa-users" style="margin-right: 8px;"></i> Committee</a>
+    <a onclick="navigate('gallery')" id="mob-nav-gallery" class="mobile-link"><i class="fa-solid fa-images" style="margin-right: 8px;"></i> Gallery</a>
+    <a onclick="navigate('admin')" id="mob-nav-admin" class="mobile-link"><i class="fa-solid fa-user-shield" style="margin-right: 8px;"></i> Admin Login</a>
   </div>
 </header>
 
-<!-- HOME -->
-<main id="view-home" class="view on">
-  <section class="hero">
-    <div class="swiper" id="hero-slider"><div class="swiper-wrapper">
-      <div class="swiper-slide"><img src="assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg" alt="Club event" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
-      <div class="swiper-slide"><img src="assets/Home/IMG_2408%20(1).JPG" alt="Club session" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
-      <div class="swiper-slide"><img src="assets/Home/IMG_2513.JPG" alt="Club members" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
-    </div></div>
-    <div>
-      <div class="badge">Est. 2011 • BUBT</div>
-      <h1>The Art of Eloquence.<br><span>The Power of Logic.</span></h1>
-      <p>Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.</p>
-      <button onclick="navigate('portal')" class="btn lg">Apply for Membership <i class="fa-solid fa-arrow-right"></i></button>
+<!-- ========================================== -->
+<!-- 1. HOME VIEW                               -->
+<!-- ========================================== -->
+<div id="view-home" class="page-view active-view">
+  
+  <section class="hero-section">
+    <div class="swiper" id="hero-slider">
+      <div class="swiper-wrapper">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 3. HERO SLIDER IMAGES (৩টি স্লাইড) -->
+        <!-- ========================================== -->
+        <div class="swiper-slide"><img src="assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg" alt="Slider 1" onerror="this.src='https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/IMG_2408%20(1).JPG" alt="Slider 2" onerror="this.src='https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=1920&q=80'"></div>
+        <div class="swiper-slide"><img src="assets/Home/IMG_2513.JPG" alt="Slider 3" onerror="this.src='https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1920&q=80'"></div>
+      </div>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div style="position: relative; z-index: 10;">
+      <div class="hero-badge"><span class="hero-badge-dot"></span> Est. 2011 • BUBT</div>
+      <h1 class="hero-title">The Art of Eloquence.<br><span class="hero-subtitle">The Power of Logic.</span></h1>
+      <p class="hero-desc">Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.</p>
+      <div class="flex justify-center w-full hero-btn-wrap">
+         <button onclick="navigate('portal')" class="btn-primary" style="width: auto;">Apply for Membership <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i></button>
+      </div>
     </div>
   </section>
 
-  <div class="wrap"><div class="achieve">
-    <i class="fa-solid fa-trophy"></i>
-    <h2>Our Achievements</h2>
-    <p>Proud to be recognized as the <mark>1st Best Club</mark> at BUBT for <strong>two consecutive years</strong>. We continue to uphold the legacy of excellence and intellect.</p>
-  </div></div>
-
-  <section class="sec" style="margin-top:3.5rem"><div class="wrap">
-    <div class="sec-head"><h2>Our Core Activities</h2><p>Building the ultimate stage for your voice, from regular campus grooming to national television.</p></div>
-    <div class="grid">
-      <div class="card"><i class="fa-solid fa-microphone-lines"></i><h3>Weekly Sessions</h3><p>Rigorous practice, mock debates, and specialized skill grooming conducted every week on campus.</p></div>
-      <div class="card"><i class="fa-solid fa-scale-balanced"></i><h3>Inter-Department</h3><p>The fierce battle of logic and reasoning among different departments of the university.</p></div>
-      <div class="card"><i class="fa-solid fa-globe"></i><h3>National Fests</h3><p>Proudly representing BUBT in prestigious inter-university national debate tournaments.</p></div>
-      <div class="card"><i class="fa-solid fa-tv"></i><h3>TV Debates</h3><p>Active participation in ATN Bangla public parliamentary debates and national media programs.</p></div>
+  <div class="container-custom">
+    <div class="achievement-box">
+      <i class="fa-solid fa-trophy achievement-icon"></i>
+      <h2 style="font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.2rem); font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">Our Achievements</h2>
+      <p class="achievement-text">
+        Proud to be recognized as the <strong style="color: white; background: var(--primary); padding: 0.2rem 0.6rem; border-radius: 4px;">1st Best Club</strong> at BUBT for <strong>two consecutive years</strong>. We continue to uphold the legacy of excellence and intellect.
+      </p>
     </div>
-  </div></section>
+  </div>
 
-  <section class="sec"><div class="wrap">
-    <div class="sec-head"><h2>Guidance from our leaders</h2><p>The visionaries who guide us with their wisdom and continuous support.</p></div>
-    <div class="card vc">
-      <img src="assets/Home/vc%20bubt.jpg" alt="Vice Chancellor" class="avatar" onerror="this.src='https://via.placeholder.com/150'">
-      <div>
-        <h4 style="font-size:1.35rem">Prof. Dr. A B M Shawkat Ali</h4>
-        <span class="brandtxt">VC</span>
-        <p class="muted" style="margin:.5rem 0">Honorable Vice Chancellor, BUBT</p>
-        <p class="quote">"The Debating Club of BUBT reflects our university's commitment to critical thinking, eloquence, and student empowerment in logic and reasoning."</p>
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Our Core Activities</h2>
+        <p>Building the ultimate stage for your voice, from regular campus grooming to national television.</p>
+      </div>
+      <div class="grid-cards">
+        <div class="elegant-card">
+          <i class="fa-solid fa-microphone-lines card-icon"></i>
+          <h3 class="card-title">Weekly Sessions</h3>
+          <p class="card-desc">Rigorous practice, mock debates, and specialized skill grooming conducted every week on campus.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-scale-balanced card-icon"></i>
+          <h3 class="card-title">Inter-Department</h3>
+          <p class="card-desc">The fierce battle of logic and reasoning among different departments of the university.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-globe card-icon"></i>
+          <h3 class="card-title">National Fests</h3>
+          <p class="card-desc">Proudly representing BUBT in prestigious inter-university national debate tournaments.</p>
+        </div>
+        <div class="elegant-card">
+          <i class="fa-solid fa-tv card-icon"></i>
+          <h3 class="card-title">TV Debates</h3>
+          <p class="card-desc">Active participation in ATN Bangla public parliamentary debates and national media programs.</p>
+        </div>
       </div>
     </div>
-    <div class="grid g3">
-      <div class="card"><div class="person">
-        <img class="avatar" src="assets/Home/chief%20moderator%20bubtdc.jpg" alt="Chief Moderator" onerror="this.src='https://via.placeholder.com/150'">
-        <div><h4 style="font-size:1rem">Prof. Dr. Syed Masud Husain</h4><span class="brandtxt">Chief Moderator</span><p class="muted" style="font-size:.75rem">Dean - Faculty of Business &amp; Economics</p></div></div>
-        <p style="font-style:italic">"Debate is not just about arguing; it is about discovering truth. I encourage students to engage in research and create positive impact."</p></div>
-      <div class="card"><div class="person">
-        <img class="avatar" src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg" alt="Deputy Chief Moderator" onerror="this.src='https://via.placeholder.com/150'">
-        <div><h4 style="font-size:1rem">Ariful Islam</h4><span class="brandtxt">Deputy Chief Moderator</span><p class="muted" style="font-size:.75rem">Assistant Professor - Department of Law &amp; Justice</p></div></div>
-        <p style="font-style:italic">"A vibrant community is built through dedication. I hope every member takes advantage of this platform to enhance professional growth."</p></div>
-      <div class="card"><div class="person">
-        <img class="avatar" src="assets/Home/moderator%20bubtdc.jpg" alt="Moderator" onerror="this.src='https://via.placeholder.com/150'">
-        <div><h4 style="font-size:1rem">Md. Sabbir Ahmad</h4><span class="brandtxt">Moderator</span><p class="muted" style="font-size:.75rem">Assistant Professor - Department of English</p></div></div>
-        <p style="font-style:italic">"It is a privilege to serve as the Moderator. Let us foster critical thinking where every student can grow."</p></div>
-    </div>
-  </div></section>
-</main>
+  </section>
 
-<!-- EVENTS -->
-<main id="view-events" class="view"><section class="sec" style="border:0"><div class="wrap">
-  <div class="sec-head"><h2>Activities &amp; Events</h2><p>Highlights and archives from our prestigious debate tournaments.</p></div>
-  <div class="grid g3">
-    <div class="card event">
-      <div class="ph"><img src="assets/Events/761858804_122312907584195685_5668800948289094182_n.jpg" alt="ATN Bangla Debate win" onerror="this.src='https://via.placeholder.com/800x400'"><div class="when">Aug 2026</div></div>
-      <div class="body"><h3>ATN Bangla Debate Champions | BUBT</h3><p>Pure joy and unity! Celebrating BUBT's incredible championship win at the ATN Bangla Debate</p></div>
-    </div>
-  </div>
-</div></section></main>
-
-<!-- COMMITTEE -->
-<main id="view-committee" class="view"><section class="sec" style="border:0"><div class="wrap">
-  <div class="sec-head"><h2>2nd ELECTED Executive Committee 2026 - 2027</h2><p>Meet the 16 dedicated leaders shaping the future of Debating Club of BUBT.</p></div>
-  <div class="grid">
-    <div class="card comm">
-      <div class="ph"><img src="assets/Executive-Committee/PRESIDENT.jpg" alt="President" onerror="this.src='https://via.placeholder.com/400x500'"><div class="tag">President</div></div>
-      <div class="info"><b>MUSTAFIJUL ISLAM EMON</b><span class="muted" style="font-size:.78rem">CSE • Intake 52</span></div>
-      <div class="socials"><a href="https://www.facebook.com/mustafijul.islam.emon" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a></div>
-    </div>
-    <div class="card comm">
-      <div class="ph"><img src="assets/Executive-Committee/GS.jpg" alt="General Secretary" onerror="this.src='https://via.placeholder.com/400x500'"><div class="tag">General Secretary</div></div>
-      <div class="info"><b>AMAN ULLAH AMAN</b><span class="muted" style="font-size:.78rem">Dept • Intake</span></div>
-      <div class="socials"><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a></div>
-    </div>
-    <!-- Copy the .card.comm block above for the other 14 members -->
-  </div>
-</div></section></main>
-
-<!-- GALLERY -->
-<main id="view-gallery" class="view"><section class="sec" style="border:0"><div class="wrap">
-  <div class="sec-head"><h2>Photo Gallery</h2><p>Moments captured in our journey of logic and leadership.</p></div>
-  <div class="gallery"><!-- <img src="assets/Gallery/photo1.jpg" alt="..." loading="lazy"> --></div>
-</div></section></main>
-
-<!-- PORTAL -->
-<main id="view-portal" class="view"><div class="portal">
-  <div class="portal-head"><span class="pill">Fall 2026</span><h2>Membership Portal</h2><p class="muted">Join the legacy. Fill in your details below.</p></div>
-  <div class="form"><form id="registration-form">
-    <h3><i class="fa-solid fa-user"></i> Student Information</h3>
-    <div class="fgrid">
-      <div class="field"><label class="lbl req" for="reg-name">Full Name</label><input type="text" id="reg-name" required class="input" placeholder="e.g. Ahnaf Rahman" autocomplete="name"></div>
-      <div class="field"><label class="lbl req" for="reg-studentid">Student ID</label><input type="number" id="reg-studentid" required class="input" placeholder="e.g. 212020000"></div>
-      <div class="field"><label class="lbl req" for="reg-dept">Department</label><input type="text" id="reg-dept" required class="input" placeholder="e.g. CSE"></div>
-      <div class="field"><label class="lbl req" for="reg-intake">Intake / Batch</label><input type="text" id="reg-intake" required class="input" placeholder="e.g. 52nd"></div>
-      <div class="field"><label class="lbl req" for="reg-dob">Date of Birth</label><input type="date" id="reg-dob" required class="input"></div>
-      <div class="field"><label class="lbl req" for="reg-gender">Gender</label><select id="reg-gender" required class="input"><option value="" disabled selected>Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
-      <div class="field"><label class="lbl req" for="reg-phone">Contact Number</label><input type="tel" id="reg-phone" required class="input" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
-      <div class="field"><label class="lbl req" for="reg-email">Email Address</label><input type="email" id="reg-email" required class="input" placeholder="student@example.com" autocomplete="email"></div>
-    </div>
-    <div class="field"><span class="lbl req">Key Skills (Select multiple)</span>
-      <div class="opts four" id="skills"></div></div>
-
-    <h3><i class="fa-solid fa-microphone-lines"></i> Debating Profile</h3>
-    <div class="fgrid">
-      <div class="field"><label class="lbl req" for="reg-experience">Debate Experience</label><select id="reg-experience" required class="input"><option value="" disabled selected>Select level</option><option value="Beginner (No prior experience)">Beginner (No prior experience)</option><option value="School/College Level">School / College Level</option><option value="University/National Level">University / National Level</option></select></div>
-      <div class="field"><label class="lbl req" for="reg-format">Preferred Format</label><select id="reg-format" required class="input"><option value="" disabled selected>Select format</option><option value="Asian Parliamentary (AP)">Asian Parliamentary (AP)</option><option value="British Parliamentary (BP)">British Parliamentary (BP)</option><option value="Bangla Traditional">Bangla Traditional</option><option value="Not Sure / Open to All">Not Sure / Open to All</option></select></div>
-    </div>
-
-    <h3><i class="fa-solid fa-wallet"></i> Payment Info</h3>
-    <span class="lbl">Payment Method</span>
-    <div class="opts" style="margin-bottom:1rem">
-      <label class="opt pay"><input type="radio" name="payment_method" value="Cash" checked>💵 Cash (Booth)</label>
-      <label class="opt pay"><input type="radio" name="payment_method" value="bKash">📱 bKash</label>
-    </div>
-    <div id="bkash-instruction" class="note"><strong>Payment Instruction:</strong> Please Send Money (155 BDT) to <strong>01784511988</strong> (Personal) and enter your strict Transaction ID below.</div>
-    <div class="field"><label class="lbl req" id="payment-label" for="reg-payment-ref">Received By (Volunteer Name)</label><input type="text" id="reg-payment-ref" required class="input" placeholder="e.g. Adnan Sami"></div>
-    <button type="submit" id="btn-submit" class="btn block"><i class="fa-solid fa-circle-check"></i> Confirm &amp; Submit Entry</button>
-  </form></div>
-</div></main>
-
-<!-- DASHBOARD -->
-<main id="view-dashboard" class="view"><div class="portal">
-  <div class="portal-head"><span class="pill">Members Area</span><h2>Student Dashboard</h2><p class="muted">Check your membership status and manage team registrations.</p></div>
-  <div id="member-login-section" class="form center" style="max-width:450px;margin:0 auto">
-    <h3 style="border:0;margin:0 0 1rem"><i class="fa-solid fa-id-badge" style="display:block;font-size:2.5rem;margin-bottom:.75rem"></i>Access Dashboard</h3>
-    <div class="field"><label class="lbl" for="check-student-id">Enter your Student ID</label><input type="number" id="check-student-id" class="input center" style="font-size:1.2rem;font-weight:600;letter-spacing:.1em" placeholder="e.g. 212020000"></div>
-    <button id="btn-check" class="btn block"><i class="fa-solid fa-arrow-right-to-bracket"></i> Check Status</button>
-  </div>
-  <div id="member-dashboard-section" class="hidden"><div class="grid">
-    <div class="idcard">
-      <div class="idhead"><div><h4>BUBT DC</h4><small style="font-size:.6rem;letter-spacing:1px;text-transform:uppercase;opacity:.75">Voice of Logic</small></div><img src="assets/Logo/logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/35'"></div>
-      <div class="row" style="gap:1.2rem;margin-bottom:1.5rem">
-        <img src="https://via.placeholder.com/150" class="pic" id="dash-profile-pic" alt="Profile">
-        <div><h3 id="dash-name">Student Name</h3>
-          <p style="font-size:.85rem"><i class="fa-solid fa-id-card"></i> <b id="dash-id" style="font-family:monospace;font-size:1rem">212020000</b></p>
-          <p style="font-size:.85rem"><i class="fa-solid fa-graduation-cap"></i> <span id="dash-dept">CSE</span></p></div>
+  <section class="section-py" style="background: var(--bg-main);">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Guidance from our leaders</h2>
+        <p>The visionaries who guide us with their wisdom and continuous support.</p>
       </div>
-      <div class="idstat">Account Status: <strong id="dash-status" style="color:#4ade80">Approved Member</strong></div>
-      <div class="idact"><button onclick="downloadReceipt(this)"><i class="fa-solid fa-download"></i> Receipt</button><button onclick="logoutDashboard()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></div>
-    </div>
-    <div class="form" style="opacity:.85">
-      <h3><i class="fa-solid fa-users"></i> Event Registration</h3>
-      <p class="muted" style="margin-bottom:1rem">Register your team for the upcoming "Inter-Department Debate 2026".</p>
-      <div class="field"><input type="text" class="input" placeholder="Team Name (e.g. Logic Titans)" disabled></div>
-      <div class="field"><input type="text" class="input" placeholder="Speaker 2 Student ID" disabled></div>
-      <div class="field"><input type="text" class="input" placeholder="Speaker 3 Student ID" disabled></div>
-      <button class="btn block" style="background:var(--muted)" onclick="showToast('Team registration is currently closed.','error')"><i class="fa-solid fa-lock"></i> Registration Closed</button>
-    </div>
-  </div></div>
-</div></main>
 
-<!-- RESOURCES -->
-<main id="view-resources" class="view"><section class="sec" style="border:0"><div class="wrap">
-  <div class="sec-head"><h2>Resource Hub</h2><p>Master the art of debate with our official rulebooks, motion bank, and training videos.</p></div>
-  <div class="grid g3">
-    <a href="#" class="card"><i class="fa-solid fa-file-pdf" style="color:#ef4444"></i><h3>Asian Parliamentary (AP) Rules</h3><p>Official BUBTDC AP format rulebook and speaker roles.</p><span class="brandtxt" style="display:block;margin-top:1rem">Download PDF <i class="fa-solid fa-download"></i></span></a>
-    <a href="#" class="card"><i class="fa-solid fa-file-pdf" style="color:#3b82f6"></i><h3>British Parliamentary (BP) Rules</h3><p>Comprehensive guide to BP format and judging criteria.</p><span class="brandtxt" style="display:block;margin-top:1rem">Download PDF <i class="fa-solid fa-download"></i></span></a>
-    <a href="#" class="card"><i class="fa-solid fa-database" style="color:#10b981"></i><h3>BUBTDC Motion Bank</h3><p>Archive of 500+ motions categorized by Economy, IR, Law, and Feminism.</p><span class="brandtxt" style="display:block;margin-top:1rem">View Database <i class="fa-solid fa-arrow-right"></i></span></a>
-  </div>
-</div></section></main>
+      <div class="vc-card">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 4. VC SIR PHOTO -->
+        <!-- ========================================== -->
+        <img src="assets/Home/vc%20bubt.jpg" alt="VC" class="vc-avatar" onerror="this.src='https://via.placeholder.com/150'">
+        <div>
+          <h4 style="font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Prof. Dr. A B M Shawkat Ali</h4>
+          <span style="color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">VC</span>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; margin-top: 0.5rem;">Honorable Vice Chancellor, BUBT</p>
+          <p class="vc-quote">"The Debating Club of BUBT reflects our university's commitment to critical thinking, eloquence, and student empowerment in logic and reasoning."</p>
+        </div>
+      </div>
 
-<!-- NOTICES -->
-<main id="view-notices" class="view"><section class="sec" style="border:0"><div class="wrap" style="max-width:800px">
-  <div class="sec-head"><h2>Notice Board</h2><p>Upcoming sessions, tournament schedules, and club announcements.</p></div>
-  <div id="notices-container"><div class="center" style="padding:2rem"><i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--brand)"></i><p class="muted" style="margin-top:1rem">Loading notices...</p></div></div>
-</div></section></main>
+      <div class="grid-cards-3" style="margin-bottom: 2rem;">
+        
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+             <!-- ========================================== -->
+             <!-- [IMAGE] 5. ADVISOR PHOTOS -->
+             <!-- ========================================== -->
+            <img src="assets/Home/chief%20moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <div>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;"> Prof. Dr. Syed Masud Husain</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Chief Moderator</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Dean - Faculty of Business & Economics</p>
+            </div>
+          </div>
+          <p class="card-desc" style="font-style: italic;">"Debate is not just about arguing; it is about discovering truth. I encourage students to engage in research and create positive impact."</p>
+        </div>
+        
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+            <img src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <div>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;">Ariful Islam</h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Deputy Chief Moderator</span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor - Department of Law & Justice</p>
+            </div>
+          </div>
+          <p class="card-desc" style="font-style: italic;">"A vibrant community is built through dedication. I hope every member takes advantage of this platform to enhance professional growth."</p>
+        </div>
+        
+        <div class="elegant-card">
+          <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem;">
+            <img src="assets/Home/moderator%20bubtdc.jpg" style="width: 60px; height: 60px; min-width: 60px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.src='https://via.placeholder.com/150'">
+            <div>
+              <h4 class="card-title" style="margin-bottom: 0.2rem; font-size: 1rem;"> Md. Sabbir Ahmad </h4>
+              <span style="color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.4rem;"> Moderator </span>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Assistant Professor - Department of English</p>
+            </div>
+          </div>
+          <p class="card-desc" style="font-style: italic;">"It is a privilege to serve as the Moderator. Let us foster critical thinking where every student can grow."</p>
+        </div>
 
-<!-- LEADERBOARD -->
-<main id="view-leaderboard" class="view"><section class="sec" style="border:0"><div class="wrap">
-  <div class="sec-head"><h2>Hall of Fame</h2><p>Recognizing the top debaters based on tournament achievements and club contribution.</p></div>
-  <div class="podium">
-    <div class="p2"><img src="https://via.placeholder.com/150" alt="Sohan"><span>Sohan</span><em>2</em></div>
-    <div class="p1" style="z-index:2"><i class="fa-solid fa-crown" style="color:#fbbf24;font-size:1.5rem"></i><img src="https://via.placeholder.com/150" alt="Ahnaf"><span>Ahnaf</span><em>1</em></div>
-    <div class="p3"><img src="https://via.placeholder.com/150" alt="Zerin"><span>Zerin</span><em>3</em></div>
-  </div>
-</div></section></main>
-
-<!-- ADMIN -->
-<main id="view-admin" class="view"><div class="wrap" style="padding:4rem 1.5rem">
-  <div id="admin-login" class="form center" style="max-width:420px;margin:0 auto">
-    <i class="fa-solid fa-shield-halved" style="font-size:2.5rem;color:var(--brand);margin-bottom:1rem"></i>
-    <h2 style="font-size:1.5rem;margin-bottom:1.5rem">Admin Login</h2>
-    <form id="login-form" style="text-align:left">
-      <div class="field"><label class="lbl" for="admin-email">Email</label><input type="email" id="admin-email" required class="input" autocomplete="username"></div>
-      <div class="field"><label class="lbl" for="admin-pass">Password</label><input type="password" id="admin-pass" required class="input" autocomplete="current-password"></div>
-      <button type="submit" id="btn-login" class="btn block">Access Dashboard</button>
-    </form>
-  </div>
-  <div id="admin-dashboard" class="hidden">
-    <div class="bar">
-      <h2 style="font-size:1.8rem">Member Directory</h2>
-      <div class="row" style="flex-wrap:wrap;gap:.5rem">
-        <button id="btn-export" class="btn" style="background:#10b981"><i class="fa-solid fa-file-excel"></i> Export</button>
-        <button id="btn-logout" class="btn"><i class="fa-solid fa-power-off"></i> Logout</button>
-        <span class="chip" style="padding:.5rem 1rem;border-radius:99px;font-family:inherit"><b>TOTAL:</b> <span id="total-count">0</span></span>
       </div>
     </div>
-    <div class="filters">
-      <input type="text" id="admin-search" class="input" placeholder="Search by Name, ID, or Phone..." aria-label="Search members">
-      <select id="admin-filter" class="input" aria-label="Filter by status"><option value="All">All Status</option><option value="Approved">Approved</option><option value="Pending">Pending</option></select>
-    </div>
-    <div class="form" style="padding:1rem"><div class="scroll"><table>
-      <thead><tr><th>Serial</th><th>Applicant Info</th><th>Academic &amp; Profile</th><th>Payment &amp; Ref</th><th>Registration Time</th><th>Status</th><th style="text-align:center">Actions</th></tr></thead>
-      <tbody id="members-table-body"></tbody>
-    </table></div></div>
-  </div>
-</div></main>
+  </section>
+</div>
 
-<footer class="noprint">
-  <div class="fgrid4">
-    <div>
-      <div class="row" style="margin-bottom:1.25rem"><span class="logo" style="width:48px;height:48px;border-radius:50%"><img src="assets/Logo/logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/150'"></span><h4 style="font:700 1.2rem 'Playfair Display',serif;text-transform:none;letter-spacing:0;margin:0">Debating Club of BUBT</h4></div>
-      <p class="muted">A vibrant community dedicated to critical thinking, eloquence, and empowering future leaders through the art of debate.</p>
+<!-- ========================================== -->
+<!-- 2. EVENTS VIEW                             -->
+<!-- ========================================== -->
+<div id="view-events" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Activities & Events</h2>
+        <p>Highlights and archives from our prestigious debate tournaments.</p>
+      </div>
+      <div class="grid-cards-3">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 6. EVENTS PHOTOS (৩টি ইভেন্ট) -->
+        <!-- ========================================== -->
+        <div class="event-card">
+          <div class="event-img-wrap">
+            <img src="assets/Events/761858804_122312907584195685_5668800948289094182_n.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/800x400'">
+            <div class="event-badge">Aug 2026</div>
+          </div>
+          <div class="event-info">
+            <h3 class="event-title">ATN Bangla Debate Champions | BUBT</h3>
+            <p class="event-desc">Pure joy and unity! Celebrating BUBT's incredible championship win at the ATN Bangla Debate</p>
+          </div>
+        </div>
+        
+      </div>
     </div>
-    <div><h4>Quick Links</h4><ul><li><a onclick="navigate('home')">Home</a></li><li><a onclick="navigate('events')">Events &amp; Archives</a></li><li><a onclick="navigate('committee')">Executive Committee</a></li><li><a onclick="navigate('gallery')">Photo Gallery</a></li></ul></div>
-    <div><h4>Community</h4><ul><li><a onclick="navigate('portal')">Join The Club</a></li><li><a onclick="navigate('admin')">Admin Login</a></li><li><a href="mailto:debatingclub@bubt.edu.bd">Support &amp; Contact</a></li></ul></div>
-    <div><h4>Connect With Us</h4>
-      <p class="muted">Bangladesh University of Business and Technology</p>
-      <p style="font-weight:700;margin:.2rem 0 1rem">Debating Club of BUBT</p>
-      <div class="row"><a class="round" href="https://www.facebook.com/DebatingClubofBUBT" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a><a class="round" href="mailto:debatingclub@bubt.edu.bd" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></div>
+  </section>
+</div>
+
+<!-- ========================================== -->
+<!-- 3. COMMITTEE VIEW (১৭ জনের কার্ড HTML-এ) -->
+<!-- ========================================== -->
+<div id="view-committee" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>2nd ELECTED Executive Committee 2026 - 2027 </h2>
+        <p>Meet the 16 dedicated leaders shaping the future of Debating Club of BUBT.</p>
+      </div>
+      
+      <div class="grid-cards">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 7. COMMITTEE PHOTOS (১৭ জনের কার্ড) -->
+        <!-- ========================================== -->
+        
+        <!-- Member 1 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/PRESIDENT.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">President</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MUSTAFIJUL ISLAM EMON</div>
+            <div class="comm-dept">CSE • Intake 52</div>
+          </div>
+          <div class="comm-socials">
+            <a href="https://www.facebook.com/mustafijul.islam.emon" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/GS.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">General Secretary</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">AMAN ULLAH AMAN</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/VP%20MALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Vice President(MALE)</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">OMAR FARUK JIHAD</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+         <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/VP%20FEMALE.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">Vice President(FEMALE)</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">BETIYA AMIN BITU</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">TREASURER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MD. ABDULLA AL MAMUN</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 6 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/JOINT%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">JOINT SECRETARY</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">RAJDIP RAHA</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 7 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/JOINT%20TRESURER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">JOINT TREASURER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">ABDUL HADI</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 8 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/ORGANIZING%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">ORGANIZING SECRETARY</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MD. TANVIR AHMED</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 9 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/OFFICE%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">OFFICE SECRETARY </div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MD PARVES</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 10 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/EVENT%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EVENT SECRETARY</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">ARIF BILLAH RIFAT</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 11 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/MEDIA%20%26%20PUBLICATION%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">MEDIA & PUBLICATION SECRETARY </div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">ABDULLAH AL NOMAN</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 12 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/SOCIAL%20WALFARE%20SECRETARY.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">SOCIAL WELFARE SECRETARY</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">JINAT ZAHAN ZERIN</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 13 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">SOHAN TALUKDER</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 14 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%202.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">KHADIZA AKTER</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 15 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%203.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">MD. ARIFUR RAHMAN RATUL</div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <!-- Member 16 -->
+        <div class="committee-card">
+          <div class="comm-img-wrap">
+            <img src="assets/Executive-Committee/EXECUTIVE%20MEMBER%204.jpg" class="img-cover" onerror="this.src='https://via.placeholder.com/400x500'">
+            <div class="comm-badge">EXECUTIVE MEMBER</div>
+          </div>
+          <div class="comm-info">
+            <div class="comm-name">ARAF SAAD ZAMAN </div>
+            <div class="comm-dept">Dept • Intake</div>
+          </div>
+          <div class="comm-socials">
+            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========================================== -->
+<!-- 4. GALLERY VIEW                            -->
+<!-- ========================================== -->
+<div id="view-gallery" class="page-view">
+  <section class="section-py">
+    <div class="container-custom">
+      <div class="section-header">
+        <h2>Photo Gallery</h2>
+        <p>Moments captured in our journey of logic and leadership.</p>
+      </div>
+      <div class="gallery-columns">
+        <!-- ========================================== -->
+        <!-- [IMAGE] 8. GALLERY PHOTOS (৫টি ছবি) -->
+        <!-- ========================================== -->
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========================================== -->
+<!-- 5. PORTAL & REGISTRATION VIEW              -->
+<!-- ========================================== -->
+<div id="view-portal" class="page-view">
+  <div class="portal-wrapper">
+    <div class="portal-header">
+      <span class="portal-badge">Fall 2026</span>
+      <h2 class="portal-title">Membership Portal</h2>
+      <p class="portal-desc">Join the legacy. Fill in your details below.</p>
+    </div>
+
+    <div class="form-card">
+      <form id="registration-form">
+        <h3 class="section-title-form"><i class="fa-solid fa-user" style="margin-right: 8px;"></i>Student Information</h3>
+        
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label required-dot">Full Name</label><input type="text" id="reg-name" required class="form-input" placeholder="e.g. Ahnaf Rahman"></div>
+          <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="number" id="reg-studentid" required class="form-input" placeholder="e.g. 212020000"></div>
+          <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="reg-dept" required class="form-input" placeholder="e.g. CSE"></div>
+          <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input type="text" id="reg-intake" required class="form-input" placeholder="e.g. 52nd"></div>
+          <div class="form-group"><label class="form-label required-dot">Date of Birth</label><input type="date" id="reg-dob" required class="form-input"></div>
+          <div class="form-group">
+            <label class="form-label required-dot">Gender</label>
+            <select id="reg-gender" required class="form-input">
+              <option value="" disabled selected>Select gender</option>
+              <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label required-dot">Contact Number</label><input type="tel" id="reg-phone" required class="form-input" placeholder="01XXXXXXXXX"></div>
+          <div class="form-group"><label class="form-label required-dot">Email Address</label><input type="email" id="reg-email" required class="form-input" placeholder="student@example.com"></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label class="form-label required-dot">Key Skills (Select multiple)</label>
+          <div class="skills-grid">
+            <label class="skill-card"><input type="checkbox" name="skills" value="Public Speaking"><span class="skill-name">Public Speaking</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Critical Thinking"><span class="skill-name">Critical Thinking</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Research & Analysis"><span class="skill-name">Research</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Leadership"><span class="skill-name">Leadership</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Content Writing"><span class="skill-name">Content Writing</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Event Mgmt"><span class="skill-name">Event Mgmt</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Problem Solving"><span class="skill-name">Problem Solving</span></label>
+            <label class="skill-card"><input type="checkbox" name="skills" value="Media Mgmt"><span class="skill-name">Media Mgmt</span></label>
+          </div>
+        </div>
+
+        <h3 class="section-title-form" style="margin-top: 2rem;"><i class="fa-solid fa-microphone-lines" style="margin-right: 8px;"></i>Debating Profile</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label required-dot">Debate Experience</label>
+            <select id="reg-experience" required class="form-input">
+              <option value="" disabled selected>Select level</option>
+              <option value="Beginner (No prior experience)">Beginner (No prior experience)</option>
+              <option value="School/College Level">School / College Level</option>
+              <option value="University/National Level">University / National Level</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label required-dot">Preferred Format</label>
+            <select id="reg-format" required class="form-input">
+              <option value="" disabled selected>Select format</option>
+              <option value="Asian Parliamentary (AP)">Asian Parliamentary (AP)</option>
+              <option value="British Parliamentary (BP)">British Parliamentary (BP)</option>
+              <option value="Bangla Traditional">Bangla Traditional</option>
+              <option value="Not Sure / Open to All">Not Sure / Open to All</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="section-title-form" style="margin-top: 2rem;"><i class="fa-solid fa-wallet" style="margin-right: 8px;"></i>Payment Info</h3>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+          <div class="payment-grid">
+            <label class="pay-card">
+              <input type="radio" name="payment_method" value="Cash" checked>
+              <div class="pay-content">💵 Cash (Booth)</div>
+            </label>
+            <label class="pay-card">
+              <input type="radio" name="payment_method" value="bKash">
+              <div class="pay-content">📱 bKash</div>
+            </label>
+          </div>
+
+          <!-- bKash Instruction Box -->
+          <div id="bkash-instruction" style="display: none; background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.3); color: #ef4444; font-size: 0.8rem; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.25rem;">
+            <strong style="color: #b91c1c;">Payment Instruction:</strong> Please Send Money (155 BDT) to <strong style="color: #b91c1c;">01784511988</strong> (Personal) and enter your strict Transaction ID below.
+          </div>
+
+          <div class="form-group mb-0">
+            <label class="form-label required-dot" id="payment-label">Received By (Volunteer Name)</label>
+            <input type="text" id="reg-payment-ref" required class="form-input" placeholder="e.g. Adnan Sami">
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn-primary" style="margin-top: 2rem; width: 100%; border-radius: 0.75rem;"><i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i> Confirm & Submit Entry</button>
+      </form>
     </div>
   </div>
-  <div class="fbot">
-    <span>&copy; 2026 Debating Club of BUBT. All rights reserved.</span>
-    <span>Developed by <a href="https://adnansami.vercel.app/" target="_blank" rel="noopener" style="font-weight:700">Md. Adnan Sami</a> &nbsp;
-      <a href="https://www.facebook.com/adnansami68" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-      <a href="https://www.linkedin.com/in/adnansami68/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-      <a href="https://adnansami.vercel.app/" target="_blank" rel="noopener" aria-label="Portfolio"><i class="fa-solid fa-briefcase"></i></a></span>
+</div>
+
+<!-- ========================================== -->
+<!-- 6. ADMIN VIEW                              -->
+<!-- ========================================== -->
+<div id="view-admin" class="page-view">
+  <div class="container-custom" style="padding: 4rem 1.5rem;">
+    <!-- Admin Login -->
+    <div id="admin-login" class="form-card" style="max-width: 420px; margin: 0 auto; text-align: center;">
+      <i class="fa-solid fa-shield-halved" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem;">Admin Login</h2>
+      <form id="login-form">
+        <div class="form-group" style="text-align: left;"><label class="form-label">Email</label><input type="email" id="admin-email" required class="form-input"></div>
+        <div class="form-group" style="text-align: left;"><label class="form-label">Password</label><input type="password" id="admin-pass" required class="form-input"></div>
+        <button type="submit" id="btn-login" class="btn-primary" style="margin-top: 1.5rem; width: 100%; border-radius: 0.75rem;">Access Dashboard</button>
+      </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden-section">
+      <div class="admin-header">
+        <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Member Directory</h2>
+        <div class="admin-controls">
+          <button id="btn-export" class="btn-export"><i class="fa-solid fa-file-excel" style="margin-right: 4px;"></i> Export</button>
+          <button id="btn-logout" class="btn-logout"><i class="fa-solid fa-power-off" style="margin-right: 4px;"></i> Logout</button>
+          <div style="background: var(--card-bg); padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total:</span>
+            <span id="total-count" style="font-weight: 700; color: var(--text-main);">0</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-card" style="padding: 1rem;">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Serial</th>
+                <th>Applicant Info</th>
+                <th>Academic & Profile</th>
+                <th>Payment & Ref</th>
+                <th>Registration Time</th>
+                <th>Status</th>
+                <th style="text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 7. FOOTER                                  -->
+<!-- ========================================== -->
+<footer class="footer-custom print-hidden">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: white; padding: 4px; overflow: hidden; border: 1px solid var(--border-color);">
+          <!-- ========================================== -->
+          <!-- [IMAGE] 9. FOOTER LOGO -->
+          <!-- ========================================== -->
+          <img src="assets/Logo/Untitled%20design%20(7).png" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='https://via.placeholder.com/150'">
+        </div>
+        <h4 style="margin-bottom: 0; font-family: 'Playfair Display', serif; font-size: 1.2rem;">Debating Club of BUBT</h4>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+        A vibrant community dedicated to critical thinking, eloquence, and empowering future leaders through the art of debate.
+      </p>
+    </div>
+    
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a onclick="navigate('home')">Home</a></li>
+        <li><a onclick="navigate('events')">Events & Archives</a></li>
+        <li><a onclick="navigate('committee')">Executive Committee</a></li>
+        <li><a onclick="navigate('gallery')">Photo Gallery</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul class="footer-links">
+        <li><a onclick="navigate('portal')">Join The Club</a></li>
+        <li><a onclick="navigate('admin')">Admin Login</a></li>
+        <li><a href="mailto:debatingclub@bubt.edu.bd">Support & Contact</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-col">
+      <h4>Connect With Us</h4>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">Bangladesh University of Business and Technology</p>
+      <p style="font-size: 0.85rem; color: var(--text-main); font-weight: bold; margin-bottom: 1rem;">Debating Club of BUBT</p>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="https://www.facebook.com/DebatingClubofBUBT" target="_blank" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="mailto:debatingclub@bubt.edu.bd" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; color: var(--text-muted); text-decoration: none; transition: 0.2s;"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p style="font-size: 0.8rem; color: var(--text-muted);">
+      &copy; 2026 Debating Club of BUBT. All rights reserved.
+    </p>
+    <div style="text-align: right;">
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+        Developed by <a href="https://adnansami.vercel.app/" target="_blank" style="color: var(--text-main); font-weight: bold; text-decoration: none;">Md. Adnan Sami</a>
+      </p>
+      <div class="footer-socials" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <a href="https://www.facebook.com/adnansami68" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://www.linkedin.com/in/adnansami68/" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://adnansami.vercel.app/" target="_blank" style="color: var(--text-muted); text-decoration: none;"><i class="fa-solid fa-briefcase"></i></a>
+      </div>
+    </div>
   </div>
 </footer>
 
-<a href="https://wa.me/8801784511988" target="_blank" rel="noopener" class="wa noprint" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+<a href="https://wa.me/8801784511988" target="_blank" class="whatsapp-btn print-hidden"><i class="fa-brands fa-whatsapp"></i></a>
 
-<div id="edit-modal" class="modal noprint"><div class="modal-box">
-  <button id="close-modal" class="x" aria-label="Close">&times;</button>
-  <h3 style="margin-bottom:1.5rem">Edit Record</h3>
-  <form id="edit-form"><input type="hidden" id="edit-id">
-    <div class="field"><label class="lbl" for="edit-name">Name</label><input type="text" id="edit-name" class="input"></div>
-    <div class="field"><label class="lbl" for="edit-studentid">ID</label><input type="text" id="edit-studentid" class="input"></div>
-    <div class="field"><label class="lbl" for="edit-phone">Phone</label><input type="text" id="edit-phone" class="input"></div>
-    <button type="submit" class="btn block">Save Changes</button>
-  </form>
-</div></div>
+<!-- Modals -->
+<div id="edit-modal" class="modal-overlay print-hidden">
+  <div class="modal-content">
+    <button id="close-modal" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem;">Edit Record</h3>
+    <form id="edit-form">
+      <input type="hidden" id="edit-id">
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="edit-name" class="form-input"></div>
+      <div class="form-group"><label class="form-label">ID</label><input type="text" id="edit-studentid" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="edit-phone" class="form-input"></div>
+      <button type="submit" class="btn-primary" style="margin-top: 1rem; width: 100%; border-radius: 0.75rem;">Save Changes</button>
+    </form>
+  </div>
+</div>
 
-<div id="receipt-modal" class="modal"><div class="modal-box" style="border-top:4px solid var(--brand)">
-  <button id="close-receipt" class="x noprint" aria-label="Close">&times;</button>
-  <div id="receipt-capture-area" style="background:var(--card);padding:1rem;border-radius:.5rem">
-    <div class="center" style="margin-bottom:1.5rem">
-      <div style="width:56px;height:56px;margin:0 auto 1rem;background:rgba(34,197,94,.2);color:#22c55e;border-radius:50%;display:grid;place-items:center;font-size:1.5rem"><i class="fa-solid fa-check"></i></div>
-      <h3 style="font-size:1.5rem">Success!</h3><p class="muted">Your digital payment receipt</p>
+<!-- MONEY RECEIPT MODAL -->
+<div id="receipt-modal" class="modal-overlay">
+  <div class="modal-content" style="border-top: 4px solid var(--primary); padding: 1.5rem;">
+    <button id="close-receipt" class="print-hidden" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-xmark text-xl"></i></button>
+    
+    <div id="receipt-capture-area" style="background: var(--card-bg); padding: 1rem; border-radius: 0.5rem;">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(34, 197, 94, 0.2); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class="fa-solid fa-check"></i></div>
+        <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Success!</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Your digital payment receipt</p>
+      </div>
+      <div id="receipt-content" style="background: var(--input-bg); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); font-size: 0.85rem;"></div>
     </div>
-    <div id="receipt-content" style="background:var(--input);padding:1.5rem;border-radius:.75rem;border:1px solid var(--line)"></div>
+    
+    <div id="receipt-actions" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;" class="print-hidden">
+      <button onclick="window.print()" class="btn-primary" style="width: 100%; border-radius: 0.75rem; background: var(--border-color); color: var(--text-main);"><i class="fa-solid fa-print" style="margin-right: 8px;"></i> Print</button>
+      <button onclick="downloadReceipt()" class="btn-primary" style="width: 100%; border-radius: 0.75rem;"><i class="fa-solid fa-download" style="margin-right: 8px;"></i> Save Image</button>
+    </div>
   </div>
-  <div class="row noprint" style="margin-top:1.5rem">
-    <button onclick="window.print()" class="btn grey full" style="border-radius:.75rem"><i class="fa-solid fa-print"></i> Print</button>
-    <button onclick="downloadReceipt(this)" class="btn full" style="border-radius:.75rem"><i class="fa-solid fa-download"></i> Save Image</button>
-  </div>
-</div></div>
+</div>
 
-<div id="toasts" class="noprint" aria-live="polite"></div>
+<div id="toast-container" class="print-hidden"></div>
 
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
 <script>
-/* ---------- UI helpers (no database) ---------- */
-const $ = id => document.getElementById(id);
-const escapeHTML = s => s == null ? '' : String(s).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  // ==========================================
+  // [NEW] GLOBAL SCROLL ANIMATION OBSERVER
+  // ==========================================
+  const globalObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
 
-// Skills checkboxes
-['Public Speaking','Critical Thinking','Research & Analysis|Research','Leadership','Content Writing','Event Mgmt','Problem Solving','Media Mgmt'].forEach(s => {
-  const [value, label = value] = s.split('|');
-  $('skills').insertAdjacentHTML('beforeend', `<label class="opt"><input type="checkbox" name="skills" value="${escapeHTML(value)}">${escapeHTML(label)}</label>`);
-});
+  function initAnimations() {
+    // Select elements to animate
+    const elements = document.querySelectorAll('.section-header, .elegant-card, .committee-card, .event-card, .vc-card, .achievement-box, .form-card, .footer-col');
+    
+    elements.forEach((el, index) => {
+      el.classList.add('animate-on-scroll');
+      
+      // Staggered delay for grid cards (left to right effect)
+      if (el.classList.contains('elegant-card') || el.classList.contains('committee-card') || el.classList.contains('event-card')) {
+        el.style.transitionDelay = `${(index % 4) * 100}ms`;
+      }
+      
+      globalObserver.observe(el);
+    });
 
-// Preloader
-let loaded = false;
-function hidePreloader() {
-  if (loaded) return; loaded = true;
-  const p = $('preloader'); p.style.opacity = '0'; setTimeout(() => p.style.display = 'none', 400);
-}
-addEventListener('load', hidePreloader); setTimeout(hidePreloader, 1500);
+    // Special staggered animation for Hero Section on load
+    const heroBadge = document.querySelector('.hero-badge');
+    const heroTitle = document.querySelector('.hero-title');
+    const heroDesc = document.querySelector('.hero-desc');
+    const heroBtnWrap = document.querySelector('.hero-btn-wrap');
 
-new Swiper('#hero-slider', { autoplay: { delay: 3500, disableOnInteraction: false }, loop: true, allowTouchMove: false });
-
-// Theme
-const root = document.documentElement, themeIcon = $('theme-icon');
-function setTheme(dark) {
-  root.classList.toggle('dark', dark);
-  themeIcon.className = 'fa-solid ' + (dark ? 'fa-moon' : 'fa-sun');
-  try { localStorage.setItem('color-theme', dark ? 'dark' : 'light'); } catch (e) {}
-}
-let saved = null; try { saved = localStorage.getItem('color-theme'); } catch (e) {}
-setTheme(saved !== 'light');
-$('theme-toggle').onclick = () => setTheme(!root.classList.contains('dark'));
-
-// Mobile menu
-const menu = $('mobile-menu'), burger = $('mobile-menu-btn');
-function toggleMenu(open) {
-  menu.classList.toggle('open', open);
-  burger.querySelector('i').className = 'fa-solid ' + (open ? 'fa-xmark' : 'fa-bars');
-}
-burger.onclick = () => toggleMenu(!menu.classList.contains('open'));
-
-// Navigation
-function navigate(page) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
-  const target = $('view-' + page); if (target) target.classList.add('on');
-  toggleMenu(false);
-  document.querySelectorAll('.nav a, .mlink').forEach(l => l.classList.remove('on'));
-  ['nav-', 'mob-nav-'].forEach(p => { const l = $(p + page); if (l) l.classList.add('on'); });
-  scrollTo({ top: 0, behavior: 'smooth' });
-  if (page === 'notices' && window.loadDynamicNotices) window.loadDynamicNotices();
-}
-
-function showToast(msg, type = 'success') {
-  const t = document.createElement('div');
-  t.className = 'toast'; t.style.background = type === 'success' ? '#10b981' : '#ef4444';
-  t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-xmark'}"></i><span>${escapeHTML(msg)}</span>`;
-  $('toasts').appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
-}
-
-// Live validation on the registration form
-document.querySelectorAll('#registration-form .input[required]').forEach(el => el.addEventListener('input', () => {
-  let ok;
-  if (el.id === 'reg-studentid') ok = /^\d{9,11}$/.test(el.value);
-  else if (el.id === 'reg-phone') ok = /^01[3-9]\d{8}$/.test(el.value);
-  else ok = el.checkValidity() && el.value.trim() !== '';
-  el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok);
-}));
-
-// Receipt image download
-function downloadReceipt(btn) {
-  const orig = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-  html2canvas($('receipt-capture-area'), { scale: 2, useCORS: true, backgroundColor: root.classList.contains('dark') ? '#1A3B66' : '#ffffff' })
-    .then(c => {
-      const a = document.createElement('a');
-      a.download = `Receipt_${window.currentStudentID || 'BUBT_DC'}.png`; a.href = c.toDataURL('image/png'); a.click();
-      showToast('Receipt Downloaded Successfully!');
-    })
-    .catch(() => showToast('Error saving receipt', 'error'))
-    .finally(() => btn.innerHTML = orig);
-}
-
-// Modal close handlers
-['receipt', 'edit'].forEach(n => {
-  const m = $(n + '-modal');
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); });
-});
-$('close-receipt').onclick = () => $('receipt-modal').classList.remove('on');
-$('close-modal').onclick = () => $('edit-modal').classList.remove('on');
-addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on')); });
-
-// Payment method toggle
-document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', e => setPayMode(e.target.value)));
-function setPayMode(mode) {
-  const ref = $('reg-payment-ref'), cash = mode === 'Cash';
-  $('payment-label').textContent = cash ? 'Received By (Volunteer Name)' : 'Transaction ID (TrxID)';
-  ref.placeholder = cash ? 'e.g. Adnan Sami' : 'e.g. 8J5KL2MN0';
-  $('bkash-instruction').style.display = cash ? 'none' : 'block';
-  if (cash) ['pattern', 'title', 'minlength', 'maxlength'].forEach(a => ref.removeAttribute(a));
-  else {
-    ref.pattern = '^[A-Za-z0-9]{8,15}$'; ref.minLength = 8; ref.maxLength = 15;
-    ref.title = 'Invalid Transaction ID! Please enter a valid 8-15 character alphanumeric TrxID without spaces.';
+    if(heroBadge) { heroBadge.classList.add('animate-on-scroll'); globalObserver.observe(heroBadge); }
+    if(heroTitle) { heroTitle.classList.add('animate-on-scroll'); heroTitle.style.transitionDelay = '150ms'; globalObserver.observe(heroTitle); }
+    if(heroDesc) { heroDesc.classList.add('animate-on-scroll'); heroDesc.style.transitionDelay = '300ms'; globalObserver.observe(heroDesc); }
+    if(heroBtnWrap) { heroBtnWrap.classList.add('animate-on-scroll'); heroBtnWrap.style.transitionDelay = '450ms'; globalObserver.observe(heroBtnWrap); }
   }
-}
+
+  // Preloader Logic combined with Animation Start
+  let isAppLoaded = false;
+  const preloader = document.getElementById('preloader');
+  
+  function initializeAppLoad() {
+    if(isAppLoaded) return;
+    isAppLoaded = true;
+    if(preloader && preloader.style.display !== 'none') { 
+      preloader.style.opacity = '0'; 
+      setTimeout(() => { preloader.style.display = 'none'; }, 400); 
+    }
+    initAnimations();
+  }
+  
+  window.addEventListener('load', initializeAppLoad);
+  setTimeout(initializeAppLoad, 1500); // Fallback
+
+  // Background Slider - Sliding Effect setup
+  new Swiper("#hero-slider", { 
+    effect: "slide", 
+    autoplay: { delay: 3500, disableOnInteraction: false }, 
+    loop: true, allowTouchMove: false 
+  });
+
+  // Dark Mode System
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+  const htmlDoc = document.documentElement;
+  
+  if(localStorage.getItem('color-theme') === 'light') {
+    htmlDoc.classList.remove('dark');
+    themeIcon.classList.remove('fa-moon');
+    themeIcon.classList.add('fa-sun');
+  } else {
+    htmlDoc.classList.add('dark');
+    themeIcon.classList.remove('fa-sun');
+    themeIcon.classList.add('fa-moon');
+  }
+
+  themeBtn.onclick = () => {
+    if(htmlDoc.classList.contains('dark')) {
+      htmlDoc.classList.remove('dark');
+      localStorage.setItem('color-theme', 'light');
+      themeIcon.classList.replace('fa-moon', 'fa-sun');
+    } else {
+      htmlDoc.classList.add('dark');
+      localStorage.setItem('color-theme', 'dark');
+      themeIcon.classList.replace('fa-sun', 'fa-moon');
+    }
+  };
+
+  // Mobile Menu Logic
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  mobileMenuBtn.onclick = () => {
+    const icon = mobileMenuBtn.querySelector('i');
+    if(mobileMenu.classList.contains('active')) {
+      mobileMenu.classList.remove('active');
+      icon.classList.replace('fa-xmark', 'fa-bars');
+    } else {
+      mobileMenu.classList.add('active');
+      icon.classList.replace('fa-bars', 'fa-xmark');
+    }
+  };
+
+  // View Navigation
+  function navigate(page) {
+    document.querySelectorAll('.page-view').forEach(el => {
+      el.classList.remove('active-view');
+    });
+    
+    const target = document.getElementById(`view-${page}`);
+    if(target) {
+      target.classList.add('active-view');
+      
+      // Reset Scroll Animations to re-trigger when navigating to a new tab
+      const animatedElements = target.querySelectorAll('.animate-on-scroll');
+      animatedElements.forEach(el => el.classList.remove('is-visible'));
+      
+      setTimeout(() => {
+         animatedElements.forEach(el => globalObserver.observe(el));
+      }, 50);
+    }
+    
+    if(mobileMenu.classList.contains('active')) {
+      mobileMenu.classList.remove('active');
+      mobileMenuBtn.querySelector('i').classList.replace('fa-xmark', 'fa-bars');
+    }
+
+    document.querySelectorAll('.nav-link, .mobile-link').forEach(l => l.classList.remove('active-link'));
+    if(['home','events','committee','gallery', 'admin'].includes(page)) {
+      const deskLink = document.getElementById(`nav-${page}`);
+      const mobLink = document.getElementById(`mob-nav-${page}`);
+      if(deskLink) deskLink.classList.add('active-link');
+      if(mobLink) mobLink.classList.add('active-link');
+    }
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHTML(str) {
+    if (!str) return '';
+    return str.toString().replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+  }
 </script>
 
+<!-- Firebase Application Logic -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, getDocs, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, getDocs, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  
+  /* ========================================== */
+  /* Ei Khane Apnar Firebase Config */
+  /* ========================================== */
+  const app = initializeApp({ apiKey: "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0", authDomain: "bubt-dc-portal.firebaseapp.com", projectId: "bubt-dc-portal", storageBucket: "bubt-dc-portal.firebasestorage.app", messagingSenderId: "264749246353", appId: "1:264749246353:web:1f36f4c06e78fb347f5c30" });
+  const db = getFirestore(app);
+  const auth = getAuth(app);
 
-const app = initializeApp({ apiKey: "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0", authDomain: "bubt-dc-portal.firebaseapp.com", projectId: "bubt-dc-portal", storageBucket: "bubt-dc-portal.firebasestorage.app", messagingSenderId: "264749246353", appId: "1:264749246353:web:1f36f4c06e78fb347f5c30" });
-const db = getFirestore(app), auth = getAuth(app);
-let isAdmin = false, membersList = [], unsub = null;
+  const $ = (id) => document.getElementById(id);
+  let isAdmin = false;
+  let membersList = [];
 
-/* Runs an async action while showing a loading state on a button */
-async function withBusy(btn, html, fn) {
-  const orig = btn.innerHTML; btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ${html}`; btn.disabled = true;
-  try { await fn(); } finally { btn.innerHTML = orig; btn.disabled = false; }
-}
-const setAdminView = on => { $('admin-login').classList.toggle('hidden', on); $('admin-dashboard').classList.toggle('hidden', !on); };
-
-/* ---------- Notices ---------- */
-window.loadDynamicNotices = async () => {
-  const box = $('notices-container');
-  const item = (d, t, s) => `<div class="notice"><div class="brandtxt">${d}</div><h3>${t}</h3><p class="muted">${s}</p></div>`;
-  const fallback =
-    item('October 15, 2026 • 3:00 PM | Room 402', 'Weekly Session: BP Strategy Breakdown', 'Compulsory for all new intakes. Topic: Core differences between Opening and Closing half strategies.') +
-    item('October 20, 2026 • Registration Deadline', '5th Inter-Department Debate Tournament', 'Form your 3-member teams and register through the Member Dashboard. No late entries accepted.');
-  try {
-    const snap = await getDocs(query(collection(db, 'notices'), orderBy('timestamp', 'desc')));
-    box.innerHTML = snap.empty ? fallback : snap.docs.map(d => { const n = d.data(); return item(escapeHTML(n.date), escapeHTML(n.title), escapeHTML(n.desc)); }).join('');
-  } catch (e) { console.log('Notices DB not set up, using fallback.'); box.innerHTML = fallback; }
-};
-
-/* ---------- Auth ---------- */
-onAuthStateChanged(auth, user => { isAdmin = !!user; setAdminView(isAdmin); if (user) loadAdminData(); });
-$('btn-logout').onclick = () => signOut(auth).then(() => { showToast('Logged out successfully'); $('admin-pass').value = ''; });
-$('login-form').onsubmit = async e => {
-  e.preventDefault();
-  await withBusy($('btn-login'), 'Verifying...', () =>
-    signInWithEmailAndPassword(auth, $('admin-email').value, $('admin-pass').value)
-      .then(() => showToast('Authentication Successful'))
-      .catch(() => showToast('Invalid Login Credentials', 'error')));
-};
-
-/* ---------- Registration ---------- */
-const amountFor = m => m === 'bKash' ? '155 BDT' : '150 BDT';
-const rrow = (l, v, style = '') => `<div class="rrow"><span>${l}</span><span style="${style}">${escapeHTML(v || 'N/A')}</span></div>`;
-
-$('registration-form').onsubmit = async e => {
-  e.preventDefault();
-  const skills = [...document.querySelectorAll('input[name="skills"]:checked')].map(c => c.value);
-  if (!skills.length) return showToast('Please select at least one skill', 'error');
-  const method = document.querySelector('input[name="payment_method"]:checked').value;
-  let ref = $('reg-payment-ref').value.trim();
-  if (method === 'bKash') {
-    if (!/^[A-Za-z0-9]{8,15}$/.test(ref)) return showToast('Invalid Transaction ID! Name or spaces are not allowed.', 'error');
-    ref = ref.toUpperCase();
+  function showToast(msg, type = "success") {
+    const t = document.createElement("div");
+    t.className = `toast ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+    t.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
+    t.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check':'fa-xmark'}"></i> <span>${msg}</span>`;
+    $("toast-container").appendChild(t); 
+    setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
   }
-  await withBusy($('btn-submit'), 'Processing...', async () => {
+
+  // ===============================================
+  // STRICT BKASH VALIDATION & ATTRIBUTES UPDATE
+  // ===============================================
+  document.querySelectorAll('input[name="payment_method"]').forEach(r => {
+    r.addEventListener('change', (e) => {
+      const refInput = $("reg-payment-ref");
+      const bkashInst = $("bkash-instruction");
+      $("payment-label").innerText = e.target.value === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID (TrxID)";
+      
+      if (e.target.value === "Cash") {
+        refInput.placeholder = "e.g. Adnan Sami";
+        refInput.removeAttribute("pattern");
+        refInput.removeAttribute("title");
+        refInput.removeAttribute("minlength");
+        refInput.removeAttribute("maxlength");
+        bkashInst.style.display = "none";
+      } else {
+        refInput.placeholder = "e.g. 8J5KL2MN0";
+        refInput.setAttribute("pattern", "^[A-Za-z0-9]{8,15}$");
+        refInput.setAttribute("title", "Invalid Transaction ID! Please enter a valid 8-15 character alphanumeric TrxID without spaces.");
+        refInput.setAttribute("minlength", "8");
+        refInput.setAttribute("maxlength", "15");
+        bkashInst.style.display = "block";
+      }
+    });
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    isAdmin = !!user;
+    if(user){ 
+      $("admin-login").classList.add("hidden-section");
+      $("admin-dashboard").classList.remove("hidden-section");
+      loadAdminData(); 
+    } else { 
+      $("admin-login").classList.remove("hidden-section");
+      $("admin-dashboard").classList.add("hidden-section");
+    }
+  });
+
+  $("btn-logout").onclick = () => signOut(auth).then(() => {
+    showToast("Logged out successfully");
+    $("admin-pass").value = "";
+  });
+
+  $("registration-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $("btn-submit");
+    const origText = btn.innerHTML;
+    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...`;
+    btn.disabled = true;
+
+    const skills = Array.from(document.querySelectorAll('input[name="skills"]:checked')).map(c => c.value);
+    if (!skills.length) { showToast("Please select at least one skill", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
+
+    let pMethod = "Cash";
+    document.querySelectorAll('input[name="payment_method"]').forEach(r => { if(r.checked) pMethod = r.value; });
+    let paymentRef = $("reg-payment-ref").value.trim();
+
+    // ===============================================
+    // JS STRICT REGEX & UPPERCASE CONVERSION
+    // ===============================================
+    if (pMethod === "bKash") {
+        const trxIdRegex = /^[A-Za-z0-9]{8,15}$/;
+        if (!trxIdRegex.test(paymentRef)) {
+            showToast("Invalid Transaction ID! Name or spaces are not allowed.", "error");
+            btn.disabled = false; btn.innerHTML = origText;
+            return;
+        }
+        paymentRef = paymentRef.toUpperCase(); // Save to database in Uppercase
+    }
+
     try {
-      const sid = $('reg-studentid').value.trim();
-      const dup = await getDocs(query(collection(db, 'members'), where('student_id', '==', sid)));
-      if (!dup.empty) return showToast('Student ID already registered!', 'error');
-      const tracking = Math.floor(100000 + Math.random() * 900000);
-      const v = id => $(id).value.trim();
-      const data = { name: v('reg-name'), student_id: sid, department: v('reg-dept'), intake: v('reg-intake'), dob: $('reg-dob').value, gender: $('reg-gender').value, phone: v('reg-phone'), email: v('reg-email'), skills, experience: $('reg-experience').value, format: $('reg-format').value, payment_method: method, payment_ref: ref, status: 'Pending', tracking_id: tracking, serial_no: null, timestamp: Date.now() };
-      await addDoc(collection(db, 'members'), data);
-      showToast('Registration Submitted Successfully!');
-      const dateStr = new Date().toLocaleDateString('en-GB') + ' ' + new Date().toLocaleTimeString('en-US');
-      $('receipt-content').innerHTML =
-        rrow('App Tracking ID:', '#' + tracking, 'color:var(--brand)') + rrow('Date:', dateStr) + rrow('Name:', data.name) + rrow('ID:', data.student_id) +
-        rrow('Dept:', `${data.department} (${data.intake})`) + rrow('Payment Mode:', method) + rrow(method === 'Cash' ? 'Received By:' : 'TrxID:', ref) +
-        `<div class="rrow" style="border:0"><span>Amount:</span><span style="color:#10b981">${amountFor(method)}</span></div>
-         <div class="center muted" style="font-size:.75rem;margin-top:1rem;border-top:1px dashed var(--line);padding-top:.75rem">Status: Pending Verification</div>`;
-      window.currentStudentID = data.student_id;
-      $('receipt-modal').classList.add('on');
-      $('registration-form').reset(); setPayMode('Cash');
-      document.querySelectorAll('#registration-form .input').forEach(i => i.classList.remove('ok', 'bad'));
-    } catch (err) { console.error(err); showToast('Failed to submit. Check internet.', 'error'); }
-  });
-};
+      const qSnap = await getDocs(query(collection(db, "members"), where("student_id", "==", $("reg-studentid").value.trim())));
+      if (!qSnap.empty) { showToast("Student ID already registered!", "error"); btn.disabled=false; btn.innerHTML=origText; return; }
+      
+      const trackingID = Math.floor(100000 + Math.random() * 900000);
 
-/* ---------- Member dashboard ---------- */
-$('btn-check').onclick = () => {
-  const sid = $('check-student-id').value.trim();
-  if (!sid) return showToast('Please enter your Student ID', 'error');
-  withBusy($('btn-check'), 'Checking...', async () => {
+      const studentData = {
+        name: escapeHTML($("reg-name").value.trim()),
+        student_id: escapeHTML($("reg-studentid").value.trim()),
+        department: escapeHTML($("reg-dept").value.trim()),
+        intake: escapeHTML($("reg-intake").value.trim()),
+        dob: escapeHTML($("reg-dob").value),
+        gender: escapeHTML($("reg-gender").value),
+        phone: escapeHTML($("reg-phone").value.trim()),
+        email: escapeHTML($("reg-email").value.trim()),
+        skills: skills.map(escapeHTML),
+        experience: escapeHTML($("reg-experience").value),
+        format: escapeHTML($("reg-format").value),
+        payment_method: pMethod,
+        payment_ref: escapeHTML(paymentRef), // Used Uppercase TrxID
+        status: "Pending",
+        tracking_id: trackingID,
+        serial_no: null,
+        timestamp: Date.now()
+      };
+
+      await addDoc(collection(db, "members"), studentData);
+      showToast("Registration Submitted Successfully!");
+      
+      const amount = pMethod === "bKash" ? "155 BDT" : "150 BDT";
+      const dateStr = new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString('en-US');
+      
+      $("receipt-content").innerHTML = `
+        <div class="receipt-row"><span class="receipt-label">App Tracking ID:</span><span class="receipt-value" style="color: var(--primary);">#${trackingID}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Date:</span><span class="receipt-value">${escapeHTML(dateStr)}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Name:</span><span class="receipt-value">${studentData.name}</span></div>
+        <div class="receipt-row"><span class="receipt-label">ID:</span><span class="receipt-value">${studentData.student_id}</span></div>
+        <div class="receipt-row"><span class="receipt-label">Dept:</span><span class="receipt-value">${studentData.department} (${studentData.intake})</span></div>
+        <div class="receipt-row"><span class="receipt-label">Payment Mode:</span><span class="receipt-value">${pMethod}</span></div>
+        <div class="receipt-row"><span class="receipt-label">${pMethod === "Cash" ? "Received By:" : "TrxID:"}</span><span class="receipt-value">${studentData.payment_ref}</span></div>
+        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>
+        <div style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:1rem; border-top:1px dashed var(--border-color); padding-top:0.75rem;">Status: Pending Verification</div>`;
+      
+      window.currentStudentID = studentData.student_id;
+      $("receipt-modal").classList.add("active");
+      $("registration-form").reset();
+      
+      // Reset payment fields visibility
+      $("payment-label").innerText = "Received By (Volunteer Name)";
+      $("reg-payment-ref").placeholder = "e.g. Adnan Sami";
+      $("reg-payment-ref").removeAttribute("pattern");
+      $("reg-payment-ref").removeAttribute("title");
+      $("reg-payment-ref").removeAttribute("minlength");
+      $("reg-payment-ref").removeAttribute("maxlength");
+      $("bkash-instruction").style.display = "none";
+      
+    } catch(err) {
+      console.error(err);
+      showToast("Failed to submit. Check internet.", "error");
+    }
+    btn.disabled = false; btn.innerHTML = origText;
+  };
+
+  // ===============================================
+  // RECEIPT IMAGE DOWNLOAD WITH HTML2CANVAS
+  // ===============================================
+  window.downloadReceipt = () => {
+    const captureArea = document.getElementById("receipt-capture-area");
+    const btn = event.currentTarget;
+    const origText = btn.innerHTML;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+
+    html2canvas(captureArea, { 
+      scale: 2, 
+      useCORS: true, 
+      backgroundColor: document.documentElement.classList.contains('dark') ? '#18181b' : '#ffffff' 
+    }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Receipt_${window.currentStudentID || 'BUBT_DC'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.innerHTML = origText;
+        showToast("Receipt Downloaded Successfully!");
+    }).catch(err => {
+        btn.innerHTML = origText;
+        showToast("Error saving receipt", "error");
+    });
+  };
+
+  $("login-form").onsubmit = (e) => {
+    e.preventDefault();
+    $("btn-login").innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...`;
+    signInWithEmailAndPassword(auth, $("admin-email").value, $("admin-pass").value)
+      .then(() => { 
+        showToast("Authentication Successful"); 
+        $("btn-login").innerText = "Access Dashboard";
+        $("admin-login").classList.add("hidden-section");
+        $("admin-dashboard").classList.remove("hidden-section");
+        loadAdminData(); 
+      })
+      .catch(() => { 
+        showToast("Invalid Login Credentials", "error"); 
+        $("btn-login").innerText = "Access Dashboard"; 
+      });
+  };
+
+  // Outside click close for Modals
+  $("receipt-modal").addEventListener("click", (e) => { if(e.target === $("receipt-modal")) $("receipt-modal").classList.remove("active"); });
+  $("edit-modal").addEventListener("click", (e) => { if(e.target === $("edit-modal")) $("edit-modal").classList.remove("active"); });
+  
+  $("close-receipt").onclick = () => $("receipt-modal").classList.remove("active");
+  $("close-modal").onclick = () => $("edit-modal").classList.remove("active");
+
+  let unsub = null;
+  function loadAdminData() {
+    if(unsub) unsub();
+    unsub = onSnapshot(query(collection(db, "members"), orderBy("timestamp", "desc")), snap => {
+      membersList = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      renderTable();
+    });
+  }
+
+  const fmtDate = (ts) => ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
+  const fmtTime = (ts) => ts ? new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+
+  window.viewReceipt = (id) => {
+    const m = membersList.find(x => x.id === id);
+    if (!m) return;
+
+    const amount = m.payment_method === "bKash" ? "155 BDT" : "150 BDT";
+    const receiptNo = "MR-" + (m.serial_no ? String(m.serial_no).padStart(4, "0") : m.id.slice(-6).toUpperCase());
+    const isApproved = m.status === "Approved";
+
+    const row = (label, value) => `<div class="receipt-row"><span class="receipt-label">${label}</span><span class="receipt-value">${escapeHTML(value || "N/A")}</span></div>`;
+
+    $("receipt-content").innerHTML = `
+      ${row("Receipt No:", receiptNo)}
+      ${row("Date & Time:", fmtDate(m.timestamp) + " " + fmtTime(m.timestamp))}
+      ${row("Applicant Name:", m.name)}
+      ${row("Student ID:", m.student_id)}
+      ${row("Department:", m.department + " (" + m.intake + ")")}
+      ${row("Payment Mode:", m.payment_method)}
+      ${row(m.payment_method === "Cash" ? "Received By:" : "Transaction ID:", m.payment_ref)}
+      <div style="display: flex; justify-content: space-between; padding-top: 0.5rem;"><span class="receipt-label">Total Amount:</span><span style="color: #10b981; font-weight: bold;">${amount}</span></div>
+      <div style="text-align:center; font-size:0.75rem; font-weight:bold; color: ${isApproved ? '#10b981' : '#f59e0b'}; margin-top:1rem; border-top:1px dashed var(--border-color); padding-top:0.75rem;">Status: ${isApproved ? "Approved & Verified" : "Pending Verification"}</div>
+    `;
+    
+    window.currentStudentID = m.student_id;
+    $("receipt-modal").classList.add("active");
+  };
+
+  window.approveMember = async (id) => {
+    if (!isAdmin) return;
+    let max = 0; 
+    const snap = await getDocs(collection(db, "members"));
+    snap.forEach(d => { 
+      if(d.data().status==="Approved" && d.data().serial_no>max) max=d.data().serial_no; 
+    });
+    
     try {
-      const snap = await getDocs(query(collection(db, 'members'), where('student_id', '==', sid)));
-      if (snap.empty) return showToast('No record found! Please register first.', 'error');
-      const m = snap.docs[0].data();
-      $('dash-name').textContent = m.name; $('dash-id').textContent = m.student_id; $('dash-dept').textContent = `${m.department} (${m.intake})`;
-      const st = $('dash-status'), ok = m.status === 'Approved';
-      st.textContent = ok ? `Approved (Serial #${m.serial_no})` : 'Pending Verification'; st.style.color = ok ? '#4ade80' : '#facc15';
-      window.currentStudentID = m.student_id;
-      $('member-login-section').classList.add('hidden'); $('member-dashboard-section').classList.remove('hidden');
-      showToast(`Welcome back, ${m.name.split(' ')[0]}!`);
-    } catch (err) { console.error(err); showToast('Database error. Try again.', 'error'); }
-  });
-};
-window.logoutDashboard = () => {
-  $('check-student-id').value = '';
-  $('member-dashboard-section').classList.add('hidden'); $('member-login-section').classList.remove('hidden');
-  showToast('Logged out successfully!');
-};
+      const m = membersList.find(x => x.id === id); 
+      await updateDoc(doc(db, "members", id), { status: "Approved", serial_no: max+1 });
+      
+      if(m.email) { 
+        await emailjs.send("service_ozjdhuk", "template_5x2lrfh", { 
+          to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${max+1}` 
+        }); 
+        showToast(`Approved & Email Sent! Serial: #${max+1}`); 
+      } else { 
+        showToast(`Approved successfully! Serial: #${max+1}`); 
+      }
+    } catch(e) { 
+      showToast("Error approving member.", "error"); 
+    }
+  };
 
-/* ---------- Admin ---------- */
-function loadAdminData() {
-  if (unsub) unsub();
-  unsub = onSnapshot(query(collection(db, 'members'), orderBy('timestamp', 'desc')), snap => {
-    membersList = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTable();
-  });
-}
-const fmtDate = ts => ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
-const fmtTime = ts => ts ? new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+  window.openEdit = (id) => { 
+    const m = membersList.find(x=>x.id===id); 
+    if(m){ 
+      $("edit-id").value = m.id; $("edit-name").value = m.name; $("edit-studentid").value = m.student_id; $("edit-phone").value = m.phone; 
+      $("edit-modal").classList.add("active"); 
+    }
+  };
+  
+  $("edit-form").onsubmit = async (e) => { 
+    e.preventDefault(); 
+    if(isAdmin){ 
+      await updateDoc(doc(db, "members", $("edit-id").value), { 
+        name: escapeHTML($("edit-name").value), student_id: escapeHTML($("edit-studentid").value), phone: escapeHTML($("edit-phone").value) 
+      }); 
+      showToast("Record updated successfully!"); $("edit-modal").classList.remove("active"); 
+    }
+  };
 
-function renderTable() {
-  const q = $('admin-search').value.toLowerCase(), f = $('admin-filter').value;
-  const list = membersList.filter(m =>
-    ((m.name || '').toLowerCase().includes(q) || String(m.student_id || '').includes(q) || String(m.phone || '').includes(q)) &&
-    (f === 'All' || m.status === f));
-  $('total-count').textContent = list.length;
-  $('members-table-body').innerHTML = list.length ? list.map(m => {
-    const ok = m.status === 'Approved', id = escapeHTML(m.id);
-    return `<tr>
-      <td>${ok ? `<span class="chip" style="color:var(--brand)">#${escapeHTML(m.serial_no)}</span>` : '<span class="muted">--</span>'}</td>
-      <td><b>${escapeHTML(m.name)}</b><div class="muted" style="font-size:.75rem;font-family:monospace">ID: ${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div></td>
-      <td><b>${escapeHTML(m.department)}</b> <span class="muted" style="font-size:.75rem">(${escapeHTML(m.intake)})</span>
-        <div style="margin-top:.25rem;display:flex;gap:4px;flex-wrap:wrap"><span class="chip">Exp: ${escapeHTML(m.experience?.split(' ')[0])}</span><span class="chip">Fmt: ${escapeHTML(m.format?.split(' ')[0])}</span></div></td>
-      <td><div style="font-weight:600;font-size:.75rem;margin-bottom:.2rem">${m.payment_method === 'Cash' ? '💵 Cash' : '📱 bKash'}</div><span class="chip">${escapeHTML(m.payment_ref)}</span></td>
-      <td><b style="font-size:.8rem">${escapeHTML(fmtDate(m.timestamp))}</b><div class="muted" style="font-size:.7rem">${escapeHTML(fmtTime(m.timestamp))}</div></td>
-      <td><span class="status ${ok ? 's-ok' : 's-wait'}">${ok ? '<i class="fa-solid fa-check"></i> Approved' : 'Pending'}</span></td>
-      <td><div class="acts">
-        ${ok ? '' : `<button class="a" data-act="approve" data-id="${id}" title="Approve" aria-label="Approve"><i class="fa-solid fa-check"></i></button>`}
-        <button data-act="receipt" data-id="${id}" title="View Receipt" aria-label="View receipt"><i class="fa-solid fa-file-invoice"></i></button>
-        <button class="e" data-act="edit" data-id="${id}" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
-        <button class="d" data-act="delete" data-id="${id}" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
-  }).join('') : '<tr><td colspan="7" class="center muted" style="padding:2rem">No records found matching your search.</td></tr>';
-}
-$('admin-search').oninput = renderTable; $('admin-filter').onchange = renderTable;
+  window.deleteMember = async (id) => { 
+    if(isAdmin && confirm("Are you sure you want to permanently delete this record?")) { 
+      await deleteDoc(doc(db, "members", id)); showToast("Deleted successfully!"); 
+    }
+  };
+  
+  $("btn-export").onclick = () => {
+    if (!membersList.length) return showToast("No data available to export", "error");
+    let csv = "Serial No,Name,Student ID,Department,Batch,DOB,Gender,Contact,Email,Skills,Experience,Format,Payment Method,Payment Ref,Status\n";
+    [...membersList].sort((a,b)=>(a.serial_no||999)-(b.serial_no||999)).forEach(m => {
+      csv += `${m.serial_no||"Pending"},"${m.name}","=${m.student_id}","${m.department}","${m.intake}","${m.dob}","${m.gender}","=${m.phone}","${m.email}","${(m.skills||[]).join('; ')}","${m.experience}","${m.format}","${m.payment_method}","${m.payment_ref}","${m.status}"\n`;
+    });
+    const a = document.createElement("a"); a.href = encodeURI("data:text/csv;charset=utf-8,"+csv); a.download = "Debating_Club_BUBT_Members.csv"; a.click();
+    showToast("Data exported successfully!");
+  };
 
-// One delegated listener replaces inline onclick handlers
-$('members-table-body').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const id = b.dataset.id, m = membersList.find(x => x.id === id);
-  ({ approve: () => approveMember(id, m), receipt: () => viewReceipt(m), edit: () => openEdit(m), delete: () => deleteMember(id) })[b.dataset.act]();
-});
+  function renderTable() {
+    document.getElementById("total-count").innerText = membersList.length; 
+    if(membersList.length === 0) {
+      document.getElementById("members-table-body").innerHTML = `<tr><td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">No records found in database.</td></tr>`; return;
+    }
+    document.getElementById("members-table-body").innerHTML = membersList.map(m => `
+      <tr class="hover:bg-slate-50 dark:hover:bg-[#121214] transition-colors border-b border-slate-200 dark:border-[#27272a]">
+        <td class="p-4">${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.3rem 0.6rem; border-radius: 6px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
+        
+        <td class="p-4">
+          <div style="font-weight: 700; color: var(--text-main); font-size:0.9rem;">${escapeHTML(m.name)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">ID: ${escapeHTML(m.student_id)} • ${escapeHTML(m.phone)}</div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-weight: 600; color: var(--text-main); font-size:0.85rem;">${escapeHTML(m.department)} <span style="font-weight:normal; font-size:0.75rem; color:var(--text-muted);">(${escapeHTML(m.intake)})</span></div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top:0.2rem; display:flex; gap:4px; flex-wrap:wrap;">
+            <span style="background:var(--input-bg); border:1px solid var(--border-color); padding:1px 4px; border-radius:3px;">Exp: ${escapeHTML(m.experience?.split(' ')[0])}</span>
+            <span style="background:var(--input-bg); border:1px solid var(--border-color); padding:1px 4px; border-radius:3px;">Fmt: ${escapeHTML(m.format?.split(' ')[0])}</span>
+          </div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-main); margin-bottom:0.2rem;">${m.payment_method === 'Cash' ? '💵 Cash' : '📱 bKash'}</div>
+          <div style="font-size: 0.7rem; background:var(--input-bg); padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); display:inline-block; font-family:monospace; color:var(--text-muted);">${escapeHTML(m.payment_ref)}</div>
+        </td>
+        
+        <td class="p-4">
+          <div style="font-weight: 600; color: var(--text-main); font-size:0.8rem;">${escapeHTML(fmtDate(m.timestamp))}</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHTML(fmtTime(m.timestamp))}</div>
+        </td>
 
-function viewReceipt(m) {
-  if (!m) return;
-  const no = 'MR-' + (m.serial_no ? String(m.serial_no).padStart(4, '0') : m.id.slice(-6).toUpperCase()), ok = m.status === 'Approved';
-  $('receipt-content').innerHTML =
-    rrow('Receipt No:', no) + rrow('Date & Time:', fmtDate(m.timestamp) + ' ' + fmtTime(m.timestamp)) + rrow('Applicant Name:', m.name) + rrow('Student ID:', m.student_id) +
-    rrow('Department:', `${m.department} (${m.intake})`) + rrow('Payment Mode:', m.payment_method) + rrow(m.payment_method === 'Cash' ? 'Received By:' : 'Transaction ID:', m.payment_ref) +
-    `<div class="rrow" style="border:0"><span>Total Amount:</span><span style="color:#10b981">${amountFor(m.payment_method)}</span></div>
-     <div class="center" style="font-size:.75rem;font-weight:700;color:${ok ? '#10b981' : '#f59e0b'};margin-top:1rem;border-top:1px dashed var(--line);padding-top:.75rem">Status: ${ok ? 'Approved &amp; Verified' : 'Pending Verification'}</div>`;
-  window.currentStudentID = m.student_id; $('receipt-modal').classList.add('on');
-}
-
-async function approveMember(id, m) {
-  if (!isAdmin || !m) return;
-  try {
-    const snap = await getDocs(collection(db, 'members'));
-    let max = 0; snap.forEach(d => { const x = d.data(); if (x.status === 'Approved' && x.serial_no > max) max = x.serial_no; });
-    await updateDoc(doc(db, 'members', id), { status: 'Approved', serial_no: max + 1 });
-    if (m.email) {
-      await emailjs.send('service_ozjdhuk', 'template_5x2lrfh', { to_email: m.email, to_name: m.name, student_id: m.student_id, department: m.department, serial_no: `#${max + 1}` });
-      showToast(`Approved & Email Sent! Serial: #${max + 1}`);
-    } else showToast(`Approved successfully! Serial: #${max + 1}`);
-  } catch (e) { console.error(e); showToast('Error approving member.', 'error'); }
-}
-function openEdit(m) {
-  if (!m) return;
-  $('edit-id').value = m.id; $('edit-name').value = m.name; $('edit-studentid').value = m.student_id; $('edit-phone').value = m.phone;
-  $('edit-modal').classList.add('on');
-}
-$('edit-form').onsubmit = async e => {
-  e.preventDefault(); if (!isAdmin) return;
-  try {
-    await updateDoc(doc(db, 'members', $('edit-id').value), { name: $('edit-name').value.trim(), student_id: $('edit-studentid').value.trim(), phone: $('edit-phone').value.trim() });
-    showToast('Record updated successfully!'); $('edit-modal').classList.remove('on');
-  } catch (err) { showToast('Update failed.', 'error'); }
-};
-async function deleteMember(id) {
-  if (!isAdmin || !confirm('Are you sure you want to permanently delete this record?')) return;
-  try { await deleteDoc(doc(db, 'members', id)); showToast('Deleted successfully!'); } catch (e) { showToast('Delete failed.', 'error'); }
-}
-
-// CSV export (quotes escaped; leading = keeps long IDs/phones intact in Excel)
-$('btn-export').onclick = () => {
-  if (!membersList.length) return showToast('No data available to export', 'error');
-  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, eq = v => `"=""${String(v ?? '').replace(/"/g, '')}"""`;
-  let csv = 'Serial No,Name,Student ID,Department,Batch,DOB,Gender,Contact,Email,Skills,Experience,Format,Payment Method,Payment Ref,Status\n';
-  [...membersList].sort((a, b) => (a.serial_no || 999) - (b.serial_no || 999)).forEach(m => {
-    csv += [m.serial_no || 'Pending', q(m.name), eq(m.student_id), q(m.department), q(m.intake), q(m.dob), q(m.gender), eq(m.phone), q(m.email), q((m.skills || []).join('; ')), q(m.experience), q(m.format), q(m.payment_method), q(m.payment_ref), q(m.status)].join(',') + '\n';
-  });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Debating_Club_BUBT_Members.csv'; a.click();
-  showToast('Data exported successfully!');
-};
+        <td class="p-4">
+          ${m.status==="Approved" ? `<span style="color: #10b981; font-weight: bold; font-size: 0.75rem; background:rgba(16,185,129,0.1); padding:0.2rem 0.5rem; border-radius:99px;"><i class="fa-solid fa-check"></i> Approved</span>` : `<span style="color: #f59e0b; font-weight: bold; font-size: 0.75rem; background:rgba(245,158,11,0.1); padding:0.2rem 0.5rem; border-radius:99px;">Pending</span>`}
+        </td>
+        
+        <td class="p-4 text-center">
+          <div style="display:flex; justify-content:center; gap:6px;">
+            ${m.status!=="Approved" ? `<button onclick="approveMember('${escapeHTML(m.id)}')" class="action-btn btn-approve" title="Approve" style="background:rgba(16,185,129,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-check"></i></button>` : ''}
+            <button onclick="viewReceipt('${escapeHTML(m.id)}')" class="action-btn" title="View Receipt" style="color:var(--text-muted); background:var(--input-bg); border:1px solid var(--border-color); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-file-invoice"></i></button>
+            <button onclick="openEdit('${escapeHTML(m.id)}')" class="action-btn btn-edit" title="Edit" style="background:rgba(59,130,246,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Delete" style="background:rgba(239,68,68,0.1); width:28px; height:28px; border-radius:5px;"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
 </script>
 </body>
 </html>
