@@ -3883,12 +3883,12 @@
             >
               <i class="fa-solid fa-camera"></i>
             </div>
-            <img id="registration-photo-preview-img" alt="Student photo preview">
+            <img id="registration-photo-preview-img" alt="Student photo preview" loading="eager" decoding="async">
           </div>
 
           <div class="student-photo-copy">
             <strong>Profile Photo</strong>
-            <small>Upload a clear student photo. JPG, PNG or WEBP, maximum 5 MB. You can update it later from your Student Dashboard.</small>
+            <small>Upload a clear student photo. JPG, PNG or WEBP, maximum 5 MB. The website automatically optimizes it for faster upload and loading.</small>
             <input
               type="file"
               id="reg-photo"
@@ -4556,6 +4556,8 @@
               <img
                 id="student-card-photo"
                 alt="Student profile photo"
+                loading="eager"
+                decoding="async"
               >
 
             </div>
@@ -4710,12 +4712,12 @@
               >
                 <i class="fa-solid fa-user"></i>
               </div>
-              <img id="student-photo-panel-img" alt="Current student profile photo">
+              <img id="student-photo-panel-img" alt="Current student profile photo" loading="eager" decoding="async">
             </div>
 
             <div class="student-photo-copy">
               <strong>Keep your profile up to date</strong>
-              <small>Your photo is stored with your membership profile and will appear again whenever you log in.</small>
+              <small>Your optimized photo is stored with your membership profile and will load automatically whenever you log in.</small>
               <div class="profile-actions">
                 <input
                   type="file"
@@ -6656,32 +6658,98 @@
   }
 
 
+  // ==========================================
+  // FAST PHOTO OPTIMIZER
+  // Converts large photos to a small JPEG before upload.
+  // This makes Firebase upload and later loading much faster.
+  // ==========================================
+  async function optimizeStudentPhoto(file) {
+
+    if (!validatePhotoFile(file))
+      return null;
+
+    const objectUrl = URL.createObjectURL(file);
+
+    try {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = objectUrl;
+
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+      });
+
+      const maxWidth = 900;
+      const maxHeight = 1100;
+      const scale = Math.min(
+        1,
+        maxWidth / img.naturalWidth,
+        maxHeight / img.naturalHeight
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.82)
+      );
+
+      if (!blob)
+        throw new Error("Could not optimize image.");
+
+      return new File(
+        [blob],
+        `profile-${Date.now()}.jpg`,
+        { type: "image/jpeg" }
+      );
+
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+
   async function uploadStudentPhoto(file, memberId) {
 
     if (!validatePhotoFile(file))
       return null;
 
-    const extension =
-      file.name.split(".").pop().toLowerCase() || "jpg";
+    const optimizedFile =
+      await optimizeStudentPhoto(file);
 
+    if (!optimizedFile)
+      return null;
+
+    // Keep ONE fixed file per student instead of creating a new file
+    // on every update. This prevents old photos from piling up.
     const photoRef = storageRef(
       storage,
-      `student-profiles/${memberId}/profile-${Date.now()}.${extension}`
+      `student-profiles/${memberId}/profile.jpg`
     );
 
     const snapshot =
       await uploadBytes(
         photoRef,
-        file,
+        optimizedFile,
         {
-          contentType: file.type,
-          cacheControl: "public,max-age=3600"
+          contentType: "image/jpeg",
+          cacheControl: "public,max-age=31536000,immutable"
         }
       );
 
-    return await getDownloadURL(
-      snapshot.ref
-    );
+    const downloadUrl =
+      await getDownloadURL(snapshot.ref);
+
+    // Cache-buster ensures the newly replaced profile image appears
+    // immediately instead of showing the browser's old cached image.
+    return `${downloadUrl}&v=${Date.now()}`;
   }
 
 
@@ -6698,10 +6766,28 @@
       return;
 
     if (photoUrl) {
-      img.src = photoUrl;
-      img.style.display = "block";
-      if (placeholder)
-        placeholder.style.display = "none";
+      img.loading = "eager";
+      img.decoding = "async";
+      img.fetchPriority = "high";
+
+      // Preload first, then swap the image. This prevents a slow/broken
+      // photo from leaving the dashboard in a blank state.
+      const loader = new Image();
+      loader.decoding = "async";
+      loader.onload = () => {
+        img.src = photoUrl;
+        img.style.display = "block";
+        if (placeholder)
+          placeholder.style.display = "none";
+      };
+      loader.onerror = () => {
+        img.removeAttribute("src");
+        img.style.display = "none";
+        if (placeholder)
+          placeholder.style.display = "flex";
+      };
+      loader.src = photoUrl;
+
     } else {
       img.removeAttribute("src");
       img.style.display = "none";
