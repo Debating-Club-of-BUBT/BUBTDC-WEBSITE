@@ -155,6 +155,9 @@
 
   /* Preloader */
   #preloader {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
     position: fixed;
     inset: 0;
     z-index: 99999;
@@ -284,6 +287,24 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  .logo-fallback {
+    background: linear-gradient(135deg, #be123c, #7f1d1d) !important;
+    border-color: rgba(255,255,255,0.18) !important;
+  }
+
+  .logo-fallback-mark {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
 
   .nav-title {
@@ -2208,9 +2229,9 @@
 
     <div class="nav-logo-box">
       <img
-        src="assets/Logo/Untitled%20design%20(7).png"
+        src="./assets/Logo/Untitled%20design%20(7).png"
         alt="DC Logo"
-        onerror="this.src='https://via.placeholder.com/150?text=DC'"
+        onerror="handleLogoError(this)"
       >
     </div>
 
@@ -2651,7 +2672,7 @@
                 object-fit:cover;
                 border:1px solid var(--border-color);
               "
-              onerror="this.src='https://via.placeholder.com/150'"
+              onerror="handleLogoError(this)"
             >
 
             <div>
@@ -2721,7 +2742,7 @@
                 object-fit:cover;
                 border:1px solid var(--border-color);
               "
-              onerror="this.src='https://via.placeholder.com/150'"
+              onerror="handleLogoError(this)"
             >
 
             <div>
@@ -2792,7 +2813,7 @@
                 object-fit:cover;
                 border:1px solid var(--border-color);
               "
-              onerror="this.src='https://via.placeholder.com/150'"
+              onerror="handleLogoError(this)"
             >
 
             <div>
@@ -4480,8 +4501,9 @@
               >
 
                 <img
-                  src="assets/Logo/Untitled%20design%20(7).png"
+                  src="./assets/Logo/Untitled%20design%20(7).png"
                   alt="Debating Club of BUBT"
+                  onerror="handleLogoError(this)"
                 >
 
               </div>
@@ -5381,13 +5403,13 @@
         >
 
           <img
-            src="assets/Logo/Untitled%20design%20(7).png"
+            src="./assets/Logo/Untitled%20design%20(7).png"
             style="
               width:100%;
               height:100%;
               object-fit:contain;
             "
-            onerror="this.src='https://via.placeholder.com/150'"
+            onerror="handleLogoError(this)"
           >
 
         </div>
@@ -6510,6 +6532,48 @@
 
   let membersList = [];
 
+  // Compact display serials so the current member directory always reads 1..N
+  // instead of showing an old/deleted member's historical serial (e.g. 35/34).
+  function getDisplaySerial(member) {
+    const approvedMembers = [...membersList]
+      .filter(m => m.status === "Approved")
+      .sort((a, b) => {
+        const ta = Number(a.timestamp) || 0;
+        const tb = Number(b.timestamp) || 0;
+        if (ta !== tb) return ta - tb;
+        return String(a.id || "").localeCompare(String(b.id || ""));
+      });
+
+    const index = approvedMembers.findIndex(m => m.id === member.id);
+    return index >= 0 ? index + 1 : null;
+  }
+
+  // Try the deployed asset path variants before falling back to a small club mark.
+  window.handleLogoError = function (img) {
+    const paths = [
+      "./assets/Logo/Untitled%20design%20(7).png",
+      "./assets/logo/Untitled%20design%20(7).png",
+      "./assets/Logo/Untitled%20design%207.png",
+      "./assets/logo/Untitled%20design%207.png",
+      "https://cse.bubt.edu.bd/static/images/bg/debate.jpg"
+    ];
+
+    const tried = Number(img.dataset.logoTry || 0);
+
+    if (tried < paths.length - 1) {
+      img.dataset.logoTry = String(tried + 1);
+      img.src = paths[tried + 1];
+      return;
+    }
+
+    img.style.display = "none";
+    const box = img.parentElement;
+    if (box) {
+      box.classList.add("logo-fallback");
+      box.innerHTML = '<span class="logo-fallback-mark">DC</span>';
+    }
+  };
+
   let studentMember = null;
 
 
@@ -6904,13 +6968,14 @@
       member.intake || "N/A";
 
 
+    const displaySerial = getDisplaySerial(member);
+
     $("student-card-serial")
       .innerText =
-      member.serial_no
+      displaySerial
         ? "#" +
-          String(
-            member.serial_no
-          ).padStart(4, "0")
+          String(displaySerial)
+            .padStart(4, "0")
         : "N/A";
 
 
@@ -6975,11 +7040,10 @@
 
     $("student-serial")
       .innerText =
-      member.serial_no
+      displaySerial
         ? "#" +
-          String(
-            member.serial_no
-          ).padStart(4, "0")
+          String(displaySerial)
+            .padStart(4, "0")
         : "N/A";
 
 
@@ -9166,7 +9230,7 @@
                         font-size:0.75rem;
                       "
                     >
-                      #${escapeHTML(m.serial_no)}
+                      #${escapeHTML(getDisplaySerial(m))}
                     </span>
 
                   `
