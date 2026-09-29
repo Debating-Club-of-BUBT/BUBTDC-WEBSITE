@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SEO & Accessibility Meta Tags -->
+<meta name="description" content="Official website and membership portal of the Debating Club of BUBT (BUBT DC). Join the ultimate stage for public speaking, logic, and leadership.">
+<meta property="og:title" content="Debating Club of BUBT | Voice of Logic">
+<meta property="og:description" content="The most prestigious intellectual community at BUBT. Master the art of public speaking and lead with conviction.">
+<meta property="og:image" content="assets/Logo/logo.png">
+<meta name="theme-color" content="#be123c">
 <title>Debating Club of BUBT | Voice of Logic</title>
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -451,12 +457,20 @@
   }
 
   /* Digital ID Card & Dashboard */
-  .id-card-wrapper { max-width: 350px; margin: 0 auto; background: linear-gradient(135deg, #be123c, #9f1239); border-radius: 1rem; padding: 1.5rem; color: white; box-shadow: 0 10px 25px rgba(190, 18, 60, 0.3); position: relative; overflow: hidden;}
-  html.dark .id-card-wrapper { background: linear-gradient(135deg, #1A3B66, #132F51); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border: 1px solid #264D87;}
-  .id-card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1rem; margin-bottom: 1rem;}
-  .id-profile-pic { width: 80px; height: 80px; border-radius: 50%; border: 3px solid white; object-fit: cover; background: #fff;}
-  .id-details h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.2rem; text-transform: uppercase;}
-  .id-details p { font-size: 0.8rem; opacity: 0.9; margin-bottom: 0.2rem;}
+  /* Digital ID Card & Dashboard UX Upgrade */
+  .id-card-wrapper { max-width: 380px; margin: 0 auto; background: linear-gradient(135deg, #be123c, #881337); border-radius: 1.25rem; padding: 1.5rem; color: white; box-shadow: 0 15px 35px rgba(190, 18, 60, 0.25); position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);}
+  html.dark .id-card-wrapper { background: linear-gradient(135deg, #1A3B66, #112B4A); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5); border: 1px solid #264D87;}
+  .id-card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed rgba(255,255,255,0.25); padding-bottom: 1rem; margin-bottom: 1.25rem;}
+  .id-profile-pic { width: 85px; height: 85px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.9); object-fit: cover; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+  .id-details h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2;}
+  .id-details p { font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.25rem;}
+  
+  /* Dashboard specific buttons */
+  .dash-actions { display: flex; gap: 10px; margin-top: 1.5rem; justify-content: center; }
+  .btn-dash { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.4rem; }
+  .btn-dash:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+  .btn-dash-logout { background: rgba(0,0,0,0.3); border-color: rgba(0,0,0,0.2); }
+  .btn-dash-logout:hover { background: rgba(0,0,0,0.5); }
 
   /* Notice Board */
   .notice-item { border-left: 3px solid var(--primary); padding-left: 1rem; margin-bottom: 1.5rem; background: var(--card-bg); padding: 1rem 1rem 1rem 1.25rem; border-radius: 0 0.5rem 0.5rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.02);}
@@ -472,6 +486,12 @@
   .rank-1 .podium-rank { height: 120px; background: #fbbf24; } /* Gold */
   .rank-2 .podium-rank { height: 90px; background: #94a3b8; } /* Silver */
   .rank-3 .podium-rank { height: 70px; background: #b45309; } /* Bronze */
+  /* Admin Search & Filters */
+  .admin-filters { display: flex; gap: 10px; width: 100%; flex-wrap: wrap; margin-bottom: 1.5rem; background: var(--card-bg); padding: 1rem; border-radius: 1rem; border: 1px solid var(--border-color); }
+  .admin-filters input { flex: 1; min-width: 200px; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--input-bg); padding: 0.75rem 0.85rem; color: var(--text-main); outline: none; transition: 0.3s; }
+  .admin-filters select { width: auto; min-width: 150px; border-radius: 0.5rem; border: 1px solid var(--border-color); background: var(--input-bg); padding: 0.75rem 0.85rem; color: var(--text-main); outline: none; transition: 0.3s; }
+  .admin-filters input:focus, .admin-filters select:focus { border-color: var(--primary); }
+  html.dark .admin-filters input, html.dark .admin-filters select { background: #0F2540; border-color: #264D87; color: #ffffff; }
   .rank-1 .podium-pic { width: 90px; height: 90px; border-color: #fbbf24;}
 </style>
 </head>
@@ -882,6 +902,68 @@
     </div>
 
     <!-- Status Checker / Login -->
+    <div id="member-login-section" class="form-card animate-on-scroll" style="max-width: 450px; margin: 0 auto;">
+      <h3 class="section-title-form text-center" style="border:none;">
+        <i class="fa-solid fa-id-badge text-[var(--primary)] block" style="font-size: 2.5rem; margin-bottom: 0.75rem;"></i> 
+        Access Dashboard
+      </h3>
+      <div class="form-group">
+        <label class="form-label text-center">Enter your Student ID</label>
+        <input type="number" id="check-student-id" class="form-input text-center tracking-widest" style="font-size: 1.2rem; font-weight: 600;" placeholder="e.g. 212020000">
+      </div>
+      <button onclick="checkMemberStatus()" class="btn-primary w-full" style="border-radius: 0.75rem; margin-top: 0.5rem;"><i class="fa-solid fa-arrow-right-to-bracket" style="margin-right: 8px;"></i> Check Status</button>
+    </div>
+
+    <!-- Logged in Dashboard (Hidden by default) -->
+    <div id="member-dashboard-section" class="hidden-section animate-on-scroll">
+      <div class="grid-cards">
+        
+        <!-- Digital ID Card UX Upgraded -->
+        <div class="id-card-wrapper">
+          <div class="id-card-header">
+            <div>
+              <h4 style="font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0;">BUBT DC</h4>
+              <span style="font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.7);">Voice of Logic</span>
+            </div>
+            <img src="assets/Logo/logo.png" style="height: 35px; background: white; padding: 2px; border-radius: 4px;" alt="Logo" onerror="this.src='https://via.placeholder.com/35'">
+          </div>
+          
+          <div style="display: flex; gap: 1.2rem; align-items: center; margin-bottom: 1.5rem;">
+            <img src="https://via.placeholder.com/150" class="id-profile-pic" id="dash-profile-pic">
+            <div class="id-details">
+              <h3 id="dash-name">Student Name</h3>
+              <p style="color: rgba(255,255,255,0.9);"><i class="fa-solid fa-id-card text-xs"></i> <span id="dash-id" style="font-weight: 700; font-family: monospace; font-size: 1rem;">212020000</span></p>
+              <p style="color: rgba(255,255,255,0.9);"><i class="fa-solid fa-graduation-cap text-xs"></i> <span id="dash-dept">CSE</span></p>
+            </div>
+          </div>
+          
+          <div style="background: rgba(0,0,0,0.25); padding: 0.6rem; border-radius: 0.5rem; text-align: center; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.1);">
+            Account Status: <strong id="dash-status" style="color: #4ade80;">Approved Member</strong>
+          </div>
+
+          <!-- Actions: Receipt & Logout -->
+          <div class="dash-actions">
+            <button onclick="downloadReceipt()" class="btn-dash"><i class="fa-solid fa-download"></i> Receipt</button>
+            <button onclick="logoutDashboard()" class="btn-dash btn-dash-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+          </div>
+        </div>
+
+        <!-- Team Formation (Disabled State) -->
+        <div class="form-card" style="opacity: 0.8;">
+          <h3 class="section-title-form"><i class="fa-solid fa-users"></i> Event Registration</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Register your team for the upcoming "Inter-Department Debate 2026".</p>
+          <div class="form-group"><input type="text" class="form-input" placeholder="Team Name (e.g. Logic Titans)" disabled style="cursor: not-allowed; opacity: 0.7;"></div>
+          <div class="form-group"><input type="text" class="form-input" placeholder="Speaker 2 Student ID" disabled style="cursor: not-allowed; opacity: 0.7;"></div>
+          <div class="form-group"><input type="text" class="form-input" placeholder="Speaker 3 Student ID" disabled style="cursor: not-allowed; opacity: 0.7;"></div>
+          <button class="btn-primary w-full" style="border-radius: 0.75rem; background: var(--text-muted); cursor: not-allowed;" onclick="showToast('Team registration is currently closed.', 'error')"><i class="fa-solid fa-lock" style="margin-right: 8px;"></i> Registration Closed</button>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- Status Checker / Login -->
     <div id="member-login-section" class="form-card animate-on-scroll" style="max-width: 500px; margin: 0 auto;">
       <h3 class="section-title-form"><i class="fa-solid fa-magnifying-glass"></i> Check Status / Login</h3>
       <div class="form-group">
@@ -965,7 +1047,7 @@
 </div>
 
 <!-- ========================================== -->
-<!-- NEW: NOTICES VIEW                          -->
+<!-- NEW: NOTICES VIEW (Dynamic Firebase)       -->
 <!-- ========================================== -->
 <div id="view-notices" class="page-view">
   <section class="section-py">
@@ -974,16 +1056,11 @@
         <h2>Notice Board</h2>
         <p>Upcoming sessions, tournament schedules, and club announcements.</p>
       </div>
-      <div class="animate-on-scroll">
-        <div class="notice-item">
-          <div class="notice-date">October 15, 2026 • 3:00 PM | Room 402</div>
-          <h3 class="notice-title">Weekly Session: BP Strategy Breakdown</h3>
-          <p class="notice-desc">Compulsory for all new intakes. Topic: Core differences between Opening and Closing half strategies.</p>
-        </div>
-        <div class="notice-item">
-          <div class="notice-date">October 20, 2026 • Registration Deadline</div>
-          <h3 class="notice-title">5th Inter-Department Debate Tournament</h3>
-          <p class="notice-desc">Form your 3-member teams and register through the Member Dashboard. No late entries accepted.</p>
+      <!-- Dynamic Firebase Container -->
+      <div id="notices-container" class="animate-on-scroll">
+        <div style="text-align:center; padding: 2rem;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+          <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">Loading notices...</p>
         </div>
       </div>
     </div>
@@ -1040,7 +1117,7 @@
       </form>
     </div>
 
-    <!-- Admin Dashboard -->
+<!-- Admin Dashboard -->
     <div id="admin-dashboard" class="hidden-section">
       <div class="admin-header">
         <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">Member Directory</h2>
@@ -1052,6 +1129,16 @@
             <span id="total-count" style="font-weight: 700; color: var(--text-main);">0</span>
           </div>
         </div>
+      </div> <!-- admin-header এখানে শেষ হবে -->
+
+      <!-- NEW: Search & Filter Panel -->
+      <div class="admin-filters">
+        <input type="text" id="admin-search" placeholder="Search by Name, ID, or Phone..." oninput="renderTable()">
+        <select id="admin-filter" onchange="renderTable()">
+          <option value="All">All Status</option>
+          <option value="Approved">Approved</option>
+          <option value="Pending">Pending</option>
+        </select>
       </div>
       
       <div class="form-card" style="padding: 1rem;">
@@ -1285,12 +1372,14 @@
     }
   };
 
-  // View Navigation
+// View Navigation
   function navigate(page) {
+    // আগের সব একটিভ ভিউ বন্ধ করা
     document.querySelectorAll('.page-view').forEach(el => {
       el.classList.remove('active-view');
     });
     
+    // নতুন ভিউ অন করা
     const target = document.getElementById(`view-${page}`);
     if(target) {
       target.classList.add('active-view');
@@ -1303,11 +1392,13 @@
       }, 50);
     }
     
+    // মোবাইল মেনু বন্ধ করা (যদি খোলা থাকে)
     if(mobileMenu.classList.contains('active')) {
       mobileMenu.classList.remove('active');
       mobileMenuBtn.querySelector('i').classList.replace('fa-xmark', 'fa-bars');
     }
 
+    // নেভিগেশন বারের লিংকে অ্যাক্টিভ কালার সেট করা
     document.querySelectorAll('.nav-link, .mobile-link').forEach(l => l.classList.remove('active-link'));
     if(['home','events','committee','gallery', 'admin', 'dashboard', 'resources', 'notices', 'leaderboard'].includes(page)) {
       const deskLink = document.getElementById(`nav-${page}`);
@@ -1316,13 +1407,62 @@
       if(mobLink) mobLink.classList.add('active-link');
     }
     
+    // স্ক্রল করে পেজের একদম উপরে নিয়ে যাওয়া
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // ---- ডায়নামিক নোটিশ লোড করার লজিক (মিসিং ছিল) ----
+    if (page === 'notices' && window.loadDynamicNotices) {
+      window.loadDynamicNotices();
+    }
+    // ----------------------------------------------------
   }
 
   function escapeHTML(str) {
     if (!str) return '';
     return str.toString().replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
   }
+
+  // ==========================================
+  // Form Real-time Validation Feedback
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // ফর্মের যতগুলো রিকোয়ারড ফিল্ড আছে, সবগুলোতে এই লজিক কাজ করবে
+    const requiredInputs = document.querySelectorAll('#registration-form .form-input[required]');
+    
+    requiredInputs.forEach(input => {
+      input.addEventListener('input', (e) => {
+        const el = e.target;
+        
+        // Student ID স্পেশাল চেক (কমপক্ষে ৯ ডিজিট হতে হবে)
+        if (el.id === 'reg-studentid') {
+          if (/^\d{9,11}$/.test(el.value)) {
+            el.style.borderColor = '#10b981'; // সঠিক হলে সবুজ
+          } else {
+            el.style.borderColor = '#ef4444'; // ভুল হলে লাল
+          }
+          return;
+        }
+
+        // Phone Number স্পেশাল চেক (১১ ডিজিট 01XXXXXXXXX)
+        if (el.id === 'reg-phone') {
+          if (/^01[3-9]\d{8}$/.test(el.value)) {
+            el.style.borderColor = '#10b981';
+          } else {
+            el.style.borderColor = '#ef4444';
+          }
+          return;
+        }
+
+        // বাকি সাধারণ ফিল্ডগুলোর জন্য চেক
+        if (el.checkValidity() && el.value.trim() !== "") {
+          el.style.borderColor = '#10b981'; // Green
+        } else {
+          el.style.borderColor = '#ef4444'; // Red
+        }
+      });
+    });
+  });
+  
 </script>
 
 <!-- Firebase Application Logic -->
@@ -1339,13 +1479,61 @@
   let isAdmin = false;
   let membersList = [];
 
-  window.showToast = function(msg, type = "success") {
+window.showToast = function(msg, type = "success") {
     const t = document.createElement("div");
     t.className = `toast ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
     t.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
     t.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check':'fa-xmark'}"></i> <span>${msg}</span>`;
     $("toast-container").appendChild(t); 
     setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+  }; // <-- ঠিক এখানে showToast এর ব্র্যাকেট শেষ করতে হবে
+
+  // ড্যাশবোর্ড থেকে লগআউট করার লজিক (সম্পূর্ণ আলাদা থাকবে)
+  window.logoutDashboard = () => {
+    document.getElementById("check-student-id").value = "";
+    document.getElementById("member-dashboard-section").classList.add("hidden-section");
+    document.getElementById("member-login-section").classList.remove("hidden-section");
+    window.showToast("Logged out successfully!");
+  };
+  // --- Dynamic Notices (Firebase) ---
+  window.loadDynamicNotices = async () => {
+    const container = document.getElementById("notices-container");
+    // Fallback static data
+    const fallbackHTML = `
+      <div class="notice-item">
+        <div class="notice-date">October 15, 2026 • 3:00 PM | Room 402</div>
+        <h3 class="notice-title">Weekly Session: BP Strategy Breakdown</h3>
+        <p class="notice-desc">Compulsory for all new intakes. Topic: Core differences between Opening and Closing half strategies.</p>
+      </div>
+      <div class="notice-item">
+        <div class="notice-date">October 20, 2026 • Registration Deadline</div>
+        <h3 class="notice-title">5th Inter-Department Debate Tournament</h3>
+        <p class="notice-desc">Form your 3-member teams and register through the Member Dashboard. No late entries accepted.</p>
+      </div>`;
+
+    try {
+      // Fetch notices from Firebase 'notices' collection
+      const qSnap = await getDocs(query(collection(db, "notices"), orderBy("timestamp", "desc")));
+      
+      if(qSnap.empty) {
+        container.innerHTML = fallbackHTML; // ডাটাবেস খালি থাকলে ডিফল্ট নোটিশ দেখাবে
+      } else {
+        let html = '';
+        qSnap.forEach(doc => {
+          const n = doc.data();
+          html += `
+            <div class="notice-item">
+              <div class="notice-date">${escapeHTML(n.date || '')}</div>
+              <h3 class="notice-title">${escapeHTML(n.title || '')}</h3>
+              <p class="notice-desc">${escapeHTML(n.desc || '')}</p>
+            </div>`;
+        });
+        container.innerHTML = html;
+      }
+    } catch (e) {
+      console.log("Notices DB not set up or error, using static fallback.");
+      container.innerHTML = fallbackHTML;
+    }
   }
 
   // STRICT BKASH VALIDATION & ATTRIBUTES UPDATE
@@ -1621,11 +1809,29 @@
   };
 
   function renderTable() {
-    document.getElementById("total-count").innerText = membersList.length; 
-    if(membersList.length === 0) {
-      document.getElementById("members-table-body").innerHTML = `<tr><td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">No records found in database.</td></tr>`; return;
+    // সার্চ এবং ফিল্টারের ভ্যালু নেওয়া
+    const searchVal = document.getElementById("admin-search") ? document.getElementById("admin-search").value.toLowerCase() : "";
+    const filterVal = document.getElementById("admin-filter") ? document.getElementById("admin-filter").value : "All";
+    
+    // ডেটা ফিল্টার করা
+    const filteredMembers = membersList.filter(m => {
+      const matchesSearch = (m.name || '').toLowerCase().includes(searchVal) || 
+                            (m.student_id || '').includes(searchVal) || 
+                            (m.phone || '').includes(searchVal);
+      const matchesStatus = filterVal === "All" || m.status === filterVal;
+      
+      return matchesSearch && matchesStatus;
+    });
+
+    document.getElementById("total-count").innerText = filteredMembers.length; 
+    const tbody = document.getElementById("members-table-body");
+    
+    if(filteredMembers.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted);">No records found matching your search.</td></tr>`; 
+      return;
     }
-    document.getElementById("members-table-body").innerHTML = membersList.map(m => `
+    
+    tbody.innerHTML = filteredMembers.map(m => `
       <tr class="hover:bg-slate-50 dark:hover:bg-[#112B4A] transition-colors border-b border-slate-200 dark:border-[#264D87]">
         <td class="p-4">${m.status==="Approved" ? `<span style="background: rgba(190, 18, 60, 0.15); color: var(--primary); padding: 0.3rem 0.6rem; border-radius: 6px; font-weight: bold; font-size: 0.75rem;">#${escapeHTML(m.serial_no)}</span>` : `<span style="color: var(--text-muted); font-size: 0.75rem;">--</span>`}</td>
         
