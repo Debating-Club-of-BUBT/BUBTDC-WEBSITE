@@ -412,6 +412,19 @@
     }
   }
 
+  .student-login-header-btn {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  @media(min-width: 768px) {
+    .student-login-header-btn {
+      display: inline-flex;
+    }
+  }
+
   .mobile-menu-btn {
     display: flex;
     justify-content: center;
@@ -1722,6 +1735,94 @@
     justify-content: center;
   }
 
+  .student-id-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .student-photo-panel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.9rem;
+    background: var(--input-bg);
+    margin-bottom: 1.25rem;
+  }
+
+  .student-photo-preview {
+    width: 88px;
+    height: 104px;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .student-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .student-photo-copy {
+    flex: 1 1 220px;
+  }
+
+  .student-photo-copy strong {
+    display: block;
+    color: var(--text-main);
+    margin-bottom: 0.25rem;
+  }
+
+  .student-photo-copy small {
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: block;
+    margin-bottom: 0.65rem;
+  }
+
+  .photo-file-input {
+    width: 100%;
+    max-width: 360px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .profile-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .profile-photo-btn {
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-main);
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.65rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.78rem;
+    transition: 0.2s;
+  }
+
+  .profile-photo-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
   @media(max-width: 639px) {
     .student-card-layout {
       grid-template-columns: 1fr;
@@ -2125,10 +2226,19 @@
     <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
     <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
     <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
-    <a onclick="navigate('student')" id="nav-student" class="nav-link">Student Login</a>
   </div>
 
   <div class="nav-right">
+
+    <!-- Dedicated Student Login Button -->
+    <button
+      class="btn-solid student-login-header-btn"
+      onclick="navigate('student')"
+      title="Student Login"
+    >
+      <i class="fa-solid fa-user-graduate"></i>
+      Student Login
+    </button>
 
     <!-- Dark/Light Mode Toggle Button -->
     <button
@@ -3601,7 +3711,7 @@
       </h2>
 
       <p class="portal-desc">
-        Join the legacy. Fill in your details below.
+        Join the legacy. Fill in your details below and add your profile photo for your digital member profile.
       </p>
 
     </div>
@@ -3759,6 +3869,32 @@
               placeholder="student@example.com"
             >
 
+          </div>
+
+        </div>
+
+
+        <div class="student-photo-panel">
+
+          <div class="student-photo-preview" id="registration-photo-preview">
+            <div
+              id="registration-photo-placeholder"
+              style="font-size:1.6rem;color:var(--primary);"
+            >
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <img id="registration-photo-preview-img" alt="Student photo preview">
+          </div>
+
+          <div class="student-photo-copy">
+            <strong>Profile Photo</strong>
+            <small>Upload a clear student photo. JPG, PNG or WEBP, maximum 5 MB. You can update it later from your Student Dashboard.</small>
+            <input
+              type="file"
+              id="reg-photo"
+              class="photo-file-input"
+              accept="image/png,image/jpeg,image/webp"
+            >
           </div>
 
         </div>
@@ -4129,7 +4265,7 @@
 
 
           <p class="portal-desc">
-            Login using your registered Student ID and Phone Number.
+            Login using your registered Student ID and Phone Number. Your membership profile and photo stay connected to your account.
           </p>
 
         </div>
@@ -4403,6 +4539,7 @@
             <div class="student-id-photo">
 
               <div
+                id="student-card-photo-placeholder"
                 style="
                   width:100%;
                   height:100%;
@@ -4415,6 +4552,11 @@
               >
                 <i class="fa-solid fa-user"></i>
               </div>
+
+              <img
+                id="student-card-photo"
+                alt="Student profile photo"
+              >
 
             </div>
 
@@ -4539,6 +4681,58 @@
 
               </div>
 
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================= -->
+        <!-- PROFILE PHOTO -->
+        <!-- ======================================= -->
+        <div
+          class="elegant-card"
+          style="margin-bottom:1.25rem;"
+        >
+
+          <h3 class="section-title-form">
+            <i class="fa-solid fa-camera" style="margin-right:8px;"></i>
+            Profile Photo
+          </h3>
+
+          <div class="student-photo-panel" style="margin-bottom:0;">
+
+            <div class="student-photo-preview">
+              <div
+                id="student-photo-panel-placeholder"
+                style="font-size:1.6rem;color:var(--primary);"
+              >
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <img id="student-photo-panel-img" alt="Current student profile photo">
+            </div>
+
+            <div class="student-photo-copy">
+              <strong>Keep your profile up to date</strong>
+              <small>Your photo is stored with your membership profile and will appear again whenever you log in.</small>
+              <div class="profile-actions">
+                <input
+                  type="file"
+                  id="student-photo-input"
+                  class="photo-file-input"
+                  accept="image/png,image/jpeg,image/webp"
+                >
+                <button
+                  type="button"
+                  id="student-photo-save-btn"
+                  class="btn-primary"
+                  style="padding:0.6rem 1rem;border-radius:0.65rem;font-size:0.8rem;"
+                >
+                  <i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i>
+                  Update Photo
+                </button>
+              </div>
             </div>
 
           </div>
@@ -6260,6 +6454,15 @@
 
 
   import {
+    getStorage,
+    ref as storageRef,
+    uploadBytes,
+    getDownloadURL
+  } from
+    "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+
+  import {
     getAuth,
     signInWithEmailAndPassword,
     onAuthStateChanged,
@@ -6300,6 +6503,10 @@
 
   const auth =
     getAuth(app);
+
+
+  const storage =
+    getStorage(app);
 
 
   const $ =
@@ -6388,6 +6595,119 @@
       .replace(/-/g, "")
       .trim();
 
+  }
+
+
+  // ==========================================
+  // PHOTO HELPERS
+  // ==========================================
+  function validatePhotoFile(file) {
+
+    if (!file)
+      return false;
+
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowed.includes(file.type)) {
+      showToast(
+        "Please choose a JPG, PNG or WEBP image.",
+        "error"
+      );
+      return false;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      showToast(
+        "Photo must be 5 MB or smaller.",
+        "error"
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+
+  function previewPhoto(file, imgId, placeholderId) {
+
+    if (!file || !validatePhotoFile(file))
+      return;
+
+    const img = $(imgId);
+    const placeholder = $(placeholderId);
+
+    if (!img)
+      return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      img.src = reader.result;
+      img.style.display = "block";
+      if (placeholder)
+        placeholder.style.display = "none";
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+
+  async function uploadStudentPhoto(file, memberId) {
+
+    if (!validatePhotoFile(file))
+      return null;
+
+    const extension =
+      file.name.split(".").pop().toLowerCase() || "jpg";
+
+    const photoRef = storageRef(
+      storage,
+      `student-profiles/${memberId}/profile-${Date.now()}.${extension}`
+    );
+
+    const snapshot =
+      await uploadBytes(
+        photoRef,
+        file,
+        {
+          contentType: file.type,
+          cacheControl: "public,max-age=3600"
+        }
+      );
+
+    return await getDownloadURL(
+      snapshot.ref
+    );
+  }
+
+
+  function applyStudentPhoto(
+    photoUrl,
+    imgId = "student-card-photo",
+    placeholderId = "student-card-photo-placeholder"
+  ) {
+
+    const img = $(imgId);
+    const placeholder = $(placeholderId);
+
+    if (!img)
+      return;
+
+    if (photoUrl) {
+      img.src = photoUrl;
+      img.style.display = "block";
+      if (placeholder)
+        placeholder.style.display = "none";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      if (placeholder)
+        placeholder.style.display = "flex";
+    }
   }
 
 
@@ -6488,6 +6808,20 @@
     $("student-welcome-name")
       .innerText =
       member.name || "Student";
+
+
+    // Profile photo
+    applyStudentPhoto(
+      member.photo_url || "",
+      "student-card-photo",
+      "student-card-photo-placeholder"
+    );
+
+    applyStudentPhoto(
+      member.photo_url || "",
+      "student-photo-panel-img",
+      "student-photo-panel-placeholder"
+    );
 
 
     // Digital ID Card
@@ -6990,6 +7324,122 @@
 
 
   // ==========================================
+  // STUDENT PHOTO UPDATE
+  // ==========================================
+  $("student-photo-input")
+    .addEventListener(
+      "change",
+      (e) => {
+        const file = e.target.files?.[0];
+
+        if (file) {
+          previewPhoto(
+            file,
+            "student-photo-panel-img",
+            "student-photo-panel-placeholder"
+          );
+        }
+      }
+    );
+
+
+  $("student-photo-save-btn")
+    .onclick = async () => {
+
+      if (!studentMember?.id) {
+        showToast(
+          "Please login again before updating your photo.",
+          "error"
+        );
+        return;
+      }
+
+      const file =
+        $("student-photo-input")?.files?.[0];
+
+      if (!file || !validatePhotoFile(file))
+        return;
+
+      const btn =
+        $("student-photo-save-btn");
+
+      const originalText =
+        btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = `
+        <i class="fa-solid fa-circle-notch fa-spin" style="margin-right:6px;"></i>
+        Uploading...
+      `;
+
+      try {
+
+        const photoUrl =
+          await uploadStudentPhoto(
+            file,
+            studentMember.id
+          );
+
+        await updateDoc(
+          doc(
+            db,
+            "members",
+            studentMember.id
+          ),
+          {
+            photo_url: photoUrl,
+            photo_updated_at: Date.now()
+          }
+        );
+
+        studentMember = {
+          ...studentMember,
+          photo_url: photoUrl,
+          photo_updated_at: Date.now()
+        };
+
+        applyStudentPhoto(
+          photoUrl,
+          "student-card-photo",
+          "student-card-photo-placeholder"
+        );
+
+        applyStudentPhoto(
+          photoUrl,
+          "student-photo-panel-img",
+          "student-photo-panel-placeholder"
+        );
+
+        $("student-photo-input")
+          .value = "";
+
+        showToast(
+          "Profile photo updated successfully!"
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Student photo update error:",
+          error
+        );
+
+        showToast(
+          "Photo upload failed. Please try again.",
+          "error"
+        );
+
+      } finally {
+
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+
+      }
+
+    };
+
+
+  // ==========================================
   // STUDENT LOGOUT / SWITCH ACCOUNT
   // ==========================================
   $("student-switch-account")
@@ -7178,6 +7628,25 @@
         });
 
     };
+
+
+  // ==========================================
+  // REGISTRATION PHOTO PREVIEW
+  // ==========================================
+  $("reg-photo")
+    .addEventListener(
+      "change",
+      (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          previewPhoto(
+            file,
+            "registration-photo-preview-img",
+            "registration-photo-placeholder"
+          );
+        }
+      }
+    );
 
 
   // ==========================================
@@ -7439,13 +7908,54 @@
         };
 
 
-        await addDoc(
-          collection(
-            db,
-            "members"
-          ),
-          studentData
-        );
+        const memberRef =
+          await addDoc(
+            collection(
+              db,
+              "members"
+            ),
+            studentData
+          );
+
+
+        // Optional profile photo upload during registration.
+        const registrationPhoto =
+          $("reg-photo")?.files?.[0];
+
+
+        if (registrationPhoto) {
+          try {
+
+            const photoUrl =
+              await uploadStudentPhoto(
+                registrationPhoto,
+                memberRef.id
+              );
+
+            await updateDoc(
+              memberRef,
+              {
+                photo_url: photoUrl
+              }
+            );
+
+            studentData.photo_url =
+              photoUrl;
+
+          } catch (photoError) {
+
+            console.error(
+              "Registration photo upload error:",
+              photoError
+            );
+
+            showToast(
+              "Registration saved, but the photo could not be uploaded. You can add it after login.",
+              "error"
+            );
+
+          }
+        }
 
 
         showToast(
@@ -7613,6 +8123,21 @@
 
         $("registration-form")
           .reset();
+
+        const regPhotoImg =
+          $("registration-photo-preview-img");
+
+        const regPhotoPlaceholder =
+          $("registration-photo-placeholder");
+
+        if (regPhotoImg) {
+          regPhotoImg.removeAttribute("src");
+          regPhotoImg.style.display = "none";
+        }
+
+        if (regPhotoPlaceholder) {
+          regPhotoPlaceholder.style.display = "block";
+        }
 
 
         // Reset payment fields
