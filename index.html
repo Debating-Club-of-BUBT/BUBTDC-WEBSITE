@@ -3888,7 +3888,7 @@
 
           <div class="student-photo-copy">
             <strong>Profile Photo</strong>
-            <small>Upload a clear student photo. JPG, PNG or WEBP, maximum 5 MB. The website automatically optimizes it for faster upload and loading.</small>
+            <small>Upload a clear student photo. JPG, PNG or WEBP, maximum 5 MB. The website automatically compresses it for fast upload and loading.</small>
             <input
               type="file"
               id="reg-photo"
@@ -6455,13 +6455,6 @@
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 
-  import {
-    getStorage,
-    ref as storageRef,
-    uploadBytes,
-    getDownloadURL
-  } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 
   import {
@@ -6506,9 +6499,6 @@
   const auth =
     getAuth(app);
 
-
-  const storage =
-    getStorage(app);
 
 
   const $ =
@@ -6660,8 +6650,10 @@
 
   // ==========================================
   // FAST PHOTO OPTIMIZER
-  // Converts large photos to a small JPEG before upload.
-  // This makes Firebase upload and later loading much faster.
+  // Compresses the photo in the browser and returns
+  // a small data URL that can be stored directly in
+  // the student's Firestore profile. This avoids the
+  // slower Firebase Storage upload/download step.
   // ==========================================
   async function optimizeStudentPhoto(file) {
 
@@ -6680,8 +6672,10 @@
         img.onerror = reject;
       });
 
-      const maxWidth = 900;
-      const maxHeight = 1100;
+      // Keep the stored image comfortably below Firestore's
+      // 1 MiB document limit while preserving a clear ID-photo look.
+      const maxWidth = 450;
+      const maxHeight = 600;
       const scale = Math.min(
         1,
         maxWidth / img.naturalWidth,
@@ -6693,22 +6687,27 @@
       canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
 
       const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx)
+        throw new Error("Canvas is not supported by this browser.");
+
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.82)
-      );
+      // First pass: compact but still visually clear.
+      let dataUrl = canvas.toDataURL("image/jpeg", 0.68);
 
-      if (!blob)
-        throw new Error("Could not optimize image.");
+      // Safety pass: reduce quality further if the encoded photo is large.
+      // This keeps the Firestore document safely within limits.
+      if (dataUrl.length > 700000) {
+        dataUrl = canvas.toDataURL("image/jpeg", 0.52);
+      }
 
-      return new File(
-        [blob],
-        `profile-${Date.now()}.jpg`,
-        { type: "image/jpeg" }
-      );
+      if (dataUrl.length > 900000) {
+        throw new Error("The photo is still too large after optimization.");
+      }
+
+      return dataUrl;
 
     } finally {
       URL.revokeObjectURL(objectUrl);
@@ -6718,40 +6717,14 @@
 
   async function uploadStudentPhoto(file, memberId) {
 
-    if (!validatePhotoFile(file))
-      return null;
+    // Kept with the old function name so the rest of the website
+    // does not need structural changes. The photo is now stored
+    // directly in the member document for faster login/loading.
+    if (!memberId)
+      throw new Error("Invalid student profile.");
 
-    const optimizedFile =
-      await optimizeStudentPhoto(file);
-
-    if (!optimizedFile)
-      return null;
-
-    // Keep ONE fixed file per student instead of creating a new file
-    // on every update. This prevents old photos from piling up.
-    const photoRef = storageRef(
-      storage,
-      `student-profiles/${memberId}/profile.jpg`
-    );
-
-    const snapshot =
-      await uploadBytes(
-        photoRef,
-        optimizedFile,
-        {
-          contentType: "image/jpeg",
-          cacheControl: "public,max-age=31536000,immutable"
-        }
-      );
-
-    const downloadUrl =
-      await getDownloadURL(snapshot.ref);
-
-    // Cache-buster ensures the newly replaced profile image appears
-    // immediately instead of showing the browser's old cached image.
-    return `${downloadUrl}&v=${Date.now()}`;
+    return await optimizeStudentPhoto(file);
   }
-
 
   function applyStudentPhoto(
     photoUrl,
