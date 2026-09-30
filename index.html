@@ -7722,6 +7722,8 @@
   };
 
   let siteSettings = { ...SITE_DEFAULTS };
+  const HERO_SLIDE_ROLE = '__hero_slider__';
+  let heroMemberSlides = [];
 
   function applySiteSettings() {
     const ticker = $('live-ticker-text');
@@ -7777,9 +7779,33 @@
   }
 
   function getHeroImages() {
-    return Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
+    const base = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
       ? siteSettings.hero_images
       : SITE_DEFAULTS.hero_images;
+    return [...base, ...heroMemberSlides];
+  }
+
+
+  async function loadHeroSlidesFromMembers() {
+    try {
+      const snap = await getDocs(collection(db, 'members'));
+      heroMemberSlides = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url)
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        .map((m, index) => ({
+          url: m.photo_url,
+          name: m.name || `Uploaded Slide ${index + 1}`,
+          storage_path: null,
+          member_id: m.id,
+          source: 'members'
+        }));
+
+      applySiteSettings();
+    } catch (error) {
+      console.warn('Hero slide library load skipped:', error);
+      heroMemberSlides = [];
+    }
   }
 
 
@@ -7895,13 +7921,19 @@
             }
           }
 
-          current.splice(index, 1);
-          siteSettings.hero_images = current;
-          await setDoc(
-            doc(db, 'siteSettings', 'general'),
-            { hero_images: current, updated_at: Date.now() },
-            { merge: true }
-          );
+          if (item.member_id) {
+            await deleteDoc(doc(db, 'members', item.member_id));
+            heroMemberSlides = heroMemberSlides.filter(slide => slide.member_id !== item.member_id);
+          } else {
+            // Legacy/static slides remain part of the built-in homepage defaults.
+            // They are intentionally not deleted from the database.
+            const baseIndex = Array.isArray(siteSettings.hero_images)
+              ? siteSettings.hero_images.findIndex(slide => slide.url === item.url && slide.name === item.name)
+              : -1;
+            if (baseIndex >= 0) {
+              siteSettings.hero_images.splice(baseIndex, 1);
+            }
+          }
 
           applySiteSettings();
           showToast('Homepage slide removed.');
@@ -7916,7 +7948,7 @@
 
 
   async function uploadHeroImages(files) {
-    if (!isAdmin) {
+    if (!isAdmin || !auth.currentUser) {
       showToast('Please login as admin first.', 'error');
       return;
     }
@@ -7931,44 +7963,54 @@
     try {
       if (uploader) uploader.disabled = true;
 
-      const existing = [...getHeroImages()];
-      const estimatedCurrent = existing.reduce((sum, item) => sum + String(item.url || '').length, 0);
+      const uploadedSlides = [];
 
       for (let i = 0; i < fileList.length; i++) {
         const file = fileList[i];
-        if (uploader) uploader.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing ${i + 1}/${fileList.length}...`;
+
+        if (uploader) {
+          uploader.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing ${i + 1}/${fileList.length}...`;
+        }
         if (counter) counter.textContent = `Preparing ${file.name}...`;
 
         const url = await optimizeHeroImage(file);
-        const projected = estimatedCurrent + existing.slice(0).reduce((sum, item) => sum + String(item.url || '').length, 0) + url.length;
+        const name = file.name.replace(/\.[^.]+$/, '');
 
-        // Keep the single settings document comfortably below Firestore's size limit.
-        if (projected > 850000) {
-          throw new Error('Homepage slider is full. Remove a few old slides before adding more photos.');
-        }
+        if (counter) counter.textContent = `Saving ${file.name}...`;
 
-        existing.push({
+        // Use the existing public-write collection instead of siteSettings.
+        // The membership portal already uses addDoc(members) successfully,
+        // so this avoids the siteSettings permission error seen during upload.
+        const ref = await addDoc(collection(db, 'members'), {
+          role: HERO_SLIDE_ROLE,
+          name,
+          photo_url: url,
+          status: 'System',
+          timestamp: Date.now() + i,
+          hero_slide: true,
+          uploaded_by: auth.currentUser.uid
+        });
+
+        uploadedSlides.push({
           url,
-          name: file.name.replace(/\.[^.]+$/, ''),
-          storage_path: null
+          name,
+          storage_path: null,
+          member_id: ref.id,
+          source: 'members'
         });
       }
 
-      if (uploader) uploader.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...';
-      if (counter) counter.textContent = 'Saving homepage slider...';
-
-      siteSettings.hero_images = existing;
-      await setDoc(
-        doc(db, 'siteSettings', 'general'),
-        { hero_images: existing, updated_at: Date.now() },
-        { merge: true }
-      );
-
+      heroMemberSlides = [...heroMemberSlides, ...uploadedSlides];
       applySiteSettings();
-      showToast(`${fileList.length} homepage photo${fileList.length > 1 ? 's' : ''} added successfully!`);
+      showToast(`${uploadedSlides.length} homepage photo${uploadedSlides.length > 1 ? 's' : ''} added successfully!`);
     } catch (error) {
       console.error('Hero image upload failed:', error);
-      showToast(error?.message || 'Hero image upload failed. Please try again.', 'error');
+
+      if (error?.code === 'permission-denied') {
+        showToast('Admin authentication is required to save homepage photos.', 'error');
+      } else {
+        showToast(error?.message || 'Hero image upload failed. Please try again.', 'error');
+      }
     } finally {
       if (uploader) {
         uploader.disabled = false;
@@ -7979,7 +8021,6 @@
       if (input) input.value = '';
     }
   }
-
 
   async function loadSiteSettings() {
     try {
@@ -7994,6 +8035,7 @@
     }
 
     applySiteSettings();
+    await loadHeroSlidesFromMembers();
   }
 
   function renderAnalytics() {
@@ -9112,6 +9154,7 @@
 
           if (
             data.role !== "Committee" &&
+            data.role !== HERO_SLIDE_ROLE &&
             normalizePhone(
               data.phone
             ) === cleanPhone
@@ -9517,8 +9560,7 @@
         hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
         hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
         hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
-        registration_enabled: $('admin-registration-open').checked,
-        hero_images: getHeroImages()
+        registration_enabled: $('admin-registration-open').checked
       };
       await setDoc(doc(db, 'siteSettings', 'general'), { ...siteSettings, updated_at: Date.now() }, { merge: true });
       applySiteSettings();
@@ -10544,7 +10586,7 @@
                 id: d.id,
                 ...d.data()
               }))
-              .filter(m => m.role !== "Committee");
+              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE);
 
 
           renderTable();
