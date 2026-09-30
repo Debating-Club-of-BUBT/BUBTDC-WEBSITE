@@ -2073,6 +2073,7 @@
     }
   }
 
+  .messenger-btn,
   .whatsapp-btn {
     position: fixed;
     bottom: 1.5rem;
@@ -2080,7 +2081,7 @@
     z-index: 9999;
     width: 45px;
     height: 45px;
-    background: #25D366;
+    background: linear-gradient(135deg, #0084ff 0%, #5b4cff 100%);
     color: white;
     border-radius: 50%;
     display: flex;
@@ -2088,11 +2089,12 @@
     justify-content: center;
     font-size: 1.5rem;
     text-decoration: none;
-    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
-    transition: transform 0.2s;
+    box-shadow: 0 8px 25px rgba(0, 132, 255, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   @media(min-width: 640px) {
+    .messenger-btn,
     .whatsapp-btn {
       width: 52px;
       height: 52px;
@@ -2100,8 +2102,29 @@
     }
   }
 
+  .messenger-btn:hover,
   .whatsapp-btn:hover {
     transform: scale(1.08);
+    box-shadow: 0 12px 30px rgba(0, 132, 255, 0.38);
+  }
+
+  /* Prevent any accidental centered vertical scrollbar/drag indicator
+     from the hero slider on narrow screens. */
+  #hero-slider .swiper-scrollbar,
+  #hero-slider .swiper-scrollbar-drag {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  @media (max-width: 700px) {
+    .swiper-scrollbar,
+    .swiper-scrollbar-drag {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
   }
 
   /* =========================================
@@ -6554,12 +6577,12 @@
 
 
 <a
-  href="https://wa.me/8801784511988"
+  href="https://m.me/j/LEaXDqOs1Rl_MxUa/?send_source=gc%3Acopy_invite_link_t"
   target="_blank"
   rel="noopener noreferrer"
-  class="whatsapp-btn print-hidden"
+  class="messenger-btn print-hidden"
 >
-  <i class="fa-brands fa-whatsapp"></i>
+  <i class="fa-brands fa-facebook-messenger"></i>
 </a>
 
 
