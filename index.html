@@ -7816,10 +7816,17 @@
   }
 
   function getHeroImages() {
+    // Once the admin has materialized the built-in slides, every hero slide
+    // is represented by an editable Firestore record. Until then, visitors
+    // can still use the built-in defaults plus any uploaded slides.
+    if (heroMemberSlides.length) {
+      return [...heroMemberSlides];
+    }
+
     const base = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
       ? siteSettings.hero_images
       : SITE_DEFAULTS.hero_images;
-    return [...base, ...heroMemberSlides];
+    return [...base];
   }
 
 
@@ -7828,7 +7835,7 @@
       const snap = await getDocs(collection(db, 'members'));
       heroMemberSlides = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
-        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url)
+        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url && !m.hero_hidden)
         .sort((a, b) => {
           const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
           const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
@@ -7837,16 +7844,80 @@
         })
         .map((m, index) => ({
           url: m.photo_url,
-          name: m.name || `Uploaded Slide ${index + 1}`,
+          name: m.name || `Hero Slide ${index + 1}`,
           storage_path: null,
           member_id: m.id,
-          source: 'members'
+          source: 'members',
+          hero_default: !!m.hero_default,
+          hero_source_key: m.hero_source_key || null
         }));
 
       applySiteSettings();
     } catch (error) {
       console.warn('Hero slide library load skipped:', error);
       heroMemberSlides = [];
+    }
+  }
+
+
+  // Convert the three built-in homepage slides into normal editable admin
+  // records. This is done only after an admin is signed in, so public visitors
+  // never need write access. A hidden/deleted default is never recreated.
+  async function ensureHeroDefaultsAreEditable() {
+    if (!isAdmin || !auth.currentUser) return;
+
+    try {
+      const snap = await getDocs(collection(db, 'members'));
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const existingDefaults = records.filter(m => m.role === HERO_SLIDE_ROLE && m.hero_default);
+
+      const visibleDefaults = [...SITE_DEFAULTS.hero_images];
+      const newDefaults = [];
+
+      for (let i = 0; i < visibleDefaults.length; i++) {
+        const item = visibleDefaults[i];
+        const key = item.url;
+        const alreadyExists = existingDefaults.some(m => m.hero_source_key === key);
+
+        if (!alreadyExists) {
+          const ref = await addDoc(collection(db, 'members'), {
+            role: HERO_SLIDE_ROLE,
+            name: item.name || `Default Slide ${i + 1}`,
+            photo_url: item.url,
+            hero_default: true,
+            hero_source_key: key,
+            hero_slide: true,
+            hero_hidden: false,
+            status: 'System',
+            timestamp: Date.now() + i,
+            hero_order: i,
+            uploaded_by: auth.currentUser.uid
+          });
+          newDefaults.push({ id: ref.id, hero_source_key: key });
+        }
+      }
+
+      // Refresh once so both default and uploaded slides are represented.
+      await loadHeroSlidesFromMembers();
+
+      // Put the built-in slides first in their original 1-2-3 order while
+      // preserving the relative order of uploaded slides. After this point
+      // all slides share one reorderable list.
+      const defaults = heroMemberSlides
+        .filter(slide => slide.hero_default)
+        .sort((a, b) => {
+          const ai = visibleDefaults.findIndex(x => x.url === a.hero_source_key);
+          const bi = visibleDefaults.findIndex(x => x.url === b.hero_source_key);
+          return ai - bi;
+        });
+      const uploaded = heroMemberSlides.filter(slide => !slide.hero_default);
+      const combined = [...defaults, ...uploaded];
+
+      heroMemberSlides = combined;
+      await persistHeroMemberOrder();
+      applySiteSettings();
+    } catch (error) {
+      console.warn('Hero default materialization skipped:', error);
     }
   }
 
@@ -7950,7 +8021,7 @@
             <div style="min-width:0;flex:1;">
               <div style="font-size:.72rem;font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.name || `Hero ${index + 1}`)}</div>
               <div style="font-size:.62rem;color:var(--text-muted);margin-top:.15rem;">Slide ${index + 1}</div>
-              ${isUploaded ? '<div class="hero-default-badge"><i class="fa-solid fa-cloud-arrow-up"></i> Uploaded</div>' : '<div class="hero-default-badge"><i class="fa-solid fa-lock"></i> Default</div>'}
+              ${item.hero_default ? '<div class="hero-default-badge"><i class="fa-solid fa-unlock"></i> Default • Editable</div>' : '<div class="hero-default-badge"><i class="fa-solid fa-cloud-arrow-up"></i> Uploaded</div>'}
             </div>
             ${isUploaded ? `
               <div class="hero-order-actions">
@@ -7976,7 +8047,14 @@
 
         button.disabled = true;
         try {
-          await deleteDoc(doc(db, 'members', id));
+          if (item.hero_default) {
+            await updateDoc(doc(db, 'members', id), {
+              hero_hidden: true,
+              hero_updated_at: Date.now()
+            });
+          } else {
+            await deleteDoc(doc(db, 'members', id));
+          }
           heroMemberSlides = heroMemberSlides.filter(slide => slide.member_id !== id);
           applySiteSettings();
           showToast('Homepage slide removed.');
@@ -9915,6 +9993,7 @@
         $("admin-site-hero-desc").value = siteSettings.hero_desc;
         $("admin-registration-open").checked = !!siteSettings.registration_enabled;
         applySiteSettings();
+        ensureHeroDefaultsAreEditable();
 
         $("admin-login")
           .classList.add(
