@@ -2697,17 +2697,29 @@
 
     .header-profile-menu {
       position:fixed;
-      right:max(12px, env(safe-area-inset-right));
-      top:calc(7.9rem + env(safe-area-inset-top));
-      width:min(330px, calc(100vw - 24px));
-      max-height:min(420px, calc(100vh - 8.8rem));
+      left:12px;
+      right:12px;
+      top:calc(5.05rem + env(safe-area-inset-top));
+      width:auto;
+      max-width:none;
+      max-height:calc(100vh - 7rem - env(safe-area-inset-top));
       overflow-y:auto;
+      overflow-x:hidden;
+      box-sizing:border-box;
       z-index:10000;
       border-radius:1.05rem;
       box-shadow:0 24px 60px rgba(0,0,0,.34);
     }
-    .header-profile-menu-head { padding:.8rem; }
-    .header-profile-menu-item { min-height:44px; font-size:.8rem; }
+    .header-profile-menu-head { padding:.85rem; align-items:flex-start; }
+    .header-profile-menu-head > div:last-child { min-width:0; flex:1; }
+    .header-profile-menu-head strong,
+    .header-profile-menu-head span {
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .header-profile-menu-item { min-height:46px; font-size:.8rem; }
+    .header-profile-menu-item span,
+    .header-profile-menu-item { overflow-wrap:anywhere; }
     .hero-section { min-height:calc(100vh - 140px); padding:4rem .85rem 3rem; }
     .hero-title { font-size:clamp(2rem,9vw,3.5rem) !important; line-height:1.04; margin-bottom:.8rem; }
     .hero-subtitle { font-size:clamp(1.5rem,7vw,2.55rem) !important; }
@@ -7321,11 +7333,20 @@
   // HTML ESCAPE
   // ==========================================
   function decodeHTMLText(value) {
-    const raw=String(value ?? "");
-    if(!raw) return "";
-    const box=document.createElement("textarea");
-    box.innerHTML=raw;
-    return box.value;
+    let current = String(value ?? "");
+    if (!current) return "";
+
+    // Some older registrations stored already-escaped HTML entities.
+    // Decode repeatedly (safely capped) so the UI never shows strings such as &amp;.
+    for (let i = 0; i < 3; i++) {
+      const box = document.createElement("textarea");
+      box.innerHTML = current;
+      const decoded = box.value;
+      if (decoded === current) break;
+      current = decoded;
+    }
+
+    return current;
   }
 
   function escapeHTML(str) {
