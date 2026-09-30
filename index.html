@@ -7276,6 +7276,8 @@
   );
 
 
+  window.heroSliderTimer = null;
+
   window.setHeroSliderImages = function(images) {
     const slider = document.getElementById('hero-slider');
     const wrapper = slider?.querySelector('.swiper-wrapper');
@@ -7288,16 +7290,24 @@
     if (slider.dataset.imageSignature === signature && window.heroSwiperInstance) {
       try {
         window.heroSwiperInstance.update();
-        window.heroSwiperInstance.autoplay?.start();
+        window.heroSwiperInstance.slideTo(Math.min(window.heroSwiperInstance.activeIndex || 0, normalizedImages.length - 1), 0);
       } catch (e) {}
       return;
     }
     slider.dataset.imageSignature = signature;
 
-    // Rebuild every slide and eagerly load ALL homepage images. On some
-    // mobile browsers, native lazy-loading + Swiper transforms can keep the
-    // later slides unloaded, making the phone appear to show only the first
-    // photo. Eager loading here keeps the full slider reliable on mobile.
+    if (window.heroSliderTimer) {
+      clearInterval(window.heroSliderTimer);
+      window.heroSliderTimer = null;
+    }
+
+    if (window.heroSwiperInstance) {
+      try { window.heroSwiperInstance.destroy(true, true); } catch (e) {}
+      window.heroSwiperInstance = null;
+    }
+
+    // Build every slide at once. Do not use native lazy loading here because
+    // mobile browsers can keep off-screen Swiper slides unloaded.
     wrapper.innerHTML = normalizedImages.map((item, index) => `
       <div class="swiper-slide">
         <img
@@ -7306,62 +7316,76 @@
           loading="eager"
           decoding="async"
           fetchpriority="${index === 0 ? 'high' : 'auto'}"
-          onerror="this.style.opacity='0'"
+          onerror="this.dataset.heroError='1';this.style.opacity='.35'"
         >
       </div>
     `).join('');
 
-    if (window.heroSwiperInstance) {
-      window.heroSwiperInstance.destroy(true, true);
-    }
+    const imgEls = Array.from(wrapper.querySelectorAll('img'));
 
-    const initSlider = () => {
-      window.heroSwiperInstance = new Swiper('#hero-slider', {
-        effect: 'slide',
-        speed: 750,
-        autoplay: {
-          delay: 3500,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: false
-        },
-        loop: normalizedImages.length > 1,
-        loopAdditionalSlides: normalizedImages.length > 1 ? normalizedImages.length : 0,
-        allowTouchMove: false,
-        observer: true,
-        observeParents: true,
-        watchOverflow: false
-      });
+    const startSlider = () => {
+      try {
+        window.heroSwiperInstance = new Swiper('#hero-slider', {
+          effect: 'slide',
+          speed: 700,
+          slidesPerView: 1,
+          slidesPerGroup: 1,
+          spaceBetween: 0,
+          allowTouchMove: false,
+          loop: false,
+          rewind: true,
+          observer: true,
+          observeParents: true,
+          watchOverflow: false,
+          autoHeight: false
+        });
 
-      requestAnimationFrame(() => {
-        try {
-          window.heroSwiperInstance.update();
-          window.heroSwiperInstance.autoplay?.start();
-          window.heroSwiperInstance.slideToLoop(0, 0);
-        } catch (e) {}
-      });
+        window.heroSwiperInstance.update();
+        window.heroSwiperInstance.slideTo(0, 0);
+
+        // Use our own timer instead of relying only on Swiper autoplay.
+        // This is especially reliable on mobile browsers where background-
+        // throttling can interfere with third-party autoplay timers.
+        if (normalizedImages.length > 1) {
+          window.heroSliderTimer = setInterval(() => {
+            const sw = window.heroSwiperInstance;
+            if (!sw || sw.destroyed) return;
+            try {
+              if (sw.isEnd) {
+                sw.slideTo(0, 700);
+              } else {
+                sw.slideNext(700);
+              }
+            } catch (e) {}
+          }, 4000);
+        }
+      } catch (e) {
+        console.warn('Hero slider initialization failed:', e);
+      }
     };
 
-    // Initialize immediately, then refresh once all image elements have had
-    // a chance to decode. This avoids a mobile-first layout getting stuck on
-    // a single initially decoded slide.
-    initSlider();
-
-    const imgEls = Array.from(wrapper.querySelectorAll('img'));
-    if (imgEls.length > 1) {
-      Promise.all(imgEls.map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise(resolve => {
-          const done = () => resolve();
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
-        });
-      })).then(() => {
-        try {
-          window.heroSwiperInstance?.update();
-          window.heroSwiperInstance?.autoplay?.start();
-        } catch (e) {}
-      });
+    // Wait until every image has either loaded or failed before calculating
+    // the slider. This avoids a mobile-first layout being initialized while
+    // only the first image is ready.
+    if (!imgEls.length) {
+      startSlider();
+      return;
     }
+
+    let settled = 0;
+    const settle = () => {
+      settled += 1;
+      if (settled >= imgEls.length) startSlider();
+    };
+
+    imgEls.forEach(img => {
+      if (img.complete) {
+        settle();
+      } else {
+        img.addEventListener('load', settle, { once: true });
+        img.addEventListener('error', settle, { once: true });
+      }
+    });
   };
 
 
