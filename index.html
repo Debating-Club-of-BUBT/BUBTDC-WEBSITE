@@ -1422,9 +1422,16 @@
     background: rgba(190, 18, 60, 0.05);
   }
 
-  .pay-card:has(input:checked) .pay-content {
-    color: var(--primary);
+  .pay-card:has(input:checked) .pay-content { color:var(--primary); }
+  .pay-card { min-height:72px; display:flex; align-items:center; justify-content:center; position:relative; transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease; }
+  .pay-card:hover { transform:translateY(-2px); }
+  .pay-card:has(input:checked) { box-shadow:0 10px 24px rgba(190,18,60,.12); }
+  .pay-card:has(input:checked)::after {
+    content:"SELECTED"; position:absolute; top:.45rem; right:.5rem; font-size:.56rem; line-height:1;
+    font-weight:800; letter-spacing:.06em; color:#fff; background:var(--primary); border-radius:999px; padding:.22rem .4rem;
   }
+  .pay-card input:checked + .pay-content::before { content:"✓ "; font-weight:900; }
+  @media(max-width:560px){ .payment-grid{grid-template-columns:1fr;} .pay-card{min-height:64px;} }
 
   /* Admin Table */
   .admin-header {
@@ -2665,9 +2672,12 @@
   }
 
   @media (max-width: 700px) {
-    .header-profile-copy {
-      display: none;
-    }
+    .flat-header { padding:.55rem .7rem; min-height:70px; }
+    .nav-right { gap:.38rem; min-width:0; }
+    .nav-right .btn-solid { padding:.48rem .82rem; font-size:.78rem; }
+    .nav-right .btn-icon { width:38px; height:38px; min-width:38px; }
+    .nav-logo-box { width:42px; height:42px; min-width:42px; }
+    .header-profile-copy { display:none; }
 
     .header-profile {
       padding: .18rem;
@@ -2686,9 +2696,23 @@
     }
 
     .header-profile-menu {
-      right: -4px;
-      width: min(285px, calc(100vw - 1.5rem));
+      position:fixed;
+      right:max(12px, env(safe-area-inset-right));
+      top:calc(7.9rem + env(safe-area-inset-top));
+      width:min(330px, calc(100vw - 24px));
+      max-height:min(420px, calc(100vh - 8.8rem));
+      overflow-y:auto;
+      z-index:10000;
+      border-radius:1.05rem;
+      box-shadow:0 24px 60px rgba(0,0,0,.34);
     }
+    .header-profile-menu-head { padding:.8rem; }
+    .header-profile-menu-item { min-height:44px; font-size:.8rem; }
+    .hero-section { min-height:calc(100vh - 140px); padding:4rem .85rem 3rem; }
+    .hero-title { font-size:clamp(2rem,9vw,3.5rem) !important; line-height:1.04; margin-bottom:.8rem; }
+    .hero-subtitle { font-size:clamp(1.5rem,7vw,2.55rem) !important; }
+    .hero-desc { max-width:34rem; font-size:.95rem !important; line-height:1.5 !important; padding:0 .45rem; }
+    .btn-primary { width:100%; max-width:22rem; padding:.82rem 1.25rem; font-size:.9rem; }
   }
 
   /* Print Styles */
@@ -7296,6 +7320,14 @@
   // ==========================================
   // HTML ESCAPE
   // ==========================================
+  function decodeHTMLText(value) {
+    const raw=String(value ?? "");
+    if(!raw) return "";
+    const box=document.createElement("textarea");
+    box.innerHTML=raw;
+    return box.value;
+  }
+
   function escapeHTML(str) {
 
     if (!str) return '';
@@ -7544,10 +7576,12 @@
     ];
 
     const tried = Number(img.dataset.logoTry || 0);
+    img.style.visibility = "hidden";
 
     if (tried < paths.length - 1) {
       img.dataset.logoTry = String(tried + 1);
       img.src = paths[tried + 1];
+      img.onload = () => { img.style.visibility = "visible"; img.style.display = "block"; };
       return;
     }
 
@@ -7651,10 +7685,10 @@
     }
 
     if (committeeMember) {
-      const name = committeeMember.name || "Committee Member";
-      const position = committeeMember.position || "Committee";
+      const name = decodeHTMLText(committeeMember.name || "Committee Member");
+      const position = decodeHTMLText(committeeMember.position || "Committee");
       const committeePhoto = committeeMember.photo_url || committeeMember.committee_photo_url || committeeMember.profile_photo || "";
-      const meta = [committeeMember.department, committeeMember.intake].filter(Boolean).join(" • ") || "Verified Committee";
+      const meta = [committeeMember.department, committeeMember.intake].filter(Boolean).map(decodeHTMLText).join(" • ") || "Verified Committee";
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "none";
@@ -7667,8 +7701,8 @@
     }
 
     if (studentMember) {
-      const name = studentMember.name || "Member";
-      const meta = studentMember.student_id ? `Student ID: ${studentMember.student_id}` : (studentMember.department || "Approved Member");
+      const name = decodeHTMLText(studentMember.name || "Member");
+      const meta = studentMember.student_id ? `Student ID: ${decodeHTMLText(studentMember.student_id)}` : (decodeHTMLText(studentMember.department) || "Approved Member");
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "";
@@ -8157,7 +8191,11 @@
       if(!matched){showToast("Student ID or Phone Number is incorrect.","error");return;}
       matched=normalizeCommitteePhoto(matched);
       if(matched.status!=="Approved"){showToast(matched.status==="Rejected"?"Your committee registration was rejected.":"Your committee profile is still awaiting admin approval.","error");return;}
-      localStorage.setItem(COMMITTEE_SESSION_KEY,matched.id);showCommitteeDashboard(matched);showToast("Committee login successful!");
+      localStorage.removeItem(STUDENT_SESSION_KEY);
+      studentMember = null;
+      localStorage.setItem(COMMITTEE_SESSION_KEY,matched.id);
+      showCommitteeDashboard(matched);
+      showToast("Committee login successful!");
     }catch(e){console.error("Committee login error:",e);showToast("Unable to login as committee member. Please try again.","error");}
   }
 
@@ -8215,6 +8253,7 @@
         if(photoUrl){
           data.photo_url=photoUrl;
           data.committee_photo_url=photoUrl;
+          data.profile_photo=photoUrl;
           data.photo_updated_at=Date.now();
         }
       }
@@ -8329,17 +8368,9 @@
 
 
     // Profile photo
-    applyStudentPhoto(
-      member.photo_url || "",
-      "student-card-photo",
-      "student-card-photo-placeholder"
-    );
-
-    applyStudentPhoto(
-      member.photo_url || "",
-      "student-photo-panel-img",
-      "student-photo-panel-placeholder"
-    );
+    const memberPhotoUrl = member.photo_url || member.profile_photo || member.member_photo_url || "";
+    applyStudentPhoto(memberPhotoUrl, "student-card-photo", "student-card-photo-placeholder");
+    applyStudentPhoto(memberPhotoUrl, "student-photo-panel-img", "student-photo-panel-placeholder");
 
 
     // Digital ID Card
@@ -8648,6 +8679,9 @@
         Store ONLY Firestore Document ID
         in browser session.
       */
+
+      localStorage.removeItem(COMMITTEE_SESSION_KEY);
+      committeeMember = null;
 
       localStorage.setItem(
         STUDENT_SESSION_KEY,
@@ -9022,6 +9056,13 @@
   // ==========================================
   // PAYMENT METHOD TOGGLE
   // ==========================================
+  function syncPaymentSelectionUI() {
+    document.querySelectorAll(".pay-card").forEach(card => {
+      const input=card.querySelector('input[name="payment_method"]');
+      if(input) card.classList.toggle("selected", !!input.checked);
+    });
+  }
+
   document
     .querySelectorAll(
       'input[name="payment_method"]'
@@ -9556,12 +9597,13 @@
             await updateDoc(
               memberRef,
               {
-                photo_url: photoUrl
+                photo_url: photoUrl,
+                profile_photo: photoUrl
               }
             );
 
-            studentData.photo_url =
-              photoUrl;
+            studentData.photo_url = photoUrl;
+            studentData.profile_photo = photoUrl;
 
           } catch (photoError) {
 
@@ -9604,132 +9646,42 @@
           );
 
 
-        $("receipt-content")
-          .innerHTML = `
+        const receiptPhoto = studentData.photo_url || studentData.profile_photo || "";
+        const paymentBadge = pMethod === "Cash"
+          ? `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.28);color:#10b981;font-size:.72rem;font-weight:800;"><i class="fa-solid fa-money-bill-wave"></i>CASH SELECTED</span>`
+          : `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(37,211,102,.10);border:1px solid rgba(37,211,102,.28);color:#16a34a;font-size:.72rem;font-weight:800;"><i class="fa-solid fa-mobile-screen-button"></i>BKASH SELECTED</span>`;
 
-          <div class="receipt-row">
-            <span class="receipt-label">
-              App Tracking ID:
-            </span>
-
-            <span
-              class="receipt-value"
-              style="color:var(--primary);"
-            >
-              #${trackingID}
-            </span>
+        $("receipt-content").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border-color);margin-bottom:1rem;">
+            <div style="min-width:0;">
+              <div style="font-size:.72rem;color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:.1em;">Debating Club of BUBT</div>
+              <div style="font-size:1.1rem;font-weight:800;color:var(--text-main);margin-top:.2rem;">Membership Invoice</div>
+              <div style="font-size:.68rem;color:var(--text-muted);margin-top:.2rem;">Receipt No. #${trackingID}</div>
+            </div>
+            ${receiptPhoto
+              ? `<img src="${escapeHTML(receiptPhoto)}" alt="Member photo" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:2px solid var(--border-color);background:var(--input-bg);">`
+              : `<div style="width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--input-bg);border:2px solid var(--border-color);color:var(--primary);font-size:1.45rem;"><i class="fa-solid fa-user"></i></div>`
+            }
           </div>
 
+          <div class="receipt-row"><span class="receipt-label">Date & Time</span><span class="receipt-value">${escapeHTML(dateStr)}</span></div>
+          <div class="receipt-row"><span class="receipt-label">Member Name</span><span class="receipt-value">${escapeHTML(studentData.name)}</span></div>
+          <div class="receipt-row"><span class="receipt-label">Student ID</span><span class="receipt-value">${escapeHTML(studentData.student_id)}</span></div>
+          <div class="receipt-row"><span class="receipt-label">Department</span><span class="receipt-value">${escapeHTML(studentData.department)} (${escapeHTML(studentData.intake)})</span></div>
+          <div class="receipt-row" style="align-items:center;"><span class="receipt-label">Payment Method</span><span class="receipt-value">${paymentBadge}</span></div>
+          <div class="receipt-row"><span class="receipt-label">${pMethod === "Cash" ? "Received By" : "Transaction ID"}</span><span class="receipt-value">${escapeHTML(studentData.payment_ref)}</span></div>
 
-          <div class="receipt-row">
-            <span class="receipt-label">
-              Date:
-            </span>
-
-            <span class="receipt-value">
-              ${escapeHTML(dateStr)}
-            </span>
+          <div style="margin-top:1rem;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,rgba(190,18,60,.08),rgba(190,18,60,.02));border:1px solid rgba(190,18,60,.18);display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+            <div><div style="font-size:.66rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em;">Total Amount</div><div style="font-size:.72rem;color:var(--text-muted);margin-top:.2rem;">Membership Registration Fee</div></div>
+            <div style="font-size:1.25rem;color:var(--primary);font-weight:900;">${amount}</div>
           </div>
 
-
-          <div class="receipt-row">
-            <span class="receipt-label">
-              Name:
-            </span>
-
-            <span class="receipt-value">
-              ${studentData.name}
-            </span>
+          <div style="text-align:center;font-size:.68rem;color:var(--text-muted);margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--border-color);">
+            Status: <strong style="color:#f59e0b;">Pending Verification</strong><br>
+            Keep this invoice for your records.
           </div>
-
-
-          <div class="receipt-row">
-            <span class="receipt-label">
-              ID:
-            </span>
-
-            <span class="receipt-value">
-              ${studentData.student_id}
-            </span>
-          </div>
-
-
-          <div class="receipt-row">
-            <span class="receipt-label">
-              Dept:
-            </span>
-
-            <span class="receipt-value">
-              ${studentData.department}
-              (${studentData.intake})
-            </span>
-          </div>
-
-
-          <div class="receipt-row">
-            <span class="receipt-label">
-              Payment Mode:
-            </span>
-
-            <span class="receipt-value">
-              ${pMethod}
-            </span>
-          </div>
-
-
-          <div class="receipt-row">
-            <span class="receipt-label">
-              ${
-                pMethod === "Cash"
-                  ? "Received By:"
-                  : "TrxID:"
-              }
-            </span>
-
-            <span class="receipt-value">
-              ${studentData.payment_ref}
-            </span>
-          </div>
-
-
-          <div
-            style="
-              display:flex;
-              justify-content:space-between;
-              padding-top:0.5rem;
-            "
-          >
-
-            <span class="receipt-label">
-              Amount:
-            </span>
-
-            <span
-              style="
-                color:#10b981;
-                font-weight:bold;
-              "
-            >
-              ${amount}
-            </span>
-
-          </div>
-
-
-          <div
-            style="
-              text-align:center;
-              font-size:0.75rem;
-              color:var(--text-muted);
-              margin-top:1rem;
-              border-top:1px dashed var(--border-color);
-              padding-top:0.75rem;
-            "
-          >
-            Status: Pending Verification
-          </div>
-
         `;
+
 
 
         window.currentStudentID =
@@ -9923,6 +9875,8 @@
 
     };
 
+
+  syncPaymentSelectionUI();
 
   // ==========================================
   // ADMIN LOGIN
@@ -11099,9 +11053,35 @@
 
 
   // ==========================================
-  // INITIAL STUDENT SESSION CHECK
+  // PERSISTENT SESSION RESTORE
   // ==========================================
-  restoreStudentSession();
+  async function restorePersistentSession() {
+    const committeeId=localStorage.getItem(COMMITTEE_SESSION_KEY);
+    const studentId=localStorage.getItem(STUDENT_SESSION_KEY);
+
+    if(committeeId){
+      try{
+        await restoreCommitteeSession();
+        if(committeeMember) return;
+      }catch(e){
+        console.error("Committee persistent restore failed:",e);
+      }
+    }
+
+    if(studentId){
+      try{
+        await restoreStudentSession();
+        if(studentMember) return;
+      }catch(e){
+        console.error("Student persistent restore failed:",e);
+      }
+    }
+
+    updateHeaderProfile();
+  }
+
+  // Restore the logged-in account immediately after refresh.
+  restorePersistentSession();
 
 </script>
 
