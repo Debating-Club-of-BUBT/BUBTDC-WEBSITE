@@ -6351,7 +6351,7 @@
             </button>
           </div>
           <p style="font-size:.68rem;color:var(--text-muted);margin-top:.65rem;line-height:1.55;">
-            JPG, PNG or WEBP. Multiple photos can be selected together. Photos are optimized automatically for faster mobile loading.
+            JPG, PNG or WEBP. Multiple photos can be selected together (up to 30 MB per photo). Photos are optimized automatically for faster mobile loading.
             <br><strong style="color:var(--text-main);">Reorder:</strong> drag uploaded slides on desktop, or use the ↑ / ↓ buttons on mobile.
           </p>
         </div>
@@ -7281,17 +7281,31 @@
     const wrapper = slider?.querySelector('.swiper-wrapper');
     if (!slider || !wrapper || !Array.isArray(images) || !images.length) return;
 
-    const signature = images.map(item => item?.url || '').join('|');
-    if (slider.dataset.imageSignature === signature) return;
+    const normalizedImages = images.filter(item => item && item.url);
+    if (!normalizedImages.length) return;
+
+    const signature = normalizedImages.map(item => item.url || '').join('|');
+    if (slider.dataset.imageSignature === signature && window.heroSwiperInstance) {
+      try {
+        window.heroSwiperInstance.update();
+        window.heroSwiperInstance.autoplay?.start();
+      } catch (e) {}
+      return;
+    }
     slider.dataset.imageSignature = signature;
 
-    wrapper.innerHTML = images.map((item, index) => `
+    // Rebuild every slide and eagerly load ALL homepage images. On some
+    // mobile browsers, native lazy-loading + Swiper transforms can keep the
+    // later slides unloaded, making the phone appear to show only the first
+    // photo. Eager loading here keeps the full slider reliable on mobile.
+    wrapper.innerHTML = normalizedImages.map((item, index) => `
       <div class="swiper-slide">
         <img
           src="${escapeHTML(item.url || '')}"
           alt="${escapeHTML(item.name || `Slider ${index + 1}`)}"
-          loading="${index === 0 ? 'eager' : 'lazy'}"
+          loading="eager"
           decoding="async"
+          fetchpriority="${index === 0 ? 'high' : 'auto'}"
           onerror="this.style.opacity='0'"
         >
       </div>
@@ -7301,15 +7315,53 @@
       window.heroSwiperInstance.destroy(true, true);
     }
 
-    window.heroSwiperInstance = new Swiper('#hero-slider', {
-      effect: 'slide',
-      autoplay: {
-        delay: 3500,
-        disableOnInteraction: false
-      },
-      loop: images.length > 1,
-      allowTouchMove: false
-    });
+    const initSlider = () => {
+      window.heroSwiperInstance = new Swiper('#hero-slider', {
+        effect: 'slide',
+        speed: 750,
+        autoplay: {
+          delay: 3500,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: false
+        },
+        loop: normalizedImages.length > 1,
+        loopAdditionalSlides: normalizedImages.length > 1 ? normalizedImages.length : 0,
+        allowTouchMove: false,
+        observer: true,
+        observeParents: true,
+        watchOverflow: false
+      });
+
+      requestAnimationFrame(() => {
+        try {
+          window.heroSwiperInstance.update();
+          window.heroSwiperInstance.autoplay?.start();
+          window.heroSwiperInstance.slideToLoop(0, 0);
+        } catch (e) {}
+      });
+    };
+
+    // Initialize immediately, then refresh once all image elements have had
+    // a chance to decode. This avoids a mobile-first layout getting stuck on
+    // a single initially decoded slide.
+    initSlider();
+
+    const imgEls = Array.from(wrapper.querySelectorAll('img'));
+    if (imgEls.length > 1) {
+      Promise.all(imgEls.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          const done = () => resolve();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
+      })).then(() => {
+        try {
+          window.heroSwiperInstance?.update();
+          window.heroSwiperInstance?.autoplay?.start();
+        } catch (e) {}
+      });
+    }
   };
 
 
@@ -7930,8 +7982,8 @@
       throw new Error('Only JPG, PNG or WEBP images are supported.');
     }
 
-    if (file.size > 12 * 1024 * 1024) {
-      throw new Error('Each hero image must be 12 MB or smaller.');
+    if (file.size > 30 * 1024 * 1024) {
+      throw new Error('Each hero image must be 30 MB or smaller.');
     }
 
     const objectUrl = URL.createObjectURL(file);
