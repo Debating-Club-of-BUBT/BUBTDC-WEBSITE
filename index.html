@@ -2690,8 +2690,8 @@
   }
 
   @keyframes profileMenuIn {
-    from { opacity: 0; transform: translateY(-6px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @media (max-width: 700px) {
@@ -2718,20 +2718,34 @@
       display: none;
     }
 
+    /* Keep the mobile profile menu attached to the header.
+       A fixed child inside the animated sticky header can create
+       a large centered compositing/scroll artifact on some phones. */
     .header-profile-menu {
-      position:fixed;
-      left:12px;
-      right:12px;
-      top:calc(5.05rem + env(safe-area-inset-top));
-      width:auto;
-      max-width:none;
-      max-height:calc(100vh - 7rem - env(safe-area-inset-top));
-      overflow-y:auto;
-      overflow-x:hidden;
+      position:absolute !important;
+      left:auto !important;
+      right:0 !important;
+      top:calc(100% + .65rem) !important;
+      width:min(310px, calc(100vw - 24px)) !important;
+      max-width:calc(100vw - 24px) !important;
+      max-height:calc(100vh - 8.5rem) !important;
+      overflow-y:auto !important;
+      overflow-x:hidden !important;
       box-sizing:border-box;
       z-index:10000;
       border-radius:1.05rem;
       box-shadow:0 24px 60px rgba(0,0,0,.34);
+      transform-origin:top right;
+    }
+
+    /* Defensive mobile overflow guard for the hero slider. */
+    html, body, #view-home, .hero-section, #hero-slider, #hero-slider .swiper-wrapper {
+      overflow-x:hidden !important;
+    }
+
+    #hero-slider, #hero-slider .swiper-wrapper, #hero-slider .swiper-slide {
+      overflow:hidden !important;
+      overscroll-behavior:none !important;
     }
     .header-profile-menu-head { padding:.85rem; align-items:flex-start; }
     .header-profile-menu-head > div:last-child { min-width:0; flex:1; }
