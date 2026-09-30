@@ -7791,8 +7791,8 @@
       throw new Error('Only JPG, PNG or WEBP images are supported.');
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      throw new Error('Each hero image must be 10 MB or smaller.');
+    if (file.size > 12 * 1024 * 1024) {
+      throw new Error('Each hero image must be 12 MB or smaller.');
     }
 
     const objectUrl = URL.createObjectURL(file);
@@ -7804,11 +7804,15 @@
 
       await new Promise((resolve, reject) => {
         img.onload = resolve;
-        img.onerror = reject;
+        img.onerror = () => reject(new Error('Could not read this image.'));
       });
 
-      const maxWidth = 1920;
-      const maxHeight = 1080;
+      // Store the optimized image directly in Firestore instead of Firebase Storage.
+      // This avoids Storage-rule/CORS issues and matches the existing profile-photo
+      // approach used elsewhere in the site. Keep each image compact so the
+      // homepage settings document stays safely below Firestore's document limit.
+      const maxWidth = 1280;
+      const maxHeight = 720;
       const scale = Math.min(
         1,
         maxWidth / img.naturalWidth,
@@ -7826,12 +7830,20 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const blob = await new Promise(resolve => {
-        canvas.toBlob(resolve, 'image/jpeg', 0.84);
-      });
+      let quality = 0.72;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
 
-      if (!blob) throw new Error('Could not optimize the image.');
-      return blob;
+      // Keep each stored data URL compact.
+      while (dataUrl.length > 50000 && quality > 0.42) {
+        quality -= 0.06;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+
+      if (dataUrl.length > 65000) {
+        throw new Error('This image could not be compressed enough for the homepage slider.');
+      }
+
+      return dataUrl;
     } finally {
       URL.revokeObjectURL(objectUrl);
     }
@@ -7917,34 +7929,33 @@
     const original = uploader ? uploader.innerHTML : '';
 
     try {
-      if (uploader) {
-        uploader.disabled = true;
-        uploader.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Uploading...';
-      }
+      if (uploader) uploader.disabled = true;
 
       const existing = [...getHeroImages()];
+      const estimatedCurrent = existing.reduce((sum, item) => sum + String(item.url || '').length, 0);
 
-      for (const file of fileList) {
-        const optimized = await optimizeHeroImage(file);
-        const safeName = file.name
-          .replace(/[^a-zA-Z0-9._-]+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^[-.]+|[-.]+$/g, '') || 'hero-image';
-        const storagePath = `siteSettings/hero/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safeName}.jpg`;
-        const fileRef = storageRef(storage, storagePath);
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        if (uploader) uploader.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing ${i + 1}/${fileList.length}...`;
+        if (counter) counter.textContent = `Preparing ${file.name}...`;
 
-        await uploadBytes(fileRef, optimized, {
-          contentType: 'image/jpeg',
-          cacheControl: 'public,max-age=31536000,immutable'
-        });
+        const url = await optimizeHeroImage(file);
+        const projected = estimatedCurrent + existing.slice(0).reduce((sum, item) => sum + String(item.url || '').length, 0) + url.length;
 
-        const url = await getDownloadURL(fileRef);
+        // Keep the single settings document comfortably below Firestore's size limit.
+        if (projected > 850000) {
+          throw new Error('Homepage slider is full. Remove a few old slides before adding more photos.');
+        }
+
         existing.push({
           url,
           name: file.name.replace(/\.[^.]+$/, ''),
-          storage_path: storagePath
+          storage_path: null
         });
       }
+
+      if (uploader) uploader.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...';
+      if (counter) counter.textContent = 'Saving homepage slider...';
 
       siteSettings.hero_images = existing;
       await setDoc(
@@ -7957,7 +7968,7 @@
       showToast(`${fileList.length} homepage photo${fileList.length > 1 ? 's' : ''} added successfully!`);
     } catch (error) {
       console.error('Hero image upload failed:', error);
-      showToast(error?.message || 'Hero image upload failed. Check Firebase Storage rules.', 'error');
+      showToast(error?.message || 'Hero image upload failed. Please try again.', 'error');
     } finally {
       if (uploader) {
         uploader.disabled = false;
