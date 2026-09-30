@@ -2194,6 +2194,205 @@
     );
   }
 
+
+  /* =========================================
+     LOGGED-IN PROFILE HEADER
+     ========================================= */
+  .header-profile {
+    position: relative;
+    display: none;
+    align-items: center;
+    gap: .55rem;
+    padding: .22rem .3rem .22rem .42rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: all .2s ease;
+    max-width: 235px;
+    user-select: none;
+  }
+
+  .header-profile:hover,
+  .header-profile.active {
+    border-color: var(--primary);
+    box-shadow: 0 8px 22px rgba(190,18,60,.12);
+  }
+
+  .header-profile.visible {
+    display: inline-flex;
+  }
+
+  .header-profile-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary), #7f1d1d);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.16);
+  }
+
+  .header-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .header-profile-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.05;
+    padding-right: .12rem;
+  }
+
+  .header-profile-name {
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .76rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .header-profile-role {
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-top: .18rem;
+  }
+
+  .header-profile-chevron {
+    font-size: .65rem;
+    color: var(--text-muted);
+    margin-left: .05rem;
+    transition: transform .2s ease;
+  }
+
+  .header-profile.active .header-profile-chevron {
+    transform: rotate(180deg);
+  }
+
+  .header-profile-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + .65rem);
+    width: 260px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: .5rem;
+    box-shadow: 0 20px 45px rgba(0,0,0,.22);
+    backdrop-filter: blur(16px);
+    display: none;
+    z-index: 1200;
+    animation: profileMenuIn .18s ease;
+  }
+
+  .header-profile-menu.active {
+    display: block;
+  }
+
+  .header-profile-menu-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .7rem;
+    margin-bottom: .25rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .header-profile-menu-head strong {
+    display: block;
+    color: var(--text-main);
+    font-size: .8rem;
+    font-weight: 800;
+    word-break: break-word;
+  }
+
+  .header-profile-menu-head span {
+    display: block;
+    color: var(--text-muted);
+    font-size: .66rem;
+    margin-top: .18rem;
+    word-break: break-word;
+  }
+
+  .header-profile-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .7rem .75rem;
+    border: none;
+    border-radius: .7rem;
+    background: transparent;
+    color: var(--text-main);
+    text-align: left;
+    cursor: pointer;
+    font-size: .76rem;
+    font-weight: 700;
+    transition: .2s ease;
+  }
+
+  .header-profile-menu-item:hover {
+    background: rgba(190,18,60,.08);
+    color: var(--primary);
+  }
+
+  .header-profile-menu-item i {
+    width: 18px;
+    text-align: center;
+    color: var(--primary);
+  }
+
+  .header-profile-menu-item.logout,
+  .header-profile-menu-item.logout i {
+    color: #ef4444;
+  }
+
+  @keyframes profileMenuIn {
+    from { opacity: 0; transform: translateY(-6px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 700px) {
+    .header-profile-copy {
+      display: none;
+    }
+
+    .header-profile {
+      padding: .18rem;
+      gap: 0;
+      max-width: none;
+    }
+
+    .header-profile-avatar {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+    }
+
+    .header-profile-chevron {
+      display: none;
+    }
+
+    .header-profile-menu {
+      right: -4px;
+      width: min(285px, calc(100vw - 1.5rem));
+    }
+  }
+
   /* Print Styles */
   @media print {
     body * {
@@ -2329,6 +2528,7 @@
 
     <!-- Dedicated Student Login Button -->
     <button
+      id="student-header-login-btn"
       class="btn-solid student-login-header-btn"
       onclick="navigate('student')"
       title="Student Login"
@@ -2336,6 +2536,60 @@
       <i class="fa-solid fa-user-graduate"></i>
       Student Login
     </button>
+
+    <!-- Logged-in Member/Admin Profile -->
+    <div
+      id="header-profile"
+      class="header-profile"
+      role="button"
+      tabindex="0"
+      aria-label="Open account menu"
+      title="Account Menu"
+    >
+      <div class="header-profile-avatar">
+        <i id="header-profile-icon" class="fa-solid fa-user"></i>
+        <img id="header-profile-photo" alt="Profile photo" loading="eager" decoding="async">
+      </div>
+
+      <div class="header-profile-copy">
+        <span id="header-profile-name" class="header-profile-name">Account</span>
+        <span id="header-profile-role" class="header-profile-role">Member</span>
+      </div>
+
+      <i class="fa-solid fa-chevron-down header-profile-chevron"></i>
+
+      <div id="header-profile-menu" class="header-profile-menu">
+        <div class="header-profile-menu-head">
+          <div class="header-profile-avatar">
+            <i id="header-profile-menu-icon" class="fa-solid fa-user"></i>
+            <img id="header-profile-menu-photo" alt="Profile photo" loading="eager" decoding="async">
+          </div>
+
+          <div style="min-width:0;">
+            <strong id="header-profile-menu-name">Account</strong>
+            <span id="header-profile-menu-meta">Signed in</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="header-profile-dashboard-btn"
+          class="header-profile-menu-item"
+        >
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Open Dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          id="header-profile-logout-btn"
+          class="header-profile-menu-item logout"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
 
     <!-- Dark/Light Mode Toggle Button -->
     <button
@@ -6880,6 +7134,324 @@
 
 
   // ==========================================
+  // HEADER PROFILE / ACCOUNT MENU
+  // ==========================================
+  function closeHeaderProfileMenu() {
+
+    $("header-profile-menu")
+      ?.classList.remove("active");
+
+    $("header-profile")
+      ?.classList.remove("active");
+
+  }
+
+
+  function setHeaderAvatar(photoUrl) {
+
+    const iconIds = [
+      "header-profile-icon",
+      "header-profile-menu-icon"
+    ];
+
+    const imageIds = [
+      "header-profile-photo",
+      "header-profile-menu-photo"
+    ];
+
+    iconIds.forEach(id => {
+
+      const icon = $(id);
+
+      if (icon)
+        icon.style.display =
+          photoUrl ? "none" : "inline-block";
+
+    });
+
+
+    imageIds.forEach(id => {
+
+      const img = $(id);
+
+      if (!img)
+        return;
+
+      if (photoUrl) {
+
+        img.src = photoUrl;
+        img.style.display = "block";
+
+      } else {
+
+        img.removeAttribute("src");
+        img.style.display = "none";
+
+      }
+
+    });
+
+  }
+
+
+  function updateHeaderProfile() {
+
+    const profile =
+      $("header-profile");
+
+    const loginBtn =
+      $("student-header-login-btn");
+
+    if (!profile)
+      return;
+
+
+    closeHeaderProfileMenu();
+
+
+    if (isAdmin && auth.currentUser) {
+
+      const email =
+        auth.currentUser.email ||
+        "Firebase Administrator";
+
+
+      profile.classList.add("visible");
+
+      if (loginBtn)
+        loginBtn.style.display = "none";
+
+
+      $("header-profile-name")
+        .textContent =
+        "Administrator";
+
+      $("header-profile-role")
+        .textContent =
+        "Admin";
+
+      $("header-profile-menu-name")
+        .textContent =
+        "Administrator";
+
+      $("header-profile-menu-meta")
+        .textContent =
+        email;
+
+
+      setHeaderAvatar("");
+
+      return;
+    }
+
+
+    if (studentMember) {
+
+      const name =
+        studentMember.name ||
+        "Member";
+
+      const meta =
+        studentMember.student_id
+          ? `Student ID: ${studentMember.student_id}`
+          : (
+              studentMember.department ||
+              "Approved Member"
+            );
+
+
+      profile.classList.add("visible");
+
+      if (loginBtn)
+        loginBtn.style.display = "none";
+
+
+      $("header-profile-name")
+        .textContent =
+        name;
+
+      $("header-profile-role")
+        .textContent =
+        "Member";
+
+      $("header-profile-menu-name")
+        .textContent =
+        name;
+
+      $("header-profile-menu-meta")
+        .textContent =
+        meta;
+
+
+      setHeaderAvatar(
+        studentMember.photo_url || ""
+      );
+
+      return;
+    }
+
+
+    profile.classList.remove("visible");
+
+    if (loginBtn)
+      loginBtn.style.display = "";
+
+
+    setHeaderAvatar("");
+
+  }
+
+
+  function bindHeaderProfileMenu() {
+
+    const profile =
+      $("header-profile");
+
+    const menu =
+      $("header-profile-menu");
+
+    if (!profile || !menu)
+      return;
+
+
+    profile.addEventListener(
+      "click",
+      (event) => {
+
+        if (
+          event.target.closest("button")
+        )
+          return;
+
+        const opening =
+          !menu.classList.contains("active");
+
+        menu.classList.toggle(
+          "active",
+          opening
+        );
+
+        profile.classList.toggle(
+          "active",
+          opening
+        );
+
+      }
+    );
+
+
+    profile.addEventListener(
+      "keydown",
+      (event) => {
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+
+          event.preventDefault();
+
+          menu.classList.toggle(
+            "active"
+          );
+
+          profile.classList.toggle(
+            "active"
+          );
+
+        }
+
+      }
+    );
+
+
+    $("header-profile-dashboard-btn")
+      .onclick =
+      (event) => {
+
+        event.stopPropagation();
+
+        closeHeaderProfileMenu();
+
+        navigate(
+          isAdmin
+            ? "admin"
+            : "student"
+        );
+
+      };
+
+
+    $("header-profile-logout-btn")
+      .onclick =
+      (event) => {
+
+        event.stopPropagation();
+
+        closeHeaderProfileMenu();
+
+
+        if (
+          isAdmin &&
+          auth.currentUser
+        ) {
+
+          signOut(auth)
+            .then(() =>
+              showToast(
+                "Logged out successfully"
+              )
+            );
+
+          return;
+
+        }
+
+
+        localStorage.removeItem(
+          STUDENT_SESSION_KEY
+        );
+
+
+        if (
+          $("student-login-form")
+        )
+          $("student-login-form")
+            .reset();
+
+
+        showStudentLogin();
+
+        navigate("student");
+
+        showToast(
+          "Logged out. You can login with another account."
+        );
+
+      };
+
+
+    document.addEventListener(
+      "click",
+      (event) => {
+
+        if (
+          !profile.contains(
+            event.target
+          )
+        )
+          closeHeaderProfileMenu();
+
+      }
+    );
+
+
+    updateHeaderProfile();
+
+  }
+
+
+  // ==========================================
   // STUDENT SESSION STORAGE KEY
   // ==========================================
   const STUDENT_SESSION_KEY =
@@ -7192,6 +7764,8 @@
 
     studentMember = null;
 
+    updateHeaderProfile();
+
 
     $("student-login-panel")
       .classList.remove(
@@ -7215,6 +7789,8 @@
   ) {
 
     studentMember = member;
+
+    updateHeaderProfile();
 
 
     $("student-login-panel")
@@ -7823,6 +8399,8 @@
           photo_updated_at: Date.now()
         };
 
+        updateHeaderProfile();
+
         applyStudentPhoto(
           photoUrl,
           "student-card-photo",
@@ -8031,6 +8609,8 @@
       isAdmin =
         !!user;
 
+      updateHeaderProfile();
+
 
       if (user) {
 
@@ -8059,6 +8639,8 @@
 
       } else {
 
+        updateHeaderProfile();
+
         $("admin-login")
           .classList.remove(
             "hidden-section"
@@ -8079,6 +8661,12 @@
   // ==========================================
   // ADMIN LOGOUT
   // ==========================================
+  // ==========================================
+  // BIND HEADER PROFILE
+  // ==========================================
+  bindHeaderProfileMenu();
+
+
   $("btn-logout")
     .onclick = () => {
 
