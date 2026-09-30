@@ -1656,6 +1656,16 @@
   #admin-hero-image-list img { transition: transform .25s ease, opacity .25s ease; }
   #admin-hero-image-list > div:hover img { transform: scale(1.03); }
   #admin-hero-image-list > div { min-width:0; }
+  .hero-manager-card { position:relative; }
+  .hero-manager-card.dragging { opacity:.55; transform:scale(.98); }
+  .hero-manager-card.drop-target { outline:2px dashed var(--primary); outline-offset:2px; }
+  .hero-drag-handle { cursor:grab; user-select:none; touch-action:none; }
+  .hero-drag-handle:active { cursor:grabbing; }
+  .hero-order-actions { display:flex; align-items:center; gap:.3rem; flex-shrink:0; }
+  .hero-order-btn { width:30px; height:30px; border:1px solid var(--border-color); border-radius:.55rem; background:var(--input-bg); color:var(--text-main); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:.2s ease; }
+  .hero-order-btn:hover { border-color:var(--primary); color:var(--primary); transform:translateY(-1px); }
+  .hero-order-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  .hero-default-badge { display:inline-flex; align-items:center; gap:.25rem; font-size:.58rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; margin-top:.2rem; }
   @media(max-width:520px){
     #admin-hero-image-list{grid-template-columns:1fr 1fr !important;}
   }
@@ -2768,6 +2778,34 @@
     .hero-subtitle { font-size:clamp(1.5rem,7vw,2.55rem) !important; }
     .hero-desc { max-width:34rem; font-size:.95rem !important; line-height:1.5 !important; padding:0 .45rem; }
     .btn-primary { width:100%; max-width:22rem; padding:.82rem 1.25rem; font-size:.9rem; }
+
+    /* Mobile hero: show the COMPLETE image without cropping. */
+    #hero-slider .swiper-slide {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      background:#09090b !important;
+    }
+    #hero-slider .swiper-slide::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:inherit;
+      z-index:0;
+    }
+    #hero-slider img {
+      width:100% !important;
+      height:100% !important;
+      object-fit:contain !important;
+      object-position:center !important;
+      transform:none !important;
+      background:#09090b !important;
+      position:relative;
+      z-index:1;
+    }
+    #hero-slider .swiper-slide-active img {
+      animation:none !important;
+    }
   }
 
   /* Print Styles */
@@ -6314,6 +6352,7 @@
           </div>
           <p style="font-size:.68rem;color:var(--text-muted);margin-top:.65rem;line-height:1.55;">
             JPG, PNG or WEBP. Multiple photos can be selected together. Photos are optimized automatically for faster mobile loading.
+            <br><strong style="color:var(--text-main);">Reorder:</strong> drag uploaded slides on desktop, or use the ↑ / ↓ buttons on mobile.
           </p>
         </div>
 
@@ -7790,7 +7829,12 @@
       heroMemberSlides = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url)
-        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        .sort((a, b) => {
+          const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
+          const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
+          if (ao !== bo) return ao - bo;
+          return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
+        })
         .map((m, index) => ({
           url: m.photo_url,
           name: m.name || `Uploaded Slide ${index + 1}`,
@@ -7883,56 +7927,57 @@
       return;
     }
 
-    list.innerHTML = images.map((item, index) => `
-      <div style="position:relative;border:1px solid var(--border-color);border-radius:.9rem;overflow:hidden;background:var(--card-bg);">
-        <div style="height:110px;background:var(--input-bg);overflow:hidden;">
-          <img src="${escapeHTML(item.url)}" alt="${escapeHTML(item.name || `Hero ${index + 1}`)}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.opacity='.2'">
-        </div>
-        <div style="padding:.65rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
-          <div style="min-width:0;">
-            <div style="font-size:.72rem;font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.name || `Hero ${index + 1}`)}</div>
-            <div style="font-size:.62rem;color:var(--text-muted);margin-top:.15rem;">Slide ${index + 1}</div>
-          </div>
-          <button type="button" class="action-btn btn-delete" title="Remove slide" data-hero-index="${index}" style="padding:.3rem .45rem;">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>
-      </div>
-    `).join('');
+    list.innerHTML = images.map((item, index) => {
+      const isUploaded = !!item.member_id;
+      const uploadedIndex = heroMemberSlides.findIndex(slide => slide.member_id === item.member_id);
+      const canMove = isUploaded && uploadedIndex >= 0;
+      const isFirst = canMove && uploadedIndex === 0;
+      const isLast = canMove && uploadedIndex === heroMemberSlides.length - 1;
 
-    list.querySelectorAll('[data-hero-index]').forEach(button => {
-      button.addEventListener('click', async () => {
-        const index = Number(button.dataset.heroIndex);
-        const current = [...getHeroImages()];
-        const item = current[index];
+      return `
+        <div
+          class="hero-manager-card"
+          data-hero-card-index="${index}"
+          data-hero-member-id="${escapeHTML(item.member_id || '')}"
+          draggable="${isUploaded ? 'true' : 'false'}"
+          style="position:relative;border:1px solid var(--border-color);border-radius:.9rem;overflow:hidden;background:var(--card-bg);"
+        >
+          <div style="height:125px;background:var(--input-bg);overflow:hidden;position:relative;">
+            <img src="${escapeHTML(item.url)}" alt="${escapeHTML(item.name || `Hero ${index + 1}`)}" style="width:100%;height:100%;object-fit:contain;display:block;background:#09090b;" onerror="this.style.opacity='.2'">
+            ${isUploaded ? `<div class="hero-drag-handle" data-drag-handle="${escapeHTML(item.member_id)}" title="Drag to reorder" style="position:absolute;left:.45rem;top:.45rem;width:31px;height:31px;border-radius:.55rem;background:rgba(0,0,0,.58);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);"><i class="fa-solid fa-grip-vertical"></i></div>` : ''}
+          </div>
+          <div style="padding:.65rem;display:flex;align-items:center;justify-content:space-between;gap:.55rem;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:.72rem;font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(item.name || `Hero ${index + 1}`)}</div>
+              <div style="font-size:.62rem;color:var(--text-muted);margin-top:.15rem;">Slide ${index + 1}</div>
+              ${isUploaded ? '<div class="hero-default-badge"><i class="fa-solid fa-cloud-arrow-up"></i> Uploaded</div>' : '<div class="hero-default-badge"><i class="fa-solid fa-lock"></i> Default</div>'}
+            </div>
+            ${isUploaded ? `
+              <div class="hero-order-actions">
+                <button type="button" class="hero-order-btn" title="Move up" data-hero-move="up" data-hero-member-id="${escapeHTML(item.member_id)}" ${isFirst ? 'disabled' : ''}><i class="fa-solid fa-chevron-up"></i></button>
+                <button type="button" class="hero-order-btn" title="Move down" data-hero-move="down" data-hero-member-id="${escapeHTML(item.member_id)}" ${isLast ? 'disabled' : ''}><i class="fa-solid fa-chevron-down"></i></button>
+                <button type="button" class="action-btn btn-delete" title="Remove slide" data-hero-delete="${escapeHTML(item.member_id)}" style="padding:.3rem .45rem;"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Delete uploaded slides.
+    list.querySelectorAll('[data-hero-delete]').forEach(button => {
+      button.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        const id = button.dataset.heroDelete;
+        const item = heroMemberSlides.find(slide => slide.member_id === id);
         if (!item) return;
 
-        if (!confirm(`Remove "${item.name || `Slide ${index + 1}`}" from the homepage slider?`)) return;
+        if (!confirm(`Remove "${item.name || 'this slide'}" from the homepage slider?`)) return;
 
         button.disabled = true;
         try {
-          if (item.storage_path) {
-            try {
-              await deleteObject(storageRef(storage, item.storage_path));
-            } catch (storageError) {
-              console.warn('Hero image storage delete skipped:', storageError);
-            }
-          }
-
-          if (item.member_id) {
-            await deleteDoc(doc(db, 'members', item.member_id));
-            heroMemberSlides = heroMemberSlides.filter(slide => slide.member_id !== item.member_id);
-          } else {
-            // Legacy/static slides remain part of the built-in homepage defaults.
-            // They are intentionally not deleted from the database.
-            const baseIndex = Array.isArray(siteSettings.hero_images)
-              ? siteSettings.hero_images.findIndex(slide => slide.url === item.url && slide.name === item.name)
-              : -1;
-            if (baseIndex >= 0) {
-              siteSettings.hero_images.splice(baseIndex, 1);
-            }
-          }
-
+          await deleteDoc(doc(db, 'members', id));
+          heroMemberSlides = heroMemberSlides.filter(slide => slide.member_id !== id);
           applySiteSettings();
           showToast('Homepage slide removed.');
         } catch (error) {
@@ -7942,8 +7987,103 @@
         }
       });
     });
+
+    // Mobile-friendly up/down reorder buttons.
+    list.querySelectorAll('[data-hero-move]').forEach(button => {
+      button.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        const id = button.dataset.heroMemberId;
+        const direction = button.dataset.heroMove;
+        await moveHeroMemberSlide(id, direction);
+      });
+    });
+
+    // Desktop drag & drop.
+    let draggedId = null;
+    list.querySelectorAll('.hero-manager-card[draggable="true"]').forEach(card => {
+      card.addEventListener('dragstart', (event) => {
+        draggedId = card.dataset.heroMemberId;
+        card.classList.add('dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', draggedId || '');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        list.querySelectorAll('.hero-manager-card').forEach(el => el.classList.remove('drop-target'));
+        draggedId = null;
+      });
+      card.addEventListener('dragover', (event) => {
+        if (!draggedId || draggedId === card.dataset.heroMemberId) return;
+        event.preventDefault();
+        card.classList.add('drop-target');
+        event.dataTransfer.dropEffect = 'move';
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('drop-target'));
+      card.addEventListener('drop', async (event) => {
+        event.preventDefault();
+        card.classList.remove('drop-target');
+        const targetId = card.dataset.heroMemberId;
+        if (!draggedId || !targetId || draggedId === targetId) return;
+        await reorderHeroMemberSlide(draggedId, targetId);
+      });
+    });
   }
 
+
+  async function persistHeroMemberOrder() {
+    const ordered = [...heroMemberSlides];
+    await Promise.all(ordered.map((slide, index) =>
+      updateDoc(doc(db, 'members', slide.member_id), {
+        hero_order: index,
+        hero_updated_at: Date.now()
+      })
+    ));
+  }
+
+
+  async function moveHeroMemberSlide(memberId, direction) {
+    const current = heroMemberSlides.findIndex(slide => slide.member_id === memberId);
+    if (current < 0) return;
+
+    const target = direction === 'up' ? current - 1 : current + 1;
+    if (target < 0 || target >= heroMemberSlides.length) return;
+
+    const next = [...heroMemberSlides];
+    [next[current], next[target]] = [next[target], next[current]];
+
+    try {
+      heroMemberSlides = next;
+      await persistHeroMemberOrder();
+      applySiteSettings();
+      showToast('Homepage photo order updated.');
+    } catch (error) {
+      console.error('Hero reorder failed:', error);
+      await loadHeroSlidesFromMembers();
+      showToast(error?.message || 'Could not reorder homepage photos.', 'error');
+    }
+  }
+
+
+  async function reorderHeroMemberSlide(draggedId, targetId) {
+    const from = heroMemberSlides.findIndex(slide => slide.member_id === draggedId);
+    const to = heroMemberSlides.findIndex(slide => slide.member_id === targetId);
+    if (from < 0 || to < 0 || from === to) return;
+
+    const next = [...heroMemberSlides];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+
+    try {
+      heroMemberSlides = next;
+      await persistHeroMemberOrder();
+      applySiteSettings();
+      showToast('Homepage photo order updated.');
+    } catch (error) {
+      console.error('Hero drag reorder failed:', error);
+      await loadHeroSlidesFromMembers();
+      showToast(error?.message || 'Could not reorder homepage photos.', 'error');
+    }
+  }
 
   async function uploadHeroImages(files) {
     if (!isAdmin || !auth.currentUser) {
@@ -7986,6 +8126,7 @@
           status: 'System',
           timestamp: Date.now() + i,
           hero_slide: true,
+          hero_order: heroMemberSlides.length + uploadedSlides.length,
           uploaded_by: auth.currentUser.uid
         });
 
