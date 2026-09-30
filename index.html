@@ -1703,12 +1703,14 @@
   @keyframes fadeEnter {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(12px) scale(.997);
+      filter: blur(2px);
     }
 
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
+      filter: blur(0);
     }
   }
 
@@ -2096,6 +2098,257 @@
   }
 
   /* =========================================
+     PREMIUM MOTION & MICRO-INTERACTIONS
+     ========================================= */
+  :root {
+    --motion-fast: 180ms;
+    --motion-mid: 360ms;
+    --motion-slow: 700ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .18;
+    filter: blur(80px);
+    animation: ambientFloat 12s ease-in-out infinite alternate;
+  }
+
+  body::before {
+    left: -120px;
+    top: 22vh;
+    background: rgba(190,18,60,.28);
+  }
+
+  body::after {
+    right: -120px;
+    bottom: 12vh;
+    background: rgba(244,63,94,.18);
+    animation-delay: -5s;
+  }
+
+  .flat-header {
+    animation: headerDrop .65s var(--motion-ease) both;
+  }
+
+  .radar-bar {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .radar-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -18%;
+    width: 18%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: skewX(-18deg);
+    animation: radarSweep 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .nav-link {
+    transition: color var(--motion-fast) ease, transform var(--motion-fast) ease;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -.35rem;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--motion-mid) var(--motion-ease);
+  }
+
+  .nav-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active-link::after {
+    transform: scaleX(1);
+  }
+
+  .btn-primary,
+  .btn-solid,
+  .btn-icon,
+  .btn-logout,
+  .btn-export,
+  .profile-photo-btn,
+  .header-profile-menu-item {
+    will-change: transform;
+    transition: transform var(--motion-fast) ease, box-shadow var(--motion-mid) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  }
+
+  .btn-primary:active,
+  .btn-solid:active,
+  .btn-icon:active,
+  .btn-logout:active,
+  .btn-export:active,
+  .profile-photo-btn:active,
+  .header-profile-menu-item:active {
+    transform: translateY(1px) scale(.98);
+  }
+
+  .btn-primary,
+  .btn-solid {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after,
+  .btn-solid::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: -40%;
+    width: 24%;
+    height: 160%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+    transform: skewX(-18deg);
+    transition: left .7s ease;
+    pointer-events: none;
+  }
+
+  .btn-primary:hover::after,
+  .btn-solid:hover::after {
+    left: 125%;
+  }
+
+  .elegant-card,
+  .event-card,
+  .committee-card,
+  .vc-card,
+  .form-card,
+  .analytics-card,
+  .admin-kpi {
+    transform: translateZ(0);
+    transition: transform var(--motion-mid) var(--motion-ease), box-shadow var(--motion-mid) ease, border-color var(--motion-mid) ease;
+  }
+
+  .elegant-card:hover,
+  .event-card:hover,
+  .committee-card:hover,
+  .vc-card:hover,
+  .form-card:hover,
+  .analytics-card:hover,
+  .admin-kpi:hover {
+    transform: translateY(-5px);
+  }
+
+  .hero-section .hero-title,
+  .hero-section .hero-subtitle,
+  .hero-section .hero-desc,
+  .hero-section .hero-btn-wrap {
+    text-shadow: 0 10px 35px rgba(0,0,0,.25);
+  }
+
+  #hero-slider img {
+    transform: scale(1.02);
+  }
+
+  #hero-slider .swiper-slide-active img {
+    animation: heroKenBurns 5.5s ease-out both;
+  }
+
+  .section-header h2 {
+    position: relative;
+  }
+
+  .section-header h2::after {
+    content: "";
+    display: block;
+    width: 52px;
+    height: 3px;
+    margin: .75rem auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: sectionLine 2.8s ease-in-out infinite;
+  }
+
+  .header-profile {
+    animation: profileAppear .45s var(--motion-ease) both;
+  }
+
+  .header-profile-avatar {
+    position: relative;
+  }
+
+  .header-profile-avatar::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid rgba(190,18,60,.18);
+    animation: avatarRing 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .mobile-menu.active {
+    animation: menuReveal .28s var(--motion-ease) both;
+  }
+
+  @keyframes headerDrop {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes ambientFloat {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to { transform: translate3d(28px,-18px,0) scale(1.08); }
+  }
+
+  @keyframes radarSweep {
+    0%, 60%, 100% { left: -20%; opacity: 0; }
+    12% { opacity: 1; }
+    40% { left: 110%; opacity: 0; }
+  }
+
+  @keyframes heroKenBurns {
+    from { transform: scale(1.02); }
+    to { transform: scale(1.08); }
+  }
+
+  @keyframes sectionLine {
+    0%, 100% { transform: scaleX(.75); opacity: .65; }
+    50% { transform: scaleX(1.12); opacity: 1; }
+  }
+
+  @keyframes profileAppear {
+    from { opacity: 0; transform: translateY(-5px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes avatarRing {
+    0%, 100% { transform: scale(1); opacity: .35; }
+    50% { transform: scale(1.08); opacity: .75; }
+  }
+
+  @keyframes menuReveal {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================
      SCROLL ANIMATION UTILITIES
      ========================================= */
   .animate-on-scroll {
@@ -2107,6 +2360,20 @@
   .animate-on-scroll.is-visible {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    body::before,
+    body::after {
+      display: none !important;
+    }
   }
 
   /* =========================================
@@ -7325,38 +7592,41 @@
       "header-profile-menu-photo"
     ];
 
+    const safeUrl = String(photoUrl || "").trim();
+
     iconIds.forEach(id => {
-
       const icon = $(id);
-
-      if (icon)
-        icon.style.display =
-          photoUrl ? "none" : "inline-block";
-
+      if (icon) icon.style.display = safeUrl ? "none" : "inline-block";
     });
-
 
     imageIds.forEach(id => {
-
       const img = $(id);
+      if (!img) return;
 
-      if (!img)
-        return;
-
-      if (photoUrl) {
-
-        img.src = photoUrl;
+      img.onload = () => {
         img.style.display = "block";
+        const iconId = id === "header-profile-photo" ? "header-profile-icon" : "header-profile-menu-icon";
+        const icon = $(iconId);
+        if (icon) icon.style.display = "none";
+      };
 
-      } else {
-
+      img.onerror = () => {
         img.removeAttribute("src");
         img.style.display = "none";
+        const iconId = id === "header-profile-photo" ? "header-profile-icon" : "header-profile-menu-icon";
+        const icon = $(iconId);
+        if (icon) icon.style.display = "inline-block";
+      };
 
+      if (safeUrl) {
+        img.loading = "eager";
+        img.decoding = "async";
+        img.src = safeUrl;
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
       }
-
     });
-
   }
 
 
@@ -7383,6 +7653,7 @@
     if (committeeMember) {
       const name = committeeMember.name || "Committee Member";
       const position = committeeMember.position || "Committee";
+      const committeePhoto = committeeMember.photo_url || committeeMember.committee_photo_url || committeeMember.profile_photo || "";
       const meta = [committeeMember.department, committeeMember.intake].filter(Boolean).join(" • ") || "Verified Committee";
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
@@ -7391,7 +7662,7 @@
       $("header-profile-role").textContent = position;
       $("header-profile-menu-name").textContent = name;
       $("header-profile-menu-meta").textContent = `${position} • ${meta}`;
-      setHeaderAvatar(committeeMember.photo_url || "");
+      setHeaderAvatar(committeePhoto);
       return;
     }
 
@@ -7843,9 +8114,10 @@
     $("committee-registration-panel")?.classList.add("hidden-section");
     $("committee-dashboard-panel")?.classList.remove("hidden-section");
 
+    const committeePhotoUrl = member.photo_url || member.committee_photo_url || member.profile_photo || "";
     const photo = $("committee-dashboard-photo");
     if (photo) {
-      if (member.photo_url) { photo.src = member.photo_url; photo.style.display = "block"; }
+      if (committeePhotoUrl) { photo.src = committeePhotoUrl; photo.style.display = "block"; }
       else { photo.removeAttribute("src"); photo.style.display = "none"; }
     }
     $("committee-welcome-name").textContent = member.name || "Committee Member";
@@ -7867,6 +8139,12 @@
     });
   }
 
+  function normalizeCommitteePhoto(member) {
+    if (!member) return member;
+    const photo = member.photo_url || member.committee_photo_url || member.profile_photo || "";
+    return photo ? { ...member, photo_url: photo, committee_photo_url: photo } : member;
+  }
+
   async function loginCommittee(studentId, phone) {
     const cleanId=String(studentId||"").trim();
     const cleanPhone=normalizePhone(phone);
@@ -7877,6 +8155,7 @@
       let matched=null;
       snap.forEach(r=>{const d=r.data();if(d.role==="Committee"&&normalizePhone(d.phone)===cleanPhone)matched={id:r.id,...d};});
       if(!matched){showToast("Student ID or Phone Number is incorrect.","error");return;}
+      matched=normalizeCommitteePhoto(matched);
       if(matched.status!=="Approved"){showToast(matched.status==="Rejected"?"Your committee registration was rejected.":"Your committee profile is still awaiting admin approval.","error");return;}
       localStorage.setItem(COMMITTEE_SESSION_KEY,matched.id);showCommitteeDashboard(matched);showToast("Committee login successful!");
     }catch(e){console.error("Committee login error:",e);showToast("Unable to login as committee member. Please try again.","error");}
@@ -7888,7 +8167,7 @@
     try{
       const snap=await getDoc(doc(db,"members",savedId));
       if(!snap.exists()){localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();return;}
-      const member={id:snap.id,...snap.data()};
+      let member=normalizeCommitteePhoto({id:snap.id,...snap.data()});
       if(member.status!=="Approved"){localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();showToast("Your committee profile is not currently approved.","error");return;}
       showCommitteeDashboard(member);
     }catch(e){console.error("Committee session restore error:",e);localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();}
@@ -7930,8 +8209,16 @@
         role:"Committee",
         timestamp:Date.now()
       };
-      const ref=await addDoc(collection(db,"members"),data); const file=$("committee-reg-photo")?.files?.[0];
-      if(file){try{const photoUrl=await uploadStudentPhoto(file,ref.id);await updateDoc(ref,{photo_url:photoUrl,photo_updated_at:Date.now()});}catch(photoError){console.error("Committee photo upload error:",photoError);showToast("Registration saved, but the photo could not be uploaded.","error");}}
+      const file=$("committee-reg-photo")?.files?.[0];
+      if(file){
+        const photoUrl=await uploadStudentPhoto(file,"committee-registration");
+        if(photoUrl){
+          data.photo_url=photoUrl;
+          data.committee_photo_url=photoUrl;
+          data.photo_updated_at=Date.now();
+        }
+      }
+      const ref=await addDoc(collection(db,"members"),data);
       $("committee-registration-form").reset();showCommitteeLogin();showToast("Committee registration submitted. Please wait for admin approval.");
     }catch(error){console.error("Committee registration error:",error);showToast("Committee registration failed. Please try again.","error");}finally{b.disabled=false;b.innerHTML=o;}
   };
