@@ -7738,9 +7738,7 @@
     if (heroSubtitle) heroSubtitle.textContent = siteSettings.hero_subtitle;
     if (heroDesc) heroDesc.textContent = siteSettings.hero_desc;
 
-    const heroImages = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
-      ? siteSettings.hero_images
-      : SITE_DEFAULTS.hero_images;
+    const heroImages = getHeroImages();
 
     if (typeof window.setHeroSliderImages === 'function') {
       window.setHeroSliderImages(heroImages);
@@ -8002,6 +8000,9 @@
 
       heroMemberSlides = [...heroMemberSlides, ...uploadedSlides];
       applySiteSettings();
+
+      // Confirm the records are actually persisted before reporting success.
+      await loadHeroSlidesFromMembers();
       showToast(`${uploadedSlides.length} homepage photo${uploadedSlides.length > 1 ? 's' : ''} added successfully!`);
     } catch (error) {
       console.error('Hero image upload failed:', error);
