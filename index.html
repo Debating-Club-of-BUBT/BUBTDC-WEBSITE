@@ -620,6 +620,61 @@
     }
   }
 
+  .password-field-wrap {
+    position:relative;
+  }
+  .password-field-wrap .form-input {
+    padding-right:3.1rem;
+  }
+  .password-toggle {
+    position:absolute;
+    top:50%;
+    right:.75rem;
+    transform:translateY(-50%);
+    width:34px;
+    height:34px;
+    border:none;
+    background:transparent;
+    color:var(--text-muted);
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    transition:.2s ease;
+  }
+  .password-toggle:hover {
+    color:var(--primary);
+    background:rgba(190,18,60,.08);
+  }
+  .member-auth-links {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.7rem;
+    flex-wrap:wrap;
+    margin-top:.8rem;
+  }
+  .member-auth-link {
+    border:none;
+    background:transparent;
+    color:var(--primary);
+    font-size:.74rem;
+    font-weight:700;
+    padding:.2rem 0;
+    cursor:pointer;
+  }
+  .member-auth-link:hover {
+    text-decoration:underline;
+  }
+  .member-auth-hint {
+    text-align:center;
+    color:var(--text-muted);
+    font-size:.72rem;
+    line-height:1.55;
+    margin-top:.95rem;
+  }
+
   .btn-primary {
     background: var(--primary);
     color: #ffffff;
@@ -4747,8 +4802,27 @@
               required
               class="form-input"
               placeholder="student@example.com"
+              autocomplete="email"
             >
 
+          </div>
+
+
+          <div class="form-group">
+            <label class="form-label required-dot">Account Password</label>
+            <div class="password-field-wrap">
+              <input type="password" id="reg-password" required minlength="8" class="form-input" placeholder="Create a password" autocomplete="new-password">
+              <button type="button" class="password-toggle" data-password-target="reg-password" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+
+
+          <div class="form-group">
+            <label class="form-label required-dot">Confirm Password</label>
+            <div class="password-field-wrap">
+              <input type="password" id="reg-password-confirm" required minlength="8" class="form-input" placeholder="Re-enter your password" autocomplete="new-password">
+              <button type="button" class="password-toggle" data-password-target="reg-password-confirm" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+            </div>
           </div>
 
         </div>
@@ -5145,7 +5219,7 @@
 
 
           <p class="portal-desc">
-            Login using your registered Student ID and Phone Number. Your membership profile and photo stay connected to your account.
+            Sign in securely with your personal Student ID and password. Your membership profile and photo stay connected to your account.
           </p>
 
         </div>
@@ -5192,20 +5266,19 @@
 
 
             <div class="form-group">
-
-              <label class="form-label required-dot">
-                Phone Number
-              </label>
-
-              <input
-                type="tel"
-                id="student-login-phone"
-                required
-                class="form-input"
-                placeholder="Enter your registered phone number"
-                autocomplete="current-password"
-              >
-
+              <label class="form-label required-dot">Password</label>
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="student-login-password"
+                  required
+                  minlength="8"
+                  class="form-input"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                >
+                <button type="button" class="password-toggle" data-password-target="student-login-password" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+              </div>
             </div>
 
 
@@ -5230,18 +5303,13 @@
             </button>
 
 
-            <p
-              style="
-                text-align:center;
-                color:var(--text-muted);
-                font-size:0.75rem;
-                margin-top:1rem;
-                line-height:1.5;
-              "
-            >
-              Only approved Debating Club of BUBT members
-              can access the student dashboard.
-            </p>
+            <div class="member-auth-links">
+              <button type="button" class="member-auth-link" id="student-setup-password">
+                <i class="fa-solid fa-key"></i> First-time password setup
+              </button>
+              <span style="font-size:.7rem;color:var(--text-muted);">Minimum 8 characters</span>
+            </div>
+            <p class="member-auth-hint">Only approved members can access the student dashboard. Existing members who do not have a password yet can activate their account using their Student ID and registered phone number.</p>
 
           </form>
 
@@ -5985,7 +6053,7 @@
         <div class="portal-header">
           <span class="portal-badge"><i class="fa-solid fa-user-tie" style="margin-right:6px;"></i> Committee Access</span>
           <h2 class="portal-title">Committee Login</h2>
-          <p class="portal-desc">Approved committee members can sign in with their Student ID and registered phone number. New committee members can submit their profile for admin approval.</p>
+          <p class="portal-desc">Approved committee members can sign in securely with their Student ID and personal password. New committee members can submit their profile for admin approval.</p>
         </div>
 
         <div class="committee-profile-grid">
@@ -5993,9 +6061,13 @@
             <form id="committee-login-form">
               <h3 class="section-title-form"><i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i> Committee Login</h3>
               <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="text" id="committee-login-id" required class="form-input" placeholder="Enter your Student ID" autocomplete="username"></div>
-              <div class="form-group"><label class="form-label required-dot">Phone Number</label><input type="tel" id="committee-login-phone" required class="form-input" placeholder="Enter your registered phone number" autocomplete="current-password"></div>
+              <div class="form-group"><label class="form-label required-dot">Password</label><div class="password-field-wrap"><input type="password" id="committee-login-password" required minlength="8" class="form-input" placeholder="Enter your password" autocomplete="current-password"><button type="button" class="password-toggle" data-password-target="committee-login-password" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div></div>
               <button type="submit" id="committee-login-btn" class="btn-primary" style="margin-top:1rem;width:100%;border-radius:.75rem;"><i class="fa-solid fa-arrow-right-to-bracket" style="margin-right:8px;"></i> Sign In</button>
-              <p class="committee-form-note">Only approved committee profiles can access the committee dashboard.</p>
+              <div class="member-auth-links">
+                <button type="button" class="member-auth-link" id="committee-setup-password"><i class="fa-solid fa-key"></i> First-time password setup</button>
+                <span style="font-size:.7rem;color:var(--text-muted);">Minimum 8 characters</span>
+              </div>
+              <p class="committee-form-note">Only approved committee profiles can access the committee dashboard. Existing committee members without a password can activate the account with their registered phone number.</p>
             </form>
           </div>
 
@@ -6039,7 +6111,9 @@
               <div class="form-group"><label class="form-label required-dot">Date of Birth</label><input id="committee-reg-dob" required class="form-input" type="date"></div>
               <div class="form-group"><label class="form-label required-dot">Gender</label><select id="committee-reg-gender" required class="form-input"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
               <div class="form-group"><label class="form-label required-dot">Phone Number</label><input id="committee-reg-phone" required class="form-input" type="tel" placeholder="01XXXXXXXXX"></div>
-              <div class="form-group"><label class="form-label required-dot">Email Address</label><input id="committee-reg-email" required class="form-input" type="email" placeholder="name@example.com"></div>
+              <div class="form-group"><label class="form-label required-dot">Email Address</label><input id="committee-reg-email" required class="form-input" type="email" placeholder="name@example.com" autocomplete="email"></div>
+              <div class="form-group"><label class="form-label required-dot">Account Password</label><div class="password-field-wrap"><input id="committee-reg-password" required minlength="8" class="form-input" type="password" placeholder="Create a password" autocomplete="new-password"><button type="button" class="password-toggle" data-password-target="committee-reg-password" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div></div>
+              <div class="form-group"><label class="form-label required-dot">Confirm Password</label><div class="password-field-wrap"><input id="committee-reg-password-confirm" required minlength="8" class="form-input" type="password" placeholder="Re-enter your password" autocomplete="new-password"><button type="button" class="password-toggle" data-password-target="committee-reg-password-confirm" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div></div>
             </div>
             <div class="student-photo-panel" style="margin-top:.5rem;">
               <div class="student-photo-preview" id="committee-registration-photo-preview"><div id="committee-registration-photo-placeholder" style="font-size:1.6rem;color:var(--primary);"><i class="fa-solid fa-camera"></i></div><img id="committee-registration-photo-preview-img" alt="Committee photo preview" loading="eager" decoding="async"></div>
@@ -7287,18 +7361,9 @@
   // ==========================================
   // BACKGROUND SLIDER
   // ==========================================
-  window.heroSwiperInstance = new Swiper(
-    "#hero-slider",
-    {
-      effect: "slide",
-      autoplay: {
-        delay: 3500,
-        disableOnInteraction: false
-      },
-      loop: true,
-      allowTouchMove: false
-    }
-  );
+  // The homepage uses a lightweight single-image engine instead of a multi-slide
+  // Swiper instance. This keeps mobile rendering stable on slower phones.
+  window.heroSwiperInstance = null;
 
 
   window.heroSliderTimer = null;
@@ -7313,19 +7378,11 @@
 
     const normalizedImages = images
       .filter(item => item && item.url)
-      .map((item, index) => ({
-        ...item,
-        _heroIndex: index
-      }));
-
+      .map((item, index) => ({ ...item, _heroIndex: index }));
     if (!normalizedImages.length) return;
 
     const signature = normalizedImages.map(item => String(item.url || '')).join('|');
-
-    // Rebuild only when the actual homepage image list/order changes.
-    if (slider.dataset.imageSignature === signature && window.heroSliderImages.length) {
-      return;
-    }
+    if (slider.dataset.imageSignature === signature && window.heroSliderImages.length) return;
 
     slider.dataset.imageSignature = signature;
     window.heroSliderSignature = signature;
@@ -7337,11 +7394,6 @@
       window.heroSliderTimer = null;
     }
 
-    if (window.heroSwiperInstance) {
-      try { window.heroSwiperInstance.destroy(true, true); } catch (e) {}
-      window.heroSwiperInstance = null;
-    }
-
     wrapper.innerHTML = '';
 
     const slide = document.createElement('div');
@@ -7349,6 +7401,7 @@
     slide.style.width = '100%';
     slide.style.height = '100%';
     slide.style.position = 'relative';
+    slide.style.background = 'linear-gradient(135deg,#09090b,#18181b)';
 
     const backdrop = document.createElement('img');
     backdrop.className = 'hero-slide-backdrop';
@@ -7363,15 +7416,17 @@
     img.loading = 'eager';
     img.decoding = 'async';
     img.fetchPriority = 'high';
-    img.style.transition = 'opacity .45s ease, transform .45s ease';
-    img.style.opacity = '1';
-    img.src = normalizedImages[0].url;
+    img.style.transition = 'opacity .45s ease';
+    img.style.opacity = '0';
+    img.style.display = 'block';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'contain';
+    img.style.objectPosition = 'center';
+    img.style.position = 'relative';
+    img.style.zIndex = '2';
 
-    backdrop.src = normalizedImages[0].url;
-    slide.appendChild(backdrop);
-    slide.appendChild(img);
-    wrapper.appendChild(slide);
-
+    // Keep the previous image visible until the next image is confirmed loaded.
     const showIndex = (targetIndex, allowSkip = true) => {
       const list = window.heroSliderImages;
       if (!list.length) return;
@@ -7392,19 +7447,16 @@
 
         const test = new Image();
         test.decoding = 'async';
-
         test.onload = () => {
           window.heroSliderIndex = index;
+          if (backdrop) backdrop.src = item.url;
+          img.alt = item.name || `Hero Slide ${index + 1}`;
           img.style.opacity = '0';
-
           window.setTimeout(() => {
             img.src = item.url;
-            backdrop.src = item.url;
-            img.alt = item.name || `Hero Slide ${index + 1}`;
             img.style.opacity = '1';
-          }, 180);
+          }, window.heroSliderIndex === 0 ? 0 : 140);
         };
-
         test.onerror = () => {
           if (allowSkip && attempts < list.length - 1) {
             attempts += 1;
@@ -7412,21 +7464,25 @@
             tryLoad();
           }
         };
-
         test.src = item.url;
       };
 
       tryLoad();
     };
 
-    // Keep a working image visible if the first source fails.
     img.onerror = () => {
-      if (window.heroSliderImages.length > 1) {
-        showIndex(1, true);
-      }
+      // Never replace the working image with a blank/black state.
+      img.style.opacity = '1';
+      if (window.heroSliderImages.length > 1) showIndex((window.heroSliderIndex + 1) % window.heroSliderImages.length, true);
     };
 
-    // First saved photo always appears first; then move through the saved order.
+    slide.appendChild(backdrop);
+    slide.appendChild(img);
+    wrapper.appendChild(slide);
+
+    // The first saved photo is always loaded first.
+    showIndex(0, true);
+
     if (normalizedImages.length > 1) {
       window.heroSliderTimer = setInterval(() => {
         const nextIndex = (window.heroSliderIndex + 1) % window.heroSliderImages.length;
@@ -7434,7 +7490,6 @@
       }, 4200);
     }
   };
-
 
   // ==========================================
   // DARK MODE
@@ -7778,6 +7833,8 @@
   import {
     getAuth,
     signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    updatePassword,
     onAuthStateChanged,
     signOut
   } from
@@ -7797,39 +7854,31 @@
   // ==========================================
   // FIREBASE CONFIG
   // ==========================================
-  const app = initializeApp({
+  const firebaseConfig = {
+    apiKey: "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0",
+    authDomain: "bubt-dc-portal.firebaseapp.com",
+    projectId: "bubt-dc-portal",
+    storageBucket: "bubt-dc-portal.firebasestorage.app",
+    messagingSenderId: "264749246353",
+    appId: "1:264749246353:web:1f36f4c06e78fb347f5c30"
+  };
 
-    apiKey:
-      "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0",
+  const app = initializeApp(firebaseConfig);
+  const memberAuthApp = initializeApp(firebaseConfig, "bubt-dc-member-auth");
 
-    authDomain:
-      "bubt-dc-portal.firebaseapp.com",
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const auth = getAuth(app);
+  const memberAuth = getAuth(memberAuthApp);
 
-    projectId:
-      "bubt-dc-portal",
-
-    storageBucket:
-      "bubt-dc-portal.firebasestorage.app",
-
-    messagingSenderId:
-      "264749246353",
-
-    appId:
-      "1:264749246353:web:1f36f4c06e78fb347f5c30"
-
+  let memberAuthReadyResolved = false;
+  const memberAuthReadyPromise = new Promise((resolve) => {
+    onAuthStateChanged(memberAuth, (user) => {
+      if (memberAuthReadyResolved) return;
+      memberAuthReadyResolved = true;
+      resolve(user);
+    });
   });
-
-
-  const db =
-    getFirestore(app);
-
-
-  const storage =
-    getStorage(app);
-
-
-  const auth =
-    getAuth(app);
 
 
 
@@ -8715,6 +8764,7 @@
         if (committeeMember) {
           localStorage.removeItem(COMMITTEE_SESSION_KEY);
           committeeMember = null;
+          try { await signOut(memberAuth); } catch (_) {}
           showCommitteeLogin();
           navigate("committee-portal");
           updateHeaderProfile();
@@ -8723,6 +8773,7 @@
         }
 
         localStorage.removeItem(STUDENT_SESSION_KEY);
+        try { await signOut(memberAuth); } catch (_) {}
         if ($("student-login-form")) $("student-login-form").reset();
         showStudentLogin();
         navigate("student");
@@ -8828,6 +8879,145 @@
 
   }
 
+
+  // ==========================================
+  // MEMBER PASSWORD AUTHENTICATION
+  // ==========================================
+  function getMemberAuthEmail(memberId) {
+    const clean = String(memberId || "")
+      .trim()
+      .replace(/[^a-zA-Z0-9._-]/g, "")
+      .slice(0, 60);
+    return `member.${clean || "account"}@accounts.bubtdc.local`;
+  }
+
+  function validateMemberPassword(password, confirmPassword = password) {
+    const value = String(password || "");
+    if (value.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
+      return false;
+    }
+    if (value !== String(confirmPassword || "")) {
+      showToast("Passwords do not match.", "error");
+      return false;
+    }
+    return true;
+  }
+
+  function closeMemberPasswordModal() {
+    const modal = $("member-password-modal");
+    if (!modal) return;
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+    $("member-password-form")?.reset();
+  }
+
+  function openMemberPasswordModal(role = "student") {
+    const modal = $("member-password-modal");
+    if (!modal) return;
+    $("member-password-role").value = role;
+    $("member-password-modal-title").textContent = role === "committee"
+      ? "Activate Committee Account"
+      : "Activate Student Account";
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+    setTimeout(() => $("member-password-student-id")?.focus(), 80);
+  }
+
+  async function findMemberRecord(studentId, role) {
+    const cleanId = String(studentId || "").trim();
+    const snap = await getDocs(
+      query(collection(db, "members"), where("student_id", "==", cleanId))
+    );
+    const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (role === "committee") {
+      return records.find(m => m.role === "Committee") || null;
+    }
+    return records.find(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE) || null;
+  }
+
+  async function activateExistingMemberPassword(studentId, phone, password, role) {
+    const cleanId = String(studentId || "").trim();
+    const cleanPhone = normalizePhone(phone);
+    if (!cleanId || !cleanPhone) {
+      showToast("Please enter Student ID and registered phone number.", "error");
+      return false;
+    }
+    if (!validateMemberPassword(password, password)) return false;
+
+    try {
+      const snap = await getDocs(
+        query(collection(db, "members"), where("student_id", "==", cleanId))
+      );
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const candidates = role === "committee"
+        ? records.filter(m => m.role === "Committee")
+        : records.filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE);
+      const member = candidates.find(m => normalizePhone(m.phone) === cleanPhone);
+
+      if (!member) {
+        showToast("Student ID or registered phone number is incorrect.", "error");
+        return false;
+      }
+
+      if (member.auth_uid) {
+        showToast("This account is already activated. Please use your existing password to sign in.", "error");
+        return false;
+      }
+
+      const credential = await createUserWithEmailAndPassword(
+        memberAuth,
+        getMemberAuthEmail(member.id),
+        password
+      );
+
+      await updateDoc(doc(db, "members", member.id), {
+        auth_uid: credential.user.uid,
+        password_enabled: true,
+        password_updated_at: Date.now()
+      });
+
+      await signOut(memberAuth);
+      showToast("Password created successfully. You can now sign in with Student ID and password.");
+      closeMemberPasswordModal();
+      return true;
+    } catch (error) {
+      console.error("Member password activation error:", error);
+      if (error?.code === "auth/email-already-in-use") {
+        showToast("This account already has a password. Please use the normal login.", "error");
+      } else if (error?.code === "auth/operation-not-allowed") {
+        showToast("Firebase Email/Password sign-in is not enabled for member accounts. Enable it in Firebase Authentication.", "error");
+      } else {
+        showToast("Could not create the password. Please try again.", "error");
+      }
+      return false;
+    }
+  }
+
+  async function createOrAttachMemberAuth(memberDocId, password) {
+    const credential = await createUserWithEmailAndPassword(
+      memberAuth,
+      getMemberAuthEmail(memberDocId),
+      password
+    );
+    return credential.user;
+  }
+
+  function bindPasswordToggles() {
+    document.querySelectorAll(".password-toggle").forEach(button => {
+      if (button.dataset.bound === "1") return;
+      button.dataset.bound = "1";
+      button.addEventListener("click", () => {
+        const input = $(button.dataset.passwordTarget);
+        if (!input) return;
+        const isPassword = input.type === "password";
+        input.type = isPassword ? "text" : "password";
+        button.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+        const icon = button.querySelector("i");
+        if (icon) icon.className = isPassword ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+      });
+    });
+  }
 
   // ==========================================
   // PHOTO HELPERS
@@ -9065,90 +9255,195 @@
     return photo ? { ...member, photo_url: photo, committee_photo_url: photo } : member;
   }
 
-  async function loginCommittee(studentId, phone) {
-    const cleanId=String(studentId||"").trim();
-    const cleanPhone=normalizePhone(phone);
-    if(!cleanId||!cleanPhone){showToast("Please enter Student ID and Phone Number.","error");return;}
-    try{
-      const snap=await getDocs(query(collection(db,"members"),where("student_id","==",cleanId)));
-      if(snap.empty){showToast("Committee profile not found.","error");return;}
-      let matched=null;
-      snap.forEach(r=>{const d=r.data();if(d.role==="Committee"&&normalizePhone(d.phone)===cleanPhone)matched={id:r.id,...d};});
-      if(!matched){showToast("Student ID or Phone Number is incorrect.","error");return;}
-      matched=normalizeCommitteePhoto(matched);
-      if(matched.status!=="Approved"){showToast(matched.status==="Rejected"?"Your committee registration was rejected.":"Your committee profile is still awaiting admin approval.","error");return;}
+  async function loginCommittee(studentId, password) {
+    const cleanId = String(studentId || "").trim();
+    const cleanPassword = String(password || "");
+    if (!cleanId || !cleanPassword) {
+      showToast("Please enter Student ID and password.", "error");
+      return;
+    }
+    if (cleanPassword.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
+      return;
+    }
+    try {
+      const matched = await findMemberRecord(cleanId, "committee");
+      if (!matched) {
+        showToast("Committee profile not found.", "error");
+        return;
+      }
+      const normalized = normalizeCommitteePhoto(matched);
+      if (normalized.status !== "Approved") {
+        showToast(
+          normalized.status === "Rejected"
+            ? "Your committee registration was rejected."
+            : "Your committee profile is still awaiting admin approval.",
+          "error"
+        );
+        return;
+      }
+      if (!normalized.auth_uid) {
+        showToast("This committee account has not been activated yet. Use First-time password setup.", "error");
+        return;
+      }
+
+      const credential = await signInWithEmailAndPassword(
+        memberAuth,
+        getMemberAuthEmail(normalized.id),
+        cleanPassword
+      );
+      if (credential.user.uid !== normalized.auth_uid) {
+        await signOut(memberAuth);
+        showToast("This password does not belong to this committee account.", "error");
+        return;
+      }
+
       localStorage.removeItem(STUDENT_SESSION_KEY);
       studentMember = null;
-      localStorage.setItem(COMMITTEE_SESSION_KEY,matched.id);
-      showCommitteeDashboard(matched);
+      localStorage.setItem(COMMITTEE_SESSION_KEY, normalized.id);
+      showCommitteeDashboard(normalized);
       showToast("Committee login successful!");
-    }catch(e){console.error("Committee login error:",e);showToast("Unable to login as committee member. Please try again.","error");}
+    } catch (e) {
+      console.error("Committee login error:", e);
+      const msg = e?.code === "auth/invalid-credential" || e?.code === "auth/wrong-password"
+        ? "Incorrect Student ID or password."
+        : (e?.code === "auth/user-not-found" ? "This committee account has not been activated yet. Use First-time password setup." : "Unable to login as committee member. Please try again.");
+      showToast(msg, "error");
+    }
   }
 
-  async function restoreCommitteeSession(){
-    const savedId=localStorage.getItem(COMMITTEE_SESSION_KEY);
-    if(!savedId){showCommitteeLogin();return;}
-    try{
-      const snap=await getDoc(doc(db,"members",savedId));
-      if(!snap.exists()){localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();return;}
-      let member=normalizeCommitteePhoto({id:snap.id,...snap.data()});
-      if(member.status!=="Approved"){localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();showToast("Your committee profile is not currently approved.","error");return;}
+  async function restoreCommitteeSession() {
+    const savedId = localStorage.getItem(COMMITTEE_SESSION_KEY);
+    if (!savedId) { showCommitteeLogin(); return; }
+    try {
+      const snap = await getDoc(doc(db, "members", savedId));
+      if (!snap.exists()) {
+        localStorage.removeItem(COMMITTEE_SESSION_KEY);
+        showCommitteeLogin();
+        return;
+      }
+      let member = normalizeCommitteePhoto({ id: snap.id, ...snap.data() });
+      if (member.status !== "Approved" || !member.auth_uid || !memberAuth.currentUser || memberAuth.currentUser.uid !== member.auth_uid) {
+        localStorage.removeItem(COMMITTEE_SESSION_KEY);
+        if (memberAuth.currentUser) await signOut(memberAuth);
+        showCommitteeLogin();
+        return;
+      }
       showCommitteeDashboard(member);
-    }catch(e){console.error("Committee session restore error:",e);localStorage.removeItem(COMMITTEE_SESSION_KEY);showCommitteeLogin();}
+    } catch (e) {
+      console.error("Committee session restore error:", e);
+      localStorage.removeItem(COMMITTEE_SESSION_KEY);
+      showCommitteeLogin();
+    }
   }
-  window.committeeRestoreSession=restoreCommitteeSession;
+  window.committeeRestoreSession = restoreCommitteeSession;
 
-  $("open-committee-registration").onclick=()=>showCommitteeRegistration();
-  $("committee-registration-cancel").onclick=()=>{$("committee-registration-form")?.reset();showCommitteeLogin();};
-  $("committee-login-form").onsubmit=async(e)=>{e.preventDefault();const b=$("committee-login-btn"),o=b.innerHTML;b.disabled=true;b.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Signing In...';try{await loginCommittee($("committee-login-id").value,$("committee-login-phone").value);}finally{b.disabled=false;b.innerHTML=o;}};
+  $("open-committee-registration").onclick = () => showCommitteeRegistration();
+  $("committee-registration-cancel").onclick = () => { $("committee-registration-form")?.reset(); showCommitteeLogin(); };
+  $("committee-login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $("committee-login-btn"), o = b.innerHTML;
+    b.disabled = true;
+    b.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing In...';
+    try {
+      await loginCommittee($("committee-login-id").value, $("committee-login-password").value);
+    } finally {
+      b.disabled = false;
+      b.innerHTML = o;
+    }
+  };
+  $("committee-setup-password").onclick = () => openMemberPasswordModal("committee");
 
-  $("committee-registration-form").onsubmit=async(e)=>{
-    e.preventDefault(); const b=$("committee-registration-submit"),o=b.innerHTML; b.disabled=true;b.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
-    try{
-      const studentId=$("committee-reg-student-id").value.trim(),phone=$("committee-reg-phone").value.trim();
-      const dup=await getDocs(query(collection(db,"members"),where("student_id","==",studentId)));
-      if(dup.docs.some(d=>d.data()?.role==="Committee")){showToast("A committee profile for this Student ID already exists.","error");return;}
-      const data={
-        name:escapeHTML($("committee-reg-name").value.trim()),
-        student_id:escapeHTML(studentId),
-        department:escapeHTML($("committee-reg-dept").value.trim()),
-        intake:escapeHTML($("committee-reg-intake").value.trim()),
-        position:escapeHTML($("committee-reg-position").value),
-        term:escapeHTML($("committee-reg-term").value.trim()),
-        dob:escapeHTML($("committee-reg-dob").value),
-        gender:escapeHTML($("committee-reg-gender").value),
-        phone:escapeHTML(phone),
-        email:escapeHTML($("committee-reg-email").value.trim()),
-        bio:escapeHTML($("committee-reg-bio").value.trim()),
-        linkedin:escapeHTML($("committee-reg-linkedin").value.trim()),
-        facebook:escapeHTML($("committee-reg-facebook").value.trim()),
-        skills:[],
-        experience:"Committee Leadership",
-        format:"Committee",
-        payment_method:"Committee",
-        payment_ref:"N/A",
-        tracking_id:Math.floor(100000 + Math.random() * 900000),
-        serial_no:null,
-        status:"Pending",
-        role:"Committee",
-        timestamp:Date.now()
+  $("committee-registration-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $("committee-registration-submit"), o = b.innerHTML;
+    b.disabled = true;
+    b.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
+    let memberRef = null;
+    let authCreated = false;
+    try {
+      const studentId = $("committee-reg-student-id").value.trim();
+      const phone = $("committee-reg-phone").value.trim();
+      const password = $("committee-reg-password").value;
+      const passwordConfirm = $("committee-reg-password-confirm").value;
+
+      if (!validateMemberPassword(password, passwordConfirm)) return;
+
+      const dup = await getDocs(query(collection(db, "members"), where("student_id", "==", studentId)));
+      if (dup.docs.some(d => d.data()?.role === "Committee")) {
+        showToast("A committee profile for this Student ID already exists.", "error");
+        return;
+      }
+
+      const data = {
+        name: escapeHTML($("committee-reg-name").value.trim()),
+        student_id: escapeHTML(studentId),
+        department: escapeHTML($("committee-reg-dept").value.trim()),
+        intake: escapeHTML($("committee-reg-intake").value.trim()),
+        position: escapeHTML($("committee-reg-position").value),
+        term: escapeHTML($("committee-reg-term").value.trim()),
+        dob: escapeHTML($("committee-reg-dob").value),
+        gender: escapeHTML($("committee-reg-gender").value),
+        phone: escapeHTML(phone),
+        email: escapeHTML($("committee-reg-email").value.trim()),
+        bio: escapeHTML($("committee-reg-bio").value.trim()),
+        linkedin: escapeHTML($("committee-reg-linkedin").value.trim()),
+        facebook: escapeHTML($("committee-reg-facebook").value.trim()),
+        skills: [],
+        experience: "Committee Leadership",
+        format: "Committee",
+        payment_method: "Committee",
+        payment_ref: "N/A",
+        tracking_id: Math.floor(100000 + Math.random() * 900000),
+        serial_no: null,
+        status: "Pending",
+        role: "Committee",
+        password_enabled: false,
+        timestamp: Date.now()
       };
-      const file=$("committee-reg-photo")?.files?.[0];
-      if(file){
-        const photoUrl=await uploadStudentPhoto(file,"committee-registration");
-        if(photoUrl){
-          data.photo_url=photoUrl;
-          data.committee_photo_url=photoUrl;
-          data.profile_photo=photoUrl;
-          data.photo_updated_at=Date.now();
+
+      memberRef = await addDoc(collection(db, "members"), data);
+
+      try {
+        const user = await createOrAttachMemberAuth(memberRef.id, password);
+        authCreated = true;
+        await updateDoc(memberRef, { auth_uid: user.uid, password_enabled: true, password_updated_at: Date.now() });
+        await signOut(memberAuth);
+      } catch (authError) {
+        console.error("Committee member auth setup error:", authError);
+        showToast("Committee profile was saved, but the password account could not be created. Use First-time password setup after approval.", "error");
+      }
+
+      const file = $("committee-reg-photo")?.files?.[0];
+      if (file) {
+        const photoUrl = await uploadStudentPhoto(file, "committee-registration");
+        if (photoUrl) {
+          await updateDoc(memberRef, { photo_url: photoUrl, committee_photo_url: photoUrl, profile_photo: photoUrl, photo_updated_at: Date.now() });
         }
       }
-      const ref=await addDoc(collection(db,"members"),data);
-      $("committee-registration-form").reset();showCommitteeLogin();showToast("Committee registration submitted. Please wait for admin approval.");
-    }catch(error){console.error("Committee registration error:",error);showToast("Committee registration failed. Please try again.","error");}finally{b.disabled=false;b.innerHTML=o;}
+
+      $("committee-registration-form").reset();
+      showCommitteeLogin();
+      showToast(authCreated ? "Committee registration submitted. Your password is ready for login." : "Committee registration submitted. Please complete first-time password setup after approval.");
+    } catch (error) {
+      console.error("Committee registration error:", error);
+      showToast("Committee registration failed. Please try again.", "error");
+    } finally {
+      if (memberAuth.currentUser) { try { await signOut(memberAuth); } catch (_) {} }
+      b.disabled = false;
+      b.innerHTML = o;
+    }
   };
 
-  $("committee-logout-btn").onclick=()=>{localStorage.removeItem(COMMITTEE_SESSION_KEY);committeeMember=null;showCommitteeLogin();updateHeaderProfile();navigate("committee-portal");showToast("Committee account logged out.");};
+  $("committee-logout-btn").onclick = async () => {
+    localStorage.removeItem(COMMITTEE_SESSION_KEY);
+    committeeMember = null;
+    try { await signOut(memberAuth); } catch (_) {}
+    showCommitteeLogin();
+    updateHeaderProfile();
+    navigate("committee-portal");
+    showToast("Committee account logged out.");
+  };
 
   // ==========================================
   // STUDENT DATE FORMAT
@@ -9439,329 +9734,105 @@
   // ==========================================
   // STUDENT LOGIN
   // ==========================================
-  async function loginStudent(
-    studentId,
-    phone
-  ) {
-
-    const cleanId =
-      String(
-        studentId || ""
-      ).trim();
-
-
-    const cleanPhone =
-      normalizePhone(phone);
-
-
-    if (
-      !cleanId ||
-      !cleanPhone
-    ) {
-
-      showToast(
-        "Please enter Student ID and Phone Number.",
-        "error"
-      );
-
+  async function loginStudent(studentId, password) {
+    const cleanId = String(studentId || "").trim();
+    const cleanPassword = String(password || "");
+    if (!cleanId || !cleanPassword) {
+      showToast("Please enter Student ID and password.", "error");
       return;
-
+    }
+    if (cleanPassword.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
+      return;
     }
 
-
     try {
-
-      /*
-        Search by Student ID.
-        Then compare the registered phone number.
-      */
-
-      const qSnap =
-        await getDocs(
-          query(
-            collection(
-              db,
-              "members"
-            ),
-            where(
-              "student_id",
-              "==",
-              cleanId
-            )
-          )
-        );
-
-
-      if (qSnap.empty) {
-
-        showToast(
-          "Student ID not found.",
-          "error"
-        );
-
-        return;
-
-      }
-
-
-      let matchedMember =
-        null;
-
-
-      qSnap.forEach(
-        record => {
-
-          const data =
-            record.data();
-
-
-          if (
-            data.role !== "Committee" &&
-            data.role !== HERO_SLIDE_ROLE &&
-            normalizePhone(
-              data.phone
-            ) === cleanPhone
-          ) {
-
-            matchedMember = {
-              id: record.id,
-              ...data
-            };
-
-          }
-
-        }
-      );
-
-
+      const matchedMember = await findMemberRecord(cleanId, "student");
       if (!matchedMember) {
-
-        showToast(
-          "Student ID or Phone Number is incorrect.",
-          "error"
-        );
-
+        showToast("Student ID not found.", "error");
         return;
-
+      }
+      if (matchedMember.status !== "Approved") {
+        showToast("Your membership is still pending approval.", "error");
+        return;
+      }
+      if (!matchedMember.auth_uid) {
+        showToast("Your account is not activated yet. Use First-time password setup.", "error");
+        return;
       }
 
-
-      // Only approved members
-      if (
-        matchedMember.status !==
-        "Approved"
-      ) {
-
-        showToast(
-          "Your membership is still pending approval.",
-          "error"
-        );
-
+      const credential = await signInWithEmailAndPassword(
+        memberAuth,
+        getMemberAuthEmail(matchedMember.id),
+        cleanPassword
+      );
+      if (credential.user.uid !== matchedMember.auth_uid) {
+        await signOut(memberAuth);
+        showToast("This password does not belong to this student account.", "error");
         return;
-
       }
-
-
-      /*
-        Store ONLY Firestore Document ID
-        in browser session.
-      */
 
       localStorage.removeItem(COMMITTEE_SESSION_KEY);
       committeeMember = null;
-
-      localStorage.setItem(
-        STUDENT_SESSION_KEY,
-        matchedMember.id
-      );
-
-
-      showStudentDashboard(
-        matchedMember
-      );
-
-
-      showToast(
-        "Student login successful!"
-      );
-
+      localStorage.setItem(STUDENT_SESSION_KEY, matchedMember.id);
+      showStudentDashboard(matchedMember);
+      showToast("Student login successful!");
     } catch (error) {
-
-      console.error(
-        "Student Login Error:",
-        error
-      );
-
-
-      showToast(
-        "Unable to login. Please check your internet connection.",
-        "error"
-      );
-
+      console.error("Student Login Error:", error);
+      const message = error?.code === "auth/invalid-credential" || error?.code === "auth/wrong-password"
+        ? "Incorrect Student ID or password."
+        : error?.code === "auth/user-not-found"
+          ? "This student account has not been activated yet. Use First-time password setup."
+          : "Unable to login. Please try again.";
+      showToast(message, "error");
     }
-
   }
-
 
   // ==========================================
   // RESTORE STUDENT SESSION
   // ==========================================
   async function restoreStudentSession() {
-
-    const savedDocId =
-      localStorage.getItem(
-        STUDENT_SESSION_KEY
-      );
-
-
-    if (!savedDocId) {
-
-      showStudentLogin();
-
-      return;
-
-    }
-
-
+    const savedDocId = localStorage.getItem(STUDENT_SESSION_KEY);
+    if (!savedDocId) { showStudentLogin(); return; }
     try {
-
-      const memberRef =
-        doc(
-          db,
-          "members",
-          savedDocId
-        );
-
-
-      const memberSnap =
-        await getDoc(
-          memberRef
-        );
-
-
+      const memberSnap = await getDoc(doc(db, "members", savedDocId));
       if (!memberSnap.exists()) {
-
-        localStorage.removeItem(
-          STUDENT_SESSION_KEY
-        );
-
+        localStorage.removeItem(STUDENT_SESSION_KEY);
         showStudentLogin();
-
         return;
-
       }
-
-
-      const member = {
-        id: memberSnap.id,
-        ...memberSnap.data()
-      };
-
-
-      /*
-        If admin changes status later,
-        student access stops automatically.
-      */
-
-      if (
-        member.status !==
-        "Approved"
-      ) {
-
-        localStorage.removeItem(
-          STUDENT_SESSION_KEY
-        );
-
+      const member = { id: memberSnap.id, ...memberSnap.data() };
+      if (member.status !== "Approved" || !member.auth_uid || !memberAuth.currentUser || memberAuth.currentUser.uid !== member.auth_uid) {
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+        if (memberAuth.currentUser) await signOut(memberAuth);
         showStudentLogin();
-
-        showToast(
-          "Your membership is no longer approved.",
-          "error"
-        );
-
         return;
-
       }
-
-
-      showStudentDashboard(
-        member
-      );
-
+      showStudentDashboard(member);
     } catch (error) {
-
-      console.error(
-        "Session restore error:",
-        error
-      );
-
-
-      localStorage.removeItem(
-        STUDENT_SESSION_KEY
-      );
-
-
+      console.error("Session restore error:", error);
+      localStorage.removeItem(STUDENT_SESSION_KEY);
       showStudentLogin();
-
     }
-
   }
 
+  window.studentRestoreSession = restoreStudentSession;
 
-  /*
-    Make restore function available
-    to the normal script section.
-  */
-
-  window.studentRestoreSession =
-    restoreStudentSession;
-
-
-  // ==========================================
-  // STUDENT LOGIN FORM
-  // ==========================================
-  $("student-login-form")
-    .onsubmit = async (e) => {
-
-      e.preventDefault();
-
-
-      const btn =
-        $("student-login-btn");
-
-
-      const originalText =
-        btn.innerHTML;
-
-
-      btn.disabled = true;
-
-
-      btn.innerHTML = `
-        <i
-          class="fa-solid fa-circle-notch fa-spin"
-          style="margin-right:8px;"
-        ></i>
-        Verifying...
-      `;
-
-
-      await loginStudent(
-        $("student-login-id")
-          .value,
-
-        $("student-login-phone")
-          .value
-      );
-
-
+  $("student-login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $("student-login-btn");
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="margin-right:8px;"></i> Verifying...';
+    try {
+      await loginStudent($("student-login-id").value, $("student-login-password").value);
+    } finally {
       btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  };
 
-      btn.innerHTML =
-        originalText;
-
-    };
-
+  $("student-setup-password").onclick = () => openMemberPasswordModal("student");
 
   // ==========================================
   // STUDENT PHOTO UPDATE
@@ -10114,6 +10185,38 @@
     });
 
   // ==========================================
+  // MEMBER PASSWORD MODAL / TOGGLES
+  // ==========================================
+  bindPasswordToggles();
+
+  $("close-member-password-modal")?.addEventListener("click", closeMemberPasswordModal);
+  $("member-password-modal")?.addEventListener("click", (e) => {
+    if (e.target === $("member-password-modal")) closeMemberPasswordModal();
+  });
+  $("member-password-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("member-password-submit");
+    const original = btn.innerHTML;
+    const role = $("member-password-role").value || "student";
+    const id = $("member-password-student-id").value;
+    const phone = $("member-password-phone").value;
+    const pass = $("member-password-new").value;
+    const confirmPass = $("member-password-confirm").value;
+    if (!validateMemberPassword(pass, confirmPass)) return;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creating...';
+    try {
+      await activateExistingMemberPassword(id, phone, pass, role);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+
+  // Member accounts use a separate Firebase Auth app, so member logins
+  // never open the admin dashboard.
+
+  // ==========================================
   // ADMIN AUTH STATE
   // ==========================================
   onAuthStateChanged(
@@ -10299,6 +10402,14 @@
           .value
           .trim();
 
+      const accountPassword = $("reg-password").value;
+      const accountPasswordConfirm = $("reg-password-confirm").value;
+      if (!validateMemberPassword(accountPassword, accountPasswordConfirm)) {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+        return;
+      }
+
 
       // ======================================
       // STRICT BKASH VALIDATION
@@ -10475,6 +10586,9 @@
           serial_no:
             null,
 
+          password_enabled:
+            false,
+
           timestamp:
             Date.now()
 
@@ -10489,6 +10603,20 @@
             ),
             studentData
           );
+
+        try {
+          const memberUser = await createOrAttachMemberAuth(memberRef.id, accountPassword);
+          await updateDoc(memberRef, {
+            auth_uid: memberUser.uid,
+            password_enabled: true,
+            password_updated_at: Date.now()
+          });
+          await signOut(memberAuth);
+        } catch (authError) {
+          console.error("Student member auth setup error:", authError);
+          showToast("Registration was saved, but the password account could not be created. Use First-time password setup after approval.", "error");
+          try { if (memberAuth.currentUser) await signOut(memberAuth); } catch (_) {}
+        }
 
 
         // Optional profile photo upload during registration.
@@ -11967,6 +12095,7 @@
   // PERSISTENT SESSION RESTORE
   // ==========================================
   async function restorePersistentSession() {
+    await memberAuthReadyPromise;
     const committeeId=localStorage.getItem(COMMITTEE_SESSION_KEY);
     const studentId=localStorage.getItem(STUDENT_SESSION_KEY);
 
@@ -11995,6 +12124,45 @@
   restorePersistentSession();
 
 </script>
+
+
+<!-- Member Password Setup Modal -->
+<div id="member-password-modal" class="modal-overlay" aria-hidden="true">
+  <div class="modal-content" style="max-width:470px;">
+    <button type="button" id="close-member-password-modal" class="modal-close" aria-label="Close" style="position:absolute;right:1rem;top:1rem;border:none;background:transparent;color:var(--text-muted);font-size:1.1rem;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+    <div style="text-align:center;margin-bottom:1.25rem;">
+      <div style="width:58px;height:58px;border-radius:18px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;background:rgba(190,18,60,.1);color:var(--primary);font-size:1.35rem;"><i class="fa-solid fa-key"></i></div>
+      <h3 id="member-password-modal-title" style="font-size:1.15rem;font-weight:800;color:var(--text-main);">Activate your account</h3>
+      <p style="font-size:.75rem;color:var(--text-muted);line-height:1.55;margin-top:.4rem;">Use your Student ID and registered phone number once to create your personal password. Your phone number will not be required for normal login afterwards.</p>
+    </div>
+    <form id="member-password-form">
+      <input type="hidden" id="member-password-role" value="student">
+      <div class="form-group">
+        <label class="form-label required-dot">Student ID</label>
+        <input type="text" id="member-password-student-id" required class="form-input" placeholder="Enter your Student ID" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label required-dot">Registered Phone Number</label>
+        <input type="tel" id="member-password-phone" required class="form-input" placeholder="01XXXXXXXXX" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label class="form-label required-dot">New Password</label>
+        <div class="password-field-wrap">
+          <input type="password" id="member-password-new" required minlength="8" class="form-input" placeholder="Minimum 8 characters" autocomplete="new-password">
+          <button type="button" class="password-toggle" data-password-target="member-password-new" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label required-dot">Confirm Password</label>
+        <div class="password-field-wrap">
+          <input type="password" id="member-password-confirm" required minlength="8" class="form-input" placeholder="Re-enter your password" autocomplete="new-password">
+          <button type="button" class="password-toggle" data-password-target="member-password-confirm" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="submit" id="member-password-submit" class="btn-primary" style="width:100%;border-radius:.8rem;margin-top:.4rem;"><i class="fa-solid fa-shield-halved"></i> Create Password</button>
+    </form>
+  </div>
+</div>
 
 </body>
 </html>
