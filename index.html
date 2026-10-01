@@ -9,7 +9,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/logofavicon.png" type="image/png">
+<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2841,54 +2841,75 @@
     .hero-desc { max-width:34rem; font-size:.95rem !important; line-height:1.5 !important; padding:0 .45rem; }
     .btn-primary { width:100%; max-width:22rem; padding:.82rem 1.25rem; font-size:.9rem; }
 
-    /* Mobile hero: keep the full photo visible, while a blurred backdrop fills the screen. */
+    /* Mobile hero: one crisp photo, no duplicate/blurred second image. */
     #hero-slider .swiper-slide.hero-single-slide {
       display:flex !important;
       align-items:center !important;
       justify-content:center !important;
-      background:#09090b !important;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(190,18,60,.16), transparent 38%),
+        linear-gradient(180deg,#09090c 0%,#111116 58%,#08080a 100%) !important;
       isolation:isolate;
+      padding:0 !important;
     }
-    #hero-slider .hero-slide-backdrop {
-      position:absolute !important;
-      inset:-4% !important;
-      width:108% !important;
-      height:108% !important;
-      object-fit:cover !important;
-      object-position:center !important;
-      filter:blur(18px) brightness(.42) saturate(.9) !important;
-      transform:scale(1.05) !important;
-      opacity:.95 !important;
-      z-index:0 !important;
-      pointer-events:none !important;
-    }
-    #hero-slider .hero-slide-backdrop::after {
-      content:"";
+    #hero-slider .hero-loading-indicator {
       position:absolute;
-      inset:0;
-      background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.48));
+      inset:50% auto auto 50%;
+      transform:translate(-50%,-50%);
+      width:42px;
+      height:42px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:5;
+      backdrop-filter:blur(10px);
     }
     #hero-slider img#hero-active-image {
       width:100% !important;
       height:100% !important;
-      max-width:100% !important;
-      max-height:100% !important;
+      max-width:none !important;
+      max-height:none !important;
       object-fit:contain !important;
-      object-position:center !important;
-      transform:none !important;
+      object-position:center center !important;
       background:transparent !important;
       position:relative !important;
       z-index:1 !important;
       padding:0 !important;
       box-sizing:border-box !important;
+      border-radius:0 !important;
+    }
+    #hero-slider .swiper-slide::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,transparent 36%,rgba(0,0,0,.25) 100%);
+      z-index:3;
+      pointer-events:none;
     }
     #hero-slider .swiper-slide::after {
       content:"";
       position:absolute;
-      inset:0;
-      background:linear-gradient(180deg,rgba(0,0,0,.04) 20%,rgba(0,0,0,.18) 100%);
+      left:0;
+      right:0;
+      bottom:0;
+      height:22%;
+      background:linear-gradient(to top,rgba(0,0,0,.26),transparent);
       z-index:3;
       pointer-events:none;
+    }
+    .hero-content-layer {
+      width:min(94%,760px);
+      padding:1.15rem .9rem;
+      border-radius:1.5rem;
+      background:linear-gradient(180deg,rgba(8,8,12,.28),rgba(8,8,12,.52));
+      border:1px solid rgba(255,255,255,.10);
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      box-shadow:0 18px 55px rgba(0,0,0,.24);
     }
     #hero-slider .swiper-slide-active img {
       animation:none !important;
@@ -3222,40 +3243,14 @@
     <div class="swiper" id="hero-slider">
 
       <div class="swiper-wrapper">
-
-        <!-- Homepage hero images are loaded from Firestore site settings. -->
-        <!-- The default images below are kept as a safe first-load fallback. -->
-        <div class="swiper-slide">
-          <img
-            src="assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg"
-            alt="Slider 1"
-            onerror="this.style.opacity='0'"
-          >
-        </div>
-
-        <div class="swiper-slide">
-          <img
-            src="assets/Home/IMG_2408%20(1).JPG"
-            alt="Slider 2"
-            onerror="this.style.opacity='0'"
-          >
-        </div>
-
-        <div class="swiper-slide">
-          <img
-            src="assets/Home/IMG_2513.JPG"
-            alt="Slider 3"
-            onerror="this.style.opacity='0'"
-          >
-        </div>
-
+        <div class="swiper-slide hero-loading-slide" aria-hidden="true"></div>
       </div>
 
     </div>
 
     <div class="hero-overlay"></div>
 
-    <div style="position:relative;z-index:10;">
+    <div class="hero-content-layer" style="position:relative;z-index:10;">
 
       <div class="hero-badge">
         <span class="hero-badge-dot"></span>
@@ -7394,7 +7389,10 @@
       .map((item, index) => ({ ...item, _heroIndex: index }));
     if (!normalizedImages.length) return;
 
-    const signature = normalizedImages.map(item => String(item.url || '')).join('|');
+    const signature = normalizedImages
+      .map(item => `${String(item.url || '')}::${String(item.member_id || item.hero_source_key || item._heroIndex)}`)
+      .join('|');
+
     if (slider.dataset.imageSignature === signature && window.heroSliderImages.length) return;
 
     slider.dataset.imageSignature = signature;
@@ -7414,14 +7412,7 @@
     slide.style.width = '100%';
     slide.style.height = '100%';
     slide.style.position = 'relative';
-    slide.style.background = 'linear-gradient(135deg,#09090b,#18181b)';
-
-    const backdrop = document.createElement('img');
-    backdrop.className = 'hero-slide-backdrop';
-    backdrop.alt = '';
-    backdrop.setAttribute('aria-hidden', 'true');
-    backdrop.loading = 'eager';
-    backdrop.decoding = 'async';
+    slide.style.background = 'linear-gradient(135deg,#07070a 0%,#15151a 55%,#09090d 100%)';
 
     const img = document.createElement('img');
     img.id = 'hero-active-image';
@@ -7429,23 +7420,32 @@
     img.loading = 'eager';
     img.decoding = 'async';
     img.fetchPriority = 'high';
-    img.style.transition = 'opacity .45s ease, transform .45s ease';
+    img.draggable = false;
+    img.style.transition = 'opacity .55s ease, transform .65s ease';
     img.style.opacity = '1';
     img.style.display = 'block';
     img.style.width = '100%';
     img.style.height = '100%';
-    img.style.objectFit = 'contain';
-    img.style.objectPosition = 'center';
+    img.style.objectFit = 'cover';
+    img.style.objectPosition = 'center center';
     img.style.position = 'relative';
     img.style.zIndex = '2';
 
-    // Keep the previous image visible until the next image is confirmed loaded.
+    const status = document.createElement('div');
+    status.className = 'hero-loading-indicator';
+    status.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+    status.setAttribute('aria-hidden', 'true');
+
+    let switching = false;
+
     const showIndex = (targetIndex, allowSkip = true) => {
       const list = window.heroSliderImages;
-      if (!list.length) return;
+      if (!list.length || switching) return;
 
       let attempts = 0;
       let index = ((targetIndex % list.length) + list.length) % list.length;
+      switching = true;
+      status.style.display = 'flex';
 
       const tryLoad = () => {
         const item = list[index];
@@ -7454,6 +7454,9 @@
             attempts += 1;
             index = (index + 1) % list.length;
             tryLoad();
+          } else {
+            switching = false;
+            status.style.display = 'none';
           }
           return;
         }
@@ -7462,22 +7465,29 @@
         test.decoding = 'async';
         test.onload = () => {
           window.heroSliderIndex = index;
-          if (backdrop) backdrop.src = item.url;
           img.alt = item.name || `Hero Slide ${index + 1}`;
-          // The image has already been preloaded successfully, so swap it
-          // directly. This avoids the mobile black-frame/blank-frame problem.
-          img.src = item.url;
-          img.style.opacity = '1';
-          img.style.transform = 'scale(1.002)';
-          window.requestAnimationFrame(() => {
-            img.style.transform = 'scale(1)';
+          img.style.opacity = '0';
+          img.style.transform = 'scale(1.02)';
+
+          requestAnimationFrame(() => {
+            img.src = item.url;
+            requestAnimationFrame(() => {
+              img.style.opacity = '1';
+              img.style.transform = 'scale(1)';
+            });
           });
+
+          status.style.display = 'none';
+          switching = false;
         };
         test.onerror = () => {
           if (allowSkip && attempts < list.length - 1) {
             attempts += 1;
             index = (index + 1) % list.length;
             tryLoad();
+          } else {
+            switching = false;
+            status.style.display = 'none';
           }
         };
         test.src = item.url;
@@ -7487,16 +7497,17 @@
     };
 
     img.onerror = () => {
-      // Never replace the working image with a blank/black state.
-      img.style.opacity = '1';
-      if (window.heroSliderImages.length > 1) showIndex((window.heroSliderIndex + 1) % window.heroSliderImages.length, true);
+      img.style.opacity = '0';
+      if (window.heroSliderImages.length > 1) {
+        switching = false;
+        showIndex((window.heroSliderIndex + 1) % window.heroSliderImages.length, true);
+      }
     };
 
-    slide.appendChild(backdrop);
+    slide.appendChild(status);
     slide.appendChild(img);
     wrapper.appendChild(slide);
 
-    // The first saved photo is always loaded first.
     showIndex(0, true);
 
     if (normalizedImages.length > 1) {
@@ -8025,9 +8036,22 @@
   async function loadHeroSlidesFromMembers() {
     try {
       const snap = await getDocs(collection(db, 'members'));
-      heroMemberSlides = snap.docs
+      const raw = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
-        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url && !m.hero_hidden)
+        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url && !m.hero_hidden);
+
+      // Older versions could create the same editable default slide more than once.
+      // Keep exactly one record per built-in source image so the homepage never repeats it.
+      const seenDefaults = new Set();
+      const unique = raw.filter(m => {
+        if (!m.hero_default) return true;
+        const key = m.hero_source_key || m.photo_url;
+        if (seenDefaults.has(key)) return false;
+        seenDefaults.add(key);
+        return true;
+      });
+
+      heroMemberSlides = unique
         .sort((a, b) => {
           const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
           const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
@@ -8042,13 +8066,14 @@
           source: 'members',
           hero_default: !!m.hero_default,
           hero_source_key: m.hero_source_key || null,
-          hero_order: Number.isFinite(Number(m.hero_order)) ? Number(m.hero_order) : Number.MAX_SAFE_INTEGER
+          hero_order: Number.isFinite(Number(m.hero_order)) ? Number(m.hero_order) : index
         }));
 
       applySiteSettings();
     } catch (error) {
       console.warn('Hero slide library load skipped:', error);
       heroMemberSlides = [];
+      applySiteSettings();
     }
   }
 
@@ -8312,12 +8337,14 @@
 
   async function persistHeroMemberOrder() {
     const ordered = [...heroMemberSlides];
-    await Promise.all(ordered.map((slide, index) =>
-      updateDoc(doc(db, 'members', slide.member_id), {
+    for (let index = 0; index < ordered.length; index++) {
+      const slide = ordered[index];
+      await updateDoc(doc(db, 'members', slide.member_id), {
         hero_order: index,
         hero_updated_at: Date.now()
-      })
-    ));
+      });
+      slide.hero_order = index;
+    }
   }
 
 
@@ -8332,10 +8359,18 @@
     [next[current], next[target]] = [next[target], next[current]];
 
     try {
+      const previous = [...heroMemberSlides];
       heroMemberSlides = next;
-      await persistHeroMemberOrder();
       applySiteSettings();
-      showToast('Homepage photo order updated.');
+      try {
+        await persistHeroMemberOrder();
+        await loadHeroSlidesFromMembers();
+        showToast('Homepage photo order updated.');
+      } catch (persistError) {
+        heroMemberSlides = previous;
+        applySiteSettings();
+        throw persistError;
+      }
     } catch (error) {
       console.error('Hero reorder failed:', error);
       await loadHeroSlidesFromMembers();
@@ -8354,10 +8389,18 @@
     next.splice(to, 0, moved);
 
     try {
+      const previous = [...heroMemberSlides];
       heroMemberSlides = next;
-      await persistHeroMemberOrder();
       applySiteSettings();
-      showToast('Homepage photo order updated.');
+      try {
+        await persistHeroMemberOrder();
+        await loadHeroSlidesFromMembers();
+        showToast('Homepage photo order updated.');
+      } catch (persistError) {
+        heroMemberSlides = previous;
+        applySiteSettings();
+        throw persistError;
+      }
     } catch (error) {
       console.error('Hero drag reorder failed:', error);
       await loadHeroSlidesFromMembers();
