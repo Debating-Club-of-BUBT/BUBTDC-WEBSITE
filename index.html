@@ -9,7 +9,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/logofavicon.png" type="image/png">
+<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8036,36 +8036,52 @@
       // This avoids Storage-rule/CORS issues and matches the existing profile-photo
       // approach used elsewhere in the site. Keep each image compact so the
       // homepage settings document stays safely below Firestore's document limit.
-      const maxWidth = 1280;
-      const maxHeight = 720;
-      const scale = Math.min(
-        1,
-        maxWidth / img.naturalWidth,
-        maxHeight / img.naturalHeight
-      );
+      // Keep the stored image small enough for a Firestore document, but do not
+      // reject otherwise-valid photos just because they are detailed/large. We
+      // progressively reduce both quality and dimensions until the image fits.
+      let maxWidth = 1280;
+      let maxHeight = 720;
+      const targetChars = 180000;
+      const hardLimitChars = 240000;
 
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      let dataUrl = '';
 
-      const ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) throw new Error('Canvas is not supported by this browser.');
+      for (let pass = 0; pass < 5; pass++) {
+        const scale = Math.min(
+          1,
+          maxWidth / img.naturalWidth,
+          maxHeight / img.naturalHeight
+        );
 
-      ctx.fillStyle = '#0b0b0d';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
 
-      let quality = 0.72;
-      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Canvas is not supported by this browser.');
 
-      // Keep each stored data URL compact.
-      while (dataUrl.length > 50000 && quality > 0.42) {
-        quality -= 0.06;
-        dataUrl = canvas.toDataURL('image/jpeg', quality);
+        ctx.fillStyle = '#0b0b0d';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Try a high-quality JPEG first, then progressively compress it.
+        for (let quality = 0.82; quality >= 0.28; quality -= 0.08) {
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (dataUrl.length <= targetChars) return dataUrl;
+        }
+
+        // Still too large? Make the next pass smaller and try again.
+        maxWidth = Math.max(640, Math.round(maxWidth * 0.78));
+        maxHeight = Math.max(360, Math.round(maxHeight * 0.78));
       }
 
-      if (dataUrl.length > 65000) {
-        throw new Error('This image could not be compressed enough for the homepage slider.');
+      // Final fallback at the smallest safe size.
+      if (!dataUrl) {
+        throw new Error('Could not process this image in the browser.');
+      }
+
+      if (dataUrl.length > hardLimitChars) {
+        throw new Error('This photo is too complex to process. Please try the photo again.');
       }
 
       return dataUrl;
