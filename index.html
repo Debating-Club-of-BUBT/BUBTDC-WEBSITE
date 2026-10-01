@@ -6217,12 +6217,18 @@
             Password
           </label>
 
-          <input
-            type="password"
-            id="admin-pass"
-            required
-            class="form-input"
-          >
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="admin-pass"
+              required
+              class="form-input"
+              autocomplete="current-password"
+            >
+            <button type="button" class="password-toggle" data-password-target="admin-pass" aria-label="Show password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
 
         </div>
 
@@ -8883,7 +8889,19 @@
   // ==========================================
   // MEMBER PASSWORD AUTHENTICATION
   // ==========================================
-  function getMemberAuthEmail(memberId) {
+  function getMemberAuthEmail(memberOrId) {
+    const member = memberOrId && typeof memberOrId === "object" ? memberOrId : null;
+    const saved = member?.auth_email || member?.email || "";
+    if (saved) return String(saved).trim().toLowerCase();
+
+    const clean = String(member?.id || memberOrId || "")
+      .trim()
+      .replace(/[^a-zA-Z0-9._-]/g, "")
+      .slice(0, 60);
+    return `member.${clean || "account"}@accounts.bubtdc.local`;
+  }
+
+  function getLegacyMemberAuthEmail(memberId) {
     const clean = String(memberId || "")
       .trim()
       .replace(/[^a-zA-Z0-9._-]/g, "")
@@ -8921,7 +8939,10 @@
       : "Activate Student Account";
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
-    setTimeout(() => $("member-password-student-id")?.focus(), 80);
+    setTimeout(() => {
+      $("member-password-student-id")?.focus();
+      bindPasswordToggles();
+    }, 80);
   }
 
   async function findMemberRecord(studentId, role) {
@@ -8960,47 +8981,54 @@
         return false;
       }
 
-      if (member.auth_uid) {
-        showToast("This account is already activated. Please use your existing password to sign in.", "error");
-        return false;
+      const authEmail = member.email || getLegacyMemberAuthEmail(member.id);
+      try {
+        const credential = await createUserWithEmailAndPassword(memberAuth, authEmail, password);
+        try {
+          await updateDoc(doc(db, "members", member.id), {
+            auth_uid: credential.user.uid,
+            auth_email: authEmail,
+            password_enabled: true,
+            password_updated_at: Date.now()
+          });
+        } catch (dbError) {
+          console.warn("Member auth created but Firestore auth metadata could not be updated:", dbError);
+        }
+        await signOut(memberAuth);
+        showToast("Password created successfully. You can now sign in with Student ID and password.");
+        closeMemberPasswordModal();
+        return true;
+      } catch (createError) {
+        if (createError?.code === "auth/email-already-in-use") {
+          // The account may have been created by an earlier version of the site.
+          // Do not overwrite it; direct the member to normal sign-in instead.
+          showToast("This account is already activated. Please use your existing password to sign in.", "error");
+        } else {
+          throw createError;
+        }
       }
-
-      const credential = await createUserWithEmailAndPassword(
-        memberAuth,
-        getMemberAuthEmail(member.id),
-        password
-      );
-
-      await updateDoc(doc(db, "members", member.id), {
-        auth_uid: credential.user.uid,
-        password_enabled: true,
-        password_updated_at: Date.now()
-      });
-
-      await signOut(memberAuth);
-      showToast("Password created successfully. You can now sign in with Student ID and password.");
-      closeMemberPasswordModal();
-      return true;
     } catch (error) {
       console.error("Member password activation error:", error);
-      if (error?.code === "auth/email-already-in-use") {
-        showToast("This account already has a password. Please use the normal login.", "error");
-      } else if (error?.code === "auth/operation-not-allowed") {
-        showToast("Firebase Email/Password sign-in is not enabled for member accounts. Enable it in Firebase Authentication.", "error");
+      if (error?.code === "auth/operation-not-allowed") {
+        showToast("Firebase Email/Password sign-in is disabled. Enable Email/Password in Firebase Authentication.", "error");
+      } else if (error?.code === "auth/invalid-email") {
+        showToast("The registered email address is invalid. Please update the member's email first.", "error");
       } else {
-        showToast("Could not create the password. Please try again.", "error");
+        showToast(error?.message || "Could not create the password. Please try again.", "error");
       }
       return false;
     }
+    return false;
   }
 
-  async function createOrAttachMemberAuth(memberDocId, password) {
+  async function createOrAttachMemberAuth(memberDocId, password, email = "") {
+    const loginEmail = String(email || "").trim().toLowerCase() || getLegacyMemberAuthEmail(memberDocId);
     const credential = await createUserWithEmailAndPassword(
       memberAuth,
-      getMemberAuthEmail(memberDocId),
+      loginEmail,
       password
     );
-    return credential.user;
+    return { user: credential.user, email: loginEmail };
   }
 
   function bindPasswordToggles() {
@@ -9282,17 +9310,27 @@
         );
         return;
       }
-      if (!normalized.auth_uid) {
-        showToast("This committee account has not been activated yet. Use First-time password setup.", "error");
-        return;
-      }
+      let credential = null;
+      const emailsToTry = Array.from(new Set([
+        getMemberAuthEmail(normalized),
+        normalized.email ? String(normalized.email).trim().toLowerCase() : "",
+        getLegacyMemberAuthEmail(normalized.id)
+      ].filter(Boolean)));
 
-      const credential = await signInWithEmailAndPassword(
-        memberAuth,
-        getMemberAuthEmail(normalized.id),
-        cleanPassword
-      );
-      if (credential.user.uid !== normalized.auth_uid) {
+      let lastAuthError = null;
+      for (const email of emailsToTry) {
+        try {
+          credential = await signInWithEmailAndPassword(memberAuth, email, cleanPassword);
+          break;
+        } catch (authError) {
+          lastAuthError = authError;
+          if (authError?.code !== "auth/invalid-credential" && authError?.code !== "auth/wrong-password" && authError?.code !== "auth/user-not-found") {
+            throw authError;
+          }
+        }
+      }
+      if (!credential) throw lastAuthError || new Error("Authentication failed");
+      if (normalized.auth_uid && credential.user.uid !== normalized.auth_uid && normalized.auth_email) {
         await signOut(memberAuth);
         showToast("This password does not belong to this committee account.", "error");
         return;
@@ -9305,9 +9343,13 @@
       showToast("Committee login successful!");
     } catch (e) {
       console.error("Committee login error:", e);
-      const msg = e?.code === "auth/invalid-credential" || e?.code === "auth/wrong-password"
+      const msg = (e?.code === "auth/invalid-credential" || e?.code === "auth/wrong-password" || e?.code === "auth/user-not-found")
         ? "Incorrect Student ID or password."
-        : (e?.code === "auth/user-not-found" ? "This committee account has not been activated yet. Use First-time password setup." : "Unable to login as committee member. Please try again.");
+        : e?.code === "auth/operation-not-allowed"
+          ? "Firebase Email/Password sign-in is disabled. Enable Email/Password in Firebase Authentication."
+          : e?.code === "auth/network-request-failed"
+            ? "Network error. Please check your internet connection."
+            : (e?.message || "Unable to login as committee member. Please try again.");
       showToast(msg, "error");
     }
   }
@@ -9323,7 +9365,7 @@
         return;
       }
       let member = normalizeCommitteePhoto({ id: snap.id, ...snap.data() });
-      if (member.status !== "Approved" || !member.auth_uid || !memberAuth.currentUser || memberAuth.currentUser.uid !== member.auth_uid) {
+      if (member.status !== "Approved" || !memberAuth.currentUser || (member.auth_uid && memberAuth.currentUser.uid !== member.auth_uid)) {
         localStorage.removeItem(COMMITTEE_SESSION_KEY);
         if (memberAuth.currentUser) await signOut(memberAuth);
         showCommitteeLogin();
@@ -9399,15 +9441,16 @@
         status: "Pending",
         role: "Committee",
         password_enabled: false,
+        auth_email: String($("committee-reg-email").value.trim()).toLowerCase(),
         timestamp: Date.now()
       };
 
       memberRef = await addDoc(collection(db, "members"), data);
 
       try {
-        const user = await createOrAttachMemberAuth(memberRef.id, password);
+        const authResult = await createOrAttachMemberAuth(memberRef.id, password, data.email);
         authCreated = true;
-        await updateDoc(memberRef, { auth_uid: user.uid, password_enabled: true, password_updated_at: Date.now() });
+        await updateDoc(memberRef, { auth_uid: authResult.user.uid, auth_email: authResult.email, password_enabled: true, password_updated_at: Date.now() });
         await signOut(memberAuth);
       } catch (authError) {
         console.error("Committee member auth setup error:", authError);
@@ -9756,17 +9799,27 @@
         showToast("Your membership is still pending approval.", "error");
         return;
       }
-      if (!matchedMember.auth_uid) {
-        showToast("Your account is not activated yet. Use First-time password setup.", "error");
-        return;
-      }
+      let credential = null;
+      const emailsToTry = Array.from(new Set([
+        getMemberAuthEmail(matchedMember),
+        matchedMember.email ? String(matchedMember.email).trim().toLowerCase() : "",
+        getLegacyMemberAuthEmail(matchedMember.id)
+      ].filter(Boolean)));
 
-      const credential = await signInWithEmailAndPassword(
-        memberAuth,
-        getMemberAuthEmail(matchedMember.id),
-        cleanPassword
-      );
-      if (credential.user.uid !== matchedMember.auth_uid) {
+      let lastAuthError = null;
+      for (const email of emailsToTry) {
+        try {
+          credential = await signInWithEmailAndPassword(memberAuth, email, cleanPassword);
+          break;
+        } catch (authError) {
+          lastAuthError = authError;
+          if (authError?.code !== "auth/invalid-credential" && authError?.code !== "auth/wrong-password" && authError?.code !== "auth/user-not-found") {
+            throw authError;
+          }
+        }
+      }
+      if (!credential) throw lastAuthError || new Error("Authentication failed");
+      if (matchedMember.auth_uid && credential.user.uid !== matchedMember.auth_uid && matchedMember.auth_email) {
         await signOut(memberAuth);
         showToast("This password does not belong to this student account.", "error");
         return;
@@ -9779,11 +9832,13 @@
       showToast("Student login successful!");
     } catch (error) {
       console.error("Student Login Error:", error);
-      const message = error?.code === "auth/invalid-credential" || error?.code === "auth/wrong-password"
+      const message = (error?.code === "auth/invalid-credential" || error?.code === "auth/wrong-password" || error?.code === "auth/user-not-found")
         ? "Incorrect Student ID or password."
-        : error?.code === "auth/user-not-found"
-          ? "This student account has not been activated yet. Use First-time password setup."
-          : "Unable to login. Please try again.";
+        : error?.code === "auth/operation-not-allowed"
+          ? "Firebase Email/Password sign-in is disabled. Enable Email/Password in Firebase Authentication."
+          : error?.code === "auth/network-request-failed"
+            ? "Network error. Please check your internet connection."
+            : (error?.message || "Unable to login. Please try again.");
       showToast(message, "error");
     }
   }
@@ -9802,7 +9857,7 @@
         return;
       }
       const member = { id: memberSnap.id, ...memberSnap.data() };
-      if (member.status !== "Approved" || !member.auth_uid || !memberAuth.currentUser || memberAuth.currentUser.uid !== member.auth_uid) {
+      if (member.status !== "Approved" || !memberAuth.currentUser || (member.auth_uid && memberAuth.currentUser.uid !== member.auth_uid)) {
         localStorage.removeItem(STUDENT_SESSION_KEY);
         if (memberAuth.currentUser) await signOut(memberAuth);
         showStudentLogin();
@@ -10213,6 +10268,25 @@
     }
   });
 
+  // Ensure every password field in the page has a professional show/hide control.
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    if (!input.id || input.dataset.passwordPrepared === "1") return;
+    input.dataset.passwordPrepared = "1";
+    if (input.closest('.password-field-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'password-field-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'password-toggle';
+    toggle.dataset.passwordTarget = input.id;
+    toggle.setAttribute('aria-label', 'Show password');
+    toggle.innerHTML = '<i class="fa-solid fa-eye"></i>';
+    wrap.appendChild(toggle);
+  });
+  bindPasswordToggles();
+
   // Member accounts use a separate Firebase Auth app, so member logins
   // never open the admin dashboard.
 
@@ -10589,6 +10663,9 @@
           password_enabled:
             false,
 
+          auth_email:
+            String($("reg-email").value.trim()).toLowerCase(),
+
           timestamp:
             Date.now()
 
@@ -10605,9 +10682,10 @@
           );
 
         try {
-          const memberUser = await createOrAttachMemberAuth(memberRef.id, accountPassword);
+          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, studentData.email);
           await updateDoc(memberRef, {
-            auth_uid: memberUser.uid,
+            auth_uid: memberAuthResult.user.uid,
+            auth_email: memberAuthResult.email,
             password_enabled: true,
             password_updated_at: Date.now()
           });
@@ -10925,7 +11003,7 @@
 
       e.preventDefault();
 
-      const email = $("admin-email").value.trim();
+      const email = $("admin-email").value.trim().toLowerCase();
       const password = $("admin-pass").value;
       const btn = $("btn-login");
 
