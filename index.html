@@ -548,6 +548,12 @@
     z-index: -2;
   }
 
+  #hero-slider {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
   #hero-slider img {
     width: 100%;
     height: 100%;
@@ -559,10 +565,11 @@
     inset: 0;
     background: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.5) 0%,
-      rgba(0, 0, 0, 0.8) 100%
+      rgba(0, 0, 0, 0.30) 0%,
+      rgba(0, 0, 0, 0.72) 100%
     );
-    z-index: -1;
+    z-index: 4;
+    pointer-events: none;
   }
 
   .hero-badge {
@@ -2852,7 +2859,7 @@
       filter:blur(18px) brightness(.42) saturate(.9) !important;
       transform:scale(1.05) !important;
       opacity:.95 !important;
-      z-index:-2 !important;
+      z-index:0 !important;
       pointer-events:none !important;
     }
     #hero-slider .hero-slide-backdrop::after {
@@ -2871,7 +2878,7 @@
       transform:none !important;
       background:transparent !important;
       position:relative !important;
-      z-index:2 !important;
+      z-index:1 !important;
       padding:0 !important;
       box-sizing:border-box !important;
     }
@@ -7422,8 +7429,8 @@
     img.loading = 'eager';
     img.decoding = 'async';
     img.fetchPriority = 'high';
-    img.style.transition = 'opacity .45s ease';
-    img.style.opacity = '0';
+    img.style.transition = 'opacity .45s ease, transform .45s ease';
+    img.style.opacity = '1';
     img.style.display = 'block';
     img.style.width = '100%';
     img.style.height = '100%';
@@ -7457,11 +7464,14 @@
           window.heroSliderIndex = index;
           if (backdrop) backdrop.src = item.url;
           img.alt = item.name || `Hero Slide ${index + 1}`;
-          img.style.opacity = '0';
-          window.setTimeout(() => {
-            img.src = item.url;
-            img.style.opacity = '1';
-          }, window.heroSliderIndex === 0 ? 0 : 140);
+          // The image has already been preloaded successfully, so swap it
+          // directly. This avoids the mobile black-frame/blank-frame problem.
+          img.src = item.url;
+          img.style.opacity = '1';
+          img.style.transform = 'scale(1.002)';
+          window.requestAnimationFrame(() => {
+            img.style.transform = 'scale(1)';
+          });
         };
         test.onerror = () => {
           if (allowSkip && attempts < list.length - 1) {
@@ -8031,7 +8041,8 @@
           member_id: m.id,
           source: 'members',
           hero_default: !!m.hero_default,
-          hero_source_key: m.hero_source_key || null
+          hero_source_key: m.hero_source_key || null,
+          hero_order: Number.isFinite(Number(m.hero_order)) ? Number(m.hero_order) : Number.MAX_SAFE_INTEGER
         }));
 
       applySiteSettings();
@@ -8082,21 +8093,14 @@
       // Refresh once so both default and uploaded slides are represented.
       await loadHeroSlidesFromMembers();
 
-      // Put the built-in slides first in their original 1-2-3 order while
-      // preserving the relative order of uploaded slides. After this point
-      // all slides share one reorderable list.
-      const defaults = heroMemberSlides
-        .filter(slide => slide.hero_default)
-        .sort((a, b) => {
-          const ai = visibleDefaults.findIndex(x => x.url === a.hero_source_key);
-          const bi = visibleDefaults.findIndex(x => x.url === b.hero_source_key);
-          return ai - bi;
-        });
-      const uploaded = heroMemberSlides.filter(slide => !slide.hero_default);
-      const combined = [...defaults, ...uploaded];
-
-      heroMemberSlides = combined;
-      await persistHeroMemberOrder();
+      // Do not reset or reshuffle the saved order here. The admin's current
+      // hero_order is the source of truth, including any custom order.
+      heroMemberSlides = [...heroMemberSlides].sort((a, b) => {
+        const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
+        const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
+        if (ao !== bo) return ao - bo;
+        return String(a.member_id || '').localeCompare(String(b.member_id || ''));
+      });
       applySiteSettings();
     } catch (error) {
       console.warn('Hero default materialization skipped:', error);
@@ -8743,7 +8747,7 @@
 
     $("header-profile-logout-btn")
       .onclick =
-      (event) => {
+      async (event) => {
 
         event.stopPropagation();
 
@@ -8889,24 +8893,36 @@
   // ==========================================
   // MEMBER PASSWORD AUTHENTICATION
   // ==========================================
-  function getMemberAuthEmail(memberOrId) {
+  function getMemberAuthEmail(memberOrId, role = "student") {
     const member = memberOrId && typeof memberOrId === "object" ? memberOrId : null;
-    const saved = member?.auth_email || member?.email || "";
-    if (saved) return String(saved).trim().toLowerCase();
 
-    const clean = String(member?.id || memberOrId || "")
-      .trim()
-      .replace(/[^a-zA-Z0-9._-]/g, "")
-      .slice(0, 60);
-    return `member.${clean || "account"}@accounts.bubtdc.local`;
+    // New member accounts use a private Firebase-auth email derived from the
+    // permanent Student ID. This keeps login independent from the member's
+    // contact email and avoids duplicate/invalid email problems.
+    const savedAuth = String(member?.auth_email || "").trim().toLowerCase();
+    if (savedAuth) return savedAuth;
+
+    const rawId = String(
+      member?.student_id ||
+      member?.id ||
+      memberOrId ||
+      "account"
+    ).trim();
+    const clean = rawId.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 60) || "account";
+    const roleKey = String(role || member?.role || "student").toLowerCase() === "committee"
+      ? "committee"
+      : "student";
+    return `member.${roleKey}.${clean}@bubtdc-member.firebaseapp.com`;
   }
 
-  function getLegacyMemberAuthEmail(memberId) {
-    const clean = String(memberId || "")
-      .trim()
-      .replace(/[^a-zA-Z0-9._-]/g, "")
-      .slice(0, 60);
-    return `member.${clean || "account"}@accounts.bubtdc.local`;
+  function getLegacyMemberAuthEmail(memberOrId, role = "student") {
+    const rawId = String(memberOrId?.student_id || memberOrId?.id || memberOrId || "account")
+      .trim();
+    const clean = rawId.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 60) || "account";
+    const roleKey = String(role || memberOrId?.role || "student").toLowerCase() === "committee"
+      ? "committee"
+      : "student";
+    return `member.${roleKey}.${clean}@bubtdc-member.firebaseapp.com`;
   }
 
   function validateMemberPassword(password, confirmPassword = password) {
@@ -8981,7 +8997,7 @@
         return false;
       }
 
-      const authEmail = member.email || getLegacyMemberAuthEmail(member.id);
+      const authEmail = getMemberAuthEmail(member, role);
       try {
         const credential = await createUserWithEmailAndPassword(memberAuth, authEmail, password);
         try {
@@ -9000,9 +9016,28 @@
         return true;
       } catch (createError) {
         if (createError?.code === "auth/email-already-in-use") {
-          // The account may have been created by an earlier version of the site.
-          // Do not overwrite it; direct the member to normal sign-in instead.
-          showToast("This account is already activated. Please use your existing password to sign in.", "error");
+          // A previous interrupted activation may have created the Firebase
+          // account but failed to save its Firestore metadata. Try the newly
+          // entered password once so the member can finish activation cleanly.
+          try {
+            const credential = await signInWithEmailAndPassword(memberAuth, authEmail, password);
+            await updateDoc(doc(db, "members", member.id), {
+              auth_uid: credential.user.uid,
+              auth_email: authEmail,
+              password_enabled: true,
+              password_updated_at: Date.now()
+            });
+            await signOut(memberAuth);
+            showToast("Password activated successfully. You can now sign in.");
+            closeMemberPasswordModal();
+            return true;
+          } catch (existingAuthError) {
+            if (existingAuthError?.code === "auth/invalid-credential" || existingAuthError?.code === "auth/wrong-password") {
+              showToast("This account is already activated. Please use its existing password to sign in.", "error");
+              return false;
+            }
+            throw existingAuthError;
+          }
         } else {
           throw createError;
         }
@@ -9021,8 +9056,8 @@
     return false;
   }
 
-  async function createOrAttachMemberAuth(memberDocId, password, email = "") {
-    const loginEmail = String(email || "").trim().toLowerCase() || getLegacyMemberAuthEmail(memberDocId);
+  async function createOrAttachMemberAuth(memberDocId, password, role = "student", studentId = "") {
+    const loginEmail = getMemberAuthEmail({ id: memberDocId, student_id: studentId, role }, role);
     const credential = await createUserWithEmailAndPassword(
       memberAuth,
       loginEmail,
@@ -9312,9 +9347,10 @@
       }
       let credential = null;
       const emailsToTry = Array.from(new Set([
-        getMemberAuthEmail(normalized),
+        getMemberAuthEmail(normalized, "committee"),
+        normalized.auth_email ? String(normalized.auth_email).trim().toLowerCase() : "",
         normalized.email ? String(normalized.email).trim().toLowerCase() : "",
-        getLegacyMemberAuthEmail(normalized.id)
+        getLegacyMemberAuthEmail(normalized, "committee")
       ].filter(Boolean)));
 
       let lastAuthError = null;
@@ -9441,14 +9477,14 @@
         status: "Pending",
         role: "Committee",
         password_enabled: false,
-        auth_email: String($("committee-reg-email").value.trim()).toLowerCase(),
+        auth_email: "",
         timestamp: Date.now()
       };
 
       memberRef = await addDoc(collection(db, "members"), data);
 
       try {
-        const authResult = await createOrAttachMemberAuth(memberRef.id, password, data.email);
+        const authResult = await createOrAttachMemberAuth(memberRef.id, password, "committee", data.student_id);
         authCreated = true;
         await updateDoc(memberRef, { auth_uid: authResult.user.uid, auth_email: authResult.email, password_enabled: true, password_updated_at: Date.now() });
         await signOut(memberAuth);
@@ -9801,9 +9837,10 @@
       }
       let credential = null;
       const emailsToTry = Array.from(new Set([
-        getMemberAuthEmail(matchedMember),
+        getMemberAuthEmail(matchedMember, "student"),
+        matchedMember.auth_email ? String(matchedMember.auth_email).trim().toLowerCase() : "",
         matchedMember.email ? String(matchedMember.email).trim().toLowerCase() : "",
-        getLegacyMemberAuthEmail(matchedMember.id)
+        getLegacyMemberAuthEmail(matchedMember, "student")
       ].filter(Boolean)));
 
       let lastAuthError = null;
@@ -10244,6 +10281,19 @@
   // ==========================================
   bindPasswordToggles();
 
+  document.addEventListener("click", (event) => {
+    const toggle = event.target.closest?.(".password-toggle");
+    if (!toggle || toggle.dataset.bound === "1") return;
+    toggle.dataset.bound = "1";
+    const input = $(toggle.dataset.passwordTarget);
+    if (!input) return;
+    const makeVisible = input.type === "password";
+    input.type = makeVisible ? "text" : "password";
+    toggle.setAttribute("aria-label", makeVisible ? "Hide password" : "Show password");
+    const icon = toggle.querySelector("i");
+    if (icon) icon.className = makeVisible ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+  });
+
   $("close-member-password-modal")?.addEventListener("click", closeMemberPasswordModal);
   $("member-password-modal")?.addEventListener("click", (e) => {
     if (e.target === $("member-password-modal")) closeMemberPasswordModal();
@@ -10664,7 +10714,7 @@
             false,
 
           auth_email:
-            String($("reg-email").value.trim()).toLowerCase(),
+            "",
 
           timestamp:
             Date.now()
@@ -10682,7 +10732,7 @@
           );
 
         try {
-          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, studentData.email);
+          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, "student", studentData.student_id);
           await updateDoc(memberRef, {
             auth_uid: memberAuthResult.user.uid,
             auth_email: memberAuthResult.email,
@@ -11019,13 +11069,17 @@
       `;
 
       try {
+        // Keep the admin and member authentication sessions completely separate.
+        if (memberAuth.currentUser) {
+          try { await signOut(memberAuth); } catch (_) {}
+        }
         await signInWithEmailAndPassword(auth, email, password);
 
-        showToast("Authentication Successful");
+        showToast("Admin authentication successful!");
         btn.disabled = false;
         btn.innerText = "Access Dashboard";
 
-        // onAuthStateChanged will open the dashboard.
+        // onAuthStateChanged opens the dashboard after Firebase confirms the session.
       } catch (error) {
         console.error("Admin login error:", error);
 
