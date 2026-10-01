@@ -1718,6 +1718,98 @@
   #admin-hero-image-list img { transition: transform .25s ease, opacity .25s ease; }
   #admin-hero-image-list > div:hover img { transform: scale(1.03); }
   #admin-hero-image-list > div { min-width:0; }
+  .admin-profile-card {
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:1.15rem;
+    align-items:center;
+  }
+  .admin-profile-photo-wrap {
+    position:relative;
+    width:92px;
+    height:92px;
+    flex:0 0 92px;
+  }
+  .admin-profile-photo {
+    width:92px;
+    height:92px;
+    border-radius:1.35rem;
+    object-fit:cover;
+    object-position:center;
+    background:var(--input-bg);
+    border:2px solid rgba(190,18,60,.22);
+    box-shadow:0 14px 32px rgba(0,0,0,.14);
+    display:none;
+  }
+  .admin-profile-photo-placeholder {
+    width:92px;
+    height:92px;
+    border-radius:1.35rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,rgba(190,18,60,.14),rgba(190,18,60,.04));
+    border:1px solid rgba(190,18,60,.22);
+    color:var(--primary);
+    font-size:1.65rem;
+    box-shadow:0 14px 32px rgba(0,0,0,.10);
+  }
+  .admin-profile-upload-actions {
+    display:flex;
+    gap:.6rem;
+    flex-wrap:wrap;
+    margin-top:.8rem;
+  }
+  @media(max-width:640px){
+    .admin-profile-card{grid-template-columns:1fr; text-align:center;}
+    .admin-profile-photo-wrap{margin:0 auto;}
+    .admin-profile-upload-actions{justify-content:center;}
+  }
+
+  .footer-brand {
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+    margin-bottom:1.5rem;
+  }
+  .footer-brand-logo {
+    width:62px;
+    height:62px;
+    border-radius:18px;
+    flex:0 0 62px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(145deg,#ffffff,#f4f4f5);
+    border:1px solid rgba(148,163,184,.28);
+    padding:6px;
+    box-shadow:0 12px 30px rgba(0,0,0,.14);
+    overflow:hidden;
+  }
+  .footer-brand-logo img { width:100%;height:100%;object-fit:contain;display:block; }
+  .footer-brand-title {
+    margin:0;
+    font-family:'Playfair Display',serif;
+    font-size:1.12rem;
+    font-weight:800;
+    letter-spacing:.02em;
+    color:var(--text-main);
+    line-height:1.1;
+  }
+  .footer-brand-subtitle {
+    margin-top:.28rem;
+    font-size:.62rem;
+    font-weight:800;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--primary);
+  }
+  @media(max-width:640px){
+    .footer-custom { padding:2.4rem 1rem 1.25rem; }
+    .footer-grid { gap:1.6rem; }
+    .footer-brand{justify-content:center;text-align:left;}
+  }
+
   .hero-manager-card { position:relative; }
   .hero-manager-card.dragging { opacity:.55; transform:scale(.98); }
   .hero-manager-card.drop-target { outline:2px dashed var(--primary); outline-offset:2px; }
@@ -2835,7 +2927,12 @@
     .header-profile-menu-item { min-height:46px; font-size:.8rem; }
     .header-profile-menu-item span,
     .header-profile-menu-item { overflow-wrap:anywhere; }
-    .hero-section { min-height:calc(100vh - 140px); padding:4rem .85rem 3rem; }
+    .hero-section { min-height:auto; padding:0 0 2.6rem; display:block; text-align:center; }
+    #hero-slider { position:relative !important; width:100% !important; height:clamp(240px,62vw,420px) !important; min-height:240px !important; margin:0 !important; z-index:1 !important; border-radius:0 0 1.35rem 1.35rem; overflow:hidden !important; box-shadow:0 18px 45px rgba(0,0,0,.18); }
+    #hero-slider .swiper-wrapper, #hero-slider .swiper-slide { height:100% !important; }
+    #hero-slider img#hero-active-image { width:100% !important; height:100% !important; object-fit:cover !important; object-position:center 38% !important; }
+    .hero-overlay { top:0 !important; bottom:auto !important; height:clamp(240px,62vw,420px) !important; background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,.18) 42%,rgba(0,0,0,.50) 100%) !important; }
+    .hero-content-layer { margin:-2.4rem auto 0 !important; width:min(92%,760px) !important; padding:1.15rem .9rem 1.2rem !important; position:relative !important; z-index:10 !important; background:linear-gradient(180deg,rgba(8,8,12,.74),rgba(8,8,12,.88)) !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:1.3rem !important; box-shadow:0 20px 50px rgba(0,0,0,.22) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     .hero-title { font-size:clamp(2rem,9vw,3.5rem) !important; line-height:1.04; margin-bottom:.8rem; }
     .hero-subtitle { font-size:clamp(1.5rem,7vw,2.55rem) !important; }
     .hero-desc { max-width:34rem; font-size:.95rem !important; line-height:1.5 !important; padding:0 .45rem; }
@@ -2868,20 +2965,7 @@
       z-index:5;
       backdrop-filter:blur(10px);
     }
-    #hero-slider img#hero-active-image {
-      width:100% !important;
-      height:100% !important;
-      max-width:none !important;
-      max-height:none !important;
-      object-fit:contain !important;
-      object-position:center center !important;
-      background:transparent !important;
-      position:relative !important;
-      z-index:1 !important;
-      padding:0 !important;
-      box-sizing:border-box !important;
-      border-radius:0 !important;
-    }
+    /* Mobile hero image sizing is defined above for a larger, photo-first layout. */
     #hero-slider .swiper-slide::before {
       content:"";
       position:absolute;
@@ -6394,6 +6478,36 @@
         </div>
       </div>
 
+      <div class="form-card admin-profile-card" style="margin-bottom:1.5rem;">
+        <div class="admin-profile-photo-wrap">
+          <img id="admin-profile-photo-preview" class="admin-profile-photo" alt="Administrator profile photo" loading="eager" decoding="async">
+          <div id="admin-profile-photo-placeholder" class="admin-profile-photo-placeholder"><i class="fa-solid fa-user-shield"></i></div>
+        </div>
+        <div>
+          <div class="admin-section-head" style="margin-bottom:.45rem;">
+            <div>
+              <h3 style="margin-bottom:.25rem;">Administrator Profile</h3>
+              <p style="font-size:.72rem;color:var(--text-muted);">Add a profile photo for the signed-in administrator. It will appear in the top-right account menu like Student and Committee profiles.</p>
+            </div>
+            <span class="admin-badge"><i class="fa-solid fa-user-shield"></i> Admin Profile</span>
+          </div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--text-main);word-break:break-word;" id="admin-profile-email-display">—</div>
+          <div class="admin-profile-upload-actions">
+            <label for="admin-profile-photo-input" class="btn-primary" style="cursor:pointer;border-radius:.7rem;margin:0;">
+              <i class="fa-solid fa-image"></i> Choose Photo
+            </label>
+            <input id="admin-profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" id="save-admin-profile-photo" class="btn-solid" style="border-radius:.7rem;display:none;">
+              <i class="fa-solid fa-check"></i> Save Photo
+            </button>
+            <button type="button" id="remove-admin-profile-photo" class="btn-logout" style="border-radius:.7rem;display:none;">
+              <i class="fa-solid fa-trash"></i> Remove
+            </button>
+          </div>
+          <div id="admin-profile-photo-status" style="font-size:.68rem;color:var(--text-muted);margin-top:.55rem;">JPG, PNG or WEBP • max 5 MB</div>
+        </div>
+      </div>
+
       <div class="form-card" style="margin-bottom:1.5rem;">
         <div class="admin-section-head">
           <div><h3 style="margin-bottom:.25rem;">Website Control Center</h3><p style="font-size:.72rem;color:var(--text-muted);">Edit the live homepage/portal settings without touching the HTML.</p></div>
@@ -6557,50 +6671,18 @@
 
     <div class="footer-col">
 
-      <div
-        style="
-          display:flex;
-          align-items:center;
-          gap:0.75rem;
-          margin-bottom:1.5rem;
-        "
-      >
-
-        <div
-          style="
-            width:48px;
-            height:48px;
-            border-radius:50%;
-            background:white;
-            padding:4px;
-            overflow:hidden;
-            border:1px solid var(--border-color);
-          "
-        >
-
+      <div class="footer-brand">
+        <div class="footer-brand-logo">
           <img
             src="./assets/Logo/logo.png"
-            style="
-              width:100%;
-              height:100%;
-              object-fit:contain;
-            "
+            alt="Debating Club of BUBT logo"
             onerror="handleLogoError(this)"
           >
-
         </div>
-
-
-        <h4
-          style="
-            margin-bottom:0;
-            font-family:'Playfair Display',serif;
-            font-size:1.2rem;
-          "
-        >
-          Debating Club of BUBT
-        </h4>
-
+        <div>
+          <h4 class="footer-brand-title">Debating Club of BUBT</h4>
+          <div class="footer-brand-subtitle">Voice of Logic • Since 2011</div>
+        </div>
       </div>
 
 
@@ -7940,6 +8022,7 @@
     hero_subtitle: 'The Power of Logic.',
     hero_desc: 'Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.',
     registration_enabled: true,
+    admin_profile_photos: {},
     hero_images: [
       {
         url: 'assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg',
@@ -8013,6 +8096,99 @@
       regState.style.color = siteSettings.registration_enabled ? '#10b981' : '#ef4444';
     }
   }
+
+
+  function getAdminPhotoUrl() {
+    const uid = auth?.currentUser?.uid || '';
+    const map = siteSettings?.admin_profile_photos || {};
+    return (uid && map && map[uid]) ? String(map[uid]) : '';
+  }
+
+  function applyAdminProfilePhoto(photoUrl = getAdminPhotoUrl()) {
+    const img = $('admin-profile-photo-preview');
+    const placeholder = $('admin-profile-photo-placeholder');
+    const saveBtn = $('save-admin-profile-photo');
+    const removeBtn = $('remove-admin-profile-photo');
+    const input = $('admin-profile-photo-input');
+    const status = $('admin-profile-photo-status');
+    const email = $('admin-profile-email-display');
+
+    if (email && auth?.currentUser) {
+      email.textContent = auth.currentUser.email || auth.currentUser.uid || 'Firebase Administrator';
+    }
+
+    if (photoUrl) {
+      if (img) {
+        img.onload = () => {
+          img.style.display = 'block';
+          if (placeholder) placeholder.style.display = 'none';
+        };
+        img.onerror = () => {
+          img.removeAttribute('src');
+          img.style.display = 'none';
+          if (placeholder) placeholder.style.display = 'flex';
+        };
+        img.src = photoUrl;
+      }
+      if (removeBtn) removeBtn.style.display = 'inline-flex';
+      if (status) status.textContent = 'Administrator profile photo is active.';
+    } else {
+      if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = 'flex';
+      if (removeBtn) removeBtn.style.display = 'none';
+      if (status) status.textContent = 'JPG, PNG or WEBP • max 5 MB';
+    }
+    if (saveBtn) saveBtn.style.display = input?.files?.length ? 'inline-flex' : 'none';
+  }
+
+  async function optimizeAdminProfilePhoto(file) {
+    if (!file) throw new Error('Please choose a profile photo.');
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      throw new Error('Please choose a JPG, PNG or WEBP image.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Admin profile photo must be 5 MB or smaller.');
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = objectUrl;
+      await new Promise((resolve,reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Could not read this image.'));
+      });
+
+      let maxSide = 420;
+      let dataUrl = '';
+      for (let pass = 0; pass < 4; pass++) {
+        const scale = Math.min(1, maxSide / img.naturalWidth, maxSide / img.naturalHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d', { alpha:false });
+        if (!ctx) throw new Error('Canvas is not supported by this browser.');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+        for (const quality of [0.78,0.68,0.58,0.48]) {
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (dataUrl.length <= 180000) return dataUrl;
+        }
+        maxSide = Math.max(220, Math.round(maxSide * 0.78));
+      }
+
+      if (!dataUrl || dataUrl.length > 260000) {
+        throw new Error('This profile photo could not be optimized enough. Please try another image.');
+      }
+      return dataUrl;
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
 
   function getHeroImages() {
     // The homepage uses the exact same saved order shown in the admin manager.
@@ -8668,7 +8844,7 @@
       $("header-profile-role").textContent = "Admin";
       $("header-profile-menu-name").textContent = "Administrator";
       $("header-profile-menu-meta").textContent = email;
-      setHeaderAvatar("");
+      setHeaderAvatar(getAdminPhotoUrl());
       return;
     }
 
@@ -10116,6 +10292,93 @@
   loadSiteSettings();
 
   // Admin website editor
+  $('admin-profile-photo-input')?.addEventListener('change', () => {
+    const file = $('admin-profile-photo-input')?.files?.[0];
+    const saveBtn = $('save-admin-profile-photo');
+    const status = $('admin-profile-photo-status');
+    if (file) {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        showToast('Choose a JPG, PNG or WEBP photo up to 5 MB.', 'error');
+        $('admin-profile-photo-input').value = '';
+        if (saveBtn) saveBtn.style.display = 'none';
+        return;
+      }
+      const preview = URL.createObjectURL(file);
+      const img = $('admin-profile-photo-preview');
+      const placeholder = $('admin-profile-photo-placeholder');
+      if (img) {
+        img.onload = () => URL.revokeObjectURL(preview);
+        img.src = preview;
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      }
+      if (saveBtn) saveBtn.style.display = 'inline-flex';
+      if (status) status.textContent = 'Ready to save this profile photo.';
+    }
+  });
+
+  $('save-admin-profile-photo')?.addEventListener('click', async () => {
+    if (!isAdmin || !auth.currentUser) {
+      showToast('Please sign in as admin first.', 'error');
+      return;
+    }
+    const file = $('admin-profile-photo-input')?.files?.[0];
+    if (!file) return;
+    const btn = $('save-admin-profile-photo');
+    const original = btn.innerHTML;
+    try {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      const photoUrl = await optimizeAdminProfilePhoto(file);
+      const uid = auth.currentUser.uid;
+      const profileMap = { ...(siteSettings.admin_profile_photos || {}), [uid]: photoUrl };
+      siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
+      await setDoc(doc(db, 'siteSettings', 'general'), {
+        admin_profile_photos: profileMap,
+        updated_at: Date.now()
+      }, { merge: true });
+      $('admin-profile-photo-input').value = '';
+      applyAdminProfilePhoto(photoUrl);
+      updateHeaderProfile();
+      showToast('Admin profile photo updated successfully!');
+    } catch (e) {
+      console.error('Admin profile photo save failed:', e);
+      showToast(e?.message || 'Unable to save admin profile photo.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+
+  $('remove-admin-profile-photo')?.addEventListener('click', async () => {
+    if (!isAdmin || !auth.currentUser) return;
+    if (!confirm('Remove your administrator profile photo?')) return;
+    const btn = $('remove-admin-profile-photo');
+    const original = btn.innerHTML;
+    try {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Removing...';
+      const uid = auth.currentUser.uid;
+      const profileMap = { ...(siteSettings.admin_profile_photos || {}) };
+      delete profileMap[uid];
+      siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
+      await setDoc(doc(db, 'siteSettings', 'general'), {
+        admin_profile_photos: profileMap,
+        updated_at: Date.now()
+      }, { merge: true });
+      $('admin-profile-photo-input').value = '';
+      applyAdminProfilePhoto('');
+      updateHeaderProfile();
+      showToast('Admin profile photo removed.');
+    } catch (e) {
+      console.error('Admin profile photo removal failed:', e);
+      showToast('Unable to remove admin profile photo.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+
   $('save-site-settings').onclick = async () => {
     if (!isAdmin) return;
     const btn = $('save-site-settings');
@@ -10406,6 +10669,8 @@
         $("admin-site-hero-desc").value = siteSettings.hero_desc;
         $("admin-registration-open").checked = !!siteSettings.registration_enabled;
         applySiteSettings();
+        applyAdminProfilePhoto(getAdminPhotoUrl());
+        updateHeaderProfile();
         ensureHeroDefaultsAreEditable();
 
         $("admin-login")
