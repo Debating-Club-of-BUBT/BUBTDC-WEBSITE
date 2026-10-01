@@ -9,7 +9,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
+<link rel="icon" href="assets/Logo/logofavicon.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2779,29 +2779,54 @@
     .hero-desc { max-width:34rem; font-size:.95rem !important; line-height:1.5 !important; padding:0 .45rem; }
     .btn-primary { width:100%; max-width:22rem; padding:.82rem 1.25rem; font-size:.9rem; }
 
-    /* Mobile hero: show the COMPLETE image without cropping. */
-    #hero-slider .swiper-slide {
+    /* Mobile hero: keep the full photo visible, while a blurred backdrop fills the screen. */
+    #hero-slider .swiper-slide.hero-single-slide {
       display:flex !important;
       align-items:center !important;
       justify-content:center !important;
       background:#09090b !important;
+      isolation:isolate;
     }
-    #hero-slider .swiper-slide::before {
+    #hero-slider .hero-slide-backdrop {
+      position:absolute !important;
+      inset:-4% !important;
+      width:108% !important;
+      height:108% !important;
+      object-fit:cover !important;
+      object-position:center !important;
+      filter:blur(18px) brightness(.42) saturate(.9) !important;
+      transform:scale(1.05) !important;
+      opacity:.95 !important;
+      z-index:-2 !important;
+      pointer-events:none !important;
+    }
+    #hero-slider .hero-slide-backdrop::after {
       content:"";
       position:absolute;
       inset:0;
-      background:inherit;
-      z-index:0;
+      background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.48));
     }
-    #hero-slider img {
+    #hero-slider img#hero-active-image {
       width:100% !important;
       height:100% !important;
+      max-width:100% !important;
+      max-height:100% !important;
       object-fit:contain !important;
       object-position:center !important;
       transform:none !important;
-      background:#09090b !important;
-      position:relative;
-      z-index:1;
+      background:transparent !important;
+      position:relative !important;
+      z-index:2 !important;
+      padding:0 !important;
+      box-sizing:border-box !important;
+    }
+    #hero-slider .swiper-slide::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg,rgba(0,0,0,.04) 20%,rgba(0,0,0,.18) 100%);
+      z-index:3;
+      pointer-events:none;
     }
     #hero-slider .swiper-slide-active img {
       animation:none !important;
@@ -7286,15 +7311,22 @@
     const wrapper = slider?.querySelector('.swiper-wrapper');
     if (!slider || !wrapper || !Array.isArray(images)) return;
 
-    const normalizedImages = images.filter(item => item && item.url);
+    const normalizedImages = images
+      .filter(item => item && item.url)
+      .map((item, index) => ({
+        ...item,
+        _heroIndex: index
+      }));
+
     if (!normalizedImages.length) return;
 
     const signature = normalizedImages.map(item => String(item.url || '')).join('|');
 
-    // Avoid rebuilding the hero when nothing changed.
+    // Rebuild only when the actual homepage image list/order changes.
     if (slider.dataset.imageSignature === signature && window.heroSliderImages.length) {
       return;
     }
+
     slider.dataset.imageSignature = signature;
     window.heroSliderSignature = signature;
     window.heroSliderImages = normalizedImages;
@@ -7305,9 +7337,6 @@
       window.heroSliderTimer = null;
     }
 
-    // The old Swiper instance is not needed here. A single image element is
-    // intentionally used because mobile browsers can briefly render blank
-    // Swiper slides when Firestore data-URL images are still being decoded.
     if (window.heroSwiperInstance) {
       try { window.heroSwiperInstance.destroy(true, true); } catch (e) {}
       window.heroSwiperInstance = null;
@@ -7321,16 +7350,25 @@
     slide.style.height = '100%';
     slide.style.position = 'relative';
 
+    const backdrop = document.createElement('img');
+    backdrop.className = 'hero-slide-backdrop';
+    backdrop.alt = '';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.loading = 'eager';
+    backdrop.decoding = 'async';
+
     const img = document.createElement('img');
     img.id = 'hero-active-image';
     img.alt = normalizedImages[0].name || 'Hero Slide 1';
     img.loading = 'eager';
     img.decoding = 'async';
     img.fetchPriority = 'high';
-    img.style.transition = 'opacity .45s ease';
+    img.style.transition = 'opacity .45s ease, transform .45s ease';
     img.style.opacity = '1';
     img.src = normalizedImages[0].url;
 
+    backdrop.src = normalizedImages[0].url;
+    slide.appendChild(backdrop);
     slide.appendChild(img);
     wrapper.appendChild(slide);
 
@@ -7361,14 +7399,13 @@
 
           window.setTimeout(() => {
             img.src = item.url;
+            backdrop.src = item.url;
             img.alt = item.name || `Hero Slide ${index + 1}`;
             img.style.opacity = '1';
           }, 180);
         };
 
         test.onerror = () => {
-          // Never replace a working image with a failed/blank one. Try the
-          // next saved image instead.
           if (allowSkip && attempts < list.length - 1) {
             attempts += 1;
             index = (index + 1) % list.length;
@@ -7382,19 +7419,19 @@
       tryLoad();
     };
 
-    // The first image is loaded directly. If it fails, immediately try the
-    // next one so the hero never becomes a black/empty screen.
+    // Keep a working image visible if the first source fails.
     img.onerror = () => {
       if (window.heroSliderImages.length > 1) {
         showIndex(1, true);
       }
     };
 
+    // First saved photo always appears first; then move through the saved order.
     if (normalizedImages.length > 1) {
       window.heroSliderTimer = setInterval(() => {
         const nextIndex = (window.heroSliderIndex + 1) % window.heroSliderImages.length;
         showIndex(nextIndex, true);
-      }, 4000);
+      }, 4200);
     }
   };
 
@@ -7902,11 +7939,15 @@
   }
 
   function getHeroImages() {
-    // Once the admin has materialized the built-in slides, every hero slide
-    // is represented by an editable Firestore record. Until then, visitors
-    // can still use the built-in defaults plus any uploaded slides.
+    // The homepage uses the exact same saved order shown in the admin manager.
+    // Lower hero_order values are shown first.
     if (heroMemberSlides.length) {
-      return [...heroMemberSlides];
+      return [...heroMemberSlides].sort((a, b) => {
+        const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
+        const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
+        if (ao !== bo) return ao - bo;
+        return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
+      });
     }
 
     const base = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
