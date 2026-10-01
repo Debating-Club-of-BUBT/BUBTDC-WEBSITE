@@ -9,7 +9,7 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/logofavicon.png" type="image/png">
+<link rel="icon" href="assets/Logo/favicon.png" type="image/png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8044,7 +8044,10 @@
 
   let siteSettings = { ...SITE_DEFAULTS };
   const HERO_SLIDE_ROLE = '__hero_slider__';
+  const ADMIN_PROFILE_ROLE = '__admin_profile__';
+  const ADMIN_PROFILE_DOC_PREFIX = 'admin_profile_';
   let heroMemberSlides = [];
+  let adminProfileCache = {};
 
   function applySiteSettings() {
     const ticker = $('live-ticker-text');
@@ -8100,8 +8103,40 @@
 
   function getAdminPhotoUrl() {
     const uid = auth?.currentUser?.uid || '';
+    if (!uid) return '';
+
     const map = siteSettings?.admin_profile_photos || {};
-    return (uid && map && map[uid]) ? String(map[uid]) : '';
+    if (map && map[uid]) return String(map[uid]);
+
+    if (adminProfileCache[uid]) return String(adminProfileCache[uid]);
+
+    try {
+      return localStorage.getItem(`bubtdc_admin_photo_${uid}`) || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+
+  async function loadAdminProfilePhoto(uid) {
+    if (!uid) return '';
+
+    try {
+      const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`);
+      const snap = await getDoc(profileRef);
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        if (data.role === ADMIN_PROFILE_ROLE && data.photo_url) {
+          adminProfileCache[uid] = String(data.photo_url);
+          try { localStorage.setItem(`bubtdc_admin_photo_${uid}`, String(data.photo_url)); } catch (_) {}
+          return String(data.photo_url);
+        }
+      }
+    } catch (e) {
+      console.warn('Admin profile Firestore read unavailable:', e?.code || e);
+    }
+
+    return getAdminPhotoUrl();
   }
 
   function applyAdminProfilePhoto(photoUrl = getAdminPhotoUrl()) {
@@ -9208,7 +9243,7 @@
       const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const candidates = role === "committee"
         ? records.filter(m => m.role === "Committee")
-        : records.filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE);
+        : records.filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE);
       const member = candidates.find(m => normalizePhone(m.phone) === cleanPhone);
 
       if (!member) {
@@ -10331,12 +10366,47 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
       const photoUrl = await optimizeAdminProfilePhoto(file);
       const uid = auth.currentUser.uid;
-      const profileMap = { ...(siteSettings.admin_profile_photos || {}), [uid]: photoUrl };
-      siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
-      await setDoc(doc(db, 'siteSettings', 'general'), {
-        admin_profile_photos: profileMap,
-        updated_at: Date.now()
-      }, { merge: true });
+      const now = Date.now();
+      const adminProfileDoc = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`);
+      const adminProfileData = {
+        role: ADMIN_PROFILE_ROLE,
+        admin_uid: uid,
+        email: auth.currentUser.email || '',
+        photo_url: photoUrl,
+        timestamp: now,
+        updated_at: now
+      };
+
+      let saved = false;
+
+      // Preferred path: keep the admin profile in the existing members collection,
+      // which is already used by the admin-controlled member system.
+      try {
+        await setDoc(adminProfileDoc, adminProfileData, { merge: true });
+        saved = true;
+      } catch (memberSaveError) {
+        console.warn('Admin profile member-document save failed:', memberSaveError);
+      }
+
+      // Backward-compatible fallback for projects whose rules allow siteSettings.
+      if (!saved) {
+        try {
+          const profileMap = { ...(siteSettings.admin_profile_photos || {}), [uid]: photoUrl };
+          await setDoc(doc(db, 'siteSettings', 'general'), {
+            admin_profile_photos: profileMap,
+            updated_at: now
+          }, { merge: true });
+          siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
+          saved = true;
+        } catch (settingsSaveError) {
+          console.warn('Admin profile siteSettings save failed:', settingsSaveError);
+        }
+      }
+
+      if (!saved) throw new Error('Admin profile photo could not be saved. Please check Firestore permissions for the admin profile document.');
+
+      adminProfileCache[uid] = photoUrl;
+      try { localStorage.setItem(`bubtdc_admin_photo_${uid}`, photoUrl); } catch (_) {}
       $('admin-profile-photo-input').value = '';
       applyAdminProfilePhoto(photoUrl);
       updateHeaderProfile();
@@ -10359,13 +10429,35 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Removing...';
       const uid = auth.currentUser.uid;
-      const profileMap = { ...(siteSettings.admin_profile_photos || {}) };
-      delete profileMap[uid];
-      siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
-      await setDoc(doc(db, 'siteSettings', 'general'), {
-        admin_profile_photos: profileMap,
-        updated_at: Date.now()
-      }, { merge: true });
+      const now = Date.now();
+      let removed = false;
+
+      try {
+        await deleteDoc(doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`));
+        removed = true;
+      } catch (memberRemoveError) {
+        console.warn('Admin profile member-document removal failed:', memberRemoveError);
+      }
+
+      if (!removed) {
+        try {
+          const profileMap = { ...(siteSettings.admin_profile_photos || {}) };
+          delete profileMap[uid];
+          await setDoc(doc(db, 'siteSettings', 'general'), {
+            admin_profile_photos: profileMap,
+            updated_at: now
+          }, { merge: true });
+          siteSettings = { ...siteSettings, admin_profile_photos: profileMap };
+          removed = true;
+        } catch (settingsRemoveError) {
+          console.warn('Admin profile siteSettings removal failed:', settingsRemoveError);
+        }
+      }
+
+      if (!removed) throw new Error('Admin profile photo could not be removed.');
+
+      delete adminProfileCache[uid];
+      try { localStorage.removeItem(`bubtdc_admin_photo_${uid}`); } catch (_) {}
       $('admin-profile-photo-input').value = '';
       applyAdminProfilePhoto('');
       updateHeaderProfile();
@@ -10651,7 +10743,7 @@
   // ==========================================
   onAuthStateChanged(
     auth,
-    (user) => {
+    async (user) => {
 
       isAdmin =
         !!user;
@@ -10669,7 +10761,8 @@
         $("admin-site-hero-desc").value = siteSettings.hero_desc;
         $("admin-registration-open").checked = !!siteSettings.registration_enabled;
         applySiteSettings();
-        applyAdminProfilePhoto(getAdminPhotoUrl());
+        const adminPhoto = await loadAdminProfilePhoto(user.uid);
+        applyAdminProfilePhoto(adminPhoto || getAdminPhotoUrl());
         updateHeaderProfile();
         ensureHeroDefaultsAreEditable();
 
@@ -11518,7 +11611,7 @@
                 id: d.id,
                 ...d.data()
               }))
-              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE);
+              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE);
 
 
           renderTable();
