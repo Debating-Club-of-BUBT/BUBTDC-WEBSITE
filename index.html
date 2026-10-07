@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Debating Club of BUBT-Bangladesh University of Business and Technology(BUBT)</title>
+<title>Debating Club of BUBT | Voice of Logic</title>
 
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -8484,6 +8484,9 @@
   const ADMIN_PROFILE_DOC_PREFIX = 'admin_profile_';
   const GALLERY_ROLE = '__gallery__';
   const SITE_EDITOR_ROLE = '__site_editor_settings__';
+  // Firestore rejects the role marker above as a document resource ID, so
+  // always use this safe ID when storing the Live Radar settings document.
+  const SITE_EDITOR_DOC_ID = 'site_editor_settings';
   let heroMemberSlides = [];
   let adminProfileCache = {};
   let galleryItems = [];
@@ -9387,7 +9390,7 @@
         query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
       );
       if (!tickerSnap.empty) {
-        const tickerDoc = tickerSnap.docs.find(d => d.id === SITE_EDITOR_ROLE) || tickerSnap.docs[0];
+        const tickerDoc = tickerSnap.docs.find(d => d.id === SITE_EDITOR_DOC_ID) || tickerSnap.docs[0];
         const tickerData = tickerDoc.data() || {};
         if (typeof tickerData.ticker_message === 'string' && tickerData.ticker_message.trim()) {
           siteSettings = { ...siteSettings, ticker_message: tickerData.ticker_message };
@@ -13996,7 +13999,7 @@
         const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked};
         siteSettings=nextSettings;applySiteSettings();
         await saveLiveRadarMessage(nextSettings.ticker_message);
-        try { await setDoc(doc(db,"members",SITE_EDITOR_ROLE),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
+        try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
         showToast("Live Radar updated successfully!");
         renderRadarBuilder();
       } catch(e){ console.error(e); showToast(e?.message||"Unable to save Live Radar.","error"); }
@@ -14009,11 +14012,11 @@
     const cleanMessage = String(message || '').trim();
     if (!cleanMessage) throw new Error('Live Radar message cannot be empty.');
     const items = cleanMessage.split('|').map(s => s.trim()).filter(Boolean);
-    await setDoc(doc(db, 'members', SITE_EDITOR_ROLE), {
+    await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), {
       role: SITE_EDITOR_ROLE, ticker_message: cleanMessage, ticker_items: items, status:'System',
       updated_by: auth.currentUser?.uid || '', updated_at: Date.now(), timestamp: Date.now()
     }, { merge:true });
-    return SITE_EDITOR_ROLE;
+    return SITE_EDITOR_DOC_ID;
   };
 
   const legacyApplySiteSettings = applySiteSettings;
