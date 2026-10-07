@@ -3611,6 +3611,123 @@
     #receipt-content { box-shadow:none !important;border:0 !important; }
     #receipt-actions, #close-receipt, .print-hidden { display:none !important; }
   }
+
+
+  /* =========================================
+     PROFESSIONAL ICON INTERACTION
+     ========================================= */
+  .fa,
+  .fa-solid,
+  .fa-regular,
+  .fa-brands,
+  .fa-light,
+  .fa-thin,
+  .fa-duotone {
+    display: inline-block;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 180ms ease,
+      opacity 180ms ease,
+      color 180ms ease,
+      text-shadow 180ms ease;
+    transform-origin: center;
+    will-change: transform, filter;
+  }
+
+  /* Icons inside clickable controls */
+  a:hover .fa,
+  a:hover .fa-solid,
+  a:hover .fa-regular,
+  a:hover .fa-brands,
+  button:hover .fa,
+  button:hover .fa-solid,
+  button:hover .fa-regular,
+  button:hover .fa-brands,
+  label:hover .fa,
+  label:hover .fa-solid,
+  label:hover .fa-regular,
+  label:hover .fa-brands,
+  [role="button"]:hover .fa,
+  [role="button"]:hover .fa-solid,
+  [role="button"]:hover .fa-regular,
+  [role="button"]:hover .fa-brands {
+    transform: translateY(-2px) scale(1.14);
+    filter: drop-shadow(0 5px 10px rgba(37, 99, 235, 0.24));
+  }
+
+  /* Stronger feedback for circular/icon-only controls */
+  .btn-icon:hover i,
+  .mobile-menu-btn:hover i,
+  .action-btn:hover i,
+  .password-toggle:hover i,
+  .comm-socials a:hover i,
+  .messenger-btn:hover i,
+  .whatsapp-btn:hover i {
+    transform: translateY(-1px) scale(1.16);
+    filter: drop-shadow(0 4px 9px rgba(37, 99, 235, 0.32));
+  }
+
+  /* Standalone visual icons also react subtly */
+  .card-icon:hover,
+  .achievement-icon:hover,
+  .portal-badge i:hover,
+  .hero-badge i:hover,
+  .section-title-form i:hover,
+  .analytics-title i:hover {
+    transform: translateY(-2px) scale(1.08);
+    filter: drop-shadow(0 5px 11px rgba(37, 99, 235, 0.25));
+  }
+
+  /* Press/touch feedback: clearly shows the user touched/clicked it */
+  a:active .fa,
+  a:active .fa-solid,
+  a:active .fa-regular,
+  a:active .fa-brands,
+  button:active .fa,
+  button:active .fa-solid,
+  button:active .fa-regular,
+  button:active .fa-brands,
+  label:active .fa,
+  label:active .fa-solid,
+  label:active .fa-regular,
+  label:active .fa-brands,
+  [role="button"]:active .fa,
+  [role="button"]:active .fa-solid,
+  [role="button"]:active .fa-regular,
+  [role="button"]:active .fa-brands {
+    transform: scale(0.90);
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.18));
+  }
+
+  /* Keyboard users get the same premium interaction cue */
+  a:focus-visible,
+  button:focus-visible,
+  label:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.65);
+    outline-offset: 3px;
+  }
+
+  @media (hover: none) {
+    /* On touch screens, keep the visual feedback on tap without causing
+       a sticky hover state. */
+    a:active .fa,
+    a:active .fa-solid,
+    a:active .fa-regular,
+    a:active .fa-brands,
+    button:active .fa,
+    button:active .fa-solid,
+    button:active .fa-regular,
+    button:active .fa-brands,
+    label:active .fa,
+    label:active .fa-solid,
+    label:active .fa-regular,
+    label:active .fa-brands {
+      transform: scale(0.88);
+      filter: drop-shadow(0 2px 5px rgba(37, 99, 235, 0.22));
+    }
+  }
+
 </style>
 
 </head>
