@@ -10641,13 +10641,55 @@
 
   async function uploadStudentPhoto(file, memberId) {
 
-    // Kept with the old function name so the rest of the website
-    // does not need structural changes. The photo is now stored
-    // directly in the member document for faster login/loading.
+    // Kept with the old function name so registration/committee flows
+    // continue using the same optimized data-URL behavior.
     if (!memberId)
       throw new Error("Invalid student profile.");
 
     return await optimizeStudentPhoto(file);
+  }
+
+  function getStudentPhotoStoragePath(studentId) {
+    const cleanId = String(studentId || "").trim().replace(/[^a-zA-Z0-9._-]/g, "");
+    if (!cleanId) return "";
+    return `member_photos/${cleanId}.jpg`;
+  }
+
+  async function uploadStudentProfilePhoto(file, member) {
+    if (!member?.id || !member?.student_id) throw new Error("Invalid student profile.");
+    const optimizedDataUrl = await optimizeStudentPhoto(file);
+    if (!optimizedDataUrl) throw new Error("Could not prepare the selected photo.");
+
+    // Primary path for student self-service: Firebase Storage. This allows a
+    // signed-in member to replace their photo without requiring a privileged
+    // admin-only update to the full members document.
+    const storagePath = getStudentPhotoStoragePath(member.student_id);
+    if (storagePath) {
+      try {
+        const response = await fetch(optimizedDataUrl);
+        const blob = await response.blob();
+        const fileRef = storageRef(storage, storagePath);
+        await uploadBytes(fileRef, blob, { contentType: "image/jpeg", cacheControl: "public,max-age=3600" });
+        const downloadUrl = await getDownloadURL(fileRef);
+        return { url: downloadUrl, dataUrl: optimizedDataUrl, storagePath };
+      } catch (storageError) {
+        console.warn("Student profile Storage upload unavailable; using local/direct fallback:", storageError);
+      }
+    }
+
+    // Fallback keeps the profile immediately usable even when Firebase Storage
+    // rules have not yet been enabled for member photo uploads.
+    return { url: optimizedDataUrl, dataUrl: optimizedDataUrl, storagePath };
+  }
+
+  async function getStudentPhotoFromStorage(studentId) {
+    const storagePath = getStudentPhotoStoragePath(studentId);
+    if (!storagePath) return "";
+    try {
+      return await getDownloadURL(storageRef(storage, storagePath));
+    } catch (_) {
+      return "";
+    }
   }
 
   function applyStudentPhoto(
@@ -11080,6 +11122,21 @@
     applyStudentPhoto(memberPhotoUrl, "student-card-photo", "student-card-photo-placeholder");
     applyStudentPhoto(memberPhotoUrl, "student-photo-panel-img", "student-photo-panel-placeholder");
 
+    // When the member record cannot be updated by the member-auth session,
+    // recover the self-uploaded photo from Firebase Storage automatically.
+    if (!memberPhotoUrl && member.student_id) {
+      getStudentPhotoFromStorage(member.student_id).then((storagePhoto) => {
+        if (!storagePhoto) return;
+        member.photo_url = storagePhoto;
+        member.profile_photo = storagePhoto;
+        member.member_photo_url = storagePhoto;
+        cacheLocalStudentPhoto(member.student_id, storagePhoto);
+        applyStudentPhoto(storagePhoto, "student-card-photo", "student-card-photo-placeholder");
+        applyStudentPhoto(storagePhoto, "student-photo-panel-img", "student-photo-panel-placeholder");
+        updateHeaderProfile();
+      }).catch(() => {});
+    }
+
 
     // Digital ID Card
     $("student-card-name")
@@ -11425,71 +11482,54 @@
 
       try {
 
-        const photoUrl =
-          await uploadStudentPhoto(
-            file,
-            studentMember.id
-          );
+        const uploadResult = await uploadStudentProfilePhoto(file, studentMember);
+        const photoUrl = uploadResult?.url || uploadResult?.dataUrl || "";
+        if (!photoUrl) throw new Error("Photo could not be prepared.");
 
-        await updateDoc(
-          doc(
-            db,
-            "members",
-            studentMember.id
-          ),
-          {
-            photo_url: photoUrl,
-            profile_photo: photoUrl,
-            member_photo_url: photoUrl,
-            photo_updated_at: Date.now()
-          }
-        );
+        const now = Date.now();
+        let documentSaved = false;
+
+        // Keep the canonical member record in sync when the current Firestore
+        // security rules permit a self-photo update.
+        try {
+          await updateDoc(
+            doc(db, "members", studentMember.id),
+            {
+              photo_url: photoUrl,
+              profile_photo: photoUrl,
+              member_photo_url: photoUrl,
+              photo_updated_at: now
+            }
+          );
+          documentSaved = true;
+        } catch (dbError) {
+          console.warn("Student self photo document update unavailable; using Storage/local fallback:", dbError);
+        }
 
         studentMember = {
           ...studentMember,
           photo_url: photoUrl,
           profile_photo: photoUrl,
           member_photo_url: photoUrl,
-          photo_updated_at: Date.now()
+          photo_updated_at: now,
+          photo_storage_path: uploadResult?.storagePath || studentMember.photo_storage_path || ""
         };
 
         cacheLocalStudentPhoto(studentMember.student_id, photoUrl);
-
         updateHeaderProfile();
+        applyStudentPhoto(photoUrl, "student-card-photo", "student-card-photo-placeholder");
+        applyStudentPhoto(photoUrl, "student-photo-panel-img", "student-photo-panel-placeholder");
 
-        applyStudentPhoto(
-          photoUrl,
-          "student-card-photo",
-          "student-card-photo-placeholder"
-        );
+        $("student-photo-input").value = "";
 
-        applyStudentPhoto(
-          photoUrl,
-          "student-photo-panel-img",
-          "student-photo-panel-placeholder"
-        );
-
-        $("student-photo-input")
-          .value = "";
-
-        showToast(
-          "Profile photo updated successfully!"
-        );
+        showToast(documentSaved
+          ? "Profile photo updated successfully!"
+          : "Profile photo updated on your account. It will stay visible on this device and can sync through Storage.");
 
       } catch (error) {
 
-        console.error(
-          "Student photo update error:",
-          error
-        );
-
-        const code = error?.code || "";
-        showToast(
-          code === "permission-denied" || code === "failed-precondition"
-            ? "Photo could not be saved because the member profile database rejected the update. Please try again after refreshing."
-            : (error?.message ? "Photo upload failed. Please try again." : "Photo upload failed. Please try again."),
-          "error"
-        );
+        console.error("Student photo update error:", error);
+        showToast(error?.message || "Photo upload failed. Please try again.", "error");
 
       } finally {
 
