@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Debating Club of BUBT | Voice of Logic</title>
+<title>Debating Club of BUBT-Bangladesh University of Business and Technology(BUBT)</title>
 
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -13951,13 +13951,35 @@
     });
     $("radar-preview-toggle")?.addEventListener("click",()=>$("radar-admin-preview")?.classList.toggle("hidden-section"));
     $("radar-admin-list")?.addEventListener("click",event=>{
+      const up = event.target.closest("[data-radar-up]");
+      const down = event.target.closest("[data-radar-down]");
+      const del = event.target.closest("[data-radar-delete]");
+
+      // Do not re-render when the admin clicks inside a text field.
+      // Re-rendering here was stealing focus and made the message impossible to type.
+      if (!up && !down && !del) return;
+
       const list = $("radar-admin-list");
-      const current = [...list.querySelectorAll("[data-radar-input]")].map(i=>i.value.trim()).filter(Boolean);
-      const up = event.target.closest("[data-radar-up]"); const down=event.target.closest("[data-radar-down]"); const del=event.target.closest("[data-radar-delete]");
-      if(up){const i=Number(up.dataset.radarUp);if(i>0){[current[i-1],current[i]]=[current[i],current[i-1]];}}
-      if(down){const i=Number(down.dataset.radarDown);if(i<current.length-1){[current[i],current[i+1]]=[current[i+1],current[i]];}}
-      if(del){const i=Number(del.dataset.radarDelete);current.splice(i,1);}
-      siteSettings.ticker_items=current;siteSettings.ticker_message=current.join(" | ");
+      const current = [...list.querySelectorAll("[data-radar-input]")]
+        .map(i=>i.value.trim())
+        .filter(Boolean);
+
+      if(up){
+        const i=Number(up.dataset.radarUp);
+        if(i>0){[current[i-1],current[i]]=[current[i],current[i-1]];}
+      }
+      if(down){
+        const i=Number(down.dataset.radarDown);
+        if(i<current.length-1){[current[i],current[i+1]]=[current[i+1],current[i]];}
+      }
+      if(del){
+        const i=Number(del.dataset.radarDelete);
+        current.splice(i,1);
+      }
+
+      siteSettings.ticker_items=current;
+      siteSettings.ticker_message=current.join(" | ");
+      syncRadarTextareaFromBuilder();
       renderRadarBuilder();
     });
   }
