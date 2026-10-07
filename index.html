@@ -1956,6 +1956,8 @@
     align-items: center;
     justify-content: center;
     padding: 1rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .modal-overlay.active {
@@ -1966,6 +1968,10 @@
     background: var(--card-bg);
     width: 100%;
     max-width: 450px;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     border-radius: 1.5rem;
     padding: 1.5rem;
     border: 1px solid var(--border-color);
@@ -3220,6 +3226,159 @@
   }
 
 </style>
+
+<style>
+  /* =========================================================
+     PROFESSIONAL UPDATE LAYER — receipt / radar / committee / member editor
+     ========================================================= */
+  .radar-bar {
+    background:linear-gradient(90deg,#1d4ed8 0%,#2563eb 48%,#1e40af 100%);
+    box-shadow:0 8px 24px rgba(37,99,235,.18);
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .radar-bar::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent); pointer-events:none; }
+  .ticker-wrap { position:relative; padding:.08rem 0; }
+  .ticker-text { text-shadow:0 1px 8px rgba(0,0,0,.18); }
+  .radar-live-pill { display:inline-flex; align-items:center; gap:.4rem; padding:.28rem .58rem; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; flex-shrink:0; }
+  .radar-admin-preview { border:1px solid rgba(37,99,235,.18); border-radius:1rem; background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(37,99,235,.03)); padding:.9rem; margin-top:.75rem; }
+  .radar-admin-preview-label { display:flex;align-items:center;gap:.45rem;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:var(--primary);margin-bottom:.45rem; }
+  .radar-admin-item { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.55rem; padding:.55rem; border:1px solid var(--border-color); border-radius:.7rem; background:var(--card-bg); margin-bottom:.55rem; }
+  .radar-admin-number { width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(37,99,235,.10);color:var(--primary);font-size:.7rem;font-weight:900; }
+  .radar-admin-text { min-width:0; }
+  .radar-admin-actions { display:flex;gap:.3rem; }
+  .radar-action-btn { width:30px;height:30px;border:1px solid var(--border-color);border-radius:8px;background:var(--input-bg);color:var(--text-muted);cursor:pointer; }
+  .radar-action-btn:hover { border-color:var(--primary);color:var(--primary); }
+  .radar-action-btn.danger:hover { border-color:#ef4444;color:#ef4444; }
+
+  .committee-dynamic-host { margin-top:1.1rem; }
+  .committee-dynamic-host.hidden-section { display:none !important; }
+  .committee-archive-grid.dynamic { margin-bottom:1.5rem; }
+  .committee-empty-card { max-width:760px;margin:0 auto 1.5rem;padding:2.25rem 1.15rem;text-align:center;border:1px dashed var(--border-color);border-radius:1.15rem;background:var(--card-bg);color:var(--text-muted); }
+  .committee-empty-card i { font-size:2rem;color:var(--primary);margin-bottom:.75rem; }
+  .committee-dynamic-member-count { font-size:.72rem;color:var(--text-muted); }
+
+  .committee-admin-manager { overflow:hidden; }
+  .committee-manager-status { display:flex;align-items:center;gap:.45rem;padding:.65rem .75rem;border-radius:.7rem;background:var(--input-bg);border:1px solid var(--border-color);font-size:.7rem;color:var(--text-muted);margin-bottom:.9rem; }
+  .committee-manager-status.success { color:#10b981;border-color:rgba(16,185,129,.2);background:rgba(16,185,129,.06); }
+  .committee-manager-status.error { color:#ef4444;border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.06); }
+  .committee-term-admin-card { border:1px solid var(--border-color);border-radius:1rem;background:var(--card-bg);margin:.8rem 0;padding:1rem; }
+  .committee-term-admin-head { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:.65rem;align-items:start; }
+  .committee-term-admin-head input { min-width:0; }
+  .committee-term-admin-meta { display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:.85rem;padding-top:.75rem;border-top:1px dashed var(--border-color); }
+  .committee-term-admin-meta small { color:var(--text-muted);font-size:.68rem; }
+  .committee-member-admin-list { margin-top:.8rem;display:grid;gap:.55rem; }
+  .committee-member-admin-row { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.65rem;border:1px solid var(--border-color);border-radius:.8rem;background:var(--input-bg); }
+  .committee-member-admin-photo { width:50px;height:50px;border-radius:12px;object-fit:cover;background:var(--card-bg);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.05rem;overflow:hidden; }
+  .committee-member-admin-photo img { width:100%;height:100%;object-fit:cover; }
+  .committee-member-admin-name { font-weight:800;font-size:.8rem;color:var(--text-main); }
+  .committee-member-admin-meta { font-size:.67rem;color:var(--text-muted);margin-top:.18rem;line-height:1.5; }
+  .committee-member-admin-actions { display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end; }
+  .committee-admin-btn { display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-main);border-radius:.7rem;padding:.45rem .7rem;font-size:.7rem;font-weight:800;cursor:pointer;transition:.2s; }
+  .committee-admin-btn:hover { transform:translateY(-1px);border-color:var(--primary);color:var(--primary); }
+  .committee-admin-btn.primary { color:white;background:var(--primary);border-color:var(--primary); }
+  .committee-admin-btn.primary:hover { color:white;background:var(--primary-hover); }
+  .committee-admin-btn.danger { color:#ef4444; }
+  .committee-admin-btn.success { color:#10b981; }
+  .committee-admin-btn.icon-only { width:32px;height:32px;padding:0; }
+  .committee-no-members { padding:1rem;text-align:center;color:var(--text-muted);font-size:.72rem;border:1px dashed var(--border-color);border-radius:.75rem; }
+  .committee-photo-editor { display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;border:1px solid var(--border-color);background:var(--input-bg);padding:.9rem;border-radius:1rem;margin-top:.35rem; }
+  .committee-photo-editor-preview { width:96px;height:96px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--card-bg);border:1px solid var(--border-color);color:var(--primary);font-size:1.6rem;overflow:hidden; }
+  .committee-photo-editor-preview img { width:100%;height:100%;object-fit:cover;display:none; }
+  .committee-photo-editor-copy { min-width:0; }
+  .committee-photo-editor-copy strong { display:block;font-size:.8rem;color:var(--text-main); }
+  .committee-photo-editor-copy span { display:block;font-size:.68rem;line-height:1.5;color:var(--text-muted);margin-top:.25rem; }
+  .committee-edit-heading { display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;padding-bottom:.9rem;border-bottom:1px solid var(--border-color); }
+  .committee-edit-icon { width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(37,99,235,.10);color:var(--primary);font-size:1.05rem;flex:0 0 44px; }
+  .committee-edit-heading h3 { font-size:1.2rem;font-weight:900;color:var(--text-main); }
+  .committee-edit-heading p { font-size:.7rem;color:var(--text-muted);margin-top:.22rem;line-height:1.45; }
+  .committee-edit-system-note { display:flex;align-items:flex-start;gap:.55rem;padding:.75rem;border-radius:.75rem;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.14);font-size:.66rem;color:var(--text-muted);line-height:1.5;margin-top:.85rem; }
+  .committee-edit-system-note i { color:var(--primary);margin-top:.1rem; }
+  .committee-edit-modal-content { max-width:760px; }
+  .member-editor-photo { display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;padding:.9rem;border:1px solid var(--border-color);background:var(--input-bg);border-radius:1rem;margin:.25rem 0 1rem; }
+  .member-editor-photo-preview { width:84px;height:84px;border-radius:16px;overflow:hidden;background:var(--card-bg);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.4rem; }
+  .member-editor-photo-preview img { width:100%;height:100%;object-fit:cover;display:none; }
+  .member-editor-skills { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin-top:.5rem; }
+  .member-editor-skill { display:flex;align-items:center;gap:.35rem;padding:.45rem .55rem;border:1px solid var(--border-color);border-radius:.55rem;background:var(--input-bg);font-size:.67rem;color:var(--text-muted); }
+  .member-editor-skill input { accent-color:var(--primary); }
+  .member-system-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.85rem; }
+  .member-system-box { padding:.65rem;border:1px solid var(--border-color);border-radius:.65rem;background:var(--input-bg); }
+  .member-system-box span { display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--text-muted); }
+  .member-system-box strong { display:block;font-size:.67rem;color:var(--text-main);margin-top:.22rem;word-break:break-word; }
+  @media(max-width:640px){
+    .modal-overlay{align-items:flex-start;justify-content:center;padding:.65rem;overflow-y:auto;}
+    .modal-overlay .modal-content{max-height:calc(100vh - 1.3rem);margin:auto 0;scrollbar-width:thin;}
+    #edit-modal .modal-content{max-height:calc(100vh - 1.3rem);padding:1.1rem;}
+  }
+
+  #receipt-content { background:#ffffff !important;color:#0f172a !important;border:1px solid #dbe3ee !important;box-shadow:0 20px 55px rgba(15,23,42,.12); }
+  .receipt-paper { background:#fff;color:#0f172a;border:1px solid #dbe3ee;border-radius:18px;overflow:hidden; }
+  .receipt-paper-header { padding:1rem 1rem .85rem;background:linear-gradient(135deg,#eff6ff,#ffffff 58%);border-bottom:1px solid #dbe3ee;display:flex;justify-content:space-between;gap:1rem;align-items:center; }
+  .receipt-brand { display:flex;align-items:center;gap:.75rem;min-width:0; }
+  .receipt-brand-logo { width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid #dbe3ee;padding:5px;display:flex;align-items:center;justify-content:center;flex:0 0 52px; }
+  .receipt-brand-logo img { width:100%;height:100%;object-fit:contain; }
+  .receipt-brand-kicker { font-size:.58rem;letter-spacing:.12em;font-weight:900;color:#2563eb;text-transform:uppercase; }
+  .receipt-brand-title { font-size:1rem;font-weight:900;color:#0f172a;line-height:1.15;margin-top:.14rem; }
+  .receipt-brand-subtitle { font-size:.65rem;color:#64748b;margin-top:.2rem; }
+  .receipt-status { display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .55rem;border-radius:999px;font-size:.6rem;font-weight:900;white-space:nowrap; }
+  .receipt-status.approved { color:#047857;background:#ecfdf5;border:1px solid #a7f3d0; }
+  .receipt-status.pending { color:#b45309;background:#fffbeb;border:1px solid #fde68a; }
+  .receipt-member-strip { padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;border-bottom:1px solid #e5e7eb;background:#fff; }
+  .receipt-member-profile { display:flex;align-items:center;gap:.7rem;min-width:0; }
+  .receipt-member-photo { width:56px;height:56px;border-radius:14px;object-fit:cover;border:2px solid #dbe3ee;background:#f8fafc;flex:0 0 56px; }
+  .receipt-member-name { font-size:.86rem;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .receipt-member-meta { font-size:.63rem;color:#64748b;margin-top:.18rem; }
+  .receipt-number-box { text-align:right; }
+  .receipt-number-label { font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:800; }
+  .receipt-number { font-size:.7rem;font-weight:900;color:#0f172a;margin-top:.18rem;word-break:break-word; }
+  .receipt-section-title { padding: .75rem 1rem .45rem; font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:#2563eb;font-weight:900; }
+  .receipt-data-grid { display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;padding:0 1rem .65rem; }
+  .receipt-data-item { padding:.5rem 0;border-bottom:1px solid #eef2f7;min-width:0; }
+  .receipt-data-item.full { grid-column:1/-1; }
+  .receipt-data-item span { display:block;font-size:.55rem;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;font-weight:800; }
+  .receipt-data-item strong { display:block;font-size:.68rem;color:#0f172a;margin-top:.15rem;word-break:break-word; }
+  .receipt-payment-box { margin:.55rem 1rem 1rem;padding:.8rem;border:1px solid #dbe3ee;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#fff); }
+  .receipt-payment-line { display:flex;align-items:center;justify-content:space-between;gap:1rem; }
+  .receipt-payment-mode { display:inline-flex;align-items:center;gap:.4rem;padding:.36rem .55rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:.6rem;font-weight:900; }
+  .receipt-amount-label { font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800; }
+  .receipt-amount { font-size:1.35rem;color:#1d4ed8;font-weight:950;margin-top:.12rem; }
+  .receipt-footer-note { padding:.65rem 1rem .9rem;text-align:center;background:#f8fafc;border-top:1px dashed #cbd5e1;font-size:.58rem;color:#64748b;line-height:1.55; }
+
+  @media(max-width:720px){
+    .committee-term-admin-head { grid-template-columns:1fr; }
+    .committee-member-admin-row { grid-template-columns:auto minmax(0,1fr); }
+    .committee-member-admin-actions { grid-column:1/-1; justify-content:flex-start; }
+    .member-editor-skills { grid-template-columns:1fr 1fr; }
+    .member-system-strip { grid-template-columns:1fr; }
+    .receipt-data-grid { grid-template-columns:1fr; }
+    .receipt-data-item.full { grid-column:auto; }
+    .receipt-paper-header,.receipt-member-strip { align-items:flex-start; }
+    .receipt-paper-header { flex-direction:column; }
+    .receipt-status { align-self:flex-start; }
+    .receipt-member-strip { flex-direction:column; }
+    .receipt-number-box { text-align:left; }
+  }
+  @media(max-width:500px){
+    .committee-photo-editor,.member-editor-photo { grid-template-columns:1fr;text-align:center; }
+    .committee-photo-editor-preview,.member-editor-photo-preview { margin:0 auto; }
+    .committee-photo-editor-copy { width:100%; }
+    .committee-member-admin-actions { width:100%; }
+    .committee-member-admin-actions .committee-admin-btn { flex:1; }
+    .radar-admin-item { grid-template-columns:auto 1fr; }
+    .radar-admin-actions { grid-column:1/-1;justify-content:flex-end; }
+    .receipt-brand-logo { width:46px;height:46px;flex-basis:46px; }
+  }
+
+  @media print {
+    body * { visibility:hidden !important; }
+    #receipt-modal, #receipt-modal * { visibility:visible !important; }
+    #receipt-modal { position:absolute !important; inset:0 !important; width:100% !important; height:auto !important; padding:0 !important; background:#fff !important; display:block !important; }
+    #receipt-modal > .modal-content { position:relative !important; margin:0 auto !important; width:100% !important; max-width:800px !important; box-shadow:none !important; border:0 !important; padding:0 !important; background:#fff !important; }
+    #receipt-capture-area { max-height:none !important; overflow:visible !important; padding:0 !important; background:#fff !important; }
+    #receipt-content { box-shadow:none !important;border:0 !important; }
+    #receipt-actions, #close-receipt, .print-hidden { display:none !important; }
+  }
+</style>
+
 </head>
 
 <body>
@@ -4122,6 +4281,8 @@
         <h2>Executive Committees</h2>
         <p>Select an elected committee term to view its complete leadership team.</p>
       </div>
+
+      <div id="committee-dynamic-content" class="committee-dynamic-host hidden-section" aria-live="polite"></div>
 
       <div class="committee-archive-grid" id="committee-archive-selector">
         <button type="button" class="committee-term-card active" data-committee-term="term-1">
@@ -6548,6 +6709,8 @@
 
         <div class="admin-controls">
 
+          <button type="button" id="btn-open-committee-manager" class="committee-admin-btn primary" title="Open Committee Manager"><i class="fa-solid fa-building-columns"></i> Committee Manager</button>
+
           <button
             id="btn-export"
             class="btn-export"
@@ -6706,9 +6869,18 @@
         <div class="admin-settings-grid">
           <div>
             <div class="form-group">
-  <label class="form-label">Live Radar / Ticker Messages</label>
-  <textarea id="admin-site-ticker" class="form-input" rows="3" style="resize:vertical;" placeholder="Write the exact live updates you want to show. Separate multiple messages with |">📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!</textarea>
-  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">This field controls the complete Live Radar text on the homepage. Use <strong>|</strong> between multiple updates.</p>
+  <label class="form-label">Live Radar Studio</label>
+  <div id="radar-admin-list"></div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem;">
+    <button type="button" id="radar-add-item" class="committee-admin-btn primary"><i class="fa-solid fa-plus"></i> Add Update</button>
+    <button type="button" id="radar-preview-toggle" class="committee-admin-btn"><i class="fa-solid fa-eye"></i> Preview</button>
+  </div>
+  <div id="radar-admin-preview" class="radar-admin-preview hidden-section">
+    <div class="radar-admin-preview-label"><i class="fa-solid fa-satellite-dish"></i> Homepage Live Radar Preview</div>
+    <div id="radar-admin-preview-text" style="font-size:.76rem;color:var(--text-main);line-height:1.55;"></div>
+  </div>
+  <textarea id="admin-site-ticker" class="form-input" rows="3" style="display:none;" aria-hidden="true"></textarea>
+  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">Add multiple updates separately, reorder them, and remove old notices. Saving this panel updates the homepage Live Radar immediately.</p>
 </div>
             <div class="form-group"><label class="form-label">Hero Title</label><input id="admin-site-hero-title" class="form-input" type="text"></div>
             <div class="form-group"><label class="form-label">Hero Subtitle</label><input id="admin-site-hero-subtitle" class="form-input" type="text"></div>
@@ -6882,6 +7054,22 @@
 
       </div>
 
+      <!-- PROFESSIONAL COMMITTEE ARCHIVE MANAGER -->
+      <div class="form-card committee-admin-manager" id="committee-admin-manager" style="margin-top:1.5rem;padding:1.1rem;">
+        <div class="admin-section-head">
+          <div>
+            <h3><i class="fa-solid fa-building-columns" style="color:var(--primary);margin-right:.45rem;"></i>Committee Archive Manager</h3>
+            <p style="font-size:.72rem;color:var(--text-muted);margin-top:.25rem;line-height:1.55;">Manage every public elected committee term, member, position, photo, department, bio and social profile directly from the Admin Dashboard.</p>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="committee-refresh-btn" class="committee-admin-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+            <button type="button" id="committee-add-term-btn" class="committee-admin-btn primary"><i class="fa-solid fa-folder-plus"></i> Add Term</button>
+          </div>
+        </div>
+        <div id="committee-manager-status" class="committee-manager-status"><i class="fa-solid fa-circle-info"></i><span>Loading committee archive…</span></div>
+        <div id="committee-term-manager"></div>
+      </div>
+
       <!-- COMMITTEE APPLICATIONS -->
       <div class="form-card" style="margin-top:1.5rem;padding:1rem;">
         <div class="admin-section-head">
@@ -6897,6 +7085,55 @@
 
 </div>
 
+
+<!-- PROFESSIONAL COMMITTEE EDIT MODAL -->
+<div id="committee-edit-modal" class="modal-overlay print-hidden" aria-hidden="true">
+  <div class="modal-content committee-edit-modal-content">
+    <button type="button" id="committee-edit-close" aria-label="Close committee editor" style="position:absolute;top:1rem;right:1rem;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;"><i class="fa-solid fa-xmark"></i></button>
+    <div class="committee-edit-heading">
+      <div class="committee-edit-icon"><i class="fa-solid fa-user-pen"></i></div>
+      <div>
+        <h3 id="committee-edit-title">Edit Committee Member</h3>
+        <p>Update the exact information shown on the public Executive Committee archive.</p>
+      </div>
+    </div>
+    <form id="committee-edit-form">
+      <input type="hidden" id="committee-edit-id">
+      <input type="hidden" id="committee-edit-original-term">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label required-dot">Full Name</label><input id="committee-edit-name" class="form-input" type="text" required></div>
+        <div class="form-group"><label class="form-label required-dot">Position / Designation</label><input id="committee-edit-position" class="form-input" type="text" required></div>
+        <div class="form-group"><label class="form-label">Student ID</label><input id="committee-edit-student-id" class="form-input" type="text" placeholder="Student ID"></div>
+        <div class="form-group"><label class="form-label required-dot">Department</label><input id="committee-edit-department" class="form-input" type="text" required></div>
+        <div class="form-group"><label class="form-label">Intake / Batch</label><input id="committee-edit-intake" class="form-input" type="text"></div>
+        <div class="form-group"><label class="form-label required-dot">Committee Term</label><select id="committee-edit-term" class="form-input" required></select></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input id="committee-edit-dob" class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Gender</label><select id="committee-edit-gender" class="form-input"><option value="">Select gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input id="committee-edit-phone" class="form-input" type="tel" placeholder="01XXXXXXXXX"></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input id="committee-edit-email" class="form-input" type="email" placeholder="name@example.com"></div>
+        <div class="form-group"><label class="form-label">Display Order</label><input id="committee-edit-order" class="form-input" type="number" min="1" step="1"></div>
+        <div class="form-group"><label class="form-label">Facebook URL</label><input id="committee-edit-facebook" class="form-input" type="url" placeholder="https://facebook.com/..."></div>
+        <div class="form-group"><label class="form-label">LinkedIn URL</label><input id="committee-edit-linkedin" class="form-input" type="url" placeholder="https://linkedin.com/in/..."></div>
+      </div>
+      <div class="form-group"><label class="form-label">Short Bio / Responsibility</label><textarea id="committee-edit-bio" class="form-input" rows="4" style="resize:vertical;" placeholder="Short leadership bio / responsibility summary"></textarea></div>
+      <div class="committee-photo-editor">
+        <div id="committee-edit-photo-preview-wrap" class="committee-photo-editor-preview"><i class="fa-solid fa-user-tie"></i><img id="committee-edit-photo-preview" alt="Committee member preview"></div>
+        <div class="committee-photo-editor-copy">
+          <strong>Profile Photo</strong>
+          <span>Choose a JPG, PNG or WEBP photo up to 5 MB. The same optimized photo will appear on the public Committee page.</span>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.65rem;">
+            <label for="committee-edit-photo-file" class="committee-admin-btn primary"><i class="fa-solid fa-image"></i> Choose Photo</label>
+            <button type="button" id="committee-edit-remove-photo" class="committee-admin-btn danger"><i class="fa-solid fa-trash"></i> Remove</button>
+          </div>
+          <input id="committee-edit-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <input id="committee-edit-photo-url" type="url" class="form-input" style="margin-top:.65rem;" placeholder="Or paste an image URL (optional)">
+        </div>
+      </div>
+      <div class="committee-edit-system-note"><i class="fa-solid fa-shield-halved"></i><span>Photo, name, designation, Student ID, department, intake, term, date of birth, gender, phone, email, Facebook, LinkedIn, bio and display order are editable from this admin editor. System ID and authentication credentials remain protected.</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin-top:1rem;"><button type="button" id="committee-edit-cancel" class="committee-secondary-btn">Cancel</button><button type="submit" id="committee-edit-save" class="btn-primary" style="border-radius:.75rem;"><i class="fa-solid fa-floppy-disk"></i> Save Committee Member</button></div>
+    </form>
+  </div>
+</div>
 
 <!-- FOOTER -->
 <!-- ========================================== -->
@@ -7238,112 +7475,73 @@
 
 
     <form id="edit-form">
+      <input type="hidden" id="edit-id">
 
-      <input
-        type="hidden"
-        id="edit-id"
-      >
-
-
-      <div class="form-grid">
-
-        <div class="form-group">
-          <label class="form-label">Name</label>
-          <input type="text" id="edit-name" class="form-input">
+      <div class="member-editor-photo">
+        <div id="member-editor-photo-preview" class="member-editor-photo-preview"><i class="fa-solid fa-user"></i><img id="edit-photo-preview-img" alt="Member photo preview"></div>
+        <div>
+          <div style="font-size:.82rem;font-weight:900;color:var(--text-main);">Profile Photo</div>
+          <div style="font-size:.68rem;color:var(--text-muted);margin-top:.18rem;line-height:1.5;">Replace the member photo without changing the member account. JPG, PNG or WEBP up to 5 MB.</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;">
+            <label for="edit-photo-file" class="committee-admin-btn primary"><i class="fa-solid fa-image"></i> Choose Photo</label>
+            <button type="button" id="edit-remove-photo" class="committee-admin-btn danger"><i class="fa-solid fa-trash"></i> Remove Photo</button>
+          </div>
+          <input id="edit-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <input id="edit-photo-url" type="url" class="form-input" style="margin-top:.6rem;" placeholder="Or paste a profile image URL">
         </div>
-
-        <div class="form-group">
-          <label class="form-label">Student ID</label>
-          <input type="text" id="edit-studentid" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Department</label>
-          <input type="text" id="edit-department" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Intake / Batch</label>
-          <input type="text" id="edit-intake" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Date of Birth</label>
-          <input type="date" id="edit-dob" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Gender</label>
-          <select id="edit-gender" class="form-input">
-            <option value="">Select</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Phone</label>
-          <input type="text" id="edit-phone" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input type="email" id="edit-email" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Experience</label>
-          <input type="text" id="edit-experience" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Format</label>
-          <input type="text" id="edit-format" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Payment Method</label>
-          <select id="edit-payment-method" class="form-input">
-            <option value="Cash">Cash</option>
-            <option value="bKash">bKash</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Payment Reference</label>
-          <input type="text" id="edit-payment-ref" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Status</label>
-          <select id="edit-status" class="form-input">
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Serial No.</label>
-          <input type="number" min="1" id="edit-serial" class="form-input">
-        </div>
-
       </div>
 
+      <h4 class="section-title-form" style="margin-bottom:1rem;"><i class="fa-solid fa-user"></i> Personal & Academic Information</h4>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label required-dot">Full Name</label><input type="text" id="edit-name" class="form-input" required></div>
+        <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="text" id="edit-studentid" class="form-input" required></div>
+        <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="edit-department" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Intake / Batch</label><input type="text" id="edit-intake" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" id="edit-dob" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Gender</label><select id="edit-gender" class="form-input"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" id="edit-phone" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="edit-email" class="form-input"></div>
+      </div>
 
-      <button
-        type="submit"
-        class="btn-primary"
-        style="
-          margin-top:1rem;
-          width:100%;
-          border-radius:0.75rem;
-        "
-      >
-        Save Changes
-      </button>
+      <div class="form-group">
+        <label class="form-label">Key Skills</label>
+        <div class="member-editor-skills">
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Public Speaking"><span>Public Speaking</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Critical Thinking"><span>Critical Thinking</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Research & Analysis"><span>Research & Analysis</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Leadership"><span>Leadership</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Content Writing"><span>Content Writing</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Event Mgmt"><span>Event Mgmt</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Problem Solving"><span>Problem Solving</span></label>
+          <label class="member-editor-skill"><input type="checkbox" name="edit-skills" value="Media Mgmt"><span>Media Mgmt</span></label>
+        </div>
+      </div>
 
+      <h4 class="section-title-form" style="margin-top:1.4rem;margin-bottom:1rem;"><i class="fa-solid fa-microphone-lines"></i> Debating Profile</h4>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Debate Experience</label><select id="edit-experience" class="form-input"><option value="">Select level</option><option value="Beginner (No prior experience)">Beginner (No prior experience)</option><option value="School/College Level">School / College Level</option><option value="University/National Level">University / National Level</option></select></div>
+        <div class="form-group"><label class="form-label">Preferred Format</label><select id="edit-format" class="form-input"><option value="">Select format</option><option value="Asian Parliamentary (AP)">Asian Parliamentary (AP)</option><option value="British Parliamentary (BP)">British Parliamentary (BP)</option><option value="Bangla Traditional">Bangla Traditional</option><option value="Not Sure / Open to All">Not Sure / Open to All</option></select></div>
+      </div>
+
+      <h4 class="section-title-form" style="margin-top:1.4rem;margin-bottom:1rem;"><i class="fa-solid fa-wallet"></i> Payment & Membership Control</h4>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Payment Method</label><select id="edit-payment-method" class="form-input"><option value="Cash">Cash</option><option value="bKash">bKash</option></select></div>
+        <div class="form-group"><label class="form-label">Payment Reference</label><input type="text" id="edit-payment-ref" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Registration Status</label><select id="edit-status" class="form-input"><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>
+        <div class="form-group"><label class="form-label">Serial No.</label><input type="number" min="1" id="edit-serial" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Tracking / Receipt ID</label><input type="text" id="edit-tracking-id" class="form-input"></div>
+      </div>
+
+      <div class="member-system-strip">
+        <div class="member-system-box"><span>Document ID</span><strong id="edit-system-id">—</strong></div>
+        <div class="member-system-box"><span>Account Auth Email</span><strong id="edit-system-auth-email">—</strong></div>
+        <div class="member-system-box"><span>Registered</span><strong id="edit-system-timestamp">—</strong></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin-top:1rem;">
+        <button type="button" id="close-modal-inline" class="committee-secondary-btn">Cancel</button>
+        <button type="submit" class="btn-primary" style="border-radius:.75rem;"><i class="fa-solid fa-floppy-disk"></i> Save All Member Changes</button>
+      </div>
     </form>
 
   </div>
@@ -7438,7 +7636,7 @@
             margin-top:0.5rem;
           "
         >
-          Your digital payment receipt
+          Professional digital membership receipt
         </p>
 
       </div>
@@ -7499,7 +7697,7 @@
           class="fa-solid fa-download"
           style="margin-right:8px;"
         ></i>
-        Save Image
+        Save to Gallery / Share
       </button>
 
     </div>
@@ -8255,6 +8453,7 @@
 
   const SITE_DEFAULTS = {
     ticker_message: '📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!',
+    ticker_items: ['📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!'],
     hero_title: 'The Art of Eloquence.',
     hero_subtitle: 'The Power of Logic.',
     hero_desc: 'Join the most prestigious intellectual community at BUBT. Master the art of public speaking, critical thinking, and lead with conviction.',
@@ -9188,9 +9387,13 @@
         query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
       );
       if (!tickerSnap.empty) {
-        const tickerData = tickerSnap.docs[0].data() || {};
+        const tickerDoc = tickerSnap.docs.find(d => d.id === SITE_EDITOR_ROLE) || tickerSnap.docs[0];
+        const tickerData = tickerDoc.data() || {};
         if (typeof tickerData.ticker_message === 'string' && tickerData.ticker_message.trim()) {
           siteSettings = { ...siteSettings, ticker_message: tickerData.ticker_message };
+        }
+        if (Array.isArray(tickerData.ticker_items) && tickerData.ticker_items.length) {
+          siteSettings = { ...siteSettings, ticker_items: tickerData.ticker_items };
         }
       }
     } catch (e) {
@@ -11762,42 +11965,14 @@
           );
 
 
-        const receiptPhoto = studentData.photo_url || studentData.profile_photo || "";
-        const paymentBadge = pMethod === "Cash"
-          ? `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.28);color:#10b981;font-size:.72rem;font-weight:800;"><i class="fa-solid fa-money-bill-wave"></i>CASH SELECTED</span>`
-          : `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(37,211,102,.10);border:1px solid rgba(37,211,102,.28);color:#16a34a;font-size:.72rem;font-weight:800;"><i class="fa-solid fa-mobile-screen-button"></i>BKASH SELECTED</span>`;
-
-        $("receipt-content").innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border-color);margin-bottom:1rem;">
-            <div style="min-width:0;">
-              <div style="font-size:.72rem;color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:.1em;">Debating Club of BUBT</div>
-              <div style="font-size:1.1rem;font-weight:800;color:var(--text-main);margin-top:.2rem;">Membership Invoice</div>
-              <div style="font-size:.68rem;color:var(--text-muted);margin-top:.2rem;">Receipt No. #${trackingID}</div>
-            </div>
-            ${receiptPhoto
-              ? `<img src="${escapeHTML(receiptPhoto)}" alt="Member photo" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:2px solid var(--border-color);background:var(--input-bg);">`
-              : `<div style="width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--input-bg);border:2px solid var(--border-color);color:var(--primary);font-size:1.45rem;"><i class="fa-solid fa-user"></i></div>`
-            }
-          </div>
-
-          <div class="receipt-row"><span class="receipt-label">Date & Time</span><span class="receipt-value">${escapeHTML(dateStr)}</span></div>
-          <div class="receipt-row"><span class="receipt-label">Member Name</span><span class="receipt-value">${escapeHTML(studentData.name)}</span></div>
-          <div class="receipt-row"><span class="receipt-label">Student ID</span><span class="receipt-value">${escapeHTML(studentData.student_id)}</span></div>
-          <div class="receipt-row"><span class="receipt-label">Department</span><span class="receipt-value">${escapeHTML(studentData.department)} (${escapeHTML(studentData.intake)})</span></div>
-          <div class="receipt-row" style="align-items:center;"><span class="receipt-label">Payment Method</span><span class="receipt-value">${paymentBadge}</span></div>
-          <div class="receipt-row"><span class="receipt-label">${pMethod === "Cash" ? "Received By" : "Transaction ID"}</span><span class="receipt-value">${escapeHTML(studentData.payment_ref)}</span></div>
-
-          <div style="margin-top:1rem;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(37,99,235,.02));border:1px solid rgba(37,99,235,.18);display:flex;align-items:center;justify-content:space-between;gap:1rem;">
-            <div><div style="font-size:.66rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em;">Total Amount</div><div style="font-size:.72rem;color:var(--text-muted);margin-top:.2rem;">Membership Registration Fee</div></div>
-            <div style="font-size:1.25rem;color:var(--primary);font-weight:900;">${amount}</div>
-          </div>
-
-          <div style="text-align:center;font-size:.68rem;color:var(--text-muted);margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--border-color);">
-            Status: <strong style="color:#f59e0b;">Pending Verification</strong><br>
-            Keep this invoice for your records.
-          </div>
-        `;
-
+        $("receipt-content").innerHTML = professionalReceiptHTML(studentData, {
+          receiptNo: trackingID,
+          trackingId: trackingID,
+          status: "Pending",
+          amount,
+          dateTime: dateStr,
+          title: "Membership Money Receipt"
+        });
 
 
         window.currentStudentID =
@@ -13109,6 +13284,879 @@
 
   // Restore the logged-in account immediately after refresh.
   restorePersistentSession();
+
+
+
+  // =========================================================
+  // PROFESSIONAL UPDATE LAYER
+  // =========================================================
+  const COMMITTEE_ARCHIVE_SETTINGS_ID = "__committee_archive_settings__";
+  const COMMITTEE_ARCHIVE_FLAG = "committee_archive";
+  let committeeArchiveTerms = [];
+  let committeeArchiveMembers = [];
+  let committeeArchiveLoaded = false;
+  let committeeSeedAttempted = false;
+  let memberEditorPhotoUrl = "";
+  let memberEditorOriginalPhotoUrl = "";
+  let committeeEditorPhotoUrl = "";
+  let committeeEditorOriginalPhotoUrl = "";
+
+  function setEnhancedStatus(message, type = "") {
+    const box = $("committee-manager-status");
+    if (!box) return;
+    box.className = `committee-manager-status ${type}`.trim();
+    box.innerHTML = `<i class="fa-solid ${type === "error" ? "fa-circle-exclamation" : type === "success" ? "fa-circle-check" : "fa-circle-info"}"></i><span>${escapeHTML(message)}</span>`;
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw || raw === "#") return "";
+    try {
+      const url = new URL(raw, window.location.href);
+      if (["http:", "https:"].includes(url.protocol)) return url.href;
+    } catch (_) {}
+    return "";
+  }
+
+  function splitDeptIntake(value = "") {
+    const raw = String(value || "").trim();
+    const parts = raw.split(/\s*[•·|]\s*/);
+    return { department: parts[0] || "", intake: parts.slice(1).join(" • ") || "" };
+  }
+
+  function readLegacyCommitteeFromDOM() {
+    const terms = [];
+    document.querySelectorAll(".committee-term-panel").forEach((panel, termIndex) => {
+      const termId = panel.id?.replace(/^committee-/, "") || `term-${termIndex + 1}`;
+      const title = panel.querySelector("h3")?.textContent?.trim()
+        || panel.querySelector("strong")?.textContent?.trim()
+        || `Committee Term ${termIndex + 1}`;
+      const desc = panel.querySelector(".section-header p")?.textContent?.trim()
+        || panel.querySelector(".committee-coming-soon")?.textContent?.replace(title, "")?.trim()
+        || "Executive Committee archive";
+      const members = [];
+      panel.querySelectorAll(".committee-card").forEach((card, memberIndex) => {
+        const img = card.querySelector("img");
+        const name = card.querySelector(".comm-name")?.textContent?.trim() || `Committee Member ${memberIndex + 1}`;
+        const position = card.querySelector(".comm-badge")?.textContent?.trim() || "Executive Member";
+        const deptRaw = card.querySelector(".comm-dept")?.textContent?.trim() || "";
+        const { department, intake } = splitDeptIntake(deptRaw);
+        let facebook = "", linkedin = "";
+        card.querySelectorAll(".comm-socials a").forEach(a => {
+          const href = safeUrl(a.getAttribute("href"));
+          const icon = a.querySelector("i");
+          if (!href) return;
+          if (icon?.className?.includes("facebook")) facebook = href;
+          if (icon?.className?.includes("linkedin")) linkedin = href;
+        });
+        members.push({
+          name,
+          position,
+          department,
+          intake,
+          term: title,
+          photo_url: img?.getAttribute("src") || "",
+          bio: "",
+          facebook,
+          linkedin,
+          committee_order: memberIndex + 1,
+          status: "Approved",
+          committee_archive: true
+        });
+      });
+      terms.push({ id: termId, title, description: desc, order: termIndex + 1 });
+    });
+    return { terms, members };
+  }
+
+  async function loadCommitteeArchiveData() {
+    let settingsData = null;
+    let archiveDocs = [];
+
+    // Load the committee archive members independently from the optional settings doc.
+    // This prevents one Firestore permission/index problem from hiding the whole Admin Manager.
+    try {
+      const settingsSnap = await getDoc(doc(db, "members", COMMITTEE_ARCHIVE_SETTINGS_ID));
+      if (settingsSnap.exists()) settingsData = settingsSnap.data() || {};
+    } catch (e) {
+      console.warn("Committee archive settings load failed; deriving terms from member records:", e?.code || e);
+    }
+
+    try {
+      const memberSnap = await getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true)));
+      archiveDocs = memberSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      console.warn("Committee archive member load failed:", e?.code || e);
+      archiveDocs = [];
+    }
+
+    // Placeholder term records are used as a safe fallback when the settings document
+    // cannot be written by the project's current Firestore rules. They are never shown as members.
+    const placeholders = archiveDocs.filter(m => m.committee_term_placeholder === true);
+    committeeArchiveMembers = archiveDocs
+      .filter(m => m[COMMITTEE_ARCHIVE_FLAG] === true && m.committee_term_placeholder !== true)
+      .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
+
+    if (settingsData && Array.isArray(settingsData.terms) && settingsData.terms.length) {
+      committeeArchiveTerms = settingsData.terms.map((t, i) => ({
+        id: t.id || `term-${i + 1}`,
+        title: t.title || `Committee Term ${i + 1}`,
+        description: t.description || "",
+        order: Number(t.order) || i + 1
+      }));
+    } else if (placeholders.length) {
+      committeeArchiveTerms = placeholders
+        .map((m, i) => ({
+          id: m.committee_term_id || m.term_id || `term-${i + 1}`,
+          title: m.term_title || m.term || `Committee Term ${i + 1}`,
+          description: m.term_description || m.description || "",
+          order: Number(m.term_order || m.order) || i + 1
+        }))
+        .filter((t, i, arr) => arr.findIndex(x => String(x.id) === String(t.id)) === i);
+    } else if (committeeArchiveMembers.length) {
+      const seen = new Map();
+      committeeArchiveMembers.forEach(m => {
+        const id = m.committee_term_id || m.term_id || `term-${String(m.term || "committee").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const title = String(m.term || "Current Executive Committee").trim();
+        if (!seen.has(String(id))) {
+          seen.set(String(id), { id, title, description: m.term_description || "Meet the elected leadership team of Debating Club of BUBT.", order: seen.size + 1 });
+        }
+      });
+      committeeArchiveTerms = [...seen.values()];
+    } else {
+      // Final fallback: read the original committee cards already present in the HTML.
+      const legacy = readLegacyCommitteeFromDOM();
+      committeeArchiveTerms = legacy.terms || [];
+    }
+
+    committeeArchiveLoaded = true;
+    renderPublicCommitteeArchive();
+    renderCommitteeArchiveManager();
+    return true;
+  }
+
+  function renderPublicCommitteeArchive() {
+    const host = $("committee-dynamic-content");
+    if (!host || !committeeArchiveLoaded) return;
+    const sourceLegacy = document.querySelector("#committee-archive-selector");
+    const legacyPanels = document.querySelectorAll(".committee-term-panel");
+
+    if (!committeeArchiveTerms.length) {
+      host.classList.add("hidden-section");
+      if (sourceLegacy) sourceLegacy.style.display = "";
+      legacyPanels.forEach(p => p.style.display = "");
+      return;
+    }
+
+    if (sourceLegacy) sourceLegacy.style.display = "none";
+    legacyPanels.forEach(p => p.style.display = "none");
+    host.classList.remove("hidden-section");
+
+    const terms = [...committeeArchiveTerms].sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    host.innerHTML = `
+      <div class="committee-archive-grid dynamic">
+        ${terms.map((term, index) => {
+          const count = committeeArchiveMembers.filter(m => String(m.committee_term_id || m.term_id || m.term || "") === String(term.id) || (String(m.term || "").trim() === String(term.title || "").trim())).length;
+          return `<button type="button" class="committee-term-card ${index === 0 ? "active" : ""}" data-enhanced-committee-term="${escapeHTML(term.id)}">
+            <div class="committee-term-number">${String(index + 1).padStart(2, "0")} • ${index === terms.length - 1 ? "Current Archive" : "Archive"}</div>
+            <div class="committee-term-title">${escapeHTML(term.title)}</div>
+            <div class="committee-term-desc">${escapeHTML(term.description || "View the complete elected committee details.")}</div>
+            <div class="committee-dynamic-member-count"><i class="fa-solid fa-users" style="margin-right:.3rem;"></i>${count} published member${count === 1 ? "" : "s"}</div>
+          </button>`;
+        }).join("")}
+      </div>
+      ${terms.map((term, index) => {
+        const members = committeeArchiveMembers
+          .filter(m => String(m.committee_term_id || m.term_id || "") === String(term.id) || (String(m.term || "").trim() === String(term.title || "").trim()))
+          .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
+        return `<div id="enhanced-committee-panel-${escapeHTML(term.id)}" class="committee-term-panel ${index === 0 ? "active" : ""}">
+          <div class="section-header" style="margin-bottom:1.5rem;">
+            <h3 style="font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3vw,1.7rem);color:var(--text-main);">${escapeHTML(term.title)}</h3>
+            <p>${escapeHTML(term.description || "Meet the elected leadership team of Debating Club of BUBT.")}</p>
+          </div>
+          ${members.length ? `<div class="grid-cards">${members.map(m => committeePublicCard(m)).join("")}</div>` : `<div class="committee-empty-card"><i class="fa-solid fa-people-group"></i><strong style="display:block;color:var(--text-main);font-size:1rem;margin-bottom:.3rem;">No committee members published yet</strong><span>Administrators can add and publish committee members from the Committee Archive Manager.</span></div>`}
+        </div>`;
+      }).join("")}
+    `;
+
+    host.querySelectorAll("[data-enhanced-committee-term]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const termId = btn.dataset.enhancedCommitteeTerm;
+        host.querySelectorAll("[data-enhanced-committee-term]").forEach(b => b.classList.remove("active"));
+        host.querySelectorAll(".committee-term-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        host.querySelector(`#enhanced-committee-panel-${CSS.escape(termId)}`)?.classList.add("active");
+      });
+    });
+  }
+
+  function committeePublicCard(m) {
+    const photo = safeUrl(m.photo_url) || String(m.photo_url || "");
+    const photoHtml = photo
+      ? `<img src="${escapeHTML(photo)}" class="img-cover" alt="${escapeHTML(m.name || "Committee member")}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x500?text=Committee';">`
+      : `<div class="img-cover" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(37,99,235,.02));color:var(--primary);font-size:2.2rem;"><i class="fa-solid fa-user-tie"></i></div>`;
+    const fb = safeUrl(m.facebook), li = safeUrl(m.linkedin);
+    const social = `${fb ? `<a href="${escapeHTML(fb)}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>` : ""}${li ? `<a href="${escapeHTML(li)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>` : ""}`;
+    const deptLine = [m.department, m.intake ? `Intake ${m.intake}` : ""].filter(Boolean).join(" • ");
+    const bio = String(m.bio || "").trim();
+    return `<div class="committee-card">
+      <div class="comm-img-wrap">${photoHtml}<div class="comm-badge">${escapeHTML(m.position || "Executive Member")}</div></div>
+      <div class="comm-info"><div class="comm-name">${escapeHTML(m.name || "Unnamed")}</div><div class="comm-dept">${escapeHTML(deptLine || "Debating Club of BUBT")}</div>${bio ? `<div style="font-size:.68rem;color:var(--text-muted);line-height:1.5;margin-top:.5rem;">${escapeHTML(bio)}</div>` : ""}</div>
+      ${social ? `<div class="comm-socials">${social}</div>` : ""}
+    </div>`;
+  }
+
+  function committeeTermForMember(member) {
+    const explicit = String(member?.committee_term_id || member?.term_id || "").trim();
+    if (explicit) return explicit;
+    const byTitle = committeeArchiveTerms.find(t => String(t.title || "").trim() === String(member?.term || "").trim());
+    return byTitle?.id || committeeArchiveTerms[0]?.id || "";
+  }
+
+  function renderCommitteeArchiveManager() {
+    const wrap = $("committee-term-manager");
+    if (!wrap) return;
+    if (!committeeArchiveLoaded) {
+      wrap.innerHTML = '<div class="committee-no-members">Committee archive is loading…</div>';
+      return;
+    }
+    const terms = [...committeeArchiveTerms].sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    wrap.innerHTML = terms.length ? terms.map(term => {
+      const members = committeeArchiveMembers.filter(m => committeeTermForMember(m) === term.id)
+        .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
+      return `<div class="committee-term-admin-card" data-admin-term-id="${escapeHTML(term.id)}">
+        <div class="committee-term-admin-head">
+          <input class="form-input committee-term-title-input" data-term-field="title" value="${escapeHTML(term.title || "")}" aria-label="Committee term title">
+          <input class="form-input committee-term-desc-input" data-term-field="description" value="${escapeHTML(term.description || "")}" aria-label="Committee term description">
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end;">
+            <button type="button" class="committee-admin-btn primary" data-term-save="${escapeHTML(term.id)}"><i class="fa-solid fa-floppy-disk"></i> Save Term</button>
+            <button type="button" class="committee-admin-btn danger" data-term-delete="${escapeHTML(term.id)}"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <div class="committee-term-admin-meta">
+          <small><i class="fa-solid fa-users" style="margin-right:.25rem;"></i>${members.length} published member${members.length === 1 ? "" : "s"}</small>
+          <button type="button" class="committee-admin-btn success" data-member-add="${escapeHTML(term.id)}"><i class="fa-solid fa-user-plus"></i> Add Member</button>
+        </div>
+        <div class="committee-member-admin-list">
+          ${members.length ? members.map((m, idx) => {
+            const photo = safeUrl(m.photo_url) || String(m.photo_url || "");
+            return `<div class="committee-member-admin-row" data-committee-member-row="${escapeHTML(m.id)}">
+              <div class="committee-member-admin-photo">${photo ? `<img src="${escapeHTML(photo)}" alt="">` : `<i class="fa-solid fa-user-tie"></i>`}</div>
+              <div style="min-width:0;"><div class="committee-member-admin-name">${escapeHTML(m.name || "Unnamed")}</div><div class="committee-member-admin-meta">${escapeHTML(m.position || "Executive Member")} • ${escapeHTML(m.department || "—")}${m.intake ? ` • Intake ${escapeHTML(m.intake)}` : ""}${m.bio ? ` • ${escapeHTML(m.bio.slice(0,90))}${m.bio.length > 90 ? "…" : ""}` : ""}</div></div>
+              <div class="committee-member-admin-actions">
+                <button type="button" class="committee-admin-btn icon-only" title="Move up" data-member-move="up" data-member-id="${escapeHTML(m.id)}"><i class="fa-solid fa-arrow-up"></i></button>
+                <button type="button" class="committee-admin-btn icon-only" title="Move down" data-member-move="down" data-member-id="${escapeHTML(m.id)}"><i class="fa-solid fa-arrow-down"></i></button>
+                <button type="button" class="committee-admin-btn" data-member-edit="${escapeHTML(m.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button type="button" class="committee-admin-btn danger" data-member-delete="${escapeHTML(m.id)}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>`;
+          }).join("") : '<div class="committee-no-members">No members in this archive yet. Add the first member from this term.</div>'}
+        </div>
+      </div>`;
+    }).join("") : '<div class="committee-no-members">No committee terms yet. Create a term to start the public archive.</div>';
+  }
+
+  async function saveCommitteeTerms() {
+    const cleanTerms = [...committeeArchiveTerms]
+      .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999))
+      .map((t, i) => ({
+        id: t.id,
+        title: String(t.title || `Committee Term ${i + 1}`).trim(),
+        description: String(t.description || "").trim(),
+        order: i + 1
+      }));
+    committeeArchiveTerms = cleanTerms;
+
+    let settingsSaved = false;
+    try {
+      await setDoc(doc(db, "members", COMMITTEE_ARCHIVE_SETTINGS_ID), {
+        role: "__committee_archive_settings__",
+        terms: cleanTerms,
+        updated_at: Date.now(),
+        updated_by: auth.currentUser?.email || auth.currentUser?.uid || "Admin"
+      }, { merge: true });
+      settingsSaved = true;
+    } catch (e) {
+      console.warn("Committee settings document is not writable; using member fallback records:", e?.code || e);
+    }
+
+    // Always keep one harmless placeholder document per term in the same `members`
+    // collection. This makes term editing work even when special settings-doc rules are restricted.
+    try {
+      const existing = await getDocs(query(collection(db, "members"), where("committee_term_placeholder", "==", true)));
+      const existingByTerm = new Map(existing.docs.map(d => [String(d.data()?.committee_term_id || ""), d.id]));
+      for (const term of cleanTerms) {
+        const placeholderId = existingByTerm.get(String(term.id)) || `committee_term_${term.id}`;
+        await setDoc(doc(db, "members", placeholderId), {
+          role: "Committee",
+          committee_archive: true,
+          committee_term_placeholder: true,
+          committee_term_id: term.id,
+          term: term.title,
+          term_title: term.title,
+          term_description: term.description,
+          term_order: term.order,
+          status: "Approved",
+          timestamp: Date.now(),
+          updated_at: Date.now(),
+          updated_by: auth.currentUser?.email || auth.currentUser?.uid || "Admin"
+        }, { merge: true });
+      }
+    } catch (e) {
+      if (!settingsSaved) throw e;
+      console.warn("Committee term placeholder sync skipped:", e?.code || e);
+    }
+
+    renderPublicCommitteeArchive();
+    renderCommitteeArchiveManager();
+  }
+
+  async function ensureCommitteeArchiveSeeded() {
+    if (!isAdmin || committeeSeedAttempted) return;
+    committeeSeedAttempted = true;
+    try {
+      const legacy = readLegacyCommitteeFromDOM();
+      const managedSnap = await getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true)));
+      const managedReal = managedSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(m => m.committee_term_placeholder !== true);
+
+      // Seed real committee member documents first. Do not let the optional settings doc
+      // block this migration.
+      if (!managedReal.length && legacy.members.length) {
+        for (const [termIndex, term] of legacy.terms.entries()) {
+          const termMembers = legacy.members.filter(m => String(m.term || "").trim() === String(term.title || "").trim());
+          for (let i = 0; i < termMembers.length; i++) {
+            const base = termMembers[i];
+            await setDoc(doc(db, `committee_archive_${term.id}_${String(i + 1).padStart(2, "0")}`), {
+              ...base,
+              role: "Committee",
+              committee_archive: true,
+              committee_term_id: term.id,
+              term: term.title,
+              term_title: term.title,
+              term_description: term.description || "Meet the elected leadership team of Debating Club of BUBT.",
+              committee_order: i + 1,
+              status: "Approved",
+              timestamp: Date.now() + termIndex,
+              migrated_from_html: true,
+              updated_at: Date.now(),
+              updated_by: auth.currentUser?.email || auth.currentUser?.uid || "Admin"
+            }, { merge: true });
+          }
+        }
+      }
+
+      // Best-effort term sync. A restricted settings document no longer blocks the archive.
+      committeeArchiveTerms = (legacy.terms && legacy.terms.length) ? legacy.terms : committeeArchiveTerms;
+      try { await saveCommitteeTerms(); } catch (e) { console.warn("Committee term sync warning:", e?.code || e); }
+      await loadCommitteeArchiveData();
+      setEnhancedStatus("Committee Archive Manager is ready. Edit every public committee profile below.", "success");
+    } catch (e) {
+      console.error("Committee archive seed failed:", e);
+      // Even if a migration write is denied, keep the manager visible with local legacy content.
+      committeeArchiveLoaded = true;
+      const legacy = readLegacyCommitteeFromDOM();
+      if (!committeeArchiveTerms.length) committeeArchiveTerms = legacy.terms || [];
+      renderCommitteeArchiveManager();
+      setEnhancedStatus("Committee Manager is visible, but Firestore denied the archive migration. Existing member records can still be managed.", "error");
+    }
+  }
+
+  function openCommitteeEditor(memberId = "", termId = "") {
+    const modal = $("committee-edit-modal");
+    if (!modal) return;
+    const member = memberId ? committeeArchiveMembers.find(m => m.id === memberId) : null;
+    const fallbackTerm = termId || committeeArchiveTerms[committeeArchiveTerms.length - 1]?.id || committeeArchiveTerms[0]?.id || "";
+    $("committee-edit-title").textContent = member ? "Edit Committee Member" : "Add Committee Member";
+    $("committee-edit-id").value = member?.id || "";
+    $("committee-edit-original-term").value = member?.committee_term_id || fallbackTerm;
+    $("committee-edit-name").value = member?.name || "";
+    $("committee-edit-position").value = member?.position || "Executive Member";
+    $("committee-edit-student-id").value = member?.student_id || "";
+    $("committee-edit-department").value = member?.department || "";
+    $("committee-edit-intake").value = member?.intake || "";
+    $("committee-edit-dob").value = member?.dob || "";
+    $("committee-edit-gender").value = member?.gender || "";
+    $("committee-edit-phone").value = member?.phone || "";
+    $("committee-edit-email").value = member?.email || "";
+    $("committee-edit-order").value = member?.committee_order || (committeeArchiveMembers.filter(m => committeeTermForMember(m) === fallbackTerm).length + 1);
+    $("committee-edit-facebook").value = member?.facebook || "";
+    $("committee-edit-linkedin").value = member?.linkedin || "";
+    $("committee-edit-bio").value = member?.bio || "";
+    $("committee-edit-photo-url").value = member?.photo_url || "";
+    committeeEditorOriginalPhotoUrl = member?.photo_url || "";
+    committeeEditorPhotoUrl = member?.photo_url || "";
+    const select = $("committee-edit-term");
+    select.innerHTML = committeeArchiveTerms.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`).join("");
+    select.value = fallbackTerm;
+    setCommitteePhotoPreview(committeeEditorPhotoUrl);
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeCommitteeEditor() {
+    const modal = $("committee-edit-modal");
+    if (!modal) return;
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+    $("committee-edit-form")?.reset();
+    setCommitteePhotoPreview("");
+  }
+
+  function setCommitteePhotoPreview(url = "") {
+    const img = $("committee-edit-photo-preview"), wrap = $("committee-edit-photo-preview-wrap");
+    if (!img || !wrap) return;
+    const clean = safeUrl(url) || String(url || "");
+    if (clean) {
+      img.src = clean;
+      img.style.display = "block";
+      wrap.querySelector("i")?.style.setProperty("display", "none");
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      wrap.querySelector("i")?.style.setProperty("display", "block");
+    }
+  }
+
+  async function moveCommitteeMember(id, direction) {
+    if (!isAdmin) return;
+    const member = committeeArchiveMembers.find(m => m.id === id);
+    if (!member) return;
+    const termId = committeeTermForMember(member);
+    const group = committeeArchiveMembers.filter(m => committeeTermForMember(m) === termId).sort((a,b)=>(Number(a.committee_order)||9999)-(Number(b.committee_order)||9999));
+    const index = group.findIndex(m => m.id === id);
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (index < 0 || targetIndex < 0 || targetIndex >= group.length) return;
+    const a = group[index], b = group[targetIndex];
+    await Promise.all([updateDoc(doc(db,"members",a.id),{committee_order:Number(b.committee_order)||targetIndex+1,updated_at:Date.now(),updated_by:auth.currentUser?.email||"Admin"}), updateDoc(doc(db,"members",b.id),{committee_order:Number(a.committee_order)||index+1,updated_at:Date.now(),updated_by:auth.currentUser?.email||"Admin"})]);
+    await loadCommitteeArchiveData();
+    setEnhancedStatus("Committee member order updated.", "success");
+  }
+
+  async function deleteCommitteeArchiveMember(id) {
+    if (!isAdmin || !id) return;
+    const member = committeeArchiveMembers.find(m => m.id === id);
+    if (!member) return;
+    if (!confirm(`Delete ${member.name || "this committee member"} from the public archive?`)) return;
+    try {
+      await deleteDoc(doc(db, "members", id));
+      await loadCommitteeArchiveData();
+      setEnhancedStatus("Committee member removed from the public archive.", "success");
+    } catch (e) {
+      console.error(e);
+      setEnhancedStatus("Unable to delete committee member.", "error");
+    }
+  }
+
+  async function deleteCommitteeTerm(termId) {
+    if (!isAdmin || !termId) return;
+    const term = committeeArchiveTerms.find(t => t.id === termId);
+    if (!term) return;
+    const members = committeeArchiveMembers.filter(m => committeeTermForMember(m) === termId);
+    if (!confirm(`Delete "${term.title}" and its ${members.length} archived member${members.length === 1 ? "" : "s"}?`)) return;
+    try {
+      await Promise.all(members.map(m => deleteDoc(doc(db,"members",m.id))));
+      try { await deleteDoc(doc(db, "members", `committee_term_${termId}`)); } catch (_) {}
+      committeeArchiveTerms = committeeArchiveTerms.filter(t => t.id !== termId).map((t,i)=>({...t,order:i+1}));
+      await saveCommitteeTerms();
+      await loadCommitteeArchiveData();
+      setEnhancedStatus("Committee term deleted successfully.", "success");
+    } catch (e) {
+      console.error(e);
+      setEnhancedStatus("Unable to delete the committee term.", "error");
+    }
+  }
+
+  function setupCommitteeAdminManager() {
+    $("committee-refresh-btn")?.addEventListener("click", async () => { await loadCommitteeArchiveData(); setEnhancedStatus("Committee archive refreshed.", "success"); });
+    $("committee-add-term-btn")?.addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const nextNumber = committeeArchiveTerms.length + 1;
+      const title = prompt("Enter committee term title:", `${nextNumber}th ELECTED Executive Committee ${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`);
+      if (!title?.trim()) return;
+      const id = `term-${Date.now()}`;
+      committeeArchiveTerms = [...committeeArchiveTerms, {id,title:title.trim(),description:"Meet the elected leadership team of Debating Club of BUBT.",order:committeeArchiveTerms.length+1}];
+      try { await saveCommitteeTerms(); setEnhancedStatus("New committee term added.","success"); } catch(e){ console.error(e); setEnhancedStatus("Unable to add committee term.","error"); }
+    });
+
+    $("committee-term-manager")?.addEventListener("click", async (event) => {
+      const saveTerm = event.target.closest("[data-term-save]");
+      if (saveTerm) {
+        const id = saveTerm.dataset.termSave;
+        const card = saveTerm.closest("[data-admin-term-id]");
+        const term = committeeArchiveTerms.find(t => t.id === id);
+        if (!card || !term) return;
+        term.title = card.querySelector("[data-term-field=title]")?.value.trim() || term.title;
+        term.description = card.querySelector("[data-term-field=description]")?.value.trim() || "";
+        try { await saveCommitteeTerms(); setEnhancedStatus("Committee term updated successfully.","success"); } catch(e){ console.error(e); setEnhancedStatus("Unable to save committee term.","error"); }
+        return;
+      }
+      const deleteTerm = event.target.closest("[data-term-delete]");
+      if (deleteTerm) { await deleteCommitteeTerm(deleteTerm.dataset.termDelete); return; }
+      const addMember = event.target.closest("[data-member-add]");
+      if (addMember) { openCommitteeEditor("", addMember.dataset.memberAdd); return; }
+      const editMember = event.target.closest("[data-member-edit]");
+      if (editMember) { openCommitteeEditor(editMember.dataset.memberEdit); return; }
+      const deleteMember = event.target.closest("[data-member-delete]");
+      if (deleteMember) { await deleteCommitteeArchiveMember(deleteMember.dataset.memberDelete); return; }
+      const move = event.target.closest("[data-member-move]");
+      if (move) { await moveCommitteeMember(move.dataset.memberId, move.dataset.memberMove); return; }
+    });
+
+    $("committee-edit-close")?.addEventListener("click", closeCommitteeEditor);
+    $("committee-edit-cancel")?.addEventListener("click", closeCommitteeEditor);
+    $("committee-edit-modal")?.addEventListener("click", e => { if (e.target === $("committee-edit-modal")) closeCommitteeEditor(); });
+    $("committee-edit-remove-photo")?.addEventListener("click", () => { committeeEditorPhotoUrl=""; $("committee-edit-photo-url").value=""; $("committee-edit-photo-file").value=""; setCommitteePhotoPreview(""); });
+    $("committee-edit-photo-url")?.addEventListener("input", e => { committeeEditorPhotoUrl = e.target.value.trim(); setCommitteePhotoPreview(committeeEditorPhotoUrl); });
+    $("committee-edit-photo-file")?.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        if (file.size > 5 * 1024 * 1024) throw new Error("Committee photo must be 5 MB or smaller.");
+        committeeEditorPhotoUrl = await optimizeStudentPhoto(file);
+        $("committee-edit-photo-url").value = committeeEditorPhotoUrl;
+        setCommitteePhotoPreview(committeeEditorPhotoUrl);
+      } catch (err) { showToast(err.message || "Unable to process committee photo.","error"); }
+    });
+    $("committee-edit-form")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const btn = $("committee-edit-save"), original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving…';
+      try {
+        const id = $("committee-edit-id").value.trim();
+        const termId = $("committee-edit-term").value;
+        const term = committeeArchiveTerms.find(t=>t.id===termId);
+        if (!term) throw new Error("Please select a committee term.");
+        let photo = $("committee-edit-photo-url").value.trim() || committeeEditorPhotoUrl || "";
+        if (!photo && committeeEditorOriginalPhotoUrl) photo = "";
+        const payload = {
+          role:"Committee", committee_archive:true, committee_term_id:termId, term:term.title,
+          name:escapeHTML($("committee-edit-name").value.trim()), position:escapeHTML($("committee-edit-position").value.trim()),
+          student_id:escapeHTML($("committee-edit-student-id").value.trim()),
+          department:escapeHTML($("committee-edit-department").value.trim()), intake:escapeHTML($("committee-edit-intake").value.trim()),
+          dob:escapeHTML($("committee-edit-dob").value), gender:escapeHTML($("committee-edit-gender").value),
+          phone:escapeHTML($("committee-edit-phone").value.trim()), email:escapeHTML($("committee-edit-email").value.trim()),
+          bio:escapeHTML($("committee-edit-bio").value.trim()), facebook:safeUrl($("committee-edit-facebook").value), linkedin:safeUrl($("committee-edit-linkedin").value),
+          committee_order:Math.max(1, Number($("committee-edit-order").value)||1), photo_url:photo, profile_photo:photo, member_photo_url:photo,
+          status:"Approved", updated_at:Date.now(), updated_by:auth.currentUser?.email||"Admin"
+        };
+        if (id) await updateDoc(doc(db,"members",id), payload);
+        else { payload.timestamp=Date.now(); await setDoc(doc(db, `committee_archive_${termId}_${Date.now()}`), payload, {merge:true}); }
+        closeCommitteeEditor(); await loadCommitteeArchiveData(); setEnhancedStatus(id ? "Committee member updated successfully." : "Committee member added to the public archive.","success");
+      } catch (err) { console.error(err); showToast(err.message || "Unable to save committee member.","error"); }
+      finally { btn.disabled=false; btn.innerHTML=original; }
+    });
+  }
+
+  // Make committee applications show only real application records, not archived public leaders.
+  const legacyRenderCommitteeApplications = renderCommitteeApplications;
+  renderCommitteeApplications = function() {
+    const appList = committeeList.filter(m => !m[COMMITTEE_ARCHIVE_FLAG] && m.role === "Committee");
+    const approved = appList.filter(m=>m.status==="Approved").length;
+    const pending = appList.filter(m=>m.status==="Pending").length;
+    if ($("committee-approved-count")) $("committee-approved-count").textContent = approved;
+    if ($("committee-pending-count")) $("committee-pending-count").textContent = pending;
+    const body = $("committee-table-body"); if (!body) return;
+    if (!appList.length) { body.innerHTML='<tr><td colspan="6" style="padding:2rem;text-align:center;color:var(--text-muted);">No committee registrations yet.</td></tr>'; return; }
+    body.innerHTML = [...appList].sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0)).map(m=>{
+      const st=m.status||"Pending"; const cls=st==="Approved"?"committee-status-approved":(st==="Rejected"?"committee-status-rejected":"committee-status-pending");
+      const actions = `<div class="committee-action-row">${st !== "Approved" ? `<button class="committee-action approve committee-action-btn" data-id="${escapeHTML(m.id)}" data-action="approve"><i class="fa-solid fa-check"></i> Approve</button>` : `<button class="committee-action success committee-action-btn" data-id="${escapeHTML(m.id)}" data-action="publish"><i class="fa-solid fa-bullhorn"></i> Publish</button>`}<button class="committee-action committee-action-btn" data-id="${escapeHTML(m.id)}" data-action="edit"><i class="fa-solid fa-pen"></i> Edit Profile</button><button class="committee-action reject committee-action-btn" data-id="${escapeHTML(m.id)}" data-action="reject"><i class="fa-solid fa-xmark"></i> ${st==="Approved"?"Revoke":"Reject"}</button><button class="committee-action delete committee-action-btn" data-id="${escapeHTML(m.id)}" data-action="delete"><i class="fa-solid fa-trash"></i></button></div>`;
+      return `<tr><td><div style="font-weight:700;color:var(--text-main);">${escapeHTML(m.name||"Unnamed")}</div><div style="font-size:.68rem;color:var(--text-muted);font-family:monospace;">ID: ${escapeHTML(m.student_id||"—")}</div></td><td><div style="font-weight:700;color:var(--primary);font-size:.78rem;">${escapeHTML(m.position||"Committee")}</div><div style="font-size:.68rem;color:var(--text-muted);">${escapeHTML(m.term||"—")}</div></td><td><div style="font-size:.78rem;color:var(--text-main);">${escapeHTML(m.department||"—")}</div><div style="font-size:.68rem;color:var(--text-muted);">Intake ${escapeHTML(m.intake||"—")}</div></td><td><div style="font-size:.75rem;color:var(--text-main);">${escapeHTML(m.phone||"—")}</div><div style="font-size:.68rem;color:var(--text-muted);word-break:break-word;">${escapeHTML(m.email||"—")}</div></td><td><span class="committee-table-status ${cls}"><i class="fa-solid ${st==="Approved"?"fa-circle-check":(st==="Rejected"?"fa-circle-xmark":"fa-hourglass-half")}"></i> ${escapeHTML(st)}</span></td><td style="text-align:center;">${actions}</td></tr>`;
+    }).join("");
+  };
+
+  const legacyCommitteeAction = committeeAction;
+  committeeAction = async function(id, action) {
+    if (action === "edit") {
+      if (!isAdmin || !id) return;
+      const application = committeeList.find(m => m.id === id && !m[COMMITTEE_ARCHIVE_FLAG]);
+      if (!application) return;
+      const archiveMember = committeeArchiveMembers.find(m => m.published_from_application === id);
+      if (archiveMember) openCommitteeEditor(archiveMember.id);
+      else openCommitteeEditor("", committeeArchiveTerms.find(t => String(t.title||"").trim()===String(application.term||"").trim())?.id || "");
+      return;
+    }
+    if (action !== "publish") return legacyCommitteeAction(id, action);
+    if (!isAdmin || !id) return;
+    const application = committeeList.find(m=>m.id===id && !m[COMMITTEE_ARCHIVE_FLAG]);
+    if (!application) return;
+    try {
+      const title = String(application.term||"").trim();
+      let term = committeeArchiveTerms.find(t=>String(t.title||"").trim()===title);
+      if (!term) {
+        term = {id:`term-${Date.now()}`,title:title||"Current Executive Committee",description:"Meet the elected leadership team of Debating Club of BUBT.",order:committeeArchiveTerms.length+1};
+        committeeArchiveTerms=[...committeeArchiveTerms,term];
+        await saveCommitteeTerms();
+      }
+      const count = committeeArchiveMembers.filter(m=>committeeTermForMember(m)===term.id).length;
+      const archiveRef = doc(db, `committee_archive_${term.id}_${Date.now()}`);
+      await setDoc(archiveRef, {
+        role:"Committee", committee_archive:true, committee_term_id:term.id, term:term.title,
+        name:application.name||"", position:application.position||"Executive Member", department:application.department||"", intake:application.intake||"",
+        dob:application.dob||"", gender:application.gender||"", phone:application.phone||"", email:application.email||"",
+        bio:application.bio||"", facebook:safeUrl(application.facebook), linkedin:safeUrl(application.linkedin),
+        photo_url:application.photo_url||application.profile_photo||"", status:"Approved", committee_order:count+1, timestamp:Date.now(),
+        published_from_application:id, updated_at:Date.now(), updated_by:auth.currentUser?.email||"Admin"
+      }, {merge:true});
+      await loadCommitteeArchiveData();
+      showToast("Committee application published to the public archive.");
+    } catch(e){ console.error("Publish committee failed:",e); showToast("Unable to publish this committee profile.","error"); }
+  };
+
+  // =========================================================
+  // PROFESSIONAL LIVE RADAR BUILDER
+  // =========================================================
+  function getTickerMessages() {
+    const items = Array.isArray(siteSettings.ticker_items) ? siteSettings.ticker_items : String(siteSettings.ticker_message || SITE_DEFAULTS.ticker_message).split("|").map(s=>s.trim()).filter(Boolean);
+    return items.map(s=>String(s).trim()).filter(Boolean);
+  }
+
+  function syncRadarTextareaFromBuilder() {
+    const values = [...document.querySelectorAll("[data-radar-input]")].map(i=>i.value.trim()).filter(Boolean);
+    const hidden = $("admin-site-ticker");
+    if (hidden) hidden.value = values.join(" | ");
+    siteSettings.ticker_items = values;
+    siteSettings.ticker_message = values.join(" | ");
+    renderRadarPreview(values);
+    return values;
+  }
+
+  function renderRadarBuilder() {
+    const list = $("radar-admin-list");
+    if (!list) return;
+    const values = getTickerMessages();
+    if (!values.length) values.push(SITE_DEFAULTS.ticker_message);
+    list.innerHTML = values.map((value,index)=>`<div class="radar-admin-item"><div class="radar-admin-number">${index+1}</div><div class="radar-admin-text"><input type="text" class="form-input" data-radar-input value="${escapeHTML(value)}" placeholder="Write a live update…"></div><div class="radar-admin-actions"><button type="button" class="radar-action-btn" data-radar-up="${index}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="radar-action-btn" data-radar-down="${index}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="radar-action-btn danger" data-radar-delete="${index}" title="Remove"><i class="fa-solid fa-trash"></i></button></div></div>`).join("");
+    [...list.querySelectorAll("[data-radar-input]")].forEach(input=>input.addEventListener("input",()=>syncRadarTextareaFromBuilder()));
+    syncRadarTextareaFromBuilder();
+  }
+
+  function renderRadarPreview(values = getTickerMessages()) {
+    const preview = $("radar-admin-preview-text");
+    if (!preview) return;
+    preview.innerHTML = values.length ? values.map((v,i)=>`${i ? '<span style="opacity:.45;padding:0 .45rem;">•</span>' : ''}<strong style="font-weight:800;">${escapeHTML(v)}</strong>`).join("") : '<span style="color:var(--text-muted);">No live updates yet.</span>';
+  }
+
+  function setupRadarBuilder() {
+    renderRadarBuilder();
+    $("radar-add-item")?.addEventListener("click",()=>{
+      const hidden = $("admin-site-ticker");
+      const current = getTickerMessages();
+      current.push("📢 New live update — edit this message before saving.");
+      siteSettings.ticker_items=current; siteSettings.ticker_message=current.join(" | ");
+      if(hidden) hidden.value=siteSettings.ticker_message;
+      renderRadarBuilder();
+    });
+    $("radar-preview-toggle")?.addEventListener("click",()=>$("radar-admin-preview")?.classList.toggle("hidden-section"));
+    $("radar-admin-list")?.addEventListener("click",event=>{
+      const list = $("radar-admin-list");
+      const current = [...list.querySelectorAll("[data-radar-input]")].map(i=>i.value.trim()).filter(Boolean);
+      const up = event.target.closest("[data-radar-up]"); const down=event.target.closest("[data-radar-down]"); const del=event.target.closest("[data-radar-delete]");
+      if(up){const i=Number(up.dataset.radarUp);if(i>0){[current[i-1],current[i]]=[current[i],current[i-1]];}}
+      if(down){const i=Number(down.dataset.radarDown);if(i<current.length-1){[current[i],current[i+1]]=[current[i+1],current[i]];}}
+      if(del){const i=Number(del.dataset.radarDelete);current.splice(i,1);}
+      siteSettings.ticker_items=current;siteSettings.ticker_message=current.join(" | ");
+      renderRadarBuilder();
+    });
+  }
+
+  const legacySaveSiteSettings = $("save-site-settings")?.onclick;
+  if ($("save-site-settings")) {
+    $("save-site-settings").onclick = async () => {
+      if (!isAdmin) return;
+      const values = syncRadarTextareaFromBuilder();
+      if (!values.length) { showToast("Add at least one Live Radar update.","error"); return; }
+      const btn = $("save-site-settings"), original = btn.innerHTML;
+      try {
+        btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Live Radar…';
+        const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked};
+        siteSettings=nextSettings;applySiteSettings();
+        await saveLiveRadarMessage(nextSettings.ticker_message);
+        try { await setDoc(doc(db,"members",SITE_EDITOR_ROLE),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
+        showToast("Live Radar updated successfully!");
+        renderRadarBuilder();
+      } catch(e){ console.error(e); showToast(e?.message||"Unable to save Live Radar.","error"); }
+      finally { btn.disabled=false;btn.innerHTML=original; }
+    };
+  }
+
+  // Extend Live Radar loading compatibility without changing the existing siteSettings schema.
+  saveLiveRadarMessage = async function(message) {
+    const cleanMessage = String(message || '').trim();
+    if (!cleanMessage) throw new Error('Live Radar message cannot be empty.');
+    const items = cleanMessage.split('|').map(s => s.trim()).filter(Boolean);
+    await setDoc(doc(db, 'members', SITE_EDITOR_ROLE), {
+      role: SITE_EDITOR_ROLE, ticker_message: cleanMessage, ticker_items: items, status:'System',
+      updated_by: auth.currentUser?.uid || '', updated_at: Date.now(), timestamp: Date.now()
+    }, { merge:true });
+    return SITE_EDITOR_ROLE;
+  };
+
+  const legacyApplySiteSettings = applySiteSettings;
+  applySiteSettings = function() {
+    legacyApplySiteSettings();
+    const ticker = $("live-ticker-text");
+    const values = getTickerMessages();
+    if (ticker) ticker.innerHTML = values.map((item,index)=>`${index ? ' &nbsp;&nbsp; | &nbsp;&nbsp; ' : ''}${escapeHTML(item)}`).join("");
+    if (isAdmin) renderRadarBuilder();
+  };
+
+  // =========================================================
+  // PROFESSIONAL RECEIPT BUILDER + SAVE/SHARE IMAGE
+  // =========================================================
+  function receiptEsc(value) { return escapeHTML(value === undefined || value === null || value === "" ? "N/A" : String(value)); }
+  function receiptPhotoMarkup(url) {
+    const clean = safeUrl(url) || String(url || "");
+    return clean
+      ? `<img class="receipt-member-photo" src="${escapeHTML(clean)}" alt="Member photo" loading="eager" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="receipt-member-photo" style="display:none;align-items:center;justify-content:center;color:#2563eb;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`
+      : `<div class="receipt-member-photo" style="display:flex;align-items:center;justify-content:center;color:#2563eb;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`;
+  }
+  function professionalReceiptHTML(data, { receiptNo="BUBT-RECEIPT", trackingId="N/A", status="Pending", amount="150 BDT", dateTime="", title="Membership Money Receipt" } = {}) {
+    const approved = String(status).toLowerCase() === "approved";
+    const payment = data?.payment_method === "bKash" ? "bKash" : "Cash";
+    const paymentRefLabel = payment === "Cash" ? "Received By" : "Transaction ID";
+    const photo = data?.photo_url || data?.profile_photo || data?.member_photo_url || data?.photo || data?.photoUrl || data?.photoURL || "";
+    const skills = Array.isArray(data?.skills) ? data.skills.join(", ") : (data?.skills || "N/A");
+    const dept = [data?.department, data?.intake ? `Intake ${data.intake}` : ""].filter(Boolean).join(" • ");
+    const generatedTime = dateTime || `${fmtDate(data?.timestamp || Date.now())} ${fmtTime(data?.timestamp || Date.now())}`;
+    const item = (label,value,full=false) => `<div class="receipt-data-item ${full?"full":""}"><span>${escapeHTML(label)}</span><strong>${receiptEsc(value)}</strong></div>`;
+    return `<div class="receipt-paper">
+      <div class="receipt-paper-header">
+        <div class="receipt-brand">
+          <div class="receipt-brand-logo"><img src="assets/Logo/logo.png" alt="Debating Club of BUBT" onerror="this.style.display='none'"></div>
+          <div style="min-width:0;"><div class="receipt-brand-kicker">Official Club Document</div><div class="receipt-brand-title">Debating Club of BUBT</div><div class="receipt-brand-subtitle">Voice of Logic • ${escapeHTML(title)}</div></div>
+        </div>
+        <span class="receipt-status ${approved ? "approved" : "pending"}"><i class="fa-solid ${approved ? "fa-circle-check" : "fa-hourglass-half"}"></i>${approved ? "APPROVED & VERIFIED" : "PENDING VERIFICATION"}</span>
+      </div>
+      <div class="receipt-member-strip">
+        <div class="receipt-member-profile">${receiptPhotoMarkup(photo)}<div style="min-width:0;"><div class="receipt-member-name">${receiptEsc(data?.name)}</div><div class="receipt-member-meta">Student ID: ${receiptEsc(data?.student_id)}${dept ? ` • ${escapeHTML(dept)}` : ""}</div></div></div>
+        <div class="receipt-number-box"><div class="receipt-number-label">Receipt No.</div><div class="receipt-number">${receiptEsc(receiptNo)}</div><div class="receipt-number-label" style="margin-top:.32rem;">Generated</div><div class="receipt-number">${receiptEsc(generatedTime)}</div></div>
+      </div>
+      <div class="receipt-section-title">Member Information</div>
+      <div class="receipt-data-grid">
+        ${item("Full Name",data?.name)}${item("Student ID",data?.student_id)}${item("Department",data?.department)}${item("Intake / Batch",data?.intake)}${item("Date of Birth",data?.dob)}${item("Gender",data?.gender)}${item("Phone Number",data?.phone)}${item("Email Address",data?.email)}${item("Skills",skills,true)}${item("Debate Experience",data?.experience)}${item("Preferred Format",data?.format,true)}
+      </div>
+      <div class="receipt-section-title">Payment Information</div>
+      <div class="receipt-payment-box">
+        <div class="receipt-payment-line"><span class="receipt-payment-mode"><i class="fa-solid ${payment === "Cash" ? "fa-money-bill-wave" : "fa-mobile-screen-button"}"></i>${escapeHTML(payment)}</span><div style="text-align:right;"><div class="receipt-amount-label">Total Membership Fee</div><div class="receipt-amount">${escapeHTML(amount)}</div></div></div>
+        <div style="margin-top:.65rem;padding-top:.6rem;border-top:1px solid #e5e7eb;font-size:.65rem;color:#64748b;"><strong style="color:#0f172a;">${escapeHTML(paymentRefLabel)}:</strong> ${receiptEsc(data?.payment_ref)}</div>
+        <div style="margin-top:.3rem;font-size:.6rem;color:#94a3b8;"><strong style="color:#64748b;">Tracking ID:</strong> ${receiptEsc(trackingId)}</div>
+      </div>
+      <div class="receipt-footer-note">This digital receipt confirms the membership registration details submitted to the Debating Club of BUBT. Please keep a digital copy for your records.</div>
+    </div>`;
+  }
+
+  window.downloadReceipt = async () => {
+    const captureArea = $("receipt-content");
+    const btn = $("download-receipt-btn");
+    if (!captureArea || !btn) return;
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing…';
+    try {
+      const canvas = await html2canvas(captureArea, {scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)), useCORS:true, allowTaint:false, backgroundColor:'#ffffff', imageTimeout:15000, logging:false});
+      const filename = `Debating_Club_BUBT_Receipt_${String(window.currentStudentID || "Member").replace(/[^a-zA-Z0-9_-]/g,"_")}.png`;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/png",1));
+      if (!blob) throw new Error("Could not create receipt image.");
+      const file = new File([blob], filename, {type:"image/png"});
+      let shared = false;
+      if (navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
+        try {
+          await navigator.share({title:"Debating Club of BUBT — Membership Receipt",text:"Official membership receipt",files:[file]});
+          shared = true;
+        } catch (shareError) {
+          if (shareError?.name === "AbortError") { btn.disabled=false;btn.innerHTML=original;return; }
+        }
+      }
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = filename; link.rel="noopener"; document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),2500);
+      }
+      showToast(shared ? "Receipt opened in the share/save sheet." : "Receipt image saved to your device downloads.");
+    } catch(e) { console.error("Receipt image save error:",e); showToast("Unable to save the receipt image. Please try again.","error"); }
+    finally { btn.disabled=false;btn.innerHTML=original; }
+  };
+
+  // Override admin receipt rendering with the same official receipt design.
+  window.viewReceipt = (id) => {
+    const m = membersList.find(x=>x.id===id); if(!m) return;
+    const amount = m.payment_method === "bKash" ? "155 BDT" : "150 BDT";
+    const receiptNo = "MR-" + (m.serial_no ? String(m.serial_no).padStart(4,"0") : String(m.id||"").slice(-6).toUpperCase());
+    const trackingId = m.tracking_id || m.id || "N/A";
+    $("receipt-content").innerHTML = professionalReceiptHTML(m,{receiptNo,trackingId,status:m.status||"Pending",amount,dateTime:`${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}`});
+    window.currentStudentID = m.student_id || "BUBT_DC";
+    $("receipt-modal").classList.add("active");
+  };
+
+  // =========================================================
+  // PROFESSIONAL MEMBER EDITOR
+  // =========================================================
+  function setMemberEditorPhoto(url="") {
+    const img=$("edit-photo-preview-img"), wrap=$("member-editor-photo-preview"); if(!img||!wrap)return;
+    const clean=safeUrl(url)||String(url||"");
+    if(clean){img.src=clean;img.style.display="block";wrap.querySelector("i")?.style.setProperty("display","none");}
+    else{img.removeAttribute("src");img.style.display="none";wrap.querySelector("i")?.style.setProperty("display","block");}
+  }
+
+  window.openEdit = (id) => {
+    const m = membersList.find(x=>x.id===id); if(!m)return;
+    $("edit-id").value=m.id; $("edit-name").value=m.name||""; $("edit-studentid").value=m.student_id||""; $("edit-department").value=m.department||""; $("edit-intake").value=m.intake||""; $("edit-dob").value=m.dob||""; $("edit-gender").value=m.gender||""; $("edit-phone").value=m.phone||""; $("edit-email").value=m.email||""; $("edit-experience").value=m.experience||""; $("edit-format").value=m.format||""; $("edit-payment-method").value=m.payment_method||"Cash"; $("edit-payment-ref").value=m.payment_ref||""; $("edit-status").value=m.status||"Pending"; $("edit-serial").value=m.serial_no||""; $("edit-tracking-id").value=m.tracking_id||"";
+    const skills=Array.isArray(m.skills)?m.skills:[]; document.querySelectorAll('input[name="edit-skills"]').forEach(cb=>cb.checked=skills.includes(cb.value));
+    memberEditorOriginalPhotoUrl=m.photo_url||m.profile_photo||m.member_photo_url||m.photo||m.photoUrl||m.photoURL||""; memberEditorPhotoUrl=memberEditorOriginalPhotoUrl;
+    $("edit-photo-url").value=memberEditorOriginalPhotoUrl; setMemberEditorPhoto(memberEditorPhotoUrl);
+    $("edit-system-id").textContent=m.id||"—"; $("edit-system-auth-email").textContent=m.auth_email||"Not set / managed separately"; $("edit-system-timestamp").textContent=m.timestamp?`${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}`:"—";
+    $("edit-modal").classList.add("active");
+  };
+
+  $("edit-remove-photo")?.addEventListener("click",()=>{memberEditorPhotoUrl="";$("edit-photo-url").value="";$("edit-photo-file").value="";setMemberEditorPhoto("");});
+  $("edit-photo-url")?.addEventListener("input",e=>{memberEditorPhotoUrl=e.target.value.trim();setMemberEditorPhoto(memberEditorPhotoUrl);});
+  $("edit-photo-file")?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw new Error("Member photo must be 5 MB or smaller.");memberEditorPhotoUrl=await optimizeStudentPhoto(file);$("edit-photo-url").value=memberEditorPhotoUrl;setMemberEditorPhoto(memberEditorPhotoUrl);}catch(err){showToast(err.message||"Unable to process member photo.","error");}});
+  $("close-modal-inline")?.addEventListener("click",()=>$("edit-modal")?.classList.remove("active"));
+
+  if ($("edit-form")) $("edit-form").onsubmit = null;
+  $("edit-form")?.addEventListener("submit", async e=>{
+    e.preventDefault();
+    if(!isAdmin)return;
+    const btn=e.currentTarget.querySelector('button[type="submit"]'),original=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving All Details…';
+    try{
+      const id=$("edit-id").value; if(!id)throw new Error("Member record not found.");
+      const photo=$("edit-photo-url").value.trim()||memberEditorPhotoUrl||"";
+      const skills=[...document.querySelectorAll('input[name="edit-skills"]:checked')].map(cb=>cb.value);
+      const serialRaw=$("edit-serial").value.trim();
+      const payload={
+        name:escapeHTML($("edit-name").value.trim()),student_id:escapeHTML($("edit-studentid").value.trim()),department:escapeHTML($("edit-department").value.trim()),intake:escapeHTML($("edit-intake").value.trim()),dob:escapeHTML($("edit-dob").value),gender:escapeHTML($("edit-gender").value),phone:escapeHTML($("edit-phone").value.trim()),email:escapeHTML($("edit-email").value.trim()),skills,experience:escapeHTML($("edit-experience").value),format:escapeHTML($("edit-format").value),payment_method:$("edit-payment-method").value,payment_ref:escapeHTML($("edit-payment-ref").value.trim()),status:$("edit-status").value,serial_no:serialRaw?Math.max(1,Number(serialRaw)):null,tracking_id:escapeHTML($("edit-tracking-id").value.trim()),photo_url:photo,profile_photo:photo,member_photo_url:photo,photo_updated_at:photo!==memberEditorOriginalPhotoUrl?Date.now():(membersList.find(x=>x.id===id)?.photo_updated_at || null)
+      };
+      await updateDoc(doc(db,"members",id),payload);
+      showToast("All editable member details updated successfully!");$("edit-modal").classList.remove("active");
+    }catch(err){console.error("Professional member edit failed:",err);showToast(err?.message||"Failed to update all member details.","error");}
+    finally{btn.disabled=false;btn.innerHTML=original;}
+  });
+
+  // =========================================================
+  // INITIALIZE ENHANCED UI
+  // =========================================================
+  setupCommitteeAdminManager();
+  $("btn-open-committee-manager")?.addEventListener("click", () => {
+    const manager = $("committee-admin-manager");
+    if (!manager) return;
+    manager.scrollIntoView({ behavior: "smooth", block: "start" });
+    manager.style.outline = "2px solid var(--primary)";
+    manager.style.outlineOffset = "4px";
+    setTimeout(() => { manager.style.outline = ""; manager.style.outlineOffset = ""; }, 1200);
+  });
+  setupRadarBuilder();
+  loadCommitteeArchiveData();
+  onAuthStateChanged(auth, async user => {
+    if (user) {
+      await ensureCommitteeArchiveSeeded();
+      await loadCommitteeArchiveData();
+      renderRadarBuilder();
+    }
+  });
 
 </script>
 
