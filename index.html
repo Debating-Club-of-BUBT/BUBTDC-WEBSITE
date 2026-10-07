@@ -6705,7 +6705,11 @@
         </div>
         <div class="admin-settings-grid">
           <div>
-            <div class="form-group"><label class="form-label">Live Update / Ticker</label><input id="admin-site-ticker" class="form-input" type="text"></div>
+            <div class="form-group">
+  <label class="form-label">Live Radar / Ticker Messages</label>
+  <textarea id="admin-site-ticker" class="form-input" rows="3" style="resize:vertical;" placeholder="Write the exact live updates you want to show. Separate multiple messages with |">📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!</textarea>
+  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">This field controls the complete Live Radar text on the homepage. Use <strong>|</strong> between multiple updates.</p>
+</div>
             <div class="form-group"><label class="form-label">Hero Title</label><input id="admin-site-hero-title" class="form-input" type="text"></div>
             <div class="form-group"><label class="form-label">Hero Subtitle</label><input id="admin-site-hero-subtitle" class="form-input" type="text"></div>
           </div>
@@ -7386,6 +7390,8 @@
         background:var(--card-bg);
         padding:1rem;
         border-radius:0.5rem;
+        max-height:70vh;
+        overflow:auto;
       "
     >
 
@@ -8278,6 +8284,7 @@
   const ADMIN_PROFILE_ROLE = '__admin_profile__';
   const ADMIN_PROFILE_DOC_PREFIX = 'admin_profile_';
   const GALLERY_ROLE = '__gallery__';
+  const SITE_EDITOR_ROLE = '__site_editor_settings__';
   let heroMemberSlides = [];
   let adminProfileCache = {};
   let galleryItems = [];
@@ -8289,7 +8296,13 @@
     const heroDesc = $('hero-desc');
 
     if (ticker) {
-      ticker.innerHTML = `${escapeHTML(siteSettings.ticker_message)} &nbsp;&nbsp; | &nbsp;&nbsp; 🏆 1st Best Club at BUBT for two consecutive years! &nbsp;&nbsp; | &nbsp;&nbsp; 🎤 Join the flagship stage to master public speaking and leadership.`;
+      const tickerMessages = String(siteSettings.ticker_message || SITE_DEFAULTS.ticker_message)
+        .split('|')
+        .map(item => item.trim())
+        .filter(Boolean);
+      ticker.innerHTML = tickerMessages.length
+        ? tickerMessages.map((item, index) => `${index ? ' &nbsp;&nbsp; | &nbsp;&nbsp; ' : ''}${escapeHTML(item)}`).join('')
+        : escapeHTML(SITE_DEFAULTS.ticker_message);
     }
     if (heroTitle) heroTitle.textContent = siteSettings.hero_title;
     if (heroSubtitle) heroSubtitle.textContent = siteSettings.hero_subtitle;
@@ -9165,7 +9178,23 @@
       const snap = await getDoc(doc(db, 'siteSettings', 'general'));
       if (snap.exists()) siteSettings = { ...SITE_DEFAULTS, ...snap.data() };
     } catch (e) {
-      console.warn('Site settings load failed:', e);
+      console.warn('Site settings load failed; using defaults and member-based settings fallback:', e);
+    }
+
+    // Live Radar also has a members-collection copy so it keeps working when
+    // Firestore rules do not allow the admin to write siteSettings/general.
+    try {
+      const tickerSnap = await getDocs(
+        query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
+      );
+      if (!tickerSnap.empty) {
+        const tickerData = tickerSnap.docs[0].data() || {};
+        if (typeof tickerData.ticker_message === 'string' && tickerData.ticker_message.trim()) {
+          siteSettings = { ...siteSettings, ticker_message: tickerData.ticker_message };
+        }
+      }
+    } catch (e) {
+      console.warn('Member-based Live Radar settings load failed:', e);
     }
 
     if (!Array.isArray(siteSettings.hero_images) || !siteSettings.hero_images.length) {
@@ -9175,6 +9204,34 @@
     applySiteSettings();
     await loadHeroSlidesFromMembers();
     await loadGalleryItems();
+  }
+
+  async function saveLiveRadarMessage(message) {
+    const cleanMessage = String(message || '').trim();
+    if (!cleanMessage) throw new Error('Live Radar message cannot be empty.');
+
+    const payload = {
+      role: SITE_EDITOR_ROLE,
+      ticker_message: cleanMessage,
+      status: 'System',
+      updated_by: auth.currentUser?.uid || '',
+      updated_at: Date.now()
+    };
+
+    const existing = await getDocs(
+      query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
+    );
+
+    if (!existing.empty) {
+      await updateDoc(existing.docs[0].ref, payload);
+      return existing.docs[0].id;
+    }
+
+    const created = await addDoc(collection(db, 'members'), {
+      ...payload,
+      timestamp: Date.now()
+    });
+    return created.id;
   }
 
   function renderAnalytics() {
@@ -10938,23 +10995,51 @@
     if (!isAdmin) return;
     const btn = $('save-site-settings');
     const original = btn.innerHTML;
+
     try {
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-      siteSettings = {
+
+      const tickerValue = $('admin-site-ticker').value.trim() || SITE_DEFAULTS.ticker_message;
+      const nextSettings = {
         ...siteSettings,
-        ticker_message: $('admin-site-ticker').value.trim() || SITE_DEFAULTS.ticker_message,
+        ticker_message: tickerValue,
         hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
         hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
         hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
         registration_enabled: $('admin-registration-open').checked
       };
-      await setDoc(doc(db, 'siteSettings', 'general'), { ...siteSettings, updated_at: Date.now() }, { merge: true });
+
+      siteSettings = nextSettings;
       applySiteSettings();
-      showToast('Website settings updated successfully!');
+
+      let tickerSaved = false;
+      let legacySettingsSaved = false;
+
+      // Primary Live Radar save path: members collection already used by this portal.
+      try {
+        await saveLiveRadarMessage(tickerValue);
+        tickerSaved = true;
+      } catch (tickerError) {
+        console.warn('Member-based Live Radar save failed:', tickerError);
+      }
+
+      // Keep legacy siteSettings in sync when allowed by the Firestore rules.
+      try {
+        await setDoc(doc(db, 'siteSettings', 'general'), { ...nextSettings, updated_at: Date.now() }, { merge: true });
+        legacySettingsSaved = true;
+      } catch (settingsError) {
+        console.warn('Legacy siteSettings save failed:', settingsError);
+      }
+
+      if (!tickerSaved && !legacySettingsSaved) {
+        throw new Error('Could not save Live Radar. Please check Firestore permissions for the members collection.');
+      }
+
+      showToast(tickerSaved ? 'Live Radar updated successfully!' : 'Website settings updated successfully!');
     } catch (e) {
       console.error('Website settings save failed:', e);
-      showToast('Failed to save website settings.', 'error');
+      showToast(e?.message || 'Failed to save website settings.', 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = original;
@@ -12074,7 +12159,7 @@
                 id: d.id,
                 ...d.data()
               }))
-              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE && m.role !== GALLERY_ROLE);
+              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE && m.role !== GALLERY_ROLE && m.role !== SITE_EDITOR_ROLE);
 
 
           renderTable();
@@ -12121,167 +12206,73 @@
   // ==========================================
   // ADMIN VIEW RECEIPT
   // ==========================================
-  window.viewReceipt =
-    (id) => {
+  window.viewReceipt = (id) => {
+    const m = membersList.find(x => x.id === id);
+    if (!m) return;
 
-      const m =
-        membersList.find(
-          x => x.id === id
-        );
+    const amount = m.payment_method === "bKash" ? "155 BDT" : "150 BDT";
+    const receiptNo = "MR-" + (m.serial_no ? String(m.serial_no).padStart(4, "0") : String(m.id || "").slice(-6).toUpperCase());
+    const trackingId = m.tracking_id || m.id || "N/A";
+    const isApproved = m.status === "Approved";
 
+    const receiptPhoto = m.photo_url || m.profile_photo || m.member_photo_url || m.photo || m.photoUrl || m.photoURL || "";
+    const skillsText = Array.isArray(m.skills) ? m.skills.join(", ") : (m.skills || "N/A");
 
-      if (!m)
-        return;
+    const row = (label, value) => `
+      <div class="receipt-row">
+        <span class="receipt-label">${escapeHTML(label)}</span>
+        <span class="receipt-value">${escapeHTML(value === undefined || value === null || value === '' ? "N/A" : value)}</span>
+      </div>
+    `;
 
+    const photoMarkup = receiptPhoto
+      ? `<img src="${escapeHTML(receiptPhoto)}" alt="Member photo" loading="eager" decoding="async" style="width:78px;height:78px;border-radius:16px;object-fit:cover;object-position:center;border:2px solid var(--border-color);background:var(--input-bg);flex:0 0 78px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div style="width:78px;height:78px;border-radius:16px;display:none;align-items:center;justify-content:center;background:var(--input-bg);border:2px solid var(--border-color);color:var(--primary);font-size:1.6rem;flex:0 0 78px;"><i class="fa-solid fa-user"></i></div>`
+      : `<div style="width:78px;height:78px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--input-bg);border:2px solid var(--border-color);color:var(--primary);font-size:1.6rem;flex:0 0 78px;"><i class="fa-solid fa-user"></i></div>`;
 
-      const amount =
-        m.payment_method ===
-        "bKash"
-          ? "155 BDT"
-          : "150 BDT";
+    $("receipt-content").innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px dashed var(--border-color);">
+        <div style="min-width:0;">
+          <div style="font-size:1.1rem;font-weight:900;color:var(--text-main);">Debating Club of BUBT</div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-top:.2rem;">Membership Money Receipt</div>
+          <div style="font-size:.68rem;color:var(--text-muted);margin-top:.2rem;">Receipt No. #${escapeHTML(receiptNo)}</div>
+        </div>
+        ${photoMarkup}
+      </div>
 
+      ${row("Date & Time", fmtDate(m.timestamp) + " " + fmtTime(m.timestamp))}
+      ${row("Receipt / Tracking ID", trackingId)}
+      ${row("Serial No", isApproved ? (getDisplaySerial(m) || m.serial_no || "N/A") : "Pending")}
+      ${row("Applicant Name", m.name)}
+      ${row("Student ID", m.student_id)}
+      ${row("Department", m.department)}
+      ${row("Intake", m.intake)}
+      ${row("Date of Birth", m.dob)}
+      ${row("Gender", m.gender)}
+      ${row("Phone Number", m.phone)}
+      ${row("Email Address", m.email)}
+      ${row("Skills", skillsText)}
+      ${row("Experience", m.experience)}
+      ${row("Participation Format", m.format)}
+      ${row("Payment Mode", m.payment_method)}
+      ${row(m.payment_method === "Cash" ? "Received By" : "Transaction ID", m.payment_ref)}
+      ${row("Registration Status", m.status)}
 
-      const receiptNo =
-        "MR-" +
-        (
-          m.serial_no
-            ? String(
-                m.serial_no
-              ).padStart(4, "0")
-            : m.id
-                .slice(-6)
-                .toUpperCase()
-        );
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(37,99,235,.02));border:1px solid rgba(37,99,235,.18);">
+        <div>
+          <div style="font-size:.66rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em;">Total Amount</div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-top:.2rem;">Membership Registration Fee</div>
+        </div>
+        <div style="font-size:1.25rem;color:var(--primary);font-weight:900;">${amount}</div>
+      </div>
 
+      <div style="text-align:center;font-size:.75rem;font-weight:800;color:${isApproved ? '#10b981' : '#f59e0b'};margin-top:1rem;border-top:1px dashed var(--border-color);padding-top:.8rem;">
+        Status: ${isApproved ? "Approved & Verified" : "Pending Verification"}
+      </div>
+    `;
 
-      const isApproved =
-        m.status ===
-        "Approved";
-
-
-      const row =
-        (label, value) =>
-          `
-            <div class="receipt-row">
-              <span class="receipt-label">
-                ${escapeHTML(label)}
-              </span>
-
-              <span class="receipt-value">
-                ${escapeHTML(
-                  value || "N/A"
-                )}
-              </span>
-            </div>
-          `;
-
-
-      $("receipt-content")
-        .innerHTML = `
-
-          ${row(
-            "Receipt No:",
-            receiptNo
-          )}
-
-          ${row(
-            "Date & Time:",
-            fmtDate(m.timestamp) +
-            " " +
-            fmtTime(m.timestamp)
-          )}
-
-          ${row(
-            "Applicant Name:",
-            m.name
-          )}
-
-          ${row(
-            "Student ID:",
-            m.student_id
-          )}
-
-          ${row(
-            "Department:",
-            m.department +
-            " (" +
-            m.intake +
-            ")"
-          )}
-
-          ${row(
-            "Payment Mode:",
-            m.payment_method
-          )}
-
-          ${row(
-            m.payment_method === "Cash"
-              ? "Received By:"
-              : "Transaction ID:",
-            m.payment_ref
-          )}
-
-          <div
-            style="
-              display:flex;
-              justify-content:space-between;
-              padding-top:0.5rem;
-            "
-          >
-
-            <span class="receipt-label">
-              Total Amount:
-            </span>
-
-            <span
-              style="
-                color:#10b981;
-                font-weight:bold;
-              "
-            >
-              ${amount}
-            </span>
-
-          </div>
-
-
-          <div
-            style="
-              text-align:center;
-              font-size:0.75rem;
-              font-weight:bold;
-              color:
-                ${
-                  isApproved
-                    ? '#10b981'
-                    : '#f59e0b'
-                };
-              margin-top:1rem;
-              border-top:1px dashed var(--border-color);
-              padding-top:0.75rem;
-            "
-          >
-            Status:
-            ${
-              isApproved
-                ? "Approved & Verified"
-                : "Pending Verification"
-            }
-          </div>
-
-        `;
-
-
-      window.currentStudentID =
-        m.student_id;
-
-
-      $("receipt-modal")
-        .classList.add(
-          "active"
-        );
-
-    };
+    window.currentStudentID = m.student_id;
+    $("receipt-modal").classList.add("active");
+  };
 
 
   // ==========================================
