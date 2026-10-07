@@ -3225,6 +3225,240 @@
     .committee-term-card{padding:1rem;}
   }
 
+
+  /* =========================================
+     PROFESSIONAL CLUB CONTACT PAGE
+     ========================================= */
+  .club-contact-shell {
+    padding: 2.5rem 0 4.5rem;
+  }
+
+  .club-contact-hero {
+    max-width: 1080px;
+    margin: 0 auto 2.2rem;
+    padding: 2.8rem 2rem;
+    text-align: center;
+    border: 1px solid rgba(96, 165, 250, 0.22);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(59,130,246,.10), transparent 34%),
+      linear-gradient(135deg, rgba(30,41,59,.98), rgba(23,37,56,.96));
+    box-shadow: 0 24px 60px rgba(0,0,0,.16);
+  }
+
+  html:not(.dark) .club-contact-hero {
+    background:
+      radial-gradient(circle at 82% 18%, rgba(59,130,246,.10), transparent 34%),
+      linear-gradient(135deg, #ffffff, #eef5ff);
+  }
+
+  .club-contact-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: #60a5fa;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    margin-bottom: .55rem;
+  }
+
+  .club-contact-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.1rem, 5vw, 3.55rem);
+    line-height: 1.08;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: .9rem;
+  }
+
+  .club-contact-title span { color: #60a5fa; }
+
+  .club-contact-subtitle {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--text-muted);
+    font-size: .95rem;
+    line-height: 1.7;
+  }
+
+  .club-contact-cards {
+    max-width: 1080px;
+    margin: 0 auto 2.2rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .club-contact-card {
+    min-height: 226px;
+    padding: 1.35rem 1rem 1.2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+
+  .club-contact-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(59,130,246,.55);
+    box-shadow: 0 18px 38px rgba(0,0,0,.14);
+  }
+
+  .club-contact-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .9rem;
+    font-size: 1.25rem;
+  }
+
+  .club-contact-card.facebook .club-contact-icon {
+    color: #60a5fa;
+    background: rgba(37,99,235,.12);
+  }
+  .club-contact-card.linkedin .club-contact-icon {
+    color: #38bdf8;
+    background: rgba(14,165,233,.10);
+  }
+  .club-contact-card.email .club-contact-icon {
+    color: #fb7185;
+    background: rgba(244,63,94,.11);
+  }
+  .club-contact-card.messenger .club-contact-icon {
+    color: #60a5fa;
+    background: rgba(0,132,255,.12);
+  }
+
+  .club-contact-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: .45rem;
+  }
+
+  .club-contact-card p {
+    color: var(--text-muted);
+    font-size: .75rem;
+    line-height: 1.55;
+    min-height: 58px;
+    margin-bottom: .8rem;
+  }
+
+  .club-contact-card a,
+  .club-contact-card .club-contact-plain {
+    margin-top: auto;
+    color: var(--primary);
+    font-size: .76rem;
+    font-weight: 800;
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .club-contact-card.email a { color: #fb7185; }
+  .club-contact-card.messenger .club-contact-plain { color: #38bdf8; }
+
+  .club-contact-location {
+    max-width: 1080px;
+    min-height: 360px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    background: var(--card-bg);
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+  }
+
+  .club-location-copy {
+    padding: 2.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(37,99,235,.08), transparent 35%),
+      var(--card-bg);
+  }
+
+  .club-location-kicker {
+    color: #60a5fa;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: .55rem;
+  }
+
+  .club-location-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: .9rem;
+  }
+
+  .club-location-address {
+    color: var(--text-muted);
+    font-size: .84rem;
+    line-height: 1.8;
+  }
+
+  .club-location-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 1.15rem;
+    padding: .55rem .8rem;
+    border-radius: 999px;
+    color: #60a5fa;
+    background: rgba(37,99,235,.09);
+    border: 1px solid rgba(37,99,235,.17);
+    font-size: .72rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .club-campus-map {
+    min-height: 360px;
+    background: #e5e7eb;
+  }
+
+  .club-campus-map iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border: 0;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .club-contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .club-contact-location { grid-template-columns: 1fr; }
+    .club-location-copy { padding-bottom: 1.5rem; }
+  }
+
+  @media (max-width: 560px) {
+    .club-contact-shell { padding-top: 1.6rem; }
+    .club-contact-hero { padding: 2rem 1.15rem; border-radius: 1.15rem; }
+    .club-contact-subtitle { font-size: .86rem; }
+    .club-contact-cards { grid-template-columns: 1fr; gap: .9rem; }
+    .club-contact-card { min-height: auto; padding: 1.25rem 1rem; }
+    .club-contact-card p { min-height: auto; }
+    .club-location-copy { padding: 1.6rem 1.15rem; }
+    .club-campus-map, .club-campus-map iframe { min-height: 285px; }
+  }
+
 </style>
 
 <style>
@@ -3451,6 +3685,7 @@
     <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
     <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
     <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
+    <a onclick="navigate('contact')" id="nav-contact" class="nav-link">Contact</a>
   </div>
 
   <div class="nav-right">
@@ -3604,6 +3839,15 @@
     >
       <i class="fa-solid fa-images" style="margin-right:8px;"></i>
       Gallery
+    </a>
+
+    <a
+      onclick="navigate('contact')"
+      id="mob-nav-contact"
+      class="mobile-link"
+    >
+      <i class="fa-solid fa-address-book" style="margin-right:8px;"></i>
+      Contact
     </a>
 
     <!-- NEW STUDENT LOGIN -->
@@ -7135,6 +7379,84 @@
   </div>
 </div>
 
+
+<!-- ========================================== -->
+<!-- CONTACT VIEW -->
+<!-- ========================================== -->
+<div id="view-contact" class="page-view">
+  <section class="section-py club-contact-shell">
+    <div class="container-custom">
+
+      <div class="club-contact-hero">
+        <div class="club-contact-kicker">
+          <i class="fa-solid fa-paper-plane"></i>
+          Contact
+        </div>
+        <h2 class="club-contact-title">Get in <span>Touch</span></h2>
+        <p class="club-contact-subtitle">
+          Have questions, ideas, or want to collaborate? Connect with the Debating Club of BUBT through our official channels.
+        </p>
+      </div>
+
+      <div class="club-contact-cards">
+        <article class="club-contact-card facebook">
+          <div class="club-contact-icon"><i class="fa-brands fa-facebook-f"></i></div>
+          <h3>Facebook Page</h3>
+          <p>Follow us for event updates, debate news, activities, and community announcements.</p>
+          <a href="https://www.facebook.com/DebatingClubofBUBT" target="_blank" rel="noopener noreferrer">@DebatingClubofBUBT →</a>
+        </article>
+
+        <article class="club-contact-card linkedin">
+          <div class="club-contact-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+          <h3>LinkedIn Page</h3>
+          <p>Connect with us for professional updates, achievements, club activities, and opportunities.</p>
+          <span class="club-contact-plain">Official Club Page →</span>
+        </article>
+
+        <article class="club-contact-card email">
+          <div class="club-contact-icon"><i class="fa-solid fa-envelope"></i></div>
+          <h3>Email Address</h3>
+          <p>Drop us a formal email for partnerships, sponsorships, queries, or official inquiries.</p>
+          <a href="mailto:debatingclub@bubt.edu.bd">debatingclub@bubt.edu.bd →</a>
+        </article>
+
+        <article class="club-contact-card messenger">
+          <div class="club-contact-icon"><i class="fa-brands fa-facebook-messenger"></i></div>
+          <h3>Messenger Group</h3>
+          <p>Join our Messenger community to stay connected with members and receive instant updates.</p>
+          <span class="club-contact-plain">Group Link Will Be Added →</span>
+        </article>
+      </div>
+
+      <div class="club-contact-location">
+        <div class="club-location-copy">
+          <div class="club-location-kicker">Visit Us</div>
+          <h3 class="club-location-title">Visit Us at Campus</h3>
+          <div class="club-location-address">
+            <strong style="color:var(--text-main);">Bangladesh University of Business and Technology (BUBT)</strong><br>
+            Rupnagar R/A, Mirpur 2<br>
+            Dhaka - 1216, Bangladesh
+          </div>
+          <div class="club-location-badge">
+            <i class="fa-solid fa-location-dot"></i>
+            Club Location: Building-4 • Lift 8 • Room-1002
+          </div>
+        </div>
+        <div class="club-campus-map">
+          <iframe
+            title="BUBT Campus Location"
+            src="https://www.google.com/maps?q=Bangladesh+University+of+Business+and+Technology%2C+Rupnagar+R%2FA%2C+Mirpur+2%2C+Dhaka+-+1216%2C+Bangladesh&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
 <!-- FOOTER -->
 <!-- ========================================== -->
 <footer class="footer-custom print-hidden">
@@ -8259,6 +8581,7 @@
         'events',
         'committee',
         'gallery',
+        'contact',
         'student',
         'committee-portal',
         'admin'
