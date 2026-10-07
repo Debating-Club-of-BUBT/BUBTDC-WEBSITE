@@ -3546,9 +3546,9 @@
 
   #receipt-content { background:#ffffff !important;color:#0f172a !important;border:1px solid #dbe3ee !important;box-shadow:0 20px 55px rgba(15,23,42,.12); }
   .receipt-paper { background:#fff;color:#0f172a;border:1px solid #dbe3ee;border-radius:18px;overflow:hidden; }
-  .receipt-paper-header { padding:1rem 1rem .85rem;background:linear-gradient(135deg,#eff6ff,#ffffff 58%);border-bottom:1px solid #dbe3ee;display:flex;justify-content:space-between;gap:1rem;align-items:center; }
+  .receipt-paper-header { padding:.82rem .9rem .72rem;background:linear-gradient(135deg,#eff6ff,#ffffff 58%);border-bottom:1px solid #dbe3ee;display:flex;justify-content:space-between;gap:1rem;align-items:center; }
   .receipt-brand { display:flex;align-items:center;gap:.75rem;min-width:0; }
-  .receipt-brand-logo { width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid #dbe3ee;padding:5px;display:flex;align-items:center;justify-content:center;flex:0 0 52px; }
+  .receipt-brand-logo { width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid #dbe3ee;padding:5px;display:flex;align-items:center;justify-content:center;flex:0 0 46px; }
   .receipt-brand-logo img { width:100%;height:100%;object-fit:contain; }
   .receipt-brand-kicker { font-size:.58rem;letter-spacing:.12em;font-weight:900;color:#2563eb;text-transform:uppercase; }
   .receipt-brand-title { font-size:1rem;font-weight:900;color:#0f172a;line-height:1.15;margin-top:.14rem; }
@@ -3556,26 +3556,42 @@
   .receipt-status { display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .55rem;border-radius:999px;font-size:.6rem;font-weight:900;white-space:nowrap; }
   .receipt-status.approved { color:#047857;background:#ecfdf5;border:1px solid #a7f3d0; }
   .receipt-status.pending { color:#b45309;background:#fffbeb;border:1px solid #fde68a; }
-  .receipt-member-strip { padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;border-bottom:1px solid #e5e7eb;background:#fff; }
+  .receipt-member-strip { padding:.68rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;border-bottom:1px solid #e5e7eb;background:#fff; }
   .receipt-member-profile { display:flex;align-items:center;gap:.7rem;min-width:0; }
-  .receipt-member-photo { width:56px;height:56px;border-radius:14px;object-fit:cover;border:2px solid #dbe3ee;background:#f8fafc;flex:0 0 56px; }
+  .receipt-member-photo { width:50px;height:50px;border-radius:14px;object-fit:cover;border:2px solid #dbe3ee;background:#f8fafc;flex:0 0 50px; }
   .receipt-member-name { font-size:.86rem;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
   .receipt-member-meta { font-size:.63rem;color:#64748b;margin-top:.18rem; }
   .receipt-number-box { text-align:right; }
   .receipt-number-label { font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:800; }
   .receipt-number { font-size:.7rem;font-weight:900;color:#0f172a;margin-top:.18rem;word-break:break-word; }
   .receipt-section-title { padding: .75rem 1rem .45rem; font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:#2563eb;font-weight:900; }
-  .receipt-data-grid { display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem;padding:0 1rem .65rem; }
-  .receipt-data-item { padding:.5rem 0;border-bottom:1px solid #eef2f7;min-width:0; }
+  .receipt-data-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .65rem;padding:0 .9rem .5rem; }
+  .receipt-data-item { padding:.34rem 0;border-bottom:1px solid #eef2f7;min-width:0; }
   .receipt-data-item.full { grid-column:1/-1; }
   .receipt-data-item span { display:block;font-size:.55rem;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;font-weight:800; }
   .receipt-data-item strong { display:block;font-size:.68rem;color:#0f172a;margin-top:.15rem;word-break:break-word; }
-  .receipt-payment-box { margin:.55rem 1rem 1rem;padding:.8rem;border:1px solid #dbe3ee;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#fff); }
+  .receipt-payment-box { margin:.42rem .9rem .75rem;padding:.65rem;border:1px solid #dbe3ee;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#fff); }
   .receipt-payment-line { display:flex;align-items:center;justify-content:space-between;gap:1rem; }
   .receipt-payment-mode { display:inline-flex;align-items:center;gap:.4rem;padding:.36rem .55rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:.6rem;font-weight:900; }
   .receipt-amount-label { font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:#64748b;font-weight:800; }
   .receipt-amount { font-size:1.35rem;color:#1d4ed8;font-weight:950;margin-top:.12rem; }
-  .receipt-footer-note { padding:.65rem 1rem .9rem;text-align:center;background:#f8fafc;border-top:1px dashed #cbd5e1;font-size:.58rem;color:#64748b;line-height:1.55; }
+  .receipt-footer-note { padding:.5rem .9rem .68rem;text-align:center;background:#f8fafc;border-top:1px dashed #cbd5e1;font-size:.58rem;color:#64748b;line-height:1.55; }
+
+  .receipt-paper { width:min(100%, 620px); margin:0 auto; }
+  .receipt-paper-header, .receipt-member-strip, .receipt-payment-box, .receipt-footer-note { break-inside:avoid; }
+  @media(max-width:700px){
+    .receipt-data-grid { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:420px){
+    .receipt-paper-header { align-items:flex-start; }
+    .receipt-status { white-space:normal; text-align:center; }
+    .receipt-data-grid { grid-template-columns:1fr 1fr; gap:0 .5rem; }
+  }
+  @media print {
+    #receipt-content { width:170mm !important; max-width:170mm !important; margin:0 auto !important; background:#fff !important; border:none !important; box-shadow:none !important; }
+    #receipt-capture-area { max-height:none !important; overflow:visible !important; padding:0 !important; background:#fff !important; }
+    .receipt-paper { width:100% !important; max-width:none !important; border:1px solid #dbe3ee !important; border-radius:0 !important; }
+  }
 
   @media(max-width:720px){
     .committee-term-admin-head { grid-template-columns:1fr; }
@@ -10581,42 +10597,39 @@
 
       await new Promise((resolve, reject) => {
         img.onload = resolve;
-        img.onerror = reject;
+        img.onerror = () => reject(new Error("Could not read the selected photo."));
       });
 
-      // Keep the stored image comfortably below Firestore's
-      // 1 MiB document limit while preserving a clear ID-photo look.
-      const maxWidth = 450;
-      const maxHeight = 600;
-      const scale = Math.min(
-        1,
-        maxWidth / img.naturalWidth,
-        maxHeight / img.naturalHeight
-      );
+      // Keep profile photos comfortably small so the entire Firestore member
+      // document stays well below the 1 MiB document limit.
+      let maxWidth = 360;
+      let maxHeight = 480;
+      const targetChars = 150000;
+      let dataUrl = "";
 
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      for (let pass = 0; pass < 5; pass++) {
+        const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
 
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx)
-        throw new Error("Canvas is not supported by this browser.");
+        const ctx = canvas.getContext("2d", { alpha: false });
+        if (!ctx) throw new Error("Canvas is not supported by this browser.");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        for (const quality of [0.66, 0.58, 0.50, 0.42, 0.34]) {
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl.length <= targetChars) return dataUrl;
+        }
 
-      // First pass: compact but still visually clear.
-      let dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-
-      // Safety pass: reduce quality further if the encoded photo is large.
-      // This keeps the Firestore document safely within limits.
-      if (dataUrl.length > 700000) {
-        dataUrl = canvas.toDataURL("image/jpeg", 0.52);
+        maxWidth = Math.max(220, Math.round(maxWidth * 0.78));
+        maxHeight = Math.max(300, Math.round(maxHeight * 0.78));
       }
 
-      if (dataUrl.length > 900000) {
-        throw new Error("The photo is still too large after optimization.");
+      if (!dataUrl || dataUrl.length > 200000) {
+        throw new Error("The photo could not be compressed to a safe profile size.");
       }
 
       return dataUrl;
@@ -10625,7 +10638,6 @@
       URL.revokeObjectURL(objectUrl);
     }
   }
-
 
   async function uploadStudentPhoto(file, memberId) {
 
@@ -10994,6 +11006,20 @@
 
 
   // ==========================================
+  // STUDENT PHOTO LOCAL FALLBACK
+  // ==========================================
+  function getLocalStudentPhoto(studentId) {
+    const key = `bubtdc_student_photo_${String(studentId || "").trim()}`;
+    if (!studentId) return "";
+    try { return localStorage.getItem(key) || ""; } catch (_) { return ""; }
+  }
+
+  function cacheLocalStudentPhoto(studentId, photoUrl) {
+    if (!studentId || !photoUrl) return;
+    try { localStorage.setItem(`bubtdc_student_photo_${String(studentId).trim()}`, photoUrl); } catch (_) {}
+  }
+
+  // ==========================================
   // SHOW STUDENT LOGIN
   // ==========================================
   function showStudentLogin() {
@@ -11048,7 +11074,9 @@
 
 
     // Profile photo
-    const memberPhotoUrl = member.photo_url || member.profile_photo || member.member_photo_url || "";
+    const memberPhotoUrl = member.photo_url || member.profile_photo || member.member_photo_url || getLocalStudentPhoto(member.student_id) || "";
+    if (memberPhotoUrl && !member.photo_url) member.photo_url = memberPhotoUrl;
+    cacheLocalStudentPhoto(member.student_id, memberPhotoUrl);
     applyStudentPhoto(memberPhotoUrl, "student-card-photo", "student-card-photo-placeholder");
     applyStudentPhoto(memberPhotoUrl, "student-photo-panel-img", "student-photo-panel-placeholder");
 
@@ -11411,6 +11439,8 @@
           ),
           {
             photo_url: photoUrl,
+            profile_photo: photoUrl,
+            member_photo_url: photoUrl,
             photo_updated_at: Date.now()
           }
         );
@@ -11418,8 +11448,12 @@
         studentMember = {
           ...studentMember,
           photo_url: photoUrl,
+          profile_photo: photoUrl,
+          member_photo_url: photoUrl,
           photo_updated_at: Date.now()
         };
+
+        cacheLocalStudentPhoto(studentMember.student_id, photoUrl);
 
         updateHeaderProfile();
 
@@ -11449,8 +11483,11 @@
           error
         );
 
+        const code = error?.code || "";
         showToast(
-          "Photo upload failed. Please try again.",
+          code === "permission-denied" || code === "failed-precondition"
+            ? "Photo could not be saved because the member profile database rejected the update. Please try again after refreshing."
+            : (error?.message ? "Photo upload failed. Please try again." : "Photo upload failed. Please try again."),
           "error"
         );
 
@@ -12214,6 +12251,23 @@
             900000
           );
 
+        // Compress the registration photo before creating the member document.
+        // The photo then becomes part of the initial Firestore create operation,
+        // so receipt/admin/student-login all read the same persistent photo field.
+        const registrationPhoto = $("reg-photo")?.files?.[0];
+        let registrationPhotoData = "";
+        if (registrationPhoto) {
+          try {
+            registrationPhotoData = await optimizeStudentPhoto(registrationPhoto);
+            if (registrationPhotoData) {
+              cacheLocalStudentPhoto($("reg-studentid").value.trim(), registrationPhotoData);
+            }
+          } catch (photoPrepError) {
+            console.error("Registration photo preparation error:", photoPrepError);
+            showToast("The registration photo could not be processed, but you can continue without it.", "error");
+          }
+        }
+
 
         const studentData = {
 
@@ -12311,6 +12365,18 @@
           auth_email:
             "",
 
+          photo_url:
+            registrationPhotoData || "",
+
+          profile_photo:
+            registrationPhotoData || "",
+
+          member_photo_url:
+            registrationPhotoData || "",
+
+          photo_updated_at:
+            registrationPhotoData ? Date.now() : null,
+
           timestamp:
             Date.now()
 
@@ -12342,45 +12408,7 @@
         }
 
 
-        // Optional profile photo upload during registration.
-        const registrationPhoto =
-          $("reg-photo")?.files?.[0];
-
-
-        if (registrationPhoto) {
-          try {
-
-            const photoUrl =
-              await uploadStudentPhoto(
-                registrationPhoto,
-                memberRef.id
-              );
-
-            await updateDoc(
-              memberRef,
-              {
-                photo_url: photoUrl,
-                profile_photo: photoUrl
-              }
-            );
-
-            studentData.photo_url = photoUrl;
-            studentData.profile_photo = photoUrl;
-
-          } catch (photoError) {
-
-            console.error(
-              "Registration photo upload error:",
-              photoError
-            );
-
-            showToast(
-              "Registration saved, but the photo could not be uploaded. You can add it after login.",
-              "error"
-            );
-
-          }
-        }
+        // Registration photo is already included in studentData/memberRef.
 
 
         showToast(
@@ -12417,6 +12445,8 @@
           title: "Membership Money Receipt"
         });
 
+
+        await waitForReceiptImages($("receipt-content"));
 
         window.currentStudentID =
           studentData.student_id;
@@ -13754,6 +13784,9 @@
   function safeUrl(value) {
     const raw = String(value || "").trim();
     if (!raw || raw === "#") return "";
+    // Member photos are stored as compact data URLs in Firestore.
+    // Keep normal http(s) links working while also allowing image/blob URLs.
+    if (/^data:image\//i.test(raw) || /^blob:/i.test(raw)) return raw;
     try {
       const url = new URL(raw, window.location.href);
       if (["http:", "https:"].includes(url.protocol)) return url.href;
@@ -14513,6 +14546,20 @@
     </div>`;
   }
 
+  async function waitForReceiptImages(root) {
+    const images = Array.from(root.querySelectorAll("img"));
+    if (!images.length) return;
+    await Promise.all(images.map(img => {
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise(resolve => {
+        const done = () => { img.removeEventListener("load", done); img.removeEventListener("error", done); resolve(); };
+        img.addEventListener("load", done, { once:true });
+        img.addEventListener("error", done, { once:true });
+        setTimeout(done, 8000);
+      });
+    }));
+  }
+
   window.downloadReceipt = async () => {
     const captureArea = $("receipt-content");
     const btn = $("download-receipt-btn");
@@ -14521,11 +14568,12 @@
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing…';
     try {
-      const canvas = await html2canvas(captureArea, {scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)), useCORS:true, allowTaint:false, backgroundColor:'#ffffff', imageTimeout:15000, logging:false});
-      const filename = `Debating_Club_BUBT_Receipt_${String(window.currentStudentID || "Member").replace(/[^a-zA-Z0-9_-]/g,"_")}.png`;
-      const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/png",1));
+      await waitForReceiptImages(captureArea);
+      const canvas = await html2canvas(captureArea, {scale: Math.min(2.25, Math.max(1.75, window.devicePixelRatio || 2)), useCORS:true, allowTaint:false, backgroundColor:'#ffffff', imageTimeout:15000, logging:false, scrollX:0, scrollY:0});
+      const filename = `Debating_Club_BUBT_Receipt_${String(window.currentStudentID || "Member").replace(/[^a-zA-Z0-9_-]/g,"_")}.jpg`;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",0.94));
       if (!blob) throw new Error("Could not create receipt image.");
-      const file = new File([blob], filename, {type:"image/png"});
+      const file = new File([blob], filename, {type:"image/jpeg"});
       let shared = false;
       if (navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
         try {
@@ -14554,6 +14602,7 @@
     const trackingId = m.tracking_id || m.id || "N/A";
     $("receipt-content").innerHTML = professionalReceiptHTML(m,{receiptNo,trackingId,status:m.status||"Pending",amount,dateTime:`${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}`});
     window.currentStudentID = m.student_id || "BUBT_DC";
+    waitForReceiptImages($("receipt-content")).catch(()=>{});
     $("receipt-modal").classList.add("active");
   };
 
