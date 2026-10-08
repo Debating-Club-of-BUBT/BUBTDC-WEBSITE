@@ -3580,25 +3580,76 @@
   .event-editor-preview img { width:100%;height:180px;object-fit:cover;display:none; }
   .event-editor-preview .placeholder { display:flex; flex-direction:column;align-items:center;justify-content:center;gap:.35rem;color:var(--text-muted);font-size:.72rem; }
   .event-editor-actions { display:flex;justify-content:flex-end;gap:.55rem;flex-wrap:wrap;margin-top:1rem; }
-  .event-view-modal .modal-content { max-width:760px; padding:1rem; }
-  .event-view-hero { width:100%;height:min(300px,48vw);object-fit:cover;border-radius:1rem;border:1px solid var(--border-color);background:var(--input-bg); }
-  .event-view-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:1rem; margin-top:1rem; }
-  .event-view-panel { border:1px solid var(--border-color); border-radius:1rem; padding:1rem; background:var(--input-bg); }
-  .event-view-title { font-size:1.45rem;font-weight:850;color:var(--text-main);line-height:1.2; }
-  .event-view-desc { color:var(--text-muted);font-size:.82rem;line-height:1.65;margin-top:.6rem;white-space:pre-line; }
-  .event-view-detail { display:flex;gap:.6rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid var(--border-color);font-size:.76rem; }
-  .event-view-detail:last-child { border-bottom:none; }
-  .event-view-detail i { width:18px;text-align:center;color:var(--primary);margin-top:.1rem; }
-  .event-view-actions { display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem; }
-  .event-view-actions a,.event-view-actions button { flex:1 1 190px; }
+  /* Compact public event cards — visually close to the existing IT Club cards */
+  .event-card { min-width:0; height:100%; }
+  .event-img-wrap { aspect-ratio:16 / 10; height:auto; min-height:0; }
+  .event-info { padding:1.05rem 1.15rem 1.1rem; }
+  .event-title { font-size:1.06rem; line-height:1.35; margin-bottom:.38rem; }
+  .event-desc { font-size:.77rem; line-height:1.55; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:2.4em; }
+  .event-meta-row { gap:.35rem; margin:.55rem 0 .6rem; }
+  .event-meta-chip { font-size:.61rem; padding:.24rem .5rem; }
+  .event-registration-status { font-size:.59rem; margin-top:.35rem; }
+  .event-register-row { padding-top:.7rem; }
+  .event-details-btn { min-height:37px; flex:1 1 100%; font-size:.71rem; background:transparent; border-color:transparent; justify-content:flex-start; padding:.1rem 0; color:var(--primary); }
+  .event-details-btn:hover { background:transparent; border-color:transparent; color:var(--primary-hover); transform:translateX(2px); box-shadow:none; }
+
+  /* Full professional event details view */
+  body.modal-open { overflow:hidden; }
+  .event-view-modal .modal-content { max-width:1120px; padding:0; overflow:hidden; border-radius:1.25rem; }
+  .event-view-shell { background:var(--card-bg); }
+  .event-view-header { padding:1.15rem 1.35rem 1.05rem; border-bottom:1px solid var(--border-color); background:linear-gradient(135deg,rgba(37,99,235,.09),transparent 55%),var(--card-bg); position:relative; }
+  .event-view-kicker { font-size:.6rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:var(--primary); margin-bottom:.35rem; }
+  .event-view-title { font-size:clamp(1.15rem,2vw,1.72rem);font-weight:850;color:var(--text-main);line-height:1.2;padding-right:2.7rem; }
+  .event-view-top-meta { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.65rem; }
+  .event-view-top-meta span { display:inline-flex; align-items:center; gap:.32rem; padding:.28rem .55rem; border-radius:999px; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-muted); font-size:.61rem; font-weight:800; }
+  .event-view-body { padding:1.1rem 1.25rem 1.25rem; }
+  .event-view-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:1rem; align-items:start; }
+  .event-view-main, .event-view-side { min-width:0; }
+  .event-view-hero { width:100%; aspect-ratio:16 / 10; height:auto; display:block; object-fit:cover; border-radius:1rem; border:1px solid var(--border-color); background:var(--input-bg); }
+  .event-view-image-placeholder { aspect-ratio:16 / 10; height:auto !important; min-height:0 !important; margin:0 0 1rem !important; border-radius:1rem !important; }
+  .event-view-panel { border:1px solid var(--border-color); border-radius:1rem; padding:1rem; background:var(--input-bg); margin-top:1rem; }
+  .event-view-main > .event-view-panel:first-of-type, .event-view-side > .event-view-panel:first-child { margin-top:1rem; }
+  .event-view-section-heading { display:flex; align-items:center; gap:.45rem; color:var(--text-main); font-size:.86rem; font-weight:900; margin-bottom:.65rem; }
+  .event-view-section-heading i { color:var(--primary); font-size:.75rem; }
+  .event-view-desc { color:var(--text-muted);font-size:.76rem;line-height:1.7;white-space:pre-line; }
+  .event-view-detail { display:flex;gap:.6rem;align-items:flex-start;padding:.62rem 0;border-bottom:1px solid var(--border-color);font-size:.7rem; }
+  .event-view-detail:first-child { padding-top:.1rem; }
+  .event-view-detail:last-child { border-bottom:none; padding-bottom:.1rem; }
+  .event-view-detail i { width:18px;text-align:center;color:var(--primary);margin-top:.1rem;flex:0 0 18px; }
+  .event-view-detail strong { color:var(--text-main); font-size:.64rem; display:block; margin-bottom:.12rem; text-transform:uppercase; letter-spacing:.06em; }
+  .event-view-detail span { color:var(--text-muted); line-height:1.55; word-break:break-word; }
+  .event-view-timeline { display:grid; gap:.62rem; }
+  .event-view-timeline-item { display:grid; grid-template-columns:10px minmax(0,1fr); gap:.6rem; align-items:start; }
+  .event-view-timeline-dot { width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:.26rem;box-shadow:0 0 0 4px rgba(37,99,235,.10); }
+  .event-view-timeline-item strong { display:block; color:var(--text-main); font-size:.69rem; }
+  .event-view-timeline-item span { display:block; margin-top:.1rem; color:var(--text-muted); font-size:.65rem; line-height:1.5; }
+  .event-view-requirements { margin:0; padding-left:1rem; color:var(--text-muted); font-size:.69rem; line-height:1.65; }
+  .event-view-requirements li + li { margin-top:.25rem; }
+  .event-view-side { position:sticky; top:.75rem; }
+  .event-view-side .event-view-panel { margin-top:0; }
+  .event-view-card-label { font-size:.6rem; font-weight:900; text-transform:uppercase; letter-spacing:.1em; color:var(--text-muted); margin-bottom:.5rem; }
+  .event-view-register-cta { width:100%; min-height:45px; border-radius:.75rem; margin-top:.85rem; }
+  .event-view-register-cta.disabled { background:var(--card-bg); color:var(--text-muted); border:1px solid var(--border-color); cursor:not-allowed; }
+  .event-view-club-card { margin-top:.8rem; padding:.8rem; border-radius:.8rem; border:1px solid var(--border-color); background:var(--card-bg); }
+  .event-view-club-card strong { display:block; font-size:.7rem; color:var(--text-main); margin-bottom:.25rem; }
+  .event-view-club-card span { display:block; font-size:.62rem; line-height:1.55; color:var(--text-muted); }
+  .event-view-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1rem; }
+  .event-view-actions button { min-height:38px; }
+  .event-view-note { font-size:.6rem;color:var(--text-muted);text-align:center;margin-top:.55rem;line-height:1.5; }
+  @media(max-width:860px){
+    .event-view-layout { grid-template-columns:1fr; }
+    .event-view-side { position:static; }
+  }
   @media(max-width:760px){
-    .event-admin-grid,.event-view-layout { grid-template-columns:1fr; }
+    .event-admin-grid { grid-template-columns:1fr; }
     .event-admin-item { grid-template-columns:70px minmax(0,1fr); }
     .event-admin-item img,.event-admin-placeholder { width:70px;height:62px; }
     .event-admin-actions { grid-column:1 / -1; justify-content:stretch; }
     .event-admin-actions .committee-admin-btn { flex:1; }
-    .event-view-modal .modal-content { padding:.8rem; }
-    .event-view-hero { height:210px; }
+    .event-view-modal .modal-content { padding:0; border-radius:1rem; }
+    .event-view-header { padding:.9rem 1rem .8rem; }
+    .event-view-body { padding:.9rem; }
+    .event-view-title { padding-right:2.2rem; }
   }
 
 </style>
@@ -15118,20 +15169,18 @@
     grid.innerHTML=upcoming.map(e=>{
       const image=e.photo_url ? `<img src="${escapeHTML(e.photo_url)}" class="img-cover" alt="${escapeHTML(e.title)}" onerror="this.style.display='none'">` : `<div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(37,99,235,.04));color:var(--primary);font-size:2rem;"><i class="fa-solid fa-calendar-days"></i></div>`;
       const registrationAvailable=!!e.registration_url && e.registration_open;
-      const register=registrationAvailable
-        ? `<a class="event-register-btn" href="${escapeHTML(e.registration_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();"><i class="fa-solid fa-arrow-up-right-from-square"></i>${escapeHTML(e.registration_label)}</a>`
-        : `<button type="button" class="event-register-btn disabled" disabled><i class="fa-solid fa-lock"></i>${e.registration_open?'Registration Link Coming Soon':'Registration Closed'}</button>`;
+      const registrationState=registrationAvailable?'Registration Open':(e.registration_open?'Registration Link Not Added':'Registration Closed');
       return `<div class="event-card" data-event-open="${escapeHTML(e.id)}">
         <div class="event-img-wrap">${image}<div class="event-badge">${escapeHTML(formatEventDate(e.event_date))}</div></div>
         <div class="event-info">
           <h3 class="event-title">${escapeHTML(e.title)}</h3>
+          <p class="event-desc">${escapeHTML(e.description || 'Open this event to view the complete details.')}</p>
           <div class="event-meta-row">
             <span class="event-meta-chip"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category)}</span>
             ${e.venue?`<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`:''}
           </div>
-          <p class="event-desc">${escapeHTML(e.description || 'Open this event to view the complete details.')}</p>
-          <div class="event-registration-status ${registrationAvailable?'open':'closed'}"><i class="fa-solid ${registrationAvailable?'fa-circle-check':'fa-circle-info'}"></i>${registrationAvailable?'Registration Open':(e.registration_open?'Registration Link Not Added':'Registration Closed')}</div>
-          <div class="event-register-row"><button type="button" class="event-details-btn" onclick="openEventDetails('${escapeHTML(e.id)}');event.stopPropagation();"><i class="fa-solid fa-circle-info"></i>View Details</button>${register}</div>
+          <div class="event-registration-status ${registrationAvailable?'open':'closed'}"><i class="fa-solid ${registrationAvailable?'fa-circle-check':'fa-circle-info'}"></i>${registrationState}</div>
+          <div class="event-register-row"><button type="button" class="event-details-btn" onclick="openEventDetails('${escapeHTML(e.id)}');event.stopPropagation();"><span>View event details</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
         </div>
       </div>`;
     }).join('');
@@ -15302,27 +15351,65 @@
   function openEventDetails(id){
     const e=eventItems.find(x=>x.id===id); if(!e)return;
     const modal=$('event-view-modal'); if(!modal)return;
+
     $('event-view-title').textContent=e.title;
-    $('event-view-category').innerHTML=`<span class="event-meta-chip"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category)}</span>`;
-    $('event-view-description').textContent=e.description||'No additional description provided.';
+    const meta=[];
+    meta.push(`<span><i class="fa-solid fa-calendar-days"></i>${escapeHTML(formatEventDate(e.event_date))}</span>`);
+    if(e.event_time) meta.push(`<span><i class="fa-solid fa-clock"></i>${escapeHTML(e.event_time)}</span>`);
+    meta.push(`<span><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</span>`);
+    if(e.venue) meta.push(`<span><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`);
+    $('event-view-top-meta').innerHTML=meta.join('');
+
+    $('event-view-description').textContent=e.description||'No additional description has been provided for this event.';
+
     const image=$('event-view-image'), ph=$('event-view-image-placeholder');
     if(image&&e.photo_url){image.src=e.photo_url;image.style.display='block';if(ph)ph.style.display='none';}
     else {if(image){image.removeAttribute('src');image.style.display='none';}if(ph)ph.style.display='flex';}
+
     const details=[];
-    details.push(`<div class="event-view-detail"><i class="fa-solid fa-calendar-days"></i><div><strong>Date</strong><br>${escapeHTML(formatEventDate(e.event_date))}</div></div>`);
-    if(e.event_time)details.push(`<div class="event-view-detail"><i class="fa-solid fa-clock"></i><div><strong>Time</strong><br>${escapeHTML(e.event_time)}</div></div>`);
-    if(e.venue)details.push(`<div class="event-view-detail"><i class="fa-solid fa-location-dot"></i><div><strong>Venue</strong><br>${escapeHTML(e.venue)}</div></div>`);
-    details.push(`<div class="event-view-detail"><i class="fa-solid ${e.registration_open?'fa-door-open':'fa-lock'}"></i><div><strong>Registration</strong><br>${e.registration_open?(e.registration_url?'Open':'Link not added yet'):'Closed'}</div></div>`);
+    details.push(`<div class="event-view-detail"><i class="fa-solid fa-calendar-days"></i><div><strong>Date</strong><span>${escapeHTML(formatEventDate(e.event_date))}</span></div></div>`);
+    if(e.event_time) details.push(`<div class="event-view-detail"><i class="fa-solid fa-clock"></i><div><strong>Time</strong><span>${escapeHTML(e.event_time)}</span></div></div>`);
+    if(e.venue) details.push(`<div class="event-view-detail"><i class="fa-solid fa-location-dot"></i><div><strong>Venue / Location</strong><span>${escapeHTML(e.venue)}</span></div></div>`);
+    details.push(`<div class="event-view-detail"><i class="fa-solid fa-microphone-lines"></i><div><strong>Organizer</strong><span>Debating Club of BUBT</span></div></div>`);
+    details.push(`<div class="event-view-detail"><i class="fa-solid fa-building-columns"></i><div><strong>Club Office</strong><span>Building-4 • Lift 8 • Room-1002</span></div></div>`);
+    details.push(`<div class="event-view-detail"><i class="fa-solid ${e.registration_open?'fa-door-open':'fa-lock'}"></i><div><strong>Registration</strong><span>${e.registration_open?(e.registration_url?'Open via official Google Form':'Registration link not added yet'):'Closed'}</span></div></div>`);
     $('event-view-details').innerHTML=details.join('');
-    const reg=$('event-view-register');
+
+    const timeline=[];
+    if(e.registration_open && e.registration_url){
+      timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Online Registration</strong><span>Complete the official registration form before participating.</span></div></div>`);
+    } else {
+      timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Registration</strong><span>${e.registration_open?'The registration link will be updated here.':'Registration is currently closed.'}</span></div></div>`);
+    }
+    timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Event Day</strong><span>${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}</span></div></div>`);
+    $('event-view-timeline').innerHTML=timeline.join('');
+
+    $('event-view-requirements').innerHTML=[
+      e.registration_url && e.registration_open ? 'Complete the official Google Form registration to participate.' : 'Check the event information and registration status before participating.',
+      'Follow the participation rules, schedule, and instructions provided by the Debating Club of BUBT.',
+      'For event-specific eligibility or required documents, follow the instructions shown in the official registration form.'
+    ].map(x=>`<li>${escapeHTML(x)}</li>`).join('');
+
+    const reg=$('event-view-register'), disabled=$('event-view-register-disabled');
     const canRegister=!!e.registration_url && e.registration_open;
-    if(canRegister){reg.href=e.registration_url;reg.style.display='inline-flex';reg.querySelector('span').textContent=e.registration_label||'Register Now';}
-    else {reg.removeAttribute('href');reg.style.display='none';}
-    $('event-view-note').textContent=canRegister?'Registration opens in a new tab using the official Google Form.':'Registration is currently unavailable for this event.';
-    modal.classList.add('active');modal.setAttribute('aria-hidden','false');
+    if(canRegister){
+      reg.href=e.registration_url;
+      reg.style.display='inline-flex';
+      if(disabled)disabled.style.display='none';
+      reg.querySelector('span').textContent=e.registration_label||'Register Now';
+    } else {
+      reg.removeAttribute('href');
+      reg.style.display='none';
+      if(disabled){disabled.style.display='flex';disabled.querySelector('span').textContent=e.registration_open?'Registration link coming soon':'Registration Closed';}
+    }
+    $('event-view-note').textContent=canRegister?'The registration form opens in a new tab. Submit the official form to complete your registration.':'Registration is not available for this event right now.';
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('modal-open');
   }
 
-  function closeEventDetails(){const m=$('event-view-modal');if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true');}}
+  function closeEventDetails(){const m=$('event-view-modal');if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true');}document.body.classList.remove('modal-open');}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('event-view-modal')?.classList.contains('active'))closeEventDetails();});
 
   $('event-editor-registration-open')?.addEventListener('change',e=>{
     $('event-editor-open-label').textContent=e.target.checked?'Open — visitors can register':'Closed — registration disabled';
@@ -15339,7 +15426,7 @@
     }catch(err){showToast(err.message||'Invalid event image.','error');e.target.value='';}
   });
 
-  $('event-editor-form')?.addEventListener('submit',async e=>{
+  $('event-admin-form')?.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!isAdmin||!auth.currentUser){showToast('Please login as admin first.','error');return;}
 
@@ -15453,25 +15540,60 @@
 
 <!-- PROFESSIONAL EVENT DETAILS MODAL -->
 <div id="event-view-modal" class="modal-overlay event-view-modal print-hidden" aria-hidden="true">
-  <div class="modal-content">
-    <button type="button" id="event-view-close" class="modal-close" aria-label="Close event details"><i class="fa-solid fa-xmark"></i></button>
-    <img id="event-view-image" class="event-view-hero" alt="Event image" style="display:none;">
-    <div id="event-view-image-placeholder" class="event-editor-preview" style="height:190px;margin:0 0 1rem;"><div class="placeholder"><i class="fa-solid fa-calendar-day"></i><span>Event</span></div></div>
-    <div class="event-view-layout">
-      <div class="event-view-panel">
-        <div id="event-view-title" class="event-view-title">Event</div>
-        <div id="event-view-category" class="event-meta-row"></div>
-        <div id="event-view-description" class="event-view-desc">—</div>
+  <div class="modal-content event-view-shell">
+    <div class="event-view-header">
+      <button type="button" id="event-view-close" class="modal-close" aria-label="Close event details"><i class="fa-solid fa-xmark"></i></button>
+      <div class="event-view-kicker"><i class="fa-solid fa-microphone-lines"></i> Debating Club of BUBT • Event Details</div>
+      <div id="event-view-title" class="event-view-title">Event</div>
+      <div id="event-view-top-meta" class="event-view-top-meta"></div>
+    </div>
+    <div class="event-view-body">
+      <div class="event-view-layout">
+        <main class="event-view-main">
+          <img id="event-view-image" class="event-view-hero" alt="Event image" style="display:none;">
+          <div id="event-view-image-placeholder" class="event-editor-preview event-view-image-placeholder"><div class="placeholder"><i class="fa-solid fa-calendar-day"></i><span>Event image</span></div></div>
+
+          <section class="event-view-panel">
+            <div class="event-view-section-heading"><i class="fa-solid fa-circle-info"></i> About This Event</div>
+            <div id="event-view-description" class="event-view-desc">—</div>
+          </section>
+
+          <section class="event-view-panel">
+            <div class="event-view-section-heading"><i class="fa-solid fa-timeline"></i> Event Timeline</div>
+            <div id="event-view-timeline" class="event-view-timeline"></div>
+          </section>
+
+          <section class="event-view-panel">
+            <div class="event-view-section-heading"><i class="fa-solid fa-list-check"></i> Participation & Requirements</div>
+            <ul id="event-view-requirements" class="event-view-requirements"></ul>
+          </section>
+        </main>
+
+        <aside class="event-view-side">
+          <section class="event-view-panel">
+            <div class="event-view-card-label">Official event information</div>
+            <div id="event-view-details"></div>
+            <a id="event-view-register" class="event-register-btn event-view-register-cta" href="#" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Register Now</span>
+            </a>
+            <button type="button" id="event-view-register-disabled" class="event-register-btn event-view-register-cta disabled" style="display:none;">
+              <i class="fa-solid fa-lock"></i><span>Registration Closed</span>
+            </button>
+            <div id="event-view-note" class="event-view-note"></div>
+          </section>
+
+          <section class="event-view-club-card">
+            <strong><i class="fa-solid fa-building-columns"></i> Debating Club of BUBT</strong>
+            <span>Bangladesh University of Business and Technology (BUBT), Rupnagar R/A, Mirpur 2, Dhaka - 1216, Bangladesh.</span>
+            <span style="margin-top:.3rem;">Club Office: Building-4 • Lift 8 • Room-1002</span>
+            <span style="margin-top:.3rem;">Official Email: debatingclub@bubt.edu.bd</span>
+          </section>
+        </aside>
       </div>
-      <div class="event-view-panel">
-        <div id="event-view-details"></div>
+      <div class="event-view-actions">
+        <button type="button" id="event-view-close-bottom" class="event-details-btn"><i class="fa-solid fa-xmark"></i> Close event details</button>
       </div>
     </div>
-    <div class="event-view-actions">
-      <a id="event-view-register" class="event-register-btn" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Register Now</span></a>
-      <button type="button" id="event-view-close-bottom" class="event-details-btn"><i class="fa-solid fa-xmark"></i> Close</button>
-    </div>
-    <div id="event-view-note" style="font-size:.66rem;color:var(--text-muted);text-align:center;margin-top:.65rem;line-height:1.5;"></div>
   </div>
 </div>
 
