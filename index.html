@@ -13409,13 +13409,34 @@
         ),
         snap => {
 
+          // Only actual General Member membership applications belong in the
+          // member-management table. System records, committee records and
+          // event records are stored in the same Firestore collection for
+          // backwards compatibility, but they must never appear as members.
+          const hiddenMemberRoles = new Set([
+            "Committee",
+            HERO_SLIDE_ROLE,
+            ADMIN_PROFILE_ROLE,
+            GALLERY_ROLE,
+            SITE_EDITOR_ROLE,
+            EVENT_ROLE,
+            "__committee_archive_settings__"
+          ]);
+
           membersList =
             snap.docs
               .map(d => ({
                 id: d.id,
                 ...d.data()
               }))
-              .filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE && m.role !== GALLERY_ROLE && m.role !== SITE_EDITOR_ROLE);
+              .filter(m => {
+                const role = String(m.role || "").trim();
+                if (hiddenMemberRoles.has(role)) return false;
+                // Keep only normal club membership records. Older member
+                // records have no role field; newer ones may explicitly use
+                // General Member. Everything else stays out of this list.
+                return !role || role === "General Member" || role === "Member";
+              });
 
 
           renderTable();
