@@ -16900,6 +16900,179 @@
   .hero-nav-btn { width: 40px; height: 40px; }
   .hero-photo-hint { bottom: 4.85rem; font-size: .65rem; }
 }
+
+
+/* Final mobile hero polish — desktop remains unchanged. */
+@media (max-width: 600px) {
+  .hero-premium {
+    min-height: 650px !important;
+    height: 650px !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: hidden !important;
+  }
+
+  .hero-premium #hero-slider {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .hero-premium #hero-slider img#hero-active-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 50% 36% !important;
+    transform: scale(1.015) !important;
+  }
+
+  .hero-premium .hero-overlay {
+    inset: 0 !important;
+    height: 100% !important;
+    background:
+      linear-gradient(180deg, rgba(4,7,14,.08) 0%, rgba(4,7,14,.10) 30%, rgba(4,7,14,.46) 54%, rgba(4,7,14,.90) 100%) !important;
+  }
+
+  .hero-premium-content {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100% !important;
+    padding: 5.2rem 1rem 6.6rem !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .hero-copy {
+    width: 100% !important;
+    max-width: 390px !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  .hero-premium .hero-badge {
+    display: inline-flex !important;
+    margin: 0 auto .8rem !important;
+    padding: .38rem .75rem !important;
+    font-size: .62rem !important;
+    line-height: 1.2 !important;
+    max-width: 92% !important;
+  }
+
+  .hero-premium .hero-title {
+    max-width: 100% !important;
+    margin: 0 auto .8rem !important;
+    font-size: clamp(2rem, 11.5vw, 3.2rem) !important;
+    line-height: .98 !important;
+    letter-spacing: -.035em !important;
+  }
+
+  .hero-premium .hero-title .hero-subtitle {
+    margin-top: .12em !important;
+    font-size: .72em !important;
+    line-height: 1 !important;
+  }
+
+  .hero-premium .hero-desc {
+    max-width: 355px !important;
+    margin: 0 auto 1rem !important;
+    padding: 0 .2rem !important;
+    font-size: .82rem !important;
+    line-height: 1.48 !important;
+    text-align: center !important;
+  }
+
+  .hero-cta-row {
+    width: 100% !important;
+    max-width: 360px !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: .55rem !important;
+    align-items: stretch !important;
+  }
+
+  .hero-cta-row > button,
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: .6rem .65rem !important;
+    border-radius: 999px !important;
+    font-size: .75rem !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .hero-cta-row button i {
+    margin-left: .28rem !important;
+    font-size: .72rem !important;
+  }
+
+  .hero-controls {
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: .9rem !important;
+    gap: .6rem !important;
+  }
+
+  .hero-progress {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    gap: .28rem !important;
+  }
+
+  .hero-dot {
+    flex: 0 0 auto !important;
+  }
+
+  .hero-dot.active {
+    width: 24px !important;
+  }
+
+  .hero-control-actions {
+    gap: .4rem !important;
+    flex: 0 0 auto !important;
+  }
+
+  .hero-nav-btn {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .hero-photo-hint {
+    left: 50% !important;
+    right: auto !important;
+    bottom: 4.65rem !important;
+    transform: translateX(-50%) !important;
+    font-size: .58rem !important;
+    white-space: nowrap !important;
+    opacity: .78 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-premium { min-height: 620px !important; height: 620px !important; }
+  .hero-premium-content { padding-left: .8rem !important; padding-right: .8rem !important; padding-bottom: 6.4rem !important; }
+  .hero-premium .hero-title { font-size: clamp(1.8rem, 11vw, 2.55rem) !important; }
+  .hero-premium .hero-desc { font-size: .78rem !important; max-width: 330px !important; }
+  .hero-cta-row { gap: .42rem !important; }
+  .hero-cta-row > button, .hero-cta-primary, .hero-cta-secondary { font-size: .7rem !important; padding-left: .45rem !important; padding-right: .45rem !important; }
+}
 </style>
 
 
