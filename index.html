@@ -16197,5 +16197,124 @@
   </div>
 </div>
 
+
+<style id="event-card-size-final-fix">
+/* FINAL COMPACT EVENT CARD SIZE — keep Gallery styling, reduce visual footprint */
+#public-events-grid,
+#public-past-events-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,340px)) !important;
+  gap:1.25rem !important;
+  justify-content:start !important;
+  align-items:start !important;
+}
+#public-events-grid .event-card,
+#public-past-events-grid .event-card{
+  width:100% !important;
+  max-width:340px !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 !important;
+  border-radius:1rem !important;
+}
+#public-events-grid .event-card .event-img-wrap,
+#public-past-events-grid .event-card .event-img-wrap,
+#public-events-grid .event-card .gallery-item-media,
+#public-past-events-grid .event-card .gallery-item-media{
+  aspect-ratio:4 / 3 !important;
+  height:auto !important;
+  min-height:0 !important;
+}
+#public-events-grid .event-card .event-info,
+#public-past-events-grid .event-card .event-info,
+#public-events-grid .event-card .gallery-item-body,
+#public-past-events-grid .event-card .gallery-item-body{
+  padding:0.9rem 0.9rem 0.85rem !important;
+}
+#public-events-grid .event-card .event-category-label,
+#public-past-events-grid .event-card .event-category-label,
+#public-events-grid .event-card .gallery-item-label,
+#public-past-events-grid .event-card .gallery-item-label{
+  margin-bottom:.5rem !important;
+  padding:.24rem .48rem !important;
+  font-size:.58rem !important;
+}
+#public-events-grid .event-card .event-title,
+#public-past-events-grid .event-card .event-title,
+#public-events-grid .event-card .gallery-item-title,
+#public-past-events-grid .event-card .gallery-item-title{
+  font-size:.98rem !important;
+  line-height:1.28 !important;
+  margin:0 0 .4rem !important;
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  overflow:hidden !important;
+}
+#public-events-grid .event-card .event-desc,
+#public-past-events-grid .event-card .event-desc,
+#public-events-grid .event-card .gallery-item-description,
+#public-past-events-grid .event-card .gallery-item-description{
+  font-size:.74rem !important;
+  line-height:1.48 !important;
+  -webkit-line-clamp:2 !important;
+  min-height:0 !important;
+  margin:0 !important;
+}
+#public-events-grid .event-card .event-meta-row,
+#public-past-events-grid .event-card .event-meta-row{
+  gap:.28rem !important;
+  margin:.5rem 0 .45rem !important;
+}
+#public-events-grid .event-card .event-meta-chip,
+#public-past-events-grid .event-card .event-meta-chip{
+  font-size:.58rem !important;
+  padding:.22rem .42rem !important;
+}
+#public-events-grid .event-card .event-registration-status,
+#public-past-events-grid .event-card .event-registration-status{
+  font-size:.56rem !important;
+  margin-top:.22rem !important;
+}
+#public-events-grid .event-card .event-register-row,
+#public-past-events-grid .event-card .event-register-row{
+  margin-top:.25rem !important;
+  padding-top:.45rem !important;
+}
+#public-events-grid .event-card .event-details-btn,
+#public-past-events-grid .event-card .event-details-btn{
+  min-height:30px !important;
+  font-size:.68rem !important;
+  padding:.05rem 0 !important;
+}
+#public-events-grid .event-card .event-card-status,
+#public-past-events-grid .event-card .event-card-status,
+#public-events-grid .event-card .event-badge,
+#public-past-events-grid .event-card .event-badge{
+  left:.7rem !important;
+  top:.7rem !important;
+  right:auto !important;
+  font-size:.56rem !important;
+  padding:.3rem .5rem !important;
+}
+
+@media (max-width:1099px){
+  #public-events-grid,
+  #public-past-events-grid{
+    grid-template-columns:repeat(2,minmax(0,340px)) !important;
+  }
+}
+@media (max-width:700px){
+  #public-events-grid,
+  #public-past-events-grid{
+    grid-template-columns:1fr !important;
+    gap:1rem !important;
+  }
+  #public-events-grid .event-card,
+  #public-past-events-grid .event-card{
+    max-width:100% !important;
+  }
+}
+</style>
 </body>
 </html>
