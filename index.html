@@ -4557,8 +4557,8 @@
         </div>
 
         <h1 class="hero-title" id="hero-title">
-          <span id="hero-title-main">Think Deep.</span><br>
-          <span class="hero-subtitle" id="hero-subtitle-text">Speak Boldly.</span>
+          <span id="hero-title-main">The Art of Eloquence.</span><br>
+          <span class="hero-subtitle" id="hero-subtitle-text">The Power of Logic.</span>
         </h1>
 
         <p class="hero-desc" id="hero-desc">
@@ -9652,8 +9652,8 @@
   const SITE_DEFAULTS = {
     ticker_message: '📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!',
     ticker_items: ['📢 Welcome to the Fall 2026 Membership Portal of Debating Club of BUBT!'],
-    hero_title: 'Think Deep.',
-    hero_subtitle: 'Speak Boldly.',
+    hero_title: 'The Art of Eloquence.',
+    hero_subtitle: 'The Power of Logic.',
     hero_desc: 'A student-led community at Bangladesh University of Business and Technology for debating, public speaking, critical thinking, leadership, and meaningful dialogue.',
     registration_enabled: true,
     admin_profile_photos: {},
@@ -9707,8 +9707,12 @@
         ? tickerMessages.map((item, index) => `${index ? ' &nbsp;&nbsp; | &nbsp;&nbsp; ' : ''}${escapeHTML(item)}`).join('')
         : escapeHTML(SITE_DEFAULTS.ticker_message);
     }
-    if (heroTitle) heroTitle.textContent = siteSettings.hero_title;
-    if (heroSubtitle) heroSubtitle.textContent = siteSettings.hero_subtitle;
+    const resolvedHeroTitle = String(siteSettings.hero_title || '').trim();
+    const resolvedHeroSubtitle = String(siteSettings.hero_subtitle || '').trim();
+    const heroTitleText = resolvedHeroTitle === 'Think Deep.' ? SITE_DEFAULTS.hero_title : (resolvedHeroTitle || SITE_DEFAULTS.hero_title);
+    const heroSubtitleText = resolvedHeroSubtitle === 'Speak Boldly.' ? SITE_DEFAULTS.hero_subtitle : (resolvedHeroSubtitle || SITE_DEFAULTS.hero_subtitle);
+    if (heroTitle) heroTitle.textContent = heroTitleText;
+    if (heroSubtitle) heroSubtitle.textContent = heroSubtitleText;
     if (heroDesc) heroDesc.textContent = siteSettings.hero_desc;
 
     window.__bubtdcHeroMomentSettings = {
@@ -9752,8 +9756,8 @@
     const adminMomentDesc = $('admin-hero-moment-desc');
     const adminMomentMeta = $('admin-hero-moment-meta');
     if (adminTicker && document.activeElement !== adminTicker) adminTicker.value = siteSettings.ticker_message;
-    if (adminHeroTitle && document.activeElement !== adminHeroTitle) adminHeroTitle.value = siteSettings.hero_title;
-    if (adminHeroSubtitle && document.activeElement !== adminHeroSubtitle) adminHeroSubtitle.value = siteSettings.hero_subtitle;
+    if (adminHeroTitle && document.activeElement !== adminHeroTitle) adminHeroTitle.value = heroTitleText;
+    if (adminHeroSubtitle && document.activeElement !== adminHeroSubtitle) adminHeroSubtitle.value = heroSubtitleText;
     if (adminHeroDesc && document.activeElement !== adminHeroDesc) adminHeroDesc.value = siteSettings.hero_desc;
     if (adminMomentTitle && document.activeElement !== adminMomentTitle) adminMomentTitle.value = siteSettings.hero_moment_title || SITE_DEFAULTS.hero_moment_title;
     if (adminMomentDesc && document.activeElement !== adminMomentDesc) adminMomentDesc.value = siteSettings.hero_moment_desc || SITE_DEFAULTS.hero_moment_desc;
@@ -16693,11 +16697,12 @@
   -webkit-backdrop-filter: blur(12px);
 }
 .hero-premium .hero-title {
-  margin: 0 0 1.1rem !important;
-  font-size: clamp(3.1rem, 6.5vw, 6.6rem) !important;
-  line-height: .96 !important;
-  letter-spacing: -.055em !important;
+  margin: 0 0 1.15rem !important;
+  font-size: clamp(2.9rem, 5.8vw, 5.9rem) !important;
+  line-height: .98 !important;
+  letter-spacing: -.045em !important;
   font-weight: 800 !important;
+  max-width: 820px;
 }
 .hero-premium .hero-title .hero-subtitle {
   display: inline-block;
@@ -16717,10 +16722,21 @@
 }
 .hero-cta-row {
   display: flex !important;
-  align-items: center;
+  align-items: center !important;
   justify-content: flex-start !important;
-  gap: .8rem !important;
+  gap: .9rem !important;
   width: auto !important;
+  flex-wrap: nowrap !important;
+  margin-top: .15rem !important;
+}
+.hero-cta-row > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  transform: none;
 }
 .hero-cta-primary,
 .hero-cta-secondary {
@@ -16877,7 +16893,7 @@
   .hero-premium .hero-badge { margin-bottom: .9rem !important; }
   .hero-premium .hero-title { font-size: clamp(2.35rem, 13vw, 4rem) !important; }
   .hero-premium .hero-desc { font-size: .95rem !important; line-height: 1.5 !important; margin-bottom: 1.25rem !important; }
-  .hero-cta-row { flex-wrap: wrap; }
+  .hero-cta-row { flex-wrap: wrap !important; gap: .7rem !important; }
   .hero-cta-primary, .hero-cta-secondary { min-height: 46px; font-size: .86rem !important; padding: .7rem 1.05rem !important; }
   .hero-dot { width: 8px; height: 5px; }
   .hero-dot.active { width: 28px; }
