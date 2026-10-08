@@ -6505,6 +6505,8 @@
           Confirm & Submit Entry
         </button>
 
+        <div id="admin-auth-status" style="display:none;margin-top:.85rem;padding:.75rem .85rem;border-radius:.7rem;border:1px solid rgba(239,68,68,.22);background:rgba(239,68,68,.08);color:#fca5a5;font-size:.72rem;line-height:1.5;text-align:left;"></div>
+
       </form>
 
     </div>
@@ -7782,6 +7784,19 @@
           </div>
           <div>
             <div class="form-group"><label class="form-label">Hero Description</label><textarea id="admin-site-hero-desc" class="form-input" rows="4" style="resize:vertical;"></textarea></div>
+            <div style="margin-top:.9rem;padding:.9rem;border:1px solid var(--border-color);border-radius:.85rem;background:var(--card-bg);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem;flex-wrap:wrap;">
+                <div><div style="font-size:.82rem;font-weight:800;color:var(--text-main);"><i class="fa-solid fa-quote-left" style="color:var(--primary);margin-right:.4rem;"></i>Club Moment Card</div><div style="font-size:.68rem;color:var(--text-muted);margin-top:.15rem;">Edit the text shown on the photo in the Home page hero.</div></div>
+                <span class="admin-badge"><i class="fa-solid fa-pen-to-square"></i> Live Editable</span>
+              </div>
+              <div class="form-group" style="margin-bottom:.65rem;"><label class="form-label">Moment Title</label><input id="admin-hero-moment-title" class="form-input" type="text" maxlength="90" placeholder="e.g. BUBT Debate Championship 2026"></div>
+              <div class="form-group" style="margin-bottom:.65rem;"><label class="form-label">Moment Description</label><textarea id="admin-hero-moment-desc" class="form-input" rows="3" maxlength="260" style="resize:vertical;" placeholder="A short professional description for this club moment..."></textarea></div>
+              <div class="form-group" style="margin-bottom:0;"><label class="form-label">Moment Meta / Date</label><input id="admin-hero-moment-meta" class="form-input" type="text" maxlength="80" placeholder="e.g. BUBT • Dhaka • September 2026"></div>
+              <div id="admin-hero-moment-preview" style="margin-top:.8rem;padding:.8rem;border:1px solid var(--border-color);border-radius:.8rem;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,41,59,.82));color:#fff;">
+                <div class="hero-moment-preview-kicker">CLUB MOMENT <i class="fa-solid fa-people-group"></i></div>
+                <strong>Debating Club of BUBT</strong><p>Think critically, speak confidently, and grow together through debate.</p><span>BUBT • Dhaka</span>
+              </div>
+            </div>
             <div class="admin-switch-row"><div><div style="font-size:.8rem;font-weight:800;color:var(--text-main);">Membership Registration</div><div id="registration-state-label" style="font-size:.7rem;color:var(--text-muted);margin-top:.15rem;">Open</div></div><label class="admin-switch"><input type="checkbox" id="admin-registration-open"><span class="admin-slider"></span></label></div>
           </div>
         </div>
@@ -8968,9 +8983,10 @@
     const momentDate = document.getElementById('hero-moment-date');
     const counter = document.getElementById('hero-slide-counter');
 
-    const customTitle = item?.hero_moment_title || item?.hero_caption || '';
-    const customDesc = item?.hero_moment_desc || '';
-    const customMeta = item?.hero_moment_meta || '';
+    const momentDefaults = window.__bubtdcHeroMomentSettings || {};
+    const customTitle = item?.hero_moment_title || item?.hero_caption || momentDefaults.title || '';
+    const customDesc = item?.hero_moment_desc || momentDefaults.desc || '';
+    const customMeta = item?.hero_moment_meta || momentDefaults.meta || '';
 
     if (badge) badge.textContent = item?.hero_badge || 'Debating Club of BUBT • Est. 2011';
     if (momentTitle) momentTitle.textContent = customTitle || item?.name || preset.title;
@@ -9106,6 +9122,7 @@
           window.heroSliderIndex = index;
           img.alt = item.name || `Debating Club of BUBT photo ${index + 1}`;
           applyHeroSlideCopy(item, index, list.length);
+          window.__bubtdcRefreshHeroMoment = applyHeroSlideCopy;
           updateDots(index);
           img.style.opacity = '0';
           img.style.filter = 'blur(1px)';
@@ -9382,7 +9399,7 @@
     if (page === 'admin') {
       const adminLogin = document.getElementById('admin-login');
       const adminDashboard = document.getElementById('admin-dashboard');
-      const adminUser = (typeof auth !== 'undefined' && auth && auth.currentUser) ? auth.currentUser : null;
+      const adminUser = (window.__bubtdcAdminAuthenticated || (typeof auth !== 'undefined' && auth && auth.currentUser)) ? true : false;
       if (adminUser) {
         adminLogin?.classList.add('hidden-section');
         adminDashboard?.classList.remove('hidden-section');
@@ -9623,6 +9640,23 @@
 
   let isAdmin = false;
 
+  window.__bubtdcAdminStateSync = (user) => {
+    isAdmin = !!user;
+    window.__bubtdcAdminAuthenticated = !!user;
+    try { updateHeaderProfile(); } catch (_) {}
+    const loginBox = document.getElementById('admin-login');
+    const dashboard = document.getElementById('admin-dashboard');
+    if (user) {
+      loginBox?.classList.add('hidden-section');
+      dashboard?.classList.remove('hidden-section');
+      const email = document.getElementById('current-admin-email');
+      if (email) email.textContent = user.email || user.uid || 'Firebase Administrator';
+    } else {
+      loginBox?.classList.remove('hidden-section');
+      dashboard?.classList.add('hidden-section');
+    }
+  };
+
   let membersList = [];
 
   // Compact display serials so the current member directory always reads 1..N
@@ -9649,6 +9683,9 @@
     hero_desc: 'A student-led community at Bangladesh University of Business and Technology for debating, public speaking, critical thinking, leadership, and meaningful dialogue.',
     registration_enabled: true,
     admin_profile_photos: {},
+    hero_moment_title: 'Debating Club of BUBT',
+    hero_moment_desc: 'Think critically, speak confidently, and grow together through debate.',
+    hero_moment_meta: 'BUBT • Dhaka',
     hero_images: [
       {
         url: 'assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg',
@@ -9700,6 +9737,19 @@
     if (heroSubtitle) heroSubtitle.textContent = siteSettings.hero_subtitle;
     if (heroDesc) heroDesc.textContent = siteSettings.hero_desc;
 
+    window.__bubtdcHeroMomentSettings = {
+      title: String(siteSettings.hero_moment_title || SITE_DEFAULTS.hero_moment_title),
+      desc: String(siteSettings.hero_moment_desc || SITE_DEFAULTS.hero_moment_desc),
+      meta: String(siteSettings.hero_moment_meta || SITE_DEFAULTS.hero_moment_meta)
+    };
+
+    const activeHeroItem = Array.isArray(window.heroSliderImages) && window.heroSliderImages.length
+      ? window.heroSliderImages[Math.max(0, Number(window.heroSliderIndex) || 0)]
+      : null;
+    if (typeof window.__bubtdcRefreshHeroMoment === 'function') {
+      try { window.__bubtdcRefreshHeroMoment(activeHeroItem, Number(window.heroSliderIndex) || 0, Number(window.heroSliderImages?.length) || 0); } catch (_) {}
+    }
+
     const heroImages = getHeroImages();
 
     if (typeof window.setHeroSliderImages === 'function') {
@@ -9724,10 +9774,16 @@
     const adminHeroTitle = $('admin-site-hero-title');
     const adminHeroSubtitle = $('admin-site-hero-subtitle');
     const adminHeroDesc = $('admin-site-hero-desc');
+    const adminMomentTitle = $('admin-hero-moment-title');
+    const adminMomentDesc = $('admin-hero-moment-desc');
+    const adminMomentMeta = $('admin-hero-moment-meta');
     if (adminTicker && document.activeElement !== adminTicker) adminTicker.value = siteSettings.ticker_message;
     if (adminHeroTitle && document.activeElement !== adminHeroTitle) adminHeroTitle.value = siteSettings.hero_title;
     if (adminHeroSubtitle && document.activeElement !== adminHeroSubtitle) adminHeroSubtitle.value = siteSettings.hero_subtitle;
     if (adminHeroDesc && document.activeElement !== adminHeroDesc) adminHeroDesc.value = siteSettings.hero_desc;
+    if (adminMomentTitle && document.activeElement !== adminMomentTitle) adminMomentTitle.value = siteSettings.hero_moment_title || SITE_DEFAULTS.hero_moment_title;
+    if (adminMomentDesc && document.activeElement !== adminMomentDesc) adminMomentDesc.value = siteSettings.hero_moment_desc || SITE_DEFAULTS.hero_moment_desc;
+    if (adminMomentMeta && document.activeElement !== adminMomentMeta) adminMomentMeta.value = siteSettings.hero_moment_meta || SITE_DEFAULTS.hero_moment_meta;
 
     const regSwitch = $('admin-registration-open');
     const regState = $('registration-state-label');
@@ -10595,6 +10651,18 @@
         if (Array.isArray(tickerData.ticker_items) && tickerData.ticker_items.length) {
           siteSettings = { ...siteSettings, ticker_items: tickerData.ticker_items };
         }
+        // The members-based site editor record is also a complete fallback for
+        // homepage copy, Club Moment content and registration state.
+        const fallbackKeys = [
+          'hero_title','hero_subtitle','hero_desc',
+          'hero_moment_title','hero_moment_desc','hero_moment_meta',
+          'registration_enabled','hero_images'
+        ];
+        const fallbackPatch = {};
+        fallbackKeys.forEach((key) => {
+          if (tickerData[key] !== undefined && tickerData[key] !== null) fallbackPatch[key] = tickerData[key];
+        });
+        if (Object.keys(fallbackPatch).length) siteSettings = { ...siteSettings, ...fallbackPatch };
       }
     } catch (e) {
       console.warn('Member-based Live Radar settings load failed:', e);
@@ -12478,6 +12546,9 @@
         hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
         hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
         hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
+        hero_moment_title: $('admin-hero-moment-title').value.trim() || SITE_DEFAULTS.hero_moment_title,
+        hero_moment_desc: $('admin-hero-moment-desc').value.trim() || SITE_DEFAULTS.hero_moment_desc,
+        hero_moment_meta: $('admin-hero-moment-meta').value.trim() || SITE_DEFAULTS.hero_moment_meta,
         registration_enabled: $('admin-registration-open').checked
       };
 
@@ -12764,10 +12835,12 @@
     auth,
     async (user) => {
 
-      isAdmin =
-        !!user;
-
-      updateHeaderProfile();
+      if (typeof window.__bubtdcAdminStateSync === 'function') {
+        window.__bubtdcAdminStateSync(user);
+      } else {
+        isAdmin = !!user;
+        updateHeaderProfile();
+      }
 
 
       if (user) {
@@ -13470,13 +13543,21 @@
         if (memberAuth.currentUser) {
           try { await signOut(memberAuth); } catch (_) {}
         }
-        await signInWithEmailAndPassword(auth, email, password);
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        const signedInUser = credential?.user || auth.currentUser;
 
+        if (!signedInUser) throw new Error('Firebase signed in, but no administrator session was returned.');
+        if (typeof window.__bubtdcAdminStateSync === 'function') {
+          window.__bubtdcAdminStateSync(signedInUser);
+        }
+        window.navigate('admin');
+        document.getElementById('admin-login')?.classList.add('hidden-section');
+        document.getElementById('admin-dashboard')?.classList.remove('hidden-section');
         showToast("Admin authentication successful!");
         btn.disabled = false;
         btn.innerText = "Access Dashboard";
 
-        // onAuthStateChanged opens the dashboard after Firebase confirms the session.
+        // The explicit state sync above prevents the dashboard from waiting on a later auth-state repaint.
       } catch (error) {
         console.error("Admin login error:", error);
 
@@ -15230,6 +15311,22 @@
     syncRadarTextareaFromBuilder();
   }
 
+  function updateClubMomentAdminPreview() {
+    const title = $('admin-hero-moment-title')?.value.trim() || SITE_DEFAULTS.hero_moment_title;
+    const desc = $('admin-hero-moment-desc')?.value.trim() || SITE_DEFAULTS.hero_moment_desc;
+    const meta = $('admin-hero-moment-meta')?.value.trim() || SITE_DEFAULTS.hero_moment_meta;
+    const preview = $('admin-hero-moment-preview');
+    if (!preview) return;
+    preview.innerHTML = `<div class="hero-moment-preview-kicker">CLUB MOMENT <i class="fa-solid fa-people-group"></i></div><strong>${escapeHTML(title)}</strong><p>${escapeHTML(desc)}</p><span>${escapeHTML(meta)}</span>`;
+  }
+
+  function bindClubMomentEditorPreview() {
+    ['admin-hero-moment-title','admin-hero-moment-desc','admin-hero-moment-meta'].forEach(id => {
+      $(id)?.addEventListener('input', updateClubMomentAdminPreview);
+    });
+    updateClubMomentAdminPreview();
+  }
+
   function renderRadarPreview(values = getTickerMessages()) {
     const preview = $("radar-admin-preview-text");
     if (!preview) return;
@@ -15290,7 +15387,7 @@
       const btn = $("save-site-settings"), original = btn.innerHTML;
       try {
         btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Live Radar…';
-        const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked};
+      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,hero_moment_title:$("admin-hero-moment-title").value.trim()||SITE_DEFAULTS.hero_moment_title,hero_moment_desc:$("admin-hero-moment-desc").value.trim()||SITE_DEFAULTS.hero_moment_desc,hero_moment_meta:$("admin-hero-moment-meta").value.trim()||SITE_DEFAULTS.hero_moment_meta,registration_enabled:$("admin-registration-open").checked};
         siteSettings=nextSettings;applySiteSettings();
         await saveLiveRadarMessage(nextSettings.ticker_message);
         try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
@@ -15484,6 +15581,7 @@
     setTimeout(() => { manager.style.outline = ""; manager.style.outlineOffset = ""; }, 1200);
   });
   setupRadarBuilder();
+  bindClubMomentEditorPreview();
   loadCommitteeArchiveData();
   onAuthStateChanged(auth, async user => {
     if (user) {
@@ -16875,5 +16973,108 @@
   .hero-photo-hint { bottom: 4.85rem; font-size: .65rem; }
 }
 </style>
+
+
+<script type="module">
+  // Independent Admin Auth Recovery
+  // This tiny module intentionally sits outside the large portal module so the
+  // Admin login remains usable even if an unrelated website editor feature fails.
+  import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+  const RECOVERY_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0",
+    authDomain: "bubt-dc-portal.firebaseapp.com",
+    projectId: "bubt-dc-portal",
+    storageBucket: "bubt-dc-portal.firebasestorage.app",
+    messagingSenderId: "264749246353",
+    appId: "1:264749246353:web:1f36f4c06e78fb347f5c30"
+  };
+
+  let recoveryApp;
+  try {
+    recoveryApp = getApps().find(app => app.name === "[DEFAULT]") || initializeApp(RECOVERY_FIREBASE_CONFIG);
+  } catch (e) {
+    try { recoveryApp = getApp(); } catch (_) {}
+  }
+
+  if (recoveryApp) {
+    const recoveryAuth = getAuth(recoveryApp);
+    const loginBox = document.getElementById("admin-login");
+    const dashboard = document.getElementById("admin-dashboard");
+    const form = document.getElementById("login-form");
+    const btn = document.getElementById("btn-login");
+    const status = document.getElementById("admin-auth-status");
+
+    const showStatus = (message, isError = true) => {
+      if (!status) return;
+      status.textContent = message || "";
+      status.style.display = message ? "block" : "none";
+      status.style.borderColor = isError ? "rgba(239,68,68,.22)" : "rgba(16,185,129,.22)";
+      status.style.background = isError ? "rgba(239,68,68,.08)" : "rgba(16,185,129,.08)";
+      status.style.color = isError ? "#fca5a5" : "#86efac";
+    };
+
+    const sync = (user) => {
+      window.__bubtdcAdminAuthenticated = !!user;
+      if (typeof window.__bubtdcAdminStateSync === "function") {
+        try { window.__bubtdcAdminStateSync(user); } catch (_) {}
+      }
+      if (user) {
+        loginBox?.classList.add("hidden-section");
+        dashboard?.classList.remove("hidden-section");
+        const email = document.getElementById("current-admin-email");
+        if (email) email.textContent = user.email || user.uid || "Firebase Administrator";
+        showStatus("Administrator session active.", false);
+        setTimeout(() => showStatus("", false), 1200);
+      } else {
+        loginBox?.classList.remove("hidden-section");
+        dashboard?.classList.add("hidden-section");
+      }
+    };
+
+    onAuthStateChanged(recoveryAuth, sync);
+
+    if (form) {
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const email = String(document.getElementById("admin-email")?.value || "").trim().toLowerCase();
+        const password = String(document.getElementById("admin-pass")?.value || "");
+        if (!email || !password) {
+          showStatus("Please enter your admin email and password.");
+          return false;
+        }
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying…'; }
+        showStatus("Connecting to Firebase Authentication…", false);
+        try {
+          const credential = await signInWithEmailAndPassword(recoveryAuth, email, password);
+          sync(credential?.user || recoveryAuth.currentUser);
+          if (typeof window.navigate === "function") window.navigate("admin");
+        } catch (error) {
+          const code = error?.code || "";
+          let message = "Admin login failed. Please check your email and password.";
+          if (["auth/invalid-credential","auth/wrong-password","auth/user-not-found"].includes(code)) message = "Incorrect admin email or password.";
+          else if (code === "auth/invalid-email") message = "Please enter a valid admin email address.";
+          else if (code === "auth/operation-not-allowed") message = "Firebase Email/Password sign-in is disabled. Enable it in Firebase Authentication.";
+          else if (code === "auth/unauthorized-domain") message = "This website domain is not authorized in Firebase Authentication.";
+          else if (code === "auth/too-many-requests") message = "Too many login attempts. Please wait and try again.";
+          else if (error?.message) message = error.message;
+          console.error("Admin authentication recovery error:", error);
+          showStatus(message, true);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = "Access Dashboard"; }
+        }
+        return false;
+      };
+    }
+
+    document.getElementById("btn-logout")?.addEventListener("click", async () => {
+      try { await signOut(recoveryAuth); } catch (_) {}
+      sync(null);
+    }, true);
+  }
+</script>
+
 </body>
 </html>
