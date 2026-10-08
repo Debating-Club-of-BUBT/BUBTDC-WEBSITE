@@ -4575,19 +4575,6 @@
         </div>
       </div>
 
-      <aside class="hero-moment-card" aria-label="Current club moment">
-        <div class="hero-moment-top">
-          <span>CLUB MOMENT</span>
-          <i class="fa-solid fa-people-group" aria-hidden="true"></i>
-        </div>
-        <h2 id="hero-moment-title">Debating Club of BUBT</h2>
-        <p id="hero-moment-desc">Think critically, speak confidently, and grow together through debate.</p>
-        <div class="hero-moment-divider"></div>
-        <div class="hero-moment-meta">
-          <span id="hero-moment-date">BUBT • Dhaka</span>
-          <span id="hero-slide-counter">01 / 01</span>
-        </div>
-      </aside>
     </div>
 
     <div class="hero-controls" aria-label="Homepage photo controls">
@@ -7784,19 +7771,6 @@
           </div>
           <div>
             <div class="form-group"><label class="form-label">Hero Description</label><textarea id="admin-site-hero-desc" class="form-input" rows="4" style="resize:vertical;"></textarea></div>
-            <div style="margin-top:.9rem;padding:.9rem;border:1px solid var(--border-color);border-radius:.85rem;background:var(--card-bg);">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem;flex-wrap:wrap;">
-                <div><div style="font-size:.82rem;font-weight:800;color:var(--text-main);"><i class="fa-solid fa-quote-left" style="color:var(--primary);margin-right:.4rem;"></i>Club Moment Card</div><div style="font-size:.68rem;color:var(--text-muted);margin-top:.15rem;">Edit the text shown on the photo in the Home page hero.</div></div>
-                <span class="admin-badge"><i class="fa-solid fa-pen-to-square"></i> Live Editable</span>
-              </div>
-              <div class="form-group" style="margin-bottom:.65rem;"><label class="form-label">Moment Title</label><input id="admin-hero-moment-title" class="form-input" type="text" maxlength="90" placeholder="e.g. BUBT Debate Championship 2026"></div>
-              <div class="form-group" style="margin-bottom:.65rem;"><label class="form-label">Moment Description</label><textarea id="admin-hero-moment-desc" class="form-input" rows="3" maxlength="260" style="resize:vertical;" placeholder="A short professional description for this club moment..."></textarea></div>
-              <div class="form-group" style="margin-bottom:0;"><label class="form-label">Moment Meta / Date</label><input id="admin-hero-moment-meta" class="form-input" type="text" maxlength="80" placeholder="e.g. BUBT • Dhaka • September 2026"></div>
-              <div id="admin-hero-moment-preview" style="margin-top:.8rem;padding:.8rem;border:1px solid var(--border-color);border-radius:.8rem;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,41,59,.82));color:#fff;">
-                <div class="hero-moment-preview-kicker">CLUB MOMENT <i class="fa-solid fa-people-group"></i></div>
-                <strong>Debating Club of BUBT</strong><p>Think critically, speak confidently, and grow together through debate.</p><span>BUBT • Dhaka</span>
-              </div>
-            </div>
             <div class="admin-switch-row"><div><div style="font-size:.8rem;font-weight:800;color:var(--text-main);">Membership Registration</div><div id="registration-state-label" style="font-size:.7rem;color:var(--text-muted);margin-top:.15rem;">Open</div></div><label class="admin-switch"><input type="checkbox" id="admin-registration-open"><span class="admin-slider"></span></label></div>
           </div>
         </div>
@@ -12546,9 +12520,6 @@
         hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
         hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
         hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
-        hero_moment_title: $('admin-hero-moment-title').value.trim() || SITE_DEFAULTS.hero_moment_title,
-        hero_moment_desc: $('admin-hero-moment-desc').value.trim() || SITE_DEFAULTS.hero_moment_desc,
-        hero_moment_meta: $('admin-hero-moment-meta').value.trim() || SITE_DEFAULTS.hero_moment_meta,
         registration_enabled: $('admin-registration-open').checked
       };
 
@@ -15311,21 +15282,8 @@
     syncRadarTextareaFromBuilder();
   }
 
-  function updateClubMomentAdminPreview() {
-    const title = $('admin-hero-moment-title')?.value.trim() || SITE_DEFAULTS.hero_moment_title;
-    const desc = $('admin-hero-moment-desc')?.value.trim() || SITE_DEFAULTS.hero_moment_desc;
-    const meta = $('admin-hero-moment-meta')?.value.trim() || SITE_DEFAULTS.hero_moment_meta;
-    const preview = $('admin-hero-moment-preview');
-    if (!preview) return;
-    preview.innerHTML = `<div class="hero-moment-preview-kicker">CLUB MOMENT <i class="fa-solid fa-people-group"></i></div><strong>${escapeHTML(title)}</strong><p>${escapeHTML(desc)}</p><span>${escapeHTML(meta)}</span>`;
-  }
-
-  function bindClubMomentEditorPreview() {
-    ['admin-hero-moment-title','admin-hero-moment-desc','admin-hero-moment-meta'].forEach(id => {
-      $(id)?.addEventListener('input', updateClubMomentAdminPreview);
-    });
-    updateClubMomentAdminPreview();
-  }
+  function updateClubMomentAdminPreview() {}
+  function bindClubMomentEditorPreview() {}
 
   function renderRadarPreview(values = getTickerMessages()) {
     const preview = $("radar-admin-preview-text");
@@ -15387,7 +15345,7 @@
       const btn = $("save-site-settings"), original = btn.innerHTML;
       try {
         btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Live Radar…';
-      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,hero_moment_title:$("admin-hero-moment-title").value.trim()||SITE_DEFAULTS.hero_moment_title,hero_moment_desc:$("admin-hero-moment-desc").value.trim()||SITE_DEFAULTS.hero_moment_desc,hero_moment_meta:$("admin-hero-moment-meta").value.trim()||SITE_DEFAULTS.hero_moment_meta,registration_enabled:$("admin-registration-open").checked};
+      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked};
         siteSettings=nextSettings;applySiteSettings();
         await saveLiveRadarMessage(nextSettings.ticker_message);
         try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
@@ -16790,56 +16748,11 @@
   background: rgba(255,255,255,.12) !important;
   border-color: rgba(255,255,255,.40) !important;
 }
-.hero-moment-card {
-  width: min(360px, 27vw);
-  margin-top: 7rem;
-  padding: 1.25rem 1.35rem 1.2rem;
-  border-radius: 1.2rem;
-  border: 1px solid rgba(255,255,255,.18);
-  background: linear-gradient(160deg, rgba(24,32,49,.62), rgba(7,13,25,.72));
-  box-shadow: 0 28px 70px rgba(0,0,0,.32);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  color: #fff;
-}
-.hero-moment-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .8rem;
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  color: #9fdcff;
-  text-transform: uppercase;
-}
-.hero-moment-top i { font-size: 1rem; }
-.hero-moment-card h2 {
-  margin: 1rem 0 .55rem;
-  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
-  line-height: 1.15;
-  font-weight: 800;
-  color: #fff;
-}
-.hero-moment-card p {
-  margin: 0;
-  color: rgba(226,232,240,.88);
-  font-size: .92rem;
-  line-height: 1.55;
-}
-.hero-moment-divider {
-  height: 1px;
-  background: rgba(255,255,255,.14);
-  margin: 1rem 0 .8rem;
-}
-.hero-moment-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: .8rem;
-  color: rgba(203,213,225,.76);
-  font-size: .78rem;
-  font-weight: 700;
-}
+
+
+
+
+
 .hero-controls {
   position: absolute;
   left: clamp(1.25rem, 7vw, 8.5rem);
@@ -16935,7 +16848,6 @@
   .hero-copy { width: 100%; max-width: 780px; margin-top: 4rem; }
   .hero-premium .hero-title { font-size: clamp(2.7rem, 10vw, 5rem) !important; }
   .hero-premium .hero-desc { max-width: 650px !important; }
-  .hero-moment-card { display: none; }
   .hero-controls {
     left: 1.25rem;
     right: 1.25rem;
