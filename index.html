@@ -3585,7 +3585,13 @@
   .event-admin-placeholder { display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.1rem; }
   .event-admin-title { font-size:.82rem;font-weight:850;color:var(--text-main);line-height:1.35; }
   .event-admin-meta { font-size:.68rem;color:var(--text-muted);line-height:1.5;margin-top:.18rem; }
-  .event-admin-actions { display:flex; gap:.35rem; flex-wrap:wrap; justify-content:flex-end; }
+  .event-admin-actions { display:flex; gap:.35rem; flex-wrap:wrap; justify-content:flex-end; align-items:center; }
+  .event-admin-toggle { display:inline-flex; align-items:center; gap:.45rem; padding:.32rem .48rem .32rem .55rem; border:1px solid var(--border-color); border-radius:.72rem; background:rgba(255,255,255,.02); }
+  .event-admin-toggle-label { min-width:3.55rem; text-align:center; font-size:.58rem; font-weight:900; letter-spacing:.06em; color:var(--text-muted); }
+  .event-admin-toggle:has(input:checked) .event-admin-toggle-label { color:#10b981; }
+  .event-admin-toggle .admin-switch { width:40px; height:22px; }
+  .event-admin-toggle .admin-slider::before { width:16px; height:16px; left:3px; top:3px; }
+  .event-admin-toggle .admin-switch input:checked + .admin-slider::before { transform:translateX(18px); }
   .event-editor-preview {
     min-height:140px;border:1px dashed var(--border-color);border-radius:1rem;
     background:var(--input-bg);display:flex;align-items:center;justify-content:center;
@@ -3863,7 +3869,8 @@
     }
     .event-admin-item { grid-template-columns:70px minmax(0,1fr); }
     .event-admin-item img,.event-admin-placeholder { width:70px;height:62px; }
-    .event-admin-actions { grid-column:1 / -1; justify-content:stretch; }
+    .event-admin-actions { grid-column:1 / -1; justify-content:stretch; align-items:stretch; }
+    .event-admin-toggle { justify-content:space-between; flex:0 0 100%; }
     .event-admin-actions .committee-admin-btn { flex:1; }
     .event-view-modal .modal-content { padding:0; border-radius:1rem; }
     .event-view-header { padding:.9rem 1rem .8rem; }
@@ -15274,6 +15281,51 @@
     return clean;
   }
 
+  // Persist an event in the same place where it already lives.
+  // New events use the members collection with a deterministic document ID,
+  // and setDoc(..., { merge:true }) is intentional: it can create the record
+  // as well as update it, so Registration ON/OFF never fails with NOT_FOUND.
+  async function persistEventRecord(item) {
+    const normalized = normalizeEvent(item);
+    const updated = { ...normalized, updated_at: Date.now() };
+
+    if (item?.storage_source === 'settings') {
+      try {
+        const stored = await readStoredEvents();
+        const next = stored.some(x => String(x.id) === String(normalized.id))
+          ? stored.map(x => String(x.id) === String(normalized.id) ? updated : x)
+          : [...stored, updated];
+        await writeStoredEvents(next);
+        return { ...updated, storage_source: 'settings' };
+      } catch (settingsError) {
+        console.warn('Settings event save failed; using member record fallback:', settingsError);
+      }
+    }
+
+    try {
+      await setDoc(
+        doc(db, 'members', normalized.id),
+        { role: EVENT_ROLE, ...updated },
+        { merge: true }
+      );
+      return { ...updated, storage_source: 'members' };
+    } catch (memberError) {
+      console.warn('Member event save failed; trying settings fallback:', memberError);
+      try {
+        const stored = await readStoredEvents();
+        const next = stored.some(x => String(x.id) === String(normalized.id))
+          ? stored.map(x => String(x.id) === String(normalized.id) ? updated : x)
+          : [...stored, updated];
+        await writeStoredEvents(next);
+        return { ...updated, storage_source: 'settings' };
+      } catch (settingsError) {
+        const code = memberError?.code || settingsError?.code || '';
+        const message = memberError?.message || settingsError?.message || 'Could not save event.';
+        throw new Error(`${message}${code ? ` (${code})` : ''}`);
+      }
+    }
+  }
+
   async function optimizeEventImage(file) {
     if (!file) return '';
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
@@ -15470,6 +15522,13 @@
         ${img}
         <div style="min-width:0;"><div class="event-admin-title">${escapeHTML(e.title)}</div><div class="event-admin-meta">${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}<br><strong style="color:${isOpen?'#10b981':'var(--text-muted)'};">${escapeHTML(state)}</strong></div></div>
         <div class="event-admin-actions">
+          <div class="event-admin-toggle" title="Turn registration on or off">
+            <span class="event-admin-toggle-label">${isOpen?'OPEN':'CLOSED'}</span>
+            <label class="admin-switch">
+              <input type="checkbox" data-event-toggle="${escapeHTML(e.id)}" ${e.registration_open!==false?'checked':''} aria-label="Toggle registration for ${escapeHTML(e.title)}">
+              <span class="admin-slider"></span>
+            </label>
+          </div>
           <button type="button" class="committee-admin-btn icon-only" title="Move Up" data-event-move="up" data-event-id="${escapeHTML(e.id)}"><i class="fa-solid fa-arrow-up"></i></button>
           <button type="button" class="committee-admin-btn icon-only" title="Move Down" data-event-move="down" data-event-id="${escapeHTML(e.id)}"><i class="fa-solid fa-arrow-down"></i></button>
           <button type="button" class="committee-admin-btn" data-event-edit="${escapeHTML(e.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
@@ -15587,7 +15646,7 @@
         if(sorted[i].storage_source==='settings' || settingsById.has(sorted[i].id)){
           settingsById.set(sorted[i].id,{...sorted[i],event_order:i,storage_source:'settings',updated_at:Date.now()});
         } else {
-          await updateDoc(doc(db,'members',sorted[i].id),{event_order:i,updated_at:Date.now()});
+          await setDoc(doc(db,'members',sorted[i].id),{role:EVENT_ROLE,event_order:i,updated_at:Date.now()},{merge:true});
         }
       }
 
@@ -15599,6 +15658,28 @@
     } catch(e) {
       console.error('Event reorder failed:',e);
       showToast(e?.message||'Could not reorder events.','error');
+    }
+  }
+
+  async function toggleEventRegistration(id, open){
+    const e = eventItems.find(x => String(x.id) === String(id));
+    if (!e) return;
+
+    // Update the local state immediately so the admin UI feels instant.
+    const previous = e.registration_open !== false;
+    e.registration_open = !!open;
+    e.status = 'Published';
+    renderAdminEvents();
+
+    try {
+      await persistEventRecord(e);
+      await loadEvents();
+      showToast(open ? 'Registration is now OPEN.' : 'Registration is now CLOSED.');
+    } catch (err) {
+      e.registration_open = previous;
+      renderAdminEvents();
+      console.error('Event registration toggle failed:', err);
+      showToast(err?.message || 'Could not change registration status.', 'error');
     }
   }
 
@@ -15747,33 +15828,16 @@
 
       btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Event…';
 
-      // New canonical persistence path: the existing siteSettings/general doc.
-      // This avoids special collection/role permission problems and is already
-      // supported by this admin dashboard.
-      const stored=await readStoredEvents();
-      let next;
-      if(id){
-        const existsInSettings=stored.some(item=>String(item.id)===String(id));
-        next=existsInSettings
-          ? stored.map(item=>String(item.id)===String(id)?payload:item)
-          : [...stored.filter(item=>String(item.id)!==String(id)),payload];
-      } else {
-        next=[...stored,payload];
-      }
-
-      try {
-        await writeStoredEvents(next);
-      } catch(settingsError) {
-        console.warn('Primary event settings save failed; trying legacy member storage:',settingsError);
-        // Backward-compatible fallback for projects whose rules allow member
-        // records but block writes to siteSettings/general.
-        const memberPayload={role:EVENT_ROLE,...payload};
-        if(id) await updateDoc(doc(db,'members',id),memberPayload);
-        else {
-          const ref=await addDoc(collection(db,'members'),memberPayload);
-          payload.id=ref.id;
-        }
-      }
+      // Save to the existing record's storage location. For member-backed
+      // events, setDoc + merge is used instead of updateDoc so an old/missing
+      // document can never produce the NOT_FOUND error you were seeing.
+      // New events also get their own deterministic member document ID.
+      const saved = await persistEventRecord({
+        ...payload,
+        id: payload.id,
+        storage_source: existing?.storage_source || 'members'
+      });
+      if (saved?.id && saved.id !== payload.id) payload.id = saved.id;
 
       await loadEvents();
       resetEventEditor();
@@ -15795,6 +15859,13 @@
     const edit=e.target.closest('[data-event-edit]'); if(edit){editEvent(edit.dataset.eventEdit);return;}
     const del=e.target.closest('[data-event-delete]'); if(del){deleteEvent(del.dataset.eventDelete);return;}
     const move=e.target.closest('[data-event-move]'); if(move){moveEvent(move.dataset.eventId,move.dataset.eventMove);return;}
+  });
+  $('event-admin-list')?.addEventListener('change',e=>{
+    const toggle=e.target.closest('[data-event-toggle]');
+    if(toggle){
+      e.stopPropagation();
+      toggleEventRegistration(toggle.dataset.eventToggle, !!toggle.checked);
+    }
   });
   function bindEventDetailModal(){
     $('event-view-close')?.addEventListener('click',closeEventDetails);
