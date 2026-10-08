@@ -15511,24 +15511,23 @@
 
     const cardHTML=(e,isLive)=>{
       const image=e.photo_url
-        ? `<img src="${escapeHTML(e.photo_url)}" class="img-cover" alt="${escapeHTML(e.title)}" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.event-card-fallback')?.classList.remove('hidden-section')">`
-        : '';
-      return `<article class="event-card" data-event-open="${escapeHTML(e.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(e.title)}">
-        <div class="event-img-wrap">
+        ? `<img src="${escapeHTML(e.photo_url)}" alt="${escapeHTML(e.title)}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
+        : `<div class="event-card-placeholder"><i class="fa-solid fa-calendar-days"></i></div>`;
+      return `<article class="gallery-item event-card" data-event-open="${escapeHTML(e.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(e.title)}">
+        <div class="gallery-item-media event-img-wrap">
           ${image}
-          <div class="event-card-fallback event-card-placeholder ${e.photo_url?'hidden-section':''}"><i class="fa-solid fa-calendar-days"></i></div>
           <div class="event-card-status ${isLive?'open':'closed'}"><i class="fa-solid ${isLive?'fa-circle-check':'fa-clock-rotate-left'}"></i>${isLive?'Registration Open':'Past Event'}</div>
           <div class="event-badge">${escapeHTML(formatEventDate(e.event_date))}</div>
         </div>
-        <div class="event-info">
-          <div class="event-category-label"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</div>
-          <h3 class="event-title">${escapeHTML(e.title)}</h3>
-          <p class="event-desc">${escapeHTML(e.description || 'Open this event to view the complete details.')}</p>
+        <div class="gallery-item-body event-info">
+          <div class="gallery-item-label event-category-label"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</div>
+          <h3 class="gallery-item-title event-title">${escapeHTML(e.title)}</h3>
+          <p class="gallery-item-description event-desc">${escapeHTML(e.description || 'Open this event to view the complete details.')}</p>
           <div class="event-meta-row">
             ${e.event_time?`<span class="event-meta-chip"><i class="fa-solid fa-clock"></i>${escapeHTML(e.event_time)}</span>`:''}
             ${e.venue?`<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`:''}
           </div>
-          <div class="event-register-row"><button type="button" class="event-details-btn" data-event-details="${escapeHTML(e.id)}"><span>View event details</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+          <div class="event-register-row"><button type="button" class="event-details-btn" data-event-details="${escapeHTML(e.id)}"><span>View event details</span><i class="fa-solid fa-arrow-right"></i></button></div>
         </div>
       </article>`;
     };
@@ -15638,15 +15637,19 @@
       console.warn('Site-settings event load skipped:',e);
     }
 
-    // Site-settings events are the new canonical records. Keep legacy member
-    // records visible as well, while avoiding duplicate IDs.
-    const merged = [];
-    const seen = new Set();
+    // Merge duplicate records by ID and keep the most recently updated copy.
+    // This is important for old events that may still exist in members while a
+    // newer copy exists in siteSettings (or vice versa).
+    const byId = new Map();
     [...settingsEvents, ...memberEvents].forEach(item => {
-      if (seen.has(item.id)) return;
-      seen.add(item.id);
-      merged.push(item);
+      const id = String(item.id || '');
+      if (!id) return;
+      const current = byId.get(id);
+      if (!current || Number(item.updated_at || item.timestamp || 0) >= Number(current.updated_at || current.timestamp || 0)) {
+        byId.set(id, item);
+      }
     });
+    const merged = Array.from(byId.values());
 
     eventItems = merged.sort((a,b)=>{
       const ao=Number(a.event_order), bo=Number(b.event_order);
@@ -15732,49 +15735,115 @@
 
   async function toggleEventRegistration(id, open){
     const e = eventItems.find(x => String(x.id) === String(id));
-    if (!e) return;
+    if (!e) {
+      showToast('Event record not found. Please refresh the Event Manager.', 'error');
+      return;
+    }
 
-    const previous = e.registration_open !== false;
     const nextOpen = !!open;
+    const previous = e.registration_open !== false;
+    const previousStatus = e.status || 'Published';
+    const now = Date.now();
 
-    // Move it immediately in the admin UI. Registration ON/OFF is the
-    // canonical archive switch; the Google Form URL is independent of it.
+    // Optimistic UI: the event moves immediately between Open and Archive.
     e.registration_open = nextOpen;
     e.status = 'Published';
+    e.updated_at = now;
     renderAdminEvents();
     renderPublicEvents();
 
     try {
-      const updatedEvent = {
+      const updated = {
         ...e,
+        id: String(e.id),
         registration_open: nextOpen,
         status: 'Published',
-        updated_at: Date.now()
+        updated_at: now
       };
 
-      // First try the canonical siteSettings document so old member-based
-      // events and new settings-based events share one reliable toggle.
+      let settingsSaved = false;
+      let memberSaved = false;
+
+      // 1) If a settings copy exists, update that exact copy.
       try {
         const stored = await readStoredEvents();
         const idx = stored.findIndex(item => String(item.id) === String(id));
-        const next = idx >= 0
-          ? stored.map((item,i)=>i===idx ? {...item, ...updatedEvent, registration_open:nextOpen, status:'Published'} : item)
-          : [...stored, updatedEvent];
-        await writeStoredEvents(next);
-      } catch (settingsError) {
-        console.warn('Canonical event toggle save failed; falling back to members:', settingsError);
-        await setDoc(
-          doc(db, 'members', String(id)),
-          { role: EVENT_ROLE, registration_open: nextOpen, status: 'Published', updated_at: Date.now() },
-          { merge: true }
-        );
+        if (idx >= 0) {
+          const next = stored.map((item, i) => i === idx ? { ...item, ...updated } : item);
+          await writeStoredEvents(next);
+          settingsSaved = true;
+        }
+      } catch (err) {
+        console.warn('Event settings toggle write failed:', err);
       }
 
+      // 2) Also update the member-backed copy when it exists. This removes the
+      // old duplicate-source problem and makes ON/OFF persistent for legacy events.
+      try {
+        const memberRef = doc(db, 'members', String(id));
+        const memberSnap = await getDoc(memberRef);
+        if (memberSnap.exists() && memberSnap.data()?.role === EVENT_ROLE) {
+          await setDoc(memberRef, {
+            role: EVENT_ROLE,
+            registration_open: nextOpen,
+            status: 'Published',
+            updated_at: now
+          }, { merge: true });
+          memberSaved = true;
+        }
+      } catch (err) {
+        console.warn('Member event toggle write failed:', err);
+      }
+
+      // 3) If there was no existing persistence copy, create one in members.
+      // This uses setDoc/merge so NOT_FOUND can never block the switch.
+      if (!settingsSaved && !memberSaved) {
+        try {
+          await setDoc(
+            doc(db, 'members', String(id)),
+            { role: EVENT_ROLE, ...updated },
+            { merge: true }
+          );
+          memberSaved = true;
+        } catch (memberCreateError) {
+          console.warn('Member event create fallback failed:', memberCreateError);
+        }
+      }
+
+      // 4) If a settings copy did not exist, mirror the status there too when
+      // allowed. This makes future loads consistent across both storage paths.
+      if (!settingsSaved) {
+        try {
+          const stored = await readStoredEvents();
+          const idx = stored.findIndex(item => String(item.id) === String(id));
+          const next = idx >= 0
+            ? stored.map((item, i) => i === idx ? { ...item, ...updated } : item)
+            : [...stored, updated];
+          await writeStoredEvents(next);
+          settingsSaved = true;
+        } catch (err) {
+          console.warn('Optional event settings mirror failed:', err);
+        }
+      }
+
+      if (!settingsSaved && !memberSaved) {
+        throw new Error('The registration switch could not be saved. Please check your Firebase admin write permissions.');
+      }
+
+      // Reload from Firestore, then verify the saved state before announcing success.
       await loadEvents();
-      showToast(nextOpen ? 'Registration is now OPEN.' : 'Event archived — registration is now CLOSED.');
+      const savedEvent = eventItems.find(x => String(x.id) === String(id));
+      if (!savedEvent || (savedEvent.registration_open !== nextOpen)) {
+        throw new Error('Registration status was not confirmed after saving. Please refresh and try again.');
+      }
+
+      showToast(nextOpen ? 'Registration is now OPEN.' : 'Registration CLOSED — event moved to Past Events.');
     } catch (err) {
-      e.registration_open = previous;
-      e.status = 'Published';
+      const current = eventItems.find(x => String(x.id) === String(id));
+      if (current) {
+        current.registration_open = previous;
+        current.status = previousStatus;
+      }
       renderAdminEvents();
       renderPublicEvents();
       console.error('Event registration toggle failed:', err);
@@ -15979,6 +16048,56 @@
 
 </script>
 
+
+
+<style id="event-final-gallery-card-fix">
+/* Final event-card polish: use the SAME card geometry as public Gallery. */
+.event-sections .event-card.gallery-item,
+.event-sections .event-card{
+  position:relative !important;
+  margin:0 0 1.25rem !important;
+  overflow:hidden !important;
+  border:1px solid var(--border-color) !important;
+  border-radius:1rem !important;
+  background:var(--card-bg) !important;
+  break-inside:avoid !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.08) !important;
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease !important;
+}
+.event-sections .event-card:hover{
+  transform:translateY(-4px) !important;
+  border-color:var(--primary) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.14) !important;
+}
+.event-sections .event-card .gallery-item-media,
+.event-sections .event-card .event-img-wrap{
+  position:relative !important;
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:4 / 3 !important;
+  overflow:hidden !important;
+  background:var(--input-bg) !important;
+}
+.event-sections .event-card .gallery-item-media img,
+.event-sections .event-card .event-img-wrap img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  display:block !important;
+  transition:transform .45s ease !important;
+}
+.event-sections .event-card:hover .gallery-item-media img{transform:scale(1.035) !important;}
+.event-sections .event-card .gallery-item-body{padding:1rem 1rem 1.1rem !important;}
+.event-sections .event-card .gallery-item-label{margin-bottom:.65rem !important;}
+.event-sections .event-card .gallery-item-title{margin:0 0 .45rem !important;font-size:1.05rem !important;line-height:1.25 !important;font-weight:800 !important;}
+.event-sections .event-card .gallery-item-description{font-size:.82rem !important;line-height:1.6 !important;min-height:0 !important;-webkit-line-clamp:3 !important;display:-webkit-box !important;-webkit-box-orient:vertical !important;overflow:hidden !important;}
+.event-sections .event-card .event-meta-row{margin:.72rem 0 .1rem !important;}
+.event-sections .event-card .event-register-row{margin-top:.35rem !important;padding-top:.62rem !important;}
+.event-sections .event-card .event-details-btn{width:100% !important;flex:1 1 100% !important;min-height:34px !important;justify-content:space-between !important;padding:.15rem 0 !important;background:transparent !important;border:0 !important;color:var(--primary) !important;}
+.event-sections .event-card .event-details-btn:hover{transform:translateX(2px) !important;box-shadow:none !important;}
+.event-sections .event-card .event-card-status{position:absolute;left:.85rem;top:.85rem;z-index:3;}
+.event-sections .event-card .event-badge{position:absolute;right:.85rem;top:.85rem;z-index:3;}
+</style>
 
 
 <!-- PROFESSIONAL EVENT DETAILS MODAL -->
