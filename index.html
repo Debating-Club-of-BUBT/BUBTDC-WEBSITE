@@ -16312,13 +16312,37 @@
 #public-past-events-grid .event-card .event-card-status,
 #public-events-grid .event-card .event-badge,
 #public-past-events-grid .event-card .event-badge{
-  left:.7rem !important;
   top:.7rem !important;
-  right:auto !important;
   font-size:.56rem !important;
   padding:.3rem .5rem !important;
+  z-index:4 !important;
 }
-
+# Keep the registration status on the left and the event date on the right.
+# This prevents the 'Past Event' label from getting trapped underneath the date badge.
+# The status uses left positioning; the date badge uses right positioning.
+# Reset the opposite side explicitly so inherited rules cannot make them overlap.
+#
+# LIVE / PAST STATUS
+# left badge
+# DATE
+# right badge
+#
+# Explicit selectors below intentionally override the compact-card rule above.
+# Registration status badge stays left; date stays right.
+.event-sections .event-card .event-card-status,
+#public-events-grid .event-card .event-card-status,
+#public-past-events-grid .event-card .event-card-status{
+  left:.7rem !important;
+  right:auto !important;
+  top:.7rem !important;
+}
+.event-sections .event-card .event-badge,
+#public-events-grid .event-card .event-badge,
+#public-past-events-grid .event-card .event-badge{
+  right:.7rem !important;
+  left:auto !important;
+  top:.7rem !important;
+}
 @media (max-width:1099px){
   #public-events-grid,
   #public-past-events-grid{
