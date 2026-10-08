@@ -2898,20 +2898,35 @@
        A fixed child inside the animated sticky header can create
        a large centered compositing/scroll artifact on some phones. */
     .header-profile-menu {
-      position:absolute !important;
+      /* Mobile: anchor to the viewport, not the small profile pill.
+         This guarantees the account menu stays completely inside the phone. */
+      position:fixed !important;
       left:auto !important;
-      right:0 !important;
-      top:calc(100% + .65rem) !important;
-      width:min(310px, calc(100vw - 24px)) !important;
-      max-width:calc(100vw - 24px) !important;
-      max-height:calc(100vh - 8.5rem) !important;
+      right:max(10px, env(safe-area-inset-right)) !important;
+      top:76px !important;
+      width:min(310px, calc(100vw - 20px)) !important;
+      max-width:calc(100vw - 20px) !important;
+      max-height:calc(100vh - 92px) !important;
       overflow-y:auto !important;
       overflow-x:hidden !important;
       box-sizing:border-box;
-      z-index:10000;
+      z-index:20000 !important;
       border-radius:1.05rem;
       box-shadow:0 24px 60px rgba(0,0,0,.34);
       transform-origin:top right;
+      margin:0 !important;
+    }
+
+    @media (max-width: 360px) {
+      .header-profile-menu {
+        right:8px !important;
+        width:calc(100vw - 16px) !important;
+        max-width:calc(100vw - 16px) !important;
+      }
+      .header-profile-menu-item {
+        padding-left:.65rem;
+        padding-right:.65rem;
+      }
     }
 
     /* Defensive mobile overflow guard for the hero slider. */
