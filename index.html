@@ -8962,11 +8962,11 @@
 
   function applyHeroSlideCopy(item, index, total) {
     const preset = HERO_COPY_PRESETS[index % HERO_COPY_PRESETS.length];
-    const badge = $('hero-badge-text');
-    const momentTitle = $('hero-moment-title');
-    const momentDesc = $('hero-moment-desc');
-    const momentDate = $('hero-moment-date');
-    const counter = $('hero-slide-counter');
+    const badge = document.getElementById('hero-badge-text');
+    const momentTitle = document.getElementById('hero-moment-title');
+    const momentDesc = document.getElementById('hero-moment-desc');
+    const momentDate = document.getElementById('hero-moment-date');
+    const counter = document.getElementById('hero-slide-counter');
 
     const customTitle = item?.hero_moment_title || item?.hero_caption || '';
     const customDesc = item?.hero_moment_desc || '';
@@ -9047,7 +9047,7 @@
     status.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
     status.setAttribute('aria-hidden', 'true');
 
-    const dots = $('hero-dots');
+    const dots = document.getElementById('hero-dots');
     if (dots) {
       dots.innerHTML = normalizedImages.map((item, index) => `
         <button type="button" class="hero-dot ${index === 0 ? 'active' : ''}" data-hero-dot="${index}" aria-label="Show homepage photo ${index + 1}"></button>
@@ -9159,8 +9159,8 @@
       }
     });
 
-    $('hero-next')?.addEventListener('click', (event) => { event.stopPropagation(); next(); });
-    $('hero-prev')?.addEventListener('click', (event) => { event.stopPropagation(); prev(); });
+    document.getElementById('hero-next')?.addEventListener('click', (event) => { event.stopPropagation(); next(); });
+    document.getElementById('hero-prev')?.addEventListener('click', (event) => { event.stopPropagation(); prev(); });
 
     dots?.querySelectorAll('[data-hero-dot]').forEach(dot => {
       dot.addEventListener('click', (event) => {
@@ -9199,6 +9199,15 @@
     showIndex(0, true);
     scheduleAutoplay();
   };
+
+  // Render built-in club photos immediately so the hero never waits on
+  // Firebase/Firestore to become available. The module script later replaces
+  // this list with the admin-managed order once data is ready.
+  window.setHeroSliderImages([
+    { url:'assets/Home/761858804_122312907584195685_5668800948289094182_n.jpg', name:'BUBT Debate Club Moment 1' },
+    { url:'assets/Home/IMG_2408%20(1).JPG', name:'BUBT Debate Club Moment 2' },
+    { url:'assets/Home/IMG_2513.JPG', name:'BUBT Debate Club Moment 3' }
+  ]);
 
   // ==========================================
   // DARK MODE
@@ -9366,6 +9375,21 @@
 
       }, 50);
 
+    }
+
+
+    // Admin page should always open a usable login/dashboard state immediately.
+    if (page === 'admin') {
+      const adminLogin = document.getElementById('admin-login');
+      const adminDashboard = document.getElementById('admin-dashboard');
+      const adminUser = (typeof auth !== 'undefined' && auth && auth.currentUser) ? auth.currentUser : null;
+      if (adminUser) {
+        adminLogin?.classList.add('hidden-section');
+        adminDashboard?.classList.remove('hidden-section');
+      } else {
+        adminLogin?.classList.remove('hidden-section');
+        adminDashboard?.classList.add('hidden-section');
+      }
     }
 
 
@@ -9840,21 +9864,28 @@
 
 
   function getHeroImages() {
-    // The homepage uses the exact same saved order shown in the admin manager.
-    // Lower hero_order values are shown first.
-    if (heroMemberSlides.length) {
-      return [...heroMemberSlides].sort((a, b) => {
-        const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
-        const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
-        if (ao !== bo) return ao - bo;
-        return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
-      });
-    }
+    // Always keep a reliable built-in photo fallback. Uploaded/admin-managed
+    // slides are shown first, while the default club photos remain available
+    // whenever a saved Firestore image is missing or temporarily unreachable.
+    const memberSlides = [...heroMemberSlides].sort((a, b) => {
+      const ao = Number.isFinite(Number(a.hero_order)) ? Number(a.hero_order) : Number.MAX_SAFE_INTEGER;
+      const bo = Number.isFinite(Number(b.hero_order)) ? Number(b.hero_order) : Number.MAX_SAFE_INTEGER;
+      if (ao !== bo) return ao - bo;
+      return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
+    });
 
-    const base = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
+    const configured = Array.isArray(siteSettings.hero_images) && siteSettings.hero_images.length
       ? siteSettings.hero_images
       : SITE_DEFAULTS.hero_images;
-    return [...base];
+
+    const combined = [...memberSlides, ...configured, ...SITE_DEFAULTS.hero_images];
+    const seen = new Set();
+    return combined.filter(item => {
+      const url = String(item?.url || '');
+      if (!url || seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
   }
 
 
@@ -12741,33 +12772,45 @@
 
       if (user) {
 
-        const adminEmailEl = $("current-admin-email");
-        if (adminEmailEl) adminEmailEl.textContent = user.email || user.uid || 'Firebase Admin';
-        $("admin-site-ticker").value = siteSettings.ticker_message;
-        $("admin-site-hero-title").value = siteSettings.hero_title;
-        $("admin-site-hero-subtitle").value = siteSettings.hero_subtitle;
-        $("admin-site-hero-desc").value = siteSettings.hero_desc;
-        $("admin-registration-open").checked = !!siteSettings.registration_enabled;
-        applySiteSettings();
-        const adminPhoto = await loadAdminProfilePhoto(user.uid);
-        applyAdminProfilePhoto(adminPhoto || getAdminPhotoUrl());
-        updateHeaderProfile();
-        ensureHeroDefaultsAreEditable();
+        // Reveal the dashboard immediately. Optional profile/hero data loads
+        // in the background and can never block admin access.
+        $("admin-login")?.classList.add("hidden-section");
+        $("admin-dashboard")?.classList.remove("hidden-section");
 
-        $("admin-login")
-          .classList.add(
-            "hidden-section"
-          );
+        try {
+          const adminEmailEl = $("current-admin-email");
+          if (adminEmailEl) adminEmailEl.textContent = user.email || user.uid || 'Firebase Admin';
+          const aTicker = $("admin-site-ticker");
+          const aTitle = $("admin-site-hero-title");
+          const aSub = $("admin-site-hero-subtitle");
+          const aDesc = $("admin-site-hero-desc");
+          const aReg = $("admin-registration-open");
+          if (aTicker) aTicker.value = siteSettings.ticker_message || '';
+          if (aTitle) aTitle.value = siteSettings.hero_title || '';
+          if (aSub) aSub.value = siteSettings.hero_subtitle || '';
+          if (aDesc) aDesc.value = siteSettings.hero_desc || '';
+          if (aReg) aReg.checked = !!siteSettings.registration_enabled;
+          applySiteSettings();
+          updateHeaderProfile();
+        } catch (uiError) {
+          console.warn('Admin dashboard UI initialization warning:', uiError);
+        }
 
+        Promise.resolve().then(async () => {
+          try {
+            const adminPhoto = await Promise.race([
+              loadAdminProfilePhoto(user.uid),
+              new Promise(resolve => setTimeout(() => resolve(''), 3500))
+            ]);
+            applyAdminProfilePhoto(adminPhoto || getAdminPhotoUrl());
+          } catch (photoError) {
+            console.warn('Admin profile photo load skipped:', photoError);
+          }
+          try { ensureHeroDefaultsAreEditable(); } catch (heroError) { console.warn('Hero defaults setup skipped:', heroError); }
+        });
 
-        $("admin-dashboard")
-          .classList.remove(
-            "hidden-section"
-          );
-
-
-        loadAdminData();
-        loadCommitteeData();
+        try { loadAdminData(); } catch (e) { console.warn('Admin member data load skipped:', e); }
+        try { loadCommitteeData(); } catch (e) { console.warn('Committee data load skipped:', e); }
 
       } else {
 
