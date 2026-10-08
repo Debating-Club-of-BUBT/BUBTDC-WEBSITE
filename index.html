@@ -4202,6 +4202,68 @@
   }
 </style>
 
+<style id="event-gallery-match-fix">
+/* EVENT CARD — exact visual language of the public Gallery cards */
+.event-sections .event-card{
+  position:relative;
+  overflow:hidden;
+  margin:0;
+  border:1px solid var(--border-color);
+  border-radius:1rem;
+  background:var(--card-bg);
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  break-inside:avoid;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.event-sections .event-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--primary);
+  box-shadow:0 18px 42px rgba(0,0,0,.14);
+}
+.event-sections .event-img-wrap{
+  position:relative;
+  width:100%;
+  height:auto !important;
+  aspect-ratio:4 / 3 !important;
+  overflow:hidden;
+  background:var(--input-bg);
+}
+.event-sections .event-img-wrap .img-cover,
+.event-sections .event-img-wrap > img{
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  display:block;
+  object-fit:cover !important;
+  transition:transform .45s ease, opacity .3s ease;
+}
+.event-sections .event-card:hover .event-img-wrap > img{transform:scale(1.035);}
+.event-sections .event-card-placeholder{
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.event-sections .event-info{padding:1rem 1rem 1.1rem !important;}
+.event-sections .event-title{
+  font-size:1.05rem !important;
+  line-height:1.25 !important;
+  font-weight:800 !important;
+  margin:0 0 .45rem !important;
+}
+.event-sections .event-desc{
+  font-size:.82rem !important;
+  line-height:1.6 !important;
+  min-height:0 !important;
+  -webkit-line-clamp:3;
+}
+.event-sections .event-category-label{margin-bottom:.65rem !important;}
+.event-sections .event-meta-row{margin:.72rem 0 .1rem !important;}
+.event-sections .event-register-row{margin-top:.35rem !important;padding-top:.62rem !important;}
+.event-sections .event-details-btn{min-height:32px !important;font-size:.7rem !important;}
+</style>
 </head>
 
 <body>
@@ -15433,11 +15495,15 @@
 
     // Registration-open events always stay at the top. Once the admin switches
     // registration OFF, the event moves automatically into Past Events.
+    // Registration status is the single source of truth for the public sections:
+    // ON = Registration Open Now, OFF = Past Events. A missing form link no
+    // longer pushes an event into the archive; it can stay live with a
+    // professional "registration coming soon" state.
     const live=visible
-      .filter(e=>e.registration_open && !!e.registration_url)
+      .filter(e=>e.registration_open)
       .sort((a,b)=>String(a.event_date).localeCompare(String(b.event_date)));
     const past=visible
-      .filter(e=>!(e.registration_open && !!e.registration_url))
+      .filter(e=>!e.registration_open)
       .sort((a,b)=>{
         const d=String(b.event_date).localeCompare(String(a.event_date));
         return d!==0?d:Number(b.timestamp)-Number(a.timestamp);
@@ -15511,13 +15577,16 @@
       if(ao!==bo)return ao-bo;
       return String(a.event_date).localeCompare(String(b.event_date));
     });
-    const active=sorted.filter(e=>e.status!=='Hidden' && e.registration_open && !!e.registration_url);
-    const closed=sorted.filter(e=>!(e.status!=='Hidden' && e.registration_open && !!e.registration_url));
+    // Admin grouping follows the same switch: ON stays in Registration Open,
+    // OFF moves to Archive immediately, independent of whether a Google Form
+    // URL has been added yet.
+    const active=sorted.filter(e=>e.status!=='Hidden' && e.registration_open);
+    const closed=sorted.filter(e=>e.status==='Hidden' || !e.registration_open);
 
     const itemHTML=(e)=>{
       const img=e.photo_url?`<img src="${escapeHTML(e.photo_url)}" alt="">`:`<div class="event-admin-placeholder"><i class="fa-solid fa-calendar-days"></i></div>`;
-      const isOpen=!!e.registration_open && !!e.registration_url && e.status!=='Hidden';
-      const state=e.status==='Hidden'?'Hidden':(isOpen?'Registration Open':'Registration Closed / Past');
+      const isOpen=e.status!=='Hidden' && !!e.registration_open;
+      const state=e.status==='Hidden'?'Hidden':(isOpen?'Registration Open':(e.status==='Archived'?'Archived':'Registration Closed / Past'));
       return `<div class="event-admin-item" data-event-admin-id="${escapeHTML(e.id)}">
         ${img}
         <div style="min-width:0;"><div class="event-admin-title">${escapeHTML(e.title)}</div><div class="event-admin-meta">${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}<br><strong style="color:${isOpen?'#10b981':'var(--text-muted)'};">${escapeHTML(state)}</strong></div></div>
@@ -15665,19 +15734,49 @@
     const e = eventItems.find(x => String(x.id) === String(id));
     if (!e) return;
 
-    // Update the local state immediately so the admin UI feels instant.
     const previous = e.registration_open !== false;
-    e.registration_open = !!open;
+    const nextOpen = !!open;
+
+    // Move it immediately in the admin UI. Registration ON/OFF is the
+    // canonical archive switch; the Google Form URL is independent of it.
+    e.registration_open = nextOpen;
     e.status = 'Published';
     renderAdminEvents();
+    renderPublicEvents();
 
     try {
-      await persistEventRecord(e);
+      const updatedEvent = {
+        ...e,
+        registration_open: nextOpen,
+        status: 'Published',
+        updated_at: Date.now()
+      };
+
+      // First try the canonical siteSettings document so old member-based
+      // events and new settings-based events share one reliable toggle.
+      try {
+        const stored = await readStoredEvents();
+        const idx = stored.findIndex(item => String(item.id) === String(id));
+        const next = idx >= 0
+          ? stored.map((item,i)=>i===idx ? {...item, ...updatedEvent, registration_open:nextOpen, status:'Published'} : item)
+          : [...stored, updatedEvent];
+        await writeStoredEvents(next);
+      } catch (settingsError) {
+        console.warn('Canonical event toggle save failed; falling back to members:', settingsError);
+        await setDoc(
+          doc(db, 'members', String(id)),
+          { role: EVENT_ROLE, registration_open: nextOpen, status: 'Published', updated_at: Date.now() },
+          { merge: true }
+        );
+      }
+
       await loadEvents();
-      showToast(open ? 'Registration is now OPEN.' : 'Registration is now CLOSED.');
+      showToast(nextOpen ? 'Registration is now OPEN.' : 'Event archived — registration is now CLOSED.');
     } catch (err) {
       e.registration_open = previous;
+      e.status = 'Published';
       renderAdminEvents();
+      renderPublicEvents();
       console.error('Event registration toggle failed:', err);
       showToast(err?.message || 'Could not change registration status.', 'error');
     }
