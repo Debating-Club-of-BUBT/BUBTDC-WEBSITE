@@ -8599,6 +8599,10 @@
   // ==========================================
   window.navigate = function navigate(page) {
 
+    if (document.body.classList.contains('event-details-open') && typeof window.closeEventDetails === 'function') {
+      window.closeEventDetails();
+    }
+
     document
       .querySelectorAll('.page-view')
       .forEach(el => {
@@ -15731,7 +15735,7 @@ password_enabled:
     const cardHTML=(e,isLive)=>{
       const image=e.photo_url
         ? `<img src="${escapeHTML(e.photo_url)}" alt="${escapeHTML(e.title)}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
-        : `<div class="event-card-placeholder"><i class="fa-solid fa-calendar-days"></i></div>`;
+        : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span>${escapeHTML(e.category||'Club Event')}</span></div>`;
       return `<article class="gallery-item event-card" data-event-open="${escapeHTML(e.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(e.title)}">
         <div class="gallery-item-media event-img-wrap">
           ${image}
@@ -16105,7 +16109,14 @@ password_enabled:
 
     const image=$('event-view-image'), ph=$('event-view-image-placeholder');
     if(image&&e.photo_url){image.src=e.photo_url;image.style.display='block';if(ph)ph.style.display='none';}
-    else {if(image){image.removeAttribute('src');image.style.display='none';}if(ph)ph.style.display='flex';}
+    else {
+      if(image){image.removeAttribute('src');image.style.display='none';}
+      if(ph){
+        ph.style.display='flex';
+        const fallback=ph.querySelector('.placeholder');
+        if(fallback) fallback.innerHTML=`<span class="event-view-placeholder-icon"><i class="fa-solid fa-microphone-lines"></i></span><span class="event-view-placeholder-category">${escapeHTML(e.category||'Club Event')}</span><strong class="event-view-placeholder-title">${escapeHTML(e.title||'Debating Club Event')}</strong><span class="event-view-placeholder-note">Debating Club of BUBT</span>`;
+      }
+    }
 
     const details=[];
     details.push(`<div class="event-view-detail"><i class="fa-solid fa-calendar-days"></i><div><strong>Date</strong><span>${escapeHTML(formatEventDate(e.event_date))}</span></div></div>`);
@@ -16144,12 +16155,37 @@ password_enabled:
       if(disabled){disabled.style.display='flex';disabled.querySelector('span').textContent=e.registration_open?'Registration link coming soon':'Registration Closed';}
     }
     $('event-view-note').textContent=canRegister?'The registration form opens in a new tab. Submit the official form to complete your registration.':'Registration is not available for this event right now.';
+    // Render the detail view as a real page section, not a nested-scroll modal.
+    // This gives the page one natural browser scrollbar and lets the right column stay sticky.
+    const home=window.__bubtdcEventDetailHome;
+    if(!home){
+      const placeholder=document.createComment('BUBTDC event details original position');
+      modal.parentNode.insertBefore(placeholder,modal);
+      window.__bubtdcEventDetailHome={placeholder,scrollY:window.scrollY||0};
+    }
+    const eventsView=$('view-events');
+    if(eventsView && modal.parentElement!==eventsView) eventsView.appendChild(modal);
     modal.classList.add('active');
     modal.setAttribute('aria-hidden','false');
-    document.body.classList.add('modal-open');
+    document.body.classList.remove('modal-open');
+    document.body.classList.add('event-details-open');
+    window.scrollTo({top:0,behavior:'auto'});
   }
 
-  function closeEventDetails(){const m=$('event-view-modal');if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true');}document.body.classList.remove('modal-open');}
+  function closeEventDetails(){
+    const m=$('event-view-modal');
+    if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true');}
+    const home=window.__bubtdcEventDetailHome;
+    if(m && home && home.placeholder && home.placeholder.parentNode){
+      home.placeholder.parentNode.insertBefore(m,home.placeholder);
+      home.placeholder.remove();
+    }
+    document.body.classList.remove('event-details-open','modal-open');
+    const restoreY=home && Number.isFinite(home.scrollY) ? home.scrollY : 0;
+    window.__bubtdcEventDetailHome=null;
+    window.scrollTo({top:restoreY,behavior:'auto'});
+  }
+  window.closeEventDetails=closeEventDetails;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('event-view-modal')?.classList.contains('active'))closeEventDetails();});
 
   $('event-editor-registration-open')?.addEventListener('change',e=>{
@@ -16255,9 +16291,10 @@ password_enabled:
     }
   });
   function bindEventDetailModal(){
+    $('event-view-back')?.addEventListener('click',closeEventDetails);
     $('event-view-close')?.addEventListener('click',closeEventDetails);
     $('event-view-close-bottom')?.addEventListener('click',closeEventDetails);
-    $('event-view-modal')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeEventDetails();});
+    // The event detail view is a page, so clicking its background must not dismiss it.
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindEventDetailModal,{once:true});
   else bindEventDetailModal();
@@ -16535,6 +16572,7 @@ password_enabled:
 <div id="event-view-modal" class="modal-overlay event-view-modal print-hidden" aria-hidden="true">
   <div class="modal-content event-view-shell">
     <div class="event-view-header">
+      <button type="button" id="event-view-back" class="event-view-back"><i class="fa-solid fa-arrow-left"></i><span>Back to Events</span></button>
       <button type="button" id="event-view-close" class="modal-close" aria-label="Close event details"><i class="fa-solid fa-xmark"></i></button>
       <div class="event-view-kicker"><i class="fa-solid fa-microphone-lines"></i> Debating Club of BUBT • Event Details</div>
       <div id="event-view-title" class="event-view-title">Event</div>
@@ -19389,6 +19427,745 @@ body.admin-dashboard-active .admin-member-modal footer {
 @media(max-width:1250px){#bubtdc-admin-layout .committee-dashboard-executive-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#bubtdc-admin-layout .committee-dashboard-hero{padding:27px 26px}}
 @media(max-width:900px){#bubtdc-admin-layout .committee-dashboard-hero{grid-template-columns:1fr;gap:20px}#bubtdc-admin-layout .committee-dashboard-hero-actions{flex-direction:row;flex-wrap:wrap}#bubtdc-admin-layout .committee-dashboard-hero-actions button{flex:1}#bubtdc-admin-layout .committee-dashboard-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#bubtdc-admin-layout .committee-dashboard-filters{grid-template-columns:minmax(0,1fr) 20px minmax(130px,.7fr)}#bubtdc-admin-layout #committee-admin-visible-count{grid-column:1/-1;text-align:right}}
 @media(max-width:600px){#bubtdc-admin-layout .committee-manager-topline{align-items:flex-start}#bubtdc-admin-layout .committee-dashboard-hero{padding:23px 19px;border-radius:18px}#bubtdc-admin-layout .committee-dashboard-hero h2{font-size:26px}#bubtdc-admin-layout .committee-dashboard-term-panel{padding:14px;gap:9px}#bubtdc-admin-layout .committee-dashboard-term-pills{min-width:0;width:100%}#bubtdc-admin-layout .committee-dashboard-term-actions{margin-left:0;width:100%}#bubtdc-admin-layout .committee-dashboard-filters{grid-template-columns:minmax(0,1fr);padding:12px;gap:9px}#bubtdc-admin-layout .committee-dashboard-filter-icon{display:none}#bubtdc-admin-layout #committee-admin-visible-count{text-align:left}#bubtdc-admin-layout .committee-dashboard-executive-grid{gap:10px}#bubtdc-admin-layout .committee-executive-info{padding:12px 10px}#bubtdc-admin-layout .committee-executive-info h4{font-size:11px}#bubtdc-admin-layout .committee-executive-info p{font-size:9px}#bubtdc-admin-layout .committee-executive-actions{padding:10px;gap:4px}#bubtdc-admin-layout .committee-executive-actions button{font-size:10px}#bubtdc-admin-layout .committee-executive-role{left:8px;bottom:9px;padding:6px 8px;font-size:8px}#bubtdc-admin-layout .committee-executive-number{top:8px;left:8px;min-width:27px;height:27px;font-size:10px}}
+</style>
+
+
+
+<!-- BUBTDC FINAL RESPONSIVE POLISH: public pages, event cards and event details -->
+<style id="bubtdc-mobile-professional-final">
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+  body { min-width: 320px; overflow-x: hidden; }
+  .page-view, .page-view > section, .page-view .container-custom,
+  .page-view .grid-cards, .page-view .grid-cards-3 { min-width: 0; }
+  img, video, iframe { max-width: 100%; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+
+  /* Wide, balanced event listing like a modern university club website. */
+  #view-events .container-custom {
+    width: calc(100% - 2.5rem) !important;
+    max-width: 1680px !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+  }
+  #view-events > section.section-py {
+    padding-block: clamp(2rem, 4vw, 4.2rem) !important;
+  }
+  #view-events .events-page-hero {
+    margin-bottom: clamp(1.6rem, 3vw, 2.8rem) !important;
+  }
+  #view-events .event-sections {
+    display: grid !important;
+    gap: clamp(2rem, 3.3vw, 3.2rem) !important;
+  }
+  #view-events .grid-cards-3,
+  #view-events #public-events-grid,
+  #view-events #public-past-events-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: clamp(1rem, 1.45vw, 1.55rem) !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+  }
+  #view-events .event-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 1.15rem !important;
+    background: var(--card-bg) !important;
+    box-shadow: 0 9px 28px rgba(2, 8, 23, .09) !important;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease !important;
+  }
+  #view-events .event-card:hover {
+    transform: translateY(-4px) !important;
+    border-color: rgba(59, 130, 246, .65) !important;
+    box-shadow: 0 18px 38px rgba(2, 8, 23, .16) !important;
+  }
+  #view-events .event-img-wrap,
+  #view-events .event-card .gallery-item-media.event-img-wrap {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+    flex: 0 0 auto !important;
+    overflow: hidden !important;
+    background: linear-gradient(135deg, rgba(37, 99, 235, .14), rgba(148, 163, 184, .16)) !important;
+  }
+  #view-events .event-img-wrap > img,
+  #view-events .event-img-wrap .img-cover,
+  #view-events .event-card .gallery-item-media img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    transition: transform .45s ease !important;
+  }
+  #view-events .event-card-placeholder {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+    color: var(--primary) !important;
+    font-size: 2.2rem !important;
+    background: radial-gradient(circle at 25% 20%, rgba(59, 130, 246, .12), transparent 55%), var(--input-bg) !important;
+  }
+  #view-events .event-card-status {
+    top: .85rem !important;
+    left: .85rem !important;
+    padding: .36rem .66rem !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
+    border-radius: 999px !important;
+    font-size: .64rem !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,.16) !important;
+    backdrop-filter: blur(9px) !important;
+  }
+  #view-events .event-badge {
+    top: .85rem !important;
+    right: .85rem !important;
+    max-width: calc(100% - 1.7rem) !important;
+    padding: .36rem .66rem !important;
+    border: 1px solid rgba(255,255,255,.24) !important;
+    border-radius: 999px !important;
+    font-size: .64rem !important;
+    line-height: 1.2 !important;
+    backdrop-filter: blur(9px) !important;
+  }
+  #view-events .event-info,
+  #view-events .event-card .gallery-item-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    padding: 1.15rem 1.2rem 1.05rem !important;
+  }
+  #view-events .event-category-label {
+    align-self: flex-start !important;
+    max-width: 100% !important;
+    margin: 0 0 .72rem !important;
+    padding: .34rem .62rem !important;
+    border-radius: 999px !important;
+    font-size: .66rem !important;
+    font-weight: 850 !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #view-events .event-title {
+    display: -webkit-box !important;
+    overflow: hidden !important;
+    margin: 0 0 .55rem !important;
+    min-height: 2.65em !important;
+    font-size: clamp(1.03rem, 1.13vw, 1.22rem) !important;
+    font-weight: 850 !important;
+    letter-spacing: -.025em !important;
+    line-height: 1.34 !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #view-events .event-desc {
+    display: -webkit-box !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    color: var(--text-muted) !important;
+    font-size: .86rem !important;
+    line-height: 1.7 !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #view-events .event-meta-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: .45rem !important;
+    margin: .95rem 0 .25rem !important;
+  }
+  #view-events .event-meta-chip {
+    display: inline-flex !important;
+    align-items: flex-start !important;
+    gap: .38rem !important;
+    max-width: 100% !important;
+    padding: .38rem .58rem !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: .65rem !important;
+    background: var(--input-bg) !important;
+    color: var(--text-muted) !important;
+    font-size: .68rem !important;
+    line-height: 1.45 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #view-events .event-meta-chip i { margin-top: .12rem; color: var(--primary); flex: 0 0 auto; }
+  #view-events .event-register-row {
+    display: flex !important;
+    align-items: center !important;
+    margin-top: auto !important;
+    padding-top: .82rem !important;
+    border-top: 1px solid var(--border-color) !important;
+  }
+  #view-events .event-details-btn {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: .65rem !important;
+    padding: .35rem 0 !important;
+    border: 0 !important;
+    border-radius: .45rem !important;
+    background: transparent !important;
+    color: var(--primary) !important;
+    font-size: .82rem !important;
+    font-weight: 850 !important;
+    text-align: left !important;
+  }
+  #view-events .event-details-btn i { transition: transform .2s ease; }
+  #view-events .event-details-btn:hover i { transform: translateX(4px); }
+  #view-events .event-section-heading { margin-bottom: 1.25rem !important; }
+  #view-events .event-section-title { letter-spacing: -.025em; }
+
+  /* Event details: large, polished modal; body scrolls while the right info panel stays sticky. */
+  .event-view-modal {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: clamp(.45rem, 1.4vw, 1.25rem) !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+  .event-view-modal .modal-content {
+    width: min(100%, 1540px) !important;
+    max-width: 1540px !important;
+    max-height: calc(100vh - 2rem) !important;
+    max-height: calc(100dvh - 2rem) !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 1.25rem !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.36) !important;
+  }
+  .event-view-header {
+    padding: 1.25rem clamp(1rem, 2.2vw, 2rem) 1.05rem !important;
+    background: radial-gradient(ellipse at 2% 0%, rgba(37,99,235,.15), transparent 55%), var(--card-bg) !important;
+  }
+  .event-view-kicker { font-size: .66rem !important; letter-spacing: .12em !important; }
+  .event-view-title {
+    max-width: 100% !important;
+    font-size: clamp(1.3rem, 2.2vw, 2.1rem) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.03em !important;
+    overflow-wrap: anywhere !important;
+  }
+  .event-view-top-meta { gap: .5rem !important; margin-top: .8rem !important; }
+  .event-view-top-meta span { font-size: .73rem !important; padding: .38rem .65rem !important; line-height: 1.35 !important; }
+  .event-view-body {
+    min-height: 0 !important;
+    padding: clamp(.85rem, 1.6vw, 1.5rem) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin !important;
+  }
+  .event-view-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, .8fr) !important;
+    align-items: start !important;
+    gap: clamp(1rem, 2vw, 1.65rem) !important;
+  }
+  .event-view-main, .event-view-side { min-width: 0 !important; }
+  .event-view-main { display: flex; flex-direction: column; gap: 1rem; }
+  .event-view-main > .event-view-panel:first-of-type,
+  .event-view-side > .event-view-panel:first-child,
+  .event-view-panel { margin-top: 0 !important; }
+  .event-view-hero, .event-view-image-placeholder {
+    width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border-radius: 1rem !important;
+    object-fit: cover !important;
+  }
+  .event-view-panel {
+    padding: clamp(.95rem, 1.35vw, 1.35rem) !important;
+    border-radius: 1rem !important;
+    background: var(--card-bg) !important;
+    box-shadow: 0 5px 18px rgba(2,8,23,.04) !important;
+  }
+  .event-view-section-heading { font-size: 1rem !important; margin-bottom: .8rem !important; }
+  .event-view-desc { font-size: .9rem !important; line-height: 1.8 !important; overflow-wrap: anywhere !important; }
+  .event-view-detail { gap: .7rem !important; padding: .82rem 0 !important; font-size: .83rem !important; }
+  .event-view-detail strong { font-size: .69rem !important; }
+  .event-view-detail span { font-size: .83rem !important; line-height: 1.6 !important; }
+  .event-view-timeline-item strong { font-size: .86rem !important; }
+  .event-view-timeline-item span, .event-view-requirements { font-size: .8rem !important; line-height: 1.7 !important; }
+  .event-view-side {
+    position: sticky !important;
+    top: .9rem !important;
+    align-self: start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: .85rem !important;
+    z-index: 2 !important;
+  }
+  .event-view-side .event-view-panel { margin: 0 !important; }
+  .event-view-card-label { font-size: .68rem !important; margin-bottom: .7rem !important; }
+  .event-view-register-cta { min-height: 48px !important; border-radius: .8rem !important; font-size: .9rem !important; }
+  .event-view-club-card { margin-top: 0 !important; padding: 1rem !important; border-radius: .9rem !important; }
+  .event-view-club-card strong { font-size: .8rem !important; }
+  .event-view-club-card span { font-size: .73rem !important; line-height: 1.65 !important; }
+  .event-view-actions { margin-top: 1.2rem !important; }
+  .event-view-actions button { min-height: 42px !important; }
+
+  /* Medium screens: avoid squeezing the detail sidebar; stack it above the long text. */
+  @media (max-width: 900px) {
+    #view-events .container-custom { width: calc(100% - 2rem) !important; }
+    #view-events .grid-cards-3,
+    #view-events #public-events-grid,
+    #view-events #public-past-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .event-view-layout { grid-template-columns: minmax(0, 1fr) !important; }
+    .event-view-side { position: static !important; order: -1 !important; }
+    .event-view-main { order: 0 !important; }
+  }
+
+  /* Phone: readable single-column event cards, full-width content and thumb-friendly controls. */
+  @media (max-width: 700px) {
+    .flat-header { gap: .4rem !important; padding: .55rem .65rem !important; min-height: 62px !important; }
+    .nav-left { gap: .4rem !important; min-width: 0 !important; }
+    .nav-logo-box { width: 39px !important; height: 39px !important; min-width: 39px !important; min-height: 39px !important; }
+    .nav-right { gap: .3rem !important; }
+    .nav-right .btn-solid { padding: .42rem .62rem !important; font-size: .73rem !important; }
+    .nav-right .btn-icon, .mobile-menu-btn { width: 36px !important; height: 36px !important; min-width: 36px !important; }
+    .mobile-menu { max-height: calc(100dvh - 62px); overflow-y: auto; }
+    .mobile-link { min-height: 48px; display: flex; align-items: center; }
+    .radar-bar { padding: .45rem .7rem !important; }
+    .container-custom { width: calc(100% - 1.35rem) !important; padding-inline: 0 !important; }
+    #view-events .container-custom,
+    #view-committee .container-custom,
+    #view-gallery .container-custom { width: calc(100% - 1.35rem) !important; }
+    .club-page-hero { padding: 1.35rem 1rem !important; margin-bottom: 1.4rem !important; }
+    .club-page-hero h1 { font-size: clamp(1.7rem, 7.2vw, 2.35rem) !important; line-height: 1.13 !important; overflow-wrap: anywhere; }
+    .club-page-hero p { font-size: .88rem !important; line-height: 1.65 !important; }
+    .section-py { padding-block: 2rem !important; }
+    #view-events .container-custom { width: calc(100% - 1.2rem) !important; }
+    #view-events .grid-cards-3,
+    #view-events #public-events-grid,
+    #view-events #public-past-events-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 1rem !important; }
+    #view-events .event-sections { gap: 2rem !important; }
+    #view-events .event-section-heading { align-items: flex-start !important; gap: .65rem !important; }
+    #view-events .event-section-heading p { font-size: .82rem !important; line-height: 1.6 !important; }
+    #view-events .event-section-title { font-size: 1.35rem !important; }
+    #view-events .event-img-wrap,
+    #view-events .event-card .gallery-item-media.event-img-wrap { aspect-ratio: 16 / 9 !important; }
+    #view-events .event-info,
+    #view-events .event-card .gallery-item-body { padding: 1rem 1rem .85rem !important; }
+    #view-events .event-title { font-size: 1.08rem !important; min-height: 0 !important; line-height: 1.4 !important; }
+    #view-events .event-desc { font-size: .84rem !important; line-height: 1.68 !important; -webkit-line-clamp: 3 !important; }
+    #view-events .event-category-label { font-size: .65rem !important; }
+    #view-events .event-meta-chip { font-size: .72rem !important; }
+    #view-events .event-details-btn { min-height: 44px !important; font-size: .85rem !important; }
+    .event-view-modal { align-items: flex-start !important; padding: max(.3rem, env(safe-area-inset-top)) .3rem max(.3rem, env(safe-area-inset-bottom)) !important; }
+    .event-view-modal .modal-content { width: 100% !important; max-width: none !important; max-height: calc(100dvh - .6rem) !important; border-radius: .95rem !important; }
+    .event-view-header { padding: .9rem .9rem .8rem !important; }
+    .event-view-kicker { max-width: calc(100% - 2rem); font-size: .58rem !important; line-height: 1.55 !important; }
+    .event-view-title { padding-right: 2rem !important; font-size: clamp(1.15rem, 5.5vw, 1.6rem) !important; line-height: 1.22 !important; }
+    .event-view-top-meta { gap: .35rem !important; margin-top: .65rem !important; }
+    .event-view-top-meta span { padding: .34rem .5rem !important; font-size: .66rem !important; }
+    .event-view-body { padding: .7rem !important; }
+    .event-view-layout { grid-template-columns: minmax(0, 1fr) !important; gap: .75rem !important; }
+    .event-view-side { position: static !important; order: -1 !important; gap: .65rem !important; }
+    .event-view-main { order: 0 !important; gap: .75rem !important; }
+    .event-view-panel { padding: .85rem !important; border-radius: .85rem !important; }
+    .event-view-section-heading { font-size: .94rem !important; }
+    .event-view-desc { font-size: .84rem !important; line-height: 1.72 !important; }
+    .event-view-detail { padding: .7rem 0 !important; }
+    .event-view-detail span { font-size: .79rem !important; }
+    .event-view-register-cta { min-height: 46px !important; }
+    .event-view-club-card { padding: .85rem !important; }
+    .event-view-actions { margin-top: .8rem !important; }
+    .event-view-actions button { width: 100%; justify-content: center; }
+  }
+
+  @media (max-width: 390px) {
+    .nav-right .portal-login-cta { display: none !important; }
+    .nav-logo-box { width: 35px !important; height: 35px !important; min-width: 35px !important; }
+    .flat-header { padding-inline: .45rem !important; }
+    .nav-right { gap: .24rem !important; }
+    #view-events .event-card-status, #view-events .event-badge { top: .55rem !important; font-size: .58rem !important; padding: .3rem .48rem !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #view-events .event-card, #view-events .event-card:hover,
+    #view-events .event-card img, .event-view-modal * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+
+
+<style id="bubtdc-event-page-final-professional">
+/* FINAL EVENT PAGE: use the available width, deliberate card proportions, and one browser scrollbar. */
+#view-events .container-custom {
+  width: min(calc(100% - 3rem), 1480px) !important;
+  max-width: 1480px !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+}
+#view-events > section.section-py {
+  padding: clamp(1.8rem, 3.2vw, 3.5rem) 0 4rem !important;
+}
+#view-events .events-page-hero {
+  min-height: 225px !important;
+  margin-bottom: clamp(1.8rem, 3vw, 2.7rem) !important;
+  padding: clamp(1.75rem, 3.3vw, 3rem) !important;
+  border-radius: 1.25rem !important;
+}
+#view-events .event-sections { gap: clamp(2rem, 3vw, 3rem) !important; }
+#view-events .event-section-heading { margin-bottom: 1.15rem !important; padding-bottom: .9rem !important; }
+#view-events .event-section-title { font-size: clamp(1.45rem, 2vw, 1.9rem) !important; }
+#view-events #public-events-grid,
+#view-events #public-past-events-grid,
+#view-events .grid-cards-3 {
+  display: grid !important;
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-rows: 1fr !important;
+  justify-content: stretch !important;
+  align-items: stretch !important;
+  gap: clamp(1rem, 1.5vw, 1.45rem) !important;
+  margin: 0 !important;
+}
+#view-events #public-events-grid .event-card,
+#view-events #public-past-events-grid .event-card,
+#view-events .event-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 1.15rem !important;
+  background: var(--card-bg) !important;
+  box-shadow: 0 8px 26px rgba(2,8,23,.09) !important;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease !important;
+}
+#view-events #public-events-grid .event-card:hover,
+#view-events #public-past-events-grid .event-card:hover,
+#view-events .event-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(59,130,246,.65) !important;
+  box-shadow: 0 18px 36px rgba(2,8,23,.16) !important;
+}
+#view-events .event-img-wrap,
+#view-events .event-card .gallery-item-media.event-img-wrap {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, rgba(37,99,235,.14), rgba(148,163,184,.12)) !important;
+}
+#view-events .event-img-wrap > img,
+#view-events .event-img-wrap .img-cover,
+#view-events .event-card .gallery-item-media > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transition: transform .4s ease !important;
+}
+#view-events .event-card-placeholder {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  background: radial-gradient(circle at 25% 20%, rgba(59,130,246,.14), transparent 55%), var(--input-bg) !important;
+  color: var(--primary) !important;
+  font-size: 2rem !important;
+}
+#view-events .event-info,
+#view-events .event-card .gallery-item-body {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  padding: 1.15rem 1.2rem 1rem !important;
+}
+#view-events .event-category-label,
+#view-events .gallery-item-label.event-category-label {
+  align-self: flex-start !important;
+  max-width: 100% !important;
+  margin: 0 0 .6rem !important;
+  padding: .3rem .58rem !important;
+  border-radius: 999px !important;
+  font-size: .64rem !important;
+  font-weight: 850 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-title,
+#view-events .gallery-item-title.event-title {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  margin: 0 0 .5rem !important;
+  min-height: 0 !important;
+  font-size: clamp(1.05rem, 1.15vw, 1.22rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.36 !important;
+  letter-spacing: -.02em !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-desc,
+#view-events .gallery-item-description.event-desc {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .84rem !important;
+  line-height: 1.66 !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-meta-row { display: flex !important; flex-wrap: wrap !important; gap: .4rem !important; margin: .75rem 0 .15rem !important; }
+#view-events .event-meta-chip { max-width: 100% !important; padding: .33rem .5rem !important; font-size: .66rem !important; line-height: 1.45 !important; overflow-wrap: anywhere !important; }
+#view-events .event-register-row { display: flex !important; margin-top: auto !important; padding-top: .75rem !important; border-top: 1px solid var(--border-color) !important; }
+#view-events .event-details-btn { display: flex !important; width: 100% !important; min-height: 42px !important; align-items: center !important; justify-content: space-between !important; gap: .65rem !important; padding: .25rem 0 !important; border: 0 !important; border-radius: .4rem !important; background: transparent !important; color: var(--primary) !important; font-size: .8rem !important; font-weight: 850 !important; text-align: left !important; }
+#view-events .event-details-btn:hover { transform: translateX(2px) !important; box-shadow: none !important; }
+
+/* Detail view is moved into #view-events by JS. Scroll the actual page, never a nested modal body. */
+body.event-details-open { overflow-x: hidden !important; }
+body.event-details-open #view-events > section.section-py { display: none !important; }
+body.event-details-open #view-events > .event-view-modal,
+body.event-details-open #view-events > .event-view-modal.active {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  align-items: initial !important;
+  justify-content: initial !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  z-index: auto !important;
+}
+body.event-details-open .event-view-shell {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-main) !important;
+}
+body.event-details-open .event-view-header {
+  position: relative !important;
+  padding: 1.6rem max(1.25rem, calc((100% - 1400px) / 2)) 2.1rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(ellipse at 3% 0%, rgba(37,99,235,.22), transparent 48%), linear-gradient(118deg, #0b1736 0%, #0a1930 56%, #0b2238 100%) !important;
+}
+body.event-details-open .event-view-back {
+  display: inline-flex !important;
+  min-height: 39px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .5rem !important;
+  margin: 0 0 1.65rem !important;
+  padding: .55rem .85rem !important;
+  border: 1px solid rgba(203,213,225,.25) !important;
+  border-radius: 999px !important;
+  background: rgba(148,163,184,.13) !important;
+  color: #e2e8f0 !important;
+  font-size: .82rem !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+}
+body.event-details-open .event-view-back:hover { border-color: rgba(96,165,250,.7) !important; background: rgba(148,163,184,.2) !important; }
+body.event-details-open .event-view-header .modal-close {
+  position: absolute !important;
+  top: 1.25rem !important;
+  right: max(1.1rem, calc((100% - 1400px) / 2)) !important;
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid rgba(203,213,225,.25) !important;
+  border-radius: 50% !important;
+  background: rgba(148,163,184,.13) !important;
+  color: #e2e8f0 !important;
+}
+body.event-details-open .event-view-kicker { margin-bottom: .7rem !important; color: #7dd3fc !important; font-size: .7rem !important; letter-spacing: .12em !important; }
+body.event-details-open .event-view-title { max-width: 1100px !important; padding-right: 3.4rem !important; color: #f8fafc !important; font-size: clamp(1.8rem, 4vw, 3.35rem) !important; font-weight: 850 !important; line-height: 1.12 !important; letter-spacing: -.035em !important; overflow-wrap: anywhere !important; }
+body.event-details-open .event-view-top-meta { display: flex !important; flex-wrap: wrap !important; gap: .55rem !important; margin-top: 1rem !important; }
+body.event-details-open .event-view-top-meta span { padding: .38rem .65rem !important; border: 1px solid rgba(148,163,184,.22) !important; border-radius: 999px !important; background: rgba(148,163,184,.12) !important; color: #dbeafe !important; font-size: .75rem !important; line-height: 1.4 !important; }
+body.event-details-open .event-view-body {
+  display: block !important;
+  width: min(calc(100% - 3rem), 1400px) !important;
+  max-width: 1400px !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: clamp(1.4rem, 2.6vw, 2.4rem) 0 4rem !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+  scrollbar-width: auto !important;
+  touch-action: auto !important;
+}
+body.event-details-open .event-view-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.6fr) minmax(330px, .72fr) !important;
+  align-items: start !important;
+  gap: clamp(1.15rem, 2vw, 1.75rem) !important;
+}
+body.event-details-open .event-view-main { display: flex !important; flex-direction: column !important; gap: 1.2rem !important; min-width: 0 !important; }
+body.event-details-open .event-view-side { position: sticky !important; top: 100px !important; align-self: start !important; display: flex !important; flex-direction: column !important; gap: .9rem !important; min-width: 0 !important; z-index: 2 !important; }
+body.event-details-open .event-view-panel {
+  margin: 0 !important;
+  padding: clamp(1rem, 1.7vw, 1.5rem) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 1.1rem !important;
+  background: var(--card-bg) !important;
+  box-shadow: 0 9px 28px rgba(2,8,23,.07) !important;
+}
+body.event-details-open .event-view-hero,
+body.event-details-open .event-view-image-placeholder {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: 0 !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 1.1rem !important;
+  object-fit: cover !important;
+  overflow: hidden !important;
+}
+body.event-details-open .event-view-image-placeholder:not([style*="display: none"]) { display: flex !important; }
+body.event-details-open #event-view-image[style*="display: block"] { display: block !important; }
+body.event-details-open .event-view-section-heading { margin-bottom: .85rem !important; font-size: 1.05rem !important; font-weight: 850 !important; }
+body.event-details-open .event-view-desc { font-size: .94rem !important; line-height: 1.85 !important; overflow-wrap: anywhere !important; }
+body.event-details-open .event-view-detail { gap: .75rem !important; padding: .88rem 0 !important; font-size: .85rem !important; }
+body.event-details-open .event-view-detail strong { margin-bottom: .2rem !important; font-size: .7rem !important; }
+body.event-details-open .event-view-detail span { font-size: .87rem !important; line-height: 1.65 !important; }
+body.event-details-open .event-view-timeline-item strong { font-size: .88rem !important; }
+body.event-details-open .event-view-timeline-item span,
+body.event-details-open .event-view-requirements { font-size: .83rem !important; line-height: 1.75 !important; }
+body.event-details-open .event-view-card-label { margin-bottom: .7rem !important; font-size: .69rem !important; }
+body.event-details-open .event-view-register-cta { min-height: 49px !important; margin-top: 1rem !important; border-radius: .8rem !important; font-size: .92rem !important; }
+body.event-details-open .event-view-club-card { margin: 0 !important; padding: 1rem !important; border: 1px solid var(--border-color) !important; border-radius: 1rem !important; background: var(--card-bg) !important; }
+body.event-details-open .event-view-actions { justify-content: flex-start !important; margin: 1.4rem 0 0 !important; }
+body.event-details-open #event-view-close-bottom { width: auto !important; min-height: 42px !important; padding: .6rem 1rem !important; border: 1px solid var(--border-color) !important; border-radius: 999px !important; background: var(--card-bg) !important; }
+
+
+#view-events .event-card-placeholder { position: relative !important; flex-direction: column !important; gap: .5rem !important; overflow: hidden !important; }
+#view-events .event-card-placeholder::before { content:""; position:absolute; width:180px; aspect-ratio:1; right:-60px; top:-85px; border:1px solid rgba(96,165,250,.22); border-radius:50%; box-shadow:0 0 0 22px rgba(96,165,250,.045),0 0 0 46px rgba(96,165,250,.03); }
+#view-events .event-card-placeholder .fa-microphone-lines { z-index:1; font-size:2.1rem; }
+#view-events .event-card-placeholder > span:not(.event-placeholder-orbit) { z-index:1; color:var(--text-muted); font-size:.66rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+#view-events .event-placeholder-orbit { position:absolute; width:125px; height:125px; left:-60px; bottom:-75px; border:1px solid rgba(96,165,250,.18); border-radius:50%; }
+body.event-details-open .event-view-image-placeholder {
+  position: relative !important; flex-direction: column !important; border: 1px solid rgba(96,165,250,.2) !important;
+  background: radial-gradient(circle at 18% 15%, rgba(59,130,246,.22), transparent 37%), radial-gradient(circle at 88% 78%, rgba(14,165,233,.16), transparent 34%), linear-gradient(135deg,#0b1736 0%,#142640 54%,#0c3041 100%) !important;
+}
+body.event-details-open .event-view-image-placeholder::before {
+  content:""; position:absolute; width:32%; aspect-ratio:1; right:-6%; top:-20%; border:1px solid rgba(147,197,253,.22); border-radius:50%;
+  box-shadow:0 0 0 22px rgba(147,197,253,.04),0 0 0 48px rgba(147,197,253,.025); pointer-events:none;
+}
+body.event-details-open .event-view-image-placeholder .placeholder { position:relative; z-index:1; display:flex !important; width:100%; align-items:center; justify-content:center; gap:.65rem; padding:1.2rem; color:#cbd5e1 !important; }
+body.event-details-open .event-view-placeholder-icon { display:flex; width:70px; height:70px; align-items:center; justify-content:center; border-radius:22px; border:1px solid rgba(147,197,253,.25); background:rgba(59,130,246,.12); color:#7dd3fc; font-size:2rem; box-shadow:0 12px 30px rgba(0,0,0,.15); }
+body.event-details-open .event-view-placeholder-category { color:#7dd3fc; font-size:.69rem; font-weight:900; letter-spacing:.13em; text-transform:uppercase; text-align:center; }
+body.event-details-open .event-view-placeholder-title { max-width:min(80%,720px); color:#f8fafc; font-family:'Manrope',sans-serif; font-size:clamp(1.25rem,2.5vw,2rem); font-weight:850; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+body.event-details-open .event-view-placeholder-note { color:#94a3b8; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
+@media (max-width: 1100px) {
+  #view-events .container-custom { width: min(calc(100% - 2rem), 1000px) !important; }
+  #view-events #public-events-grid,
+  #view-events #public-past-events-grid,
+  #view-events .grid-cards-3 { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  body.event-details-open .event-view-body { width: min(calc(100% - 2rem), 1000px) !important; }
+  body.event-details-open .event-view-layout { grid-template-columns: minmax(0,1fr) !important; gap: 1rem !important; }
+  body.event-details-open .event-view-side { position: static !important; order: -1 !important; }
+  body.event-details-open .event-view-main { order: 0 !important; }
+}
+@media (max-width: 700px) {
+  #view-events .container-custom { width: calc(100% - 1.1rem) !important; }
+  #view-events > section.section-py { padding: 1.15rem 0 2.5rem !important; }
+  #view-events .events-page-hero { min-height: 0 !important; padding: 1.35rem 1.05rem !important; margin-bottom: 1.6rem !important; border-radius: 1rem !important; }
+  #view-events .club-page-hero h1 { font-size: clamp(1.7rem, 7vw, 2.2rem) !important; line-height: 1.17 !important; }
+  #view-events .club-page-hero p { font-size: .9rem !important; }
+  #view-events #public-events-grid,
+  #view-events #public-past-events-grid,
+  #view-events .grid-cards-3 { grid-template-columns: minmax(0,1fr) !important; grid-auto-rows: auto !important; gap: 1rem !important; }
+  #view-events .event-card { height: auto !important; border-radius: 1rem !important; }
+  #view-events .event-img-wrap,
+  #view-events .event-card .gallery-item-media.event-img-wrap { aspect-ratio: 16 / 9 !important; }
+  #view-events .event-info,
+  #view-events .event-card .gallery-item-body { padding: 1rem !important; }
+  #view-events .event-title { font-size: 1.1rem !important; }
+  #view-events .event-desc { font-size: .86rem !important; line-height: 1.65 !important; }
+  #view-events .event-meta-chip { font-size: .71rem !important; }
+  #view-events .event-details-btn { min-height: 44px !important; font-size: .86rem !important; }
+  body.event-details-open .event-view-header { padding: 1rem 1rem 1.45rem !important; }
+  body.event-details-open .event-view-back { margin-bottom: 1.1rem !important; }
+  body.event-details-open .event-view-header .modal-close { top: 1rem !important; right: 1rem !important; width: 38px !important; height: 38px !important; }
+  body.event-details-open .event-view-kicker { max-width: calc(100% - 2.4rem) !important; font-size: .59rem !important; line-height: 1.5 !important; }
+  body.event-details-open .event-view-title { padding-right: 0 !important; font-size: clamp(1.55rem, 7vw, 2.15rem) !important; }
+  body.event-details-open .event-view-top-meta { gap: .38rem !important; }
+  body.event-details-open .event-view-top-meta span { font-size: .68rem !important; padding: .34rem .5rem !important; }
+  body.event-details-open .event-view-body { width: calc(100% - 1.1rem) !important; padding: 1rem 0 2rem !important; }
+  body.event-details-open .event-view-layout { grid-template-columns: minmax(0,1fr) !important; gap: .85rem !important; }
+  body.event-details-open .event-view-side { order: -1 !important; position: static !important; gap: .7rem !important; }
+  body.event-details-open .event-view-main { order: 0 !important; gap: .85rem !important; }
+  body.event-details-open .event-view-panel { padding: 1rem !important; border-radius: .95rem !important; }
+  body.event-details-open .event-view-desc { font-size: .88rem !important; line-height: 1.75 !important; }
+  body.event-details-open .event-view-detail span { font-size: .82rem !important; }
+  body.event-details-open .event-view-actions { margin-top: .9rem !important; }
+  body.event-details-open #event-view-close-bottom { width: 100% !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-events .event-card, #view-events .event-card:hover,
+  #view-events .event-card img, body.event-details-open .event-view-modal * { transition: none !important; animation: none !important; }
+}
 </style>
 
 </body>
