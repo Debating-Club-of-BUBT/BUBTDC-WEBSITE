@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Debating Club of BUBT - Bangladesh University of Business and Technology </title>
+<title>Debating Club of BUBT | Bangladesh University of Business and Technology </title>
 
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -14,7 +14,7 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Roboto+Slab:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -4439,6 +4439,30 @@
   @media(max-width:760px) { .achievement-stats-section { padding:1.6rem 0 2rem; } .achievement-stats-grid { grid-template-columns:1fr; gap:.8rem; } .achievement-stat-card { min-height:190px; padding:1.3rem 1rem; } .achievement-stat-icon { width:46px;height:46px;font-size:1.15rem;margin-bottom:.7rem; } .achievement-stat-number { font-size:2.55rem; } .achievement-stat-card h3 { margin:.58rem 0 .35rem; } }
 </style>
 
+
+<style id="bubtdc-membership-process-css">
+  .home-membership-process{padding:clamp(2.75rem,6vw,5rem) 0 0;margin-top:clamp(2.8rem,6vw,4.5rem);border-top:1px solid var(--border-color);}
+  .membership-process-heading{max-width:760px;margin:0 0 2rem;}
+  .membership-process-eyebrow{display:inline-block;margin-bottom:.65rem;color:#60a5fa;font-size:.72rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase;}
+  .membership-process-heading h2{margin:0 0 .65rem;color:var(--text-main);font-family:'Manrope','Inter',sans-serif;font-size:clamp(1.8rem,4vw,2.65rem);font-weight:850;line-height:1.14;letter-spacing:-.04em;text-transform:none;}
+  .membership-process-heading p{max-width:690px;margin:0;color:var(--text-muted);font-size:clamp(.9rem,1.5vw,1rem);line-height:1.8;}
+  .membership-process-card{overflow:hidden;border:1px solid var(--border-color);border-radius:24px;background:linear-gradient(145deg,var(--card-bg),rgba(37,99,235,.035));box-shadow:0 16px 42px rgba(0,0,0,.08);}
+  .membership-process-list{list-style:none;position:relative;display:grid;gap:0;margin:0;padding:clamp(1.15rem,3.2vw,2.2rem) clamp(1rem,3.2vw,2rem);}
+  .membership-process-list::before{content:"";position:absolute;left:calc(clamp(1rem,3.2vw,2rem) + 18px);top:clamp(2.2rem,4vw,3.1rem);bottom:clamp(2.2rem,4vw,3.1rem);width:2px;background:linear-gradient(to bottom,rgba(59,130,246,.62),rgba(100,116,139,.22));}
+  .membership-process-step{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:16px;align-items:start;padding:.35rem 0 1.55rem;}
+  .membership-process-step:last-child{padding-bottom:.25rem;}
+  .membership-step-icon{position:relative;z-index:1;width:36px;height:36px;display:grid;place-items:center;border:3px solid var(--card-bg);border-radius:50%;background:linear-gradient(145deg,#2563eb,#1d4ed8);color:#fff;font-size:.88rem;box-shadow:0 5px 13px rgba(37,99,235,.22);}
+  .membership-step-content{min-width:0;padding:.06rem 0 0;}
+  .membership-step-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:.45rem;}
+  .membership-step-number{display:inline-flex;align-items:center;min-height:23px;padding:3px 10px;border:1px solid rgba(59,130,246,.2);border-radius:999px;background:rgba(37,99,235,.09);color:#60a5fa;font-size:.64rem;font-weight:850;white-space:nowrap;}
+  .membership-step-title h3{margin:0;color:var(--text-main);font-family:'Inter',sans-serif;font-size:.98rem;font-weight:800;line-height:1.4;letter-spacing:-.015em;}
+  .membership-step-content p{margin:0;max-width:1050px;color:var(--text-muted);font-size:.86rem;line-height:1.75;}
+  .membership-process-footer{display:flex;justify-content:center;padding:1.15rem 1.4rem 1.4rem;border-top:1px solid var(--border-color);background:rgba(148,163,184,.045);}
+  .membership-process-cta{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:44px;padding:.75rem 1.4rem;border:1px solid #3b82f6;border-radius:999px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(37,99,235,.22);transition:transform .18s ease,box-shadow .18s ease;}
+  .membership-process-cta:hover{transform:translateY(-2px);box-shadow:0 12px 23px rgba(37,99,235,.28);}
+  @media(max-width:640px){.home-membership-process{padding-top:2.4rem;margin-top:2.6rem}.membership-process-heading{margin-bottom:1.35rem}.membership-process-card{border-radius:17px}.membership-process-list{padding:1.2rem .95rem}.membership-process-list::before{left:calc(.95rem + 16px);top:2.45rem;bottom:2.45rem}.membership-process-step{grid-template-columns:34px minmax(0,1fr);gap:11px;padding-bottom:1.25rem}.membership-step-icon{width:33px;height:33px;font-size:.8rem}.membership-step-title{gap:7px}.membership-step-title h3{font-size:.88rem}.membership-step-content p{font-size:.79rem;line-height:1.7}.membership-process-footer{padding:1rem}.membership-process-cta{width:100%;max-width:260px}}
+</style>
+
 </head>
 
 <body>
@@ -4873,7 +4897,7 @@
 
 
   <section
-    class="section-py leadership-section"
+    class="section-py"
     style="background:var(--bg-main);"
   >
 
@@ -4892,121 +4916,422 @@
 
       </div>
 
-      <!-- Vice Chancellor -->
+
       <div class="vc-card">
+
         <img
           src="assets/Home/vc%20bubt.jpg"
-          alt="Prof. Dr. A B M Shawkat Ali"
+          alt="VC"
           class="vc-avatar"
           onerror="this.src='https://via.placeholder.com/150'"
         >
 
-        <div class="leadership-vc-copy">
-          <h4>Prof. Dr. A B M Shawkat Ali</h4>
-          <span>VC</span>
-          <p class="leadership-vc-affiliation">Honorable Vice Chancellor, BUBT</p>
+        <div>
+
+          <h4
+            style="
+              font-family:'Manrope',serif;
+              font-size:1.35rem;
+              font-weight:700;
+              color:var(--text-main);
+              margin-bottom:0.25rem;
+            "
+          >
+            Prof. Dr. A B M Shawkat Ali
+          </h4>
+
+          <span
+            style="
+              color:var(--primary);
+              font-size:0.75rem;
+              font-weight:700;
+              text-transform:uppercase;
+            "
+          >
+            VC
+          </span>
+
+          <p
+            style="
+              font-size:0.85rem;
+              color:var(--text-muted);
+              margin-bottom:0.5rem;
+              margin-top:0.5rem;
+            "
+          >
+            Honorable Vice Chancellor, BUBT
+          </p>
+
           <p class="vc-quote">
             "The Debating Club of BUBT reflects our university's commitment
             to critical thinking, eloquence, and student empowerment in
             logic and reasoning."
           </p>
+
         </div>
+
       </div>
 
-      <!-- Moderators -->
-      <div class="leadership-group moderator-group">
-        <h3 class="leadership-group-heading">Moderators</h3>
 
-        <div class="leadership-cards moderator-grid">
-          <article class="elegant-card leadership-card">
-            <div class="leadership-card-head">
-              <img
-                src="assets/Home/chief%20moderator%20bubtdc.jpg"
-                alt="Prof. Dr. Syed Masud Husain"
-                class="leadership-avatar"
-                onerror="handleLogoError(this)"
-              >
-              <div class="leadership-person">
-                <h4 class="leadership-name">Prof. Dr. Syed Masud Husain</h4>
-                <span class="leadership-role">Chief Moderator</span>
-                <p class="leadership-affiliation">Dean - Faculty of Business &amp; Economics</p>
-              </div>
-            </div>
-            <p class="card-desc leadership-quote">
-              "Debate is not just about arguing; it is about discovering truth.
-              I encourage students to engage in research and create positive impact."
-            </p>
-          </article>
+      <div
+        class="grid-cards-3"
+        style="margin-bottom:2rem;"
+      >
 
-          <article class="elegant-card leadership-card">
-            <div class="leadership-card-head">
-              <img
-                src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg"
-                alt="Ariful Islam"
-                class="leadership-avatar"
-                onerror="handleLogoError(this)"
-              >
-              <div class="leadership-person">
-                <h4 class="leadership-name">Ariful Islam</h4>
-                <span class="leadership-role">Deputy Chief Moderator</span>
-                <p class="leadership-affiliation">Assistant Professor - Department of Law &amp; Justice</p>
-              </div>
-            </div>
-            <p class="card-desc leadership-quote">
-              "A vibrant community is built through dedication.
-              I hope every member takes advantage of this platform
-              to enhance professional growth."
-            </p>
-          </article>
+        <div class="elegant-card">
 
-          <article class="elegant-card leadership-card">
-            <div class="leadership-card-head">
-              <img
-                src="assets/Home/moderator%20bubtdc.jpg"
-                alt="Md. Sabbir Ahmad"
-                class="leadership-avatar"
-                onerror="handleLogoError(this)"
+          <div
+            style="
+              display:flex;
+              gap:1rem;
+              align-items:flex-start;
+              margin-bottom:1rem;
+            "
+          >
+
+            <img
+              src="assets/Home/chief%20moderator%20bubtdc.jpg"
+              style="
+                width:60px;
+                height:60px;
+                min-width:60px;
+                border-radius:50%;
+                object-fit:cover;
+                border:1px solid var(--border-color);
+              "
+              onerror="handleLogoError(this)"
+            >
+
+            <div>
+
+              <h4
+                class="card-title"
+                style="margin-bottom:0.2rem;font-size:1rem;"
               >
-              <div class="leadership-person">
-                <h4 class="leadership-name">Md. Sabbir Ahmad</h4>
-                <span class="leadership-role">Moderator</span>
-                <p class="leadership-affiliation">Assistant Professor - Department of English</p>
-              </div>
+                Prof. Dr. Syed Masud Husain
+              </h4>
+
+              <span
+                style="
+                  color:var(--primary);
+                  font-size:0.7rem;
+                  font-weight:700;
+                  text-transform:uppercase;
+                  display:block;
+                  margin-bottom:0.4rem;
+                "
+              >
+                Chief Moderator
+              </span>
+
+              <p
+                style="
+                  font-size:0.75rem;
+                  color:var(--text-muted);
+                "
+              >
+                Dean - Faculty of Business & Economics
+              </p>
+
             </div>
-            <p class="card-desc leadership-quote">
-              "It is a privilege to serve as the Moderator.
-              Let us foster critical thinking where every student can grow."
-            </p>
-          </article>
+
+          </div>
+
+          <p
+            class="card-desc"
+            style="font-style:italic;"
+          >
+            "Debate is not just about arguing; it is about discovering truth.
+            I encourage students to engage in research and create positive impact."
+          </p>
+
         </div>
-      </div>
 
-      <!-- Student Advisors -->
-      <div class="leadership-group advisor-group">
-        <h3 class="leadership-group-heading">Student Advisors</h3>
 
-        <div class="leadership-cards advisor-grid">
-          <article class="elegant-card leadership-card">
-            <div class="leadership-card-head">
-              <div class="leadership-avatar leadership-advisor-avatar" aria-hidden="true">
-                <i class="fa-solid fa-user-graduate"></i>
-              </div>
-              <div class="leadership-person">
-                <h4 class="leadership-name">Faria Binta Faruk Moon</h4>
-                <span class="leadership-role">Student Advisor</span>
-                <p class="leadership-affiliation">Former President, Debating Club of BUBT</p>
-              </div>
+        <div class="elegant-card">
+
+          <div
+            style="
+              display:flex;
+              gap:1rem;
+              align-items:flex-start;
+              margin-bottom:1rem;
+            "
+          >
+
+            <img
+              src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg"
+              style="
+                width:60px;
+                height:60px;
+                min-width:60px;
+                border-radius:50%;
+                object-fit:cover;
+                border:1px solid var(--border-color);
+              "
+              onerror="handleLogoError(this)"
+            >
+
+            <div>
+
+              <h4
+                class="card-title"
+                style="margin-bottom:0.2rem;font-size:1rem;"
+              >
+                Ariful Islam
+              </h4>
+
+              <span
+                style="
+                  color:var(--primary);
+                  font-size:0.7rem;
+                  font-weight:700;
+                  text-transform:uppercase;
+                  display:block;
+                  margin-bottom:0.4rem;
+                "
+              >
+                Deputy Chief Moderator
+              </span>
+
+              <p
+                style="
+                  font-size:0.75rem;
+                  color:var(--text-muted);
+                "
+              >
+                Assistant Professor - Department of Law & Justice
+              </p>
+
             </div>
-            <p class="card-desc leadership-quote">
-              "It is a privilege to serve as the Student Advisor.
-              Let us foster critical thinking where every student can grow."
-            </p>
-          </article>
+
+          </div>
+
+          <p
+            class="card-desc"
+            style="font-style:italic;"
+          >
+            "A vibrant community is built through dedication.
+            I hope every member takes advantage of this platform
+            to enhance professional growth."
+          </p>
+
         </div>
+
+
+        <div class="elegant-card">
+
+          <div
+            style="
+              display:flex;
+              gap:1rem;
+              align-items:flex-start;
+              margin-bottom:1rem;
+            "
+          >
+
+            <img
+              src="assets/Home/moderator%20bubtdc.jpg"
+              style="
+                width:60px;
+                height:60px;
+                min-width:60px;
+                border-radius:50%;
+                object-fit:cover;
+                border:1px solid var(--border-color);
+              "
+              onerror="handleLogoError(this)"
+            >
+
+            <div>
+
+              <h4
+                class="card-title"
+                style="margin-bottom:0.2rem;font-size:1rem;"
+              >
+                Md. Sabbir Ahmad
+              </h4>
+
+              <span
+                style="
+                  color:var(--primary);
+                  font-size:0.7rem;
+                  font-weight:700;
+                  text-transform:uppercase;
+                  display:block;
+                  margin-bottom:0.4rem;
+                "
+              >
+                Moderator
+              </span>
+
+              <p
+                style="
+                  font-size:0.75rem;
+                  color:var(--text-muted);
+                "
+              >
+                Assistant Professor - Department of English
+              </p>
+
+            </div>
+
+          </div>
+
+          <p
+            class="card-desc"
+            style="font-style:italic;"
+          >
+            "It is a privilege to serve as the Moderator.
+            Let us foster critical thinking where every student can grow."
+          </p>
+
+        </div>
+
+
+        <!-- STUDENT ADVISOR -->
+        <div class="elegant-card">
+
+          <div
+            style="
+              display:flex;
+              gap:1rem;
+              align-items:center;
+              margin-bottom:1rem;
+            "
+          >
+
+            <div
+              style="
+                width:60px;
+                height:60px;
+                min-width:60px;
+                border-radius:50%;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                background:rgba(37,99,235,0.10);
+                color:var(--primary);
+                border:1px solid rgba(37,99,235,0.25);
+                font-size:1.35rem;
+              "
+            >
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+
+            <div>
+
+              <h4
+                class="card-title"
+                style="margin-bottom:0.2rem;font-size:1rem;"
+              >
+                Faria Binta Faruk Moon
+              </h4>
+
+              <span
+                style="
+                  color:var(--primary);
+                  font-size:0.7rem;
+                  font-weight:700;
+                  text-transform:uppercase;
+                  display:block;
+                  margin-bottom:0.4rem;
+                "
+              >
+                Student Advisor
+              </span>
+
+              <p
+                style="
+                  font-size:0.75rem;
+                  color:var(--text-muted);
+                "
+              >
+                Former President, Debating Club of BUBT
+              </p>
+
+            </div>
+
+          </div>
+
+          <p
+            class="card-desc"
+            style="font-style:italic;"
+          >
+            "It is a privilege to serve as the Student Advisor.
+            Let us foster critical thinking where every student can grow."
+          </p>
+
+        </div>
+
       </div>
 
     </div>
 
+  </section>
+
+  <!-- Membership process: placed between Student Advisor and FAQs, matching the reference club layout. -->
+  <section id="home-membership-process" class="home-membership-process" aria-labelledby="membership-process-title">
+    <div class="container-custom">
+      <header class="membership-process-heading">
+        <span class="membership-process-eyebrow">Membership Process</span>
+        <h2 id="membership-process-title">Your Path to Membership</h2>
+        <p>Follow these simple steps to become an official member of the Debating Club of BUBT and take part in workshops, practice sessions, competitions, and club activities.</p>
+      </header>
+      <div class="membership-process-card">
+        <ol class="membership-process-list">
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 1</span><h3>Fill Up the Membership Form</h3></div><p>Complete the membership form with your personal and academic information, debating interests, and contact details.</p></div></li>
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 2</span><h3>Verify Your Email</h3></div><p>Verify the email address you registered with and follow the instructions to activate your account.</p></div></li>
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 3</span><h3>Log In to Your Account</h3></div><p>Sign in using your registered credentials to access your member dashboard.</p></div></li>
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-image" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 4</span><h3>Complete Your Profile</h3></div><p>Upload a clear profile photo and review your academic and personal details.</p></div></li>
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 5</span><h3>Complete the Membership Payment</h3></div><p>Pay using the method shown on the portal—Cash (Booth), bKash, or Nagad—and enter the transaction ID for digital payments.</p></div></li>
+          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 6</span><h3>Become an Official Member</h3></div><p>Once your details and payment are reviewed and approved, your membership will be activated. Welcome to the Debating Club of BUBT!</p></div></li>
+        </ol>
+        <div class="membership-process-footer"><button type="button" class="membership-process-cta" onclick="navigate('portal')">Join the Club <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions: placed directly after the Student Advisor section on Home. -->
+  <section id="home-faq" class="home-faq-section" aria-labelledby="home-faq-title">
+    <div class="container-custom">
+      <header class="home-faq-heading">
+        <span class="home-faq-eyebrow">Frequently Asked Questions</span>
+        <h2 id="home-faq-title">Got Questions?</h2>
+        <p>Find answers to common questions about joining the Debating Club of BUBT, membership, and our activities.</p>
+      </header>
+
+      <div class="home-faq-list" role="list">
+        <details class="home-faq-item" name="bubtdc-home-faq" open>
+          <summary>Do I need previous debating experience to join?</summary>
+          <div class="home-faq-answer"><p>No. You can start as a beginner. Our regular practice sessions and club activities are opportunities to build confidence, research, argumentation, and public-speaking skills.</p></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>Who can join the Debating Club of BUBT?</summary>
+          <div class="home-faq-answer"><p>BUBT students who are interested in debating, public speaking, critical thinking, and constructive discussion are welcome to explore membership.</p></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>How do I become a member?</summary>
+          <div class="home-faq-answer"><p>Choose <strong>Join the Club</strong> to open the membership portal. Complete the registration form, verify your email, sign in, and follow the profile and payment instructions shown on the website.</p><a class="home-faq-inline-link" href="#" onclick="navigate('portal');return false;">Go to membership portal <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>Which payment methods are available for membership?</summary>
+          <div class="home-faq-answer"><p>The registration form lists Cash (Booth), bKash, and Nagad. Follow the instructions for the method you select, and enter the transaction ID only after completing a digital payment. Never share your PIN or OTP.</p></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>How can I join an event or workshop?</summary>
+          <div class="home-faq-answer"><p>Open the Events section, choose an event, and select <strong>View event details</strong>. Read the event information and use its registration option if registration is available.</p><a class="home-faq-inline-link" href="#" onclick="navigate('events');return false;">Explore events <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>What activities does the club organize?</summary>
+          <div class="home-faq-answer"><p>Club activities include weekly practice sessions, inter-department debates, national debate tournaments, and public-speaking opportunities.</p></div>
+        </details>
+        <details class="home-faq-item" name="bubtdc-home-faq">
+          <summary>How can I get help with membership or registration?</summary>
+          <div class="home-faq-answer"><p>Visit the Contact section on this website and get in touch with the club team for assistance.</p><a class="home-faq-inline-link" href="#" onclick="navigate('contact');return false;">Contact the club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+        </details>
+      </div>
+    </div>
   </section>
 
 </div>
@@ -5605,7 +5930,7 @@
               >
 
               <div class="pay-content payment-choice-content payment-choice-content--bkash">
-                <img class="payment-brand-image payment-brand-image--choice" src="https://upload.wikimedia.org/wikipedia/commons/c/cb/BKash-Bangla-Logo-01.png" alt="bKash logo" onerror="this.hidden=true">
+                <img class="payment-brand-image payment-brand-image--choice" src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg" alt="bKash logo" loading="eager" onerror="this.hidden=true">
                 <span>bKash</span>
               </div>
 
@@ -5618,18 +5943,10 @@
                 value="Nagad"
               >
               <div class="pay-content payment-choice-content payment-choice-content--nagad">
-                <span class="payment-method-symbol payment-method-symbol--nagad" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                <img class="payment-brand-image payment-brand-image--choice payment-brand-image--nagad" src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad logo" loading="eager" onerror="this.hidden=true">
                 <span>Nagad</span>
               </div>
             </label>
-
-            <button type="button" id="legacy-member-open-modal" class="pay-card legacy-member-pay-card" aria-describedby="legacy-member-window-public-status" aria-label="Already a member? Submit an existing membership verification request">
-              <span class="pay-content payment-choice-content legacy-member-pay-copy">
-                <span class="legacy-member-pay-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
-                <span class="legacy-member-pay-title">Already a Member?</span>
-                <small id="legacy-member-window-public-status" class="legacy-member-pay-status">Check activation dates</small>
-              </span>
-            </button>
 
           </div>
 
@@ -5766,7 +6083,7 @@
           <button type="button" class="member-auth-link" id="student-setup-password"><i class="fa-solid fa-key" aria-hidden="true"></i> First-time password setup</button>
           <span class="member-signin-minimum">Minimum 8 characters</span>
         </div>
-        <p class="member-auth-hint member-signin-hint">Only approved members can access the student dashboard. Existing members without a password can activate their account using their Student ID and registered phone number.</p>
+        <p class="member-auth-hint member-signin-hint">Only approved members can access the student dashboard. If you cannot sign in or need help setting up your account, contact the club administration.</p>
       </form>
 
       <div class="member-signin-divider"></div>
@@ -6770,8 +7087,8 @@
       <!-- ADMIN OVERVIEW -->
       <div class="admin-overview-grid">
         <div class="admin-kpi"><div class="admin-kpi-label">Total Records</div><div class="admin-kpi-value" id="analytics-total">0</div><div class="admin-kpi-note">All registrations</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Approved Members</div><div class="admin-kpi-value" id="analytics-approved">0</div><div class="admin-kpi-note">Active new + existing members</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Existing Members</div><div class="admin-kpi-value" id="analytics-existing">0</div><div class="admin-kpi-note">Existing-member records & requests</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-label">Approved Members</div><div class="admin-kpi-value" id="analytics-approved">0</div><div class="admin-kpi-note">Active new + old members</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-label">Old Members</div><div class="admin-kpi-value" id="analytics-existing">0</div><div class="admin-kpi-note">Old-member records & requests</div></div>
         <div class="admin-kpi"><div class="admin-kpi-label">Pending</div><div class="admin-kpi-value" id="analytics-pending">0</div><div class="admin-kpi-note">Awaiting verification</div></div>
         <div class="admin-kpi"><div class="admin-kpi-label">Departments</div><div class="admin-kpi-value" id="analytics-departments">0</div><div class="admin-kpi-note">Distinct departments</div></div>
         <div class="admin-kpi"><div class="admin-kpi-label">Today</div><div class="admin-kpi-value" id="analytics-today">0</div><div class="admin-kpi-note">Registrations today</div></div>
@@ -6876,6 +7193,18 @@
           </div>
           <div>
             <div class="form-group"><label class="form-label">Hero Description</label><textarea id="admin-site-hero-desc" class="form-input" rows="4" style="resize:vertical;"></textarea></div>
+            <div class="form-group" style="margin-top:.9rem;">
+              <label class="form-label" for="admin-active-membership-cycle">Active Membership Session</label>
+              <select id="admin-active-membership-cycle" class="form-input">
+                <option value="Fall 2026">Fall 2026</option>
+                <option value="Summer 2026">Summer 2026</option>
+                <option value="Spring 2027">Spring 2027</option>
+                <option value="Summer 2027">Summer 2027</option>
+                <option value="Fall 2027">Fall 2027</option>
+                <option value="__add_custom_session__">＋ Add custom session…</option>
+              </select>
+              <p style="font-size:.67rem;line-height:1.5;color:var(--text-muted);margin-top:.35rem;">New registrations use this session. Records without a saved session are treated as Fall 2026.</p>
+            </div>
             <div class="admin-switch-row"><div><div style="font-size:.8rem;font-weight:800;color:var(--text-main);">Membership Registration</div><div id="registration-state-label" style="font-size:.7rem;color:var(--text-muted);margin-top:.15rem;">Open</div></div><label class="admin-switch"><input type="checkbox" id="admin-registration-open"><span class="admin-slider"></span></label></div>
           </div>
         </div>
@@ -7557,6 +7886,7 @@
         <div class="form-group"><label class="form-label required-dot">Student ID</label><input type="text" id="edit-studentid" class="form-input" required></div>
         <div class="form-group"><label class="form-label required-dot">Department</label><input type="text" id="edit-department" class="form-input" required></div>
         <div class="form-group"><label class="form-label">Intake / Batch</label><input type="text" id="edit-intake" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Membership Session</label><select id="edit-membership-cycle" class="form-input"><option value="Fall 2026">Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="__add_custom_session__">＋ Add custom session…</option></select></div>
         <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" id="edit-dob" class="form-input"></div>
         <div class="form-group"><label class="form-label">Gender</label><select id="edit-gender" class="form-input"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
         <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" id="edit-phone" class="form-input"></div>
@@ -7585,7 +7915,7 @@
 
       <h4 class="section-title-form" style="margin-top:1.4rem;margin-bottom:1rem;"><i class="fa-solid fa-wallet"></i> Payment & Membership Control</h4>
       <div class="form-grid">
-        <div class="form-group"><label class="form-label">Payment Method</label><select id="edit-payment-method" class="form-input"><option value="Cash">Cash</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Not Applicable">Not Applicable — Existing Member</option></select></div>
+        <div class="form-group"><label class="form-label">Payment Method</label><select id="edit-payment-method" class="form-input"><option value="Cash">Cash</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Not Applicable">Not Applicable — Old Member</option></select></div>
         <div class="form-group"><label class="form-label">Payment Reference</label><input type="text" id="edit-payment-ref" class="form-input"></div>
         <div class="form-group"><label class="form-label">Registration Status</label><select id="edit-status" class="form-input"><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>
 <div class="form-group"><label class="form-label">Tracking / Receipt ID</label><input type="text" id="edit-tracking-id" class="form-input"></div>
@@ -8594,7 +8924,8 @@
     orderBy,
     getDocs,
     where,
-    runTransaction
+    runTransaction,
+    writeBatch
   } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -8704,8 +9035,23 @@
       paymentMethod === 'not applicable';
   }
 
+  function getMembershipCycle(member) {
+    const saved = String(member?.membership_cycle || member?.membership_session || '').trim();
+    return saved || 'Fall 2026';
+  }
+
+  function firestoreWriteError(error, action) {
+    const code = String(error?.code || '').toLowerCase();
+    if (code.includes('permission-denied')) return `Firebase Security Rules blocked this action (${action}). HTML cannot override database permissions. In Firebase Console → Firestore Database → Rules, ensure the signed-in administrator is authorized to update/delete members. Do not enable public writes; use an admin-only rule.`;
+    if (code.includes('unauthenticated') || code.includes('auth')) return `Please sign in to the administrator dashboard again before trying to ${action}.`;
+    if (code.includes('not-found')) return `This member record no longer exists. Refresh the Member Directory and try again.`;
+    if (code.includes('unavailable') || code.includes('deadline-exceeded')) return `Firebase could not complete the ${action} because of a connection or service issue. Check your connection and retry.`;
+    return error?.message || `Could not ${action}.${code ? ` Firebase error: ${code}.` : ''}`;
+  }
+
   function findAdminMemberRecord(id) {
-    return membersList.find(item => item.id === id) || existingMembersList.find(item => item.id === id) || null;
+    const key = String(id ?? '');
+    return membersList.find(item => String(item.id) === key) || existingMembersList.find(item => String(item.id) === key) || null;
   }
 
   // Prevent double-clicks while an approval request is in progress.
@@ -8747,6 +9093,7 @@ receipt_no: buildReceiptNumber(member)
     hero_subtitle: 'The Power of Logic.',
     hero_desc: 'A student-led community at Bangladesh University of Business and Technology for debating, public speaking, critical thinking, leadership, and meaningful dialogue.',
     registration_enabled: true,
+    active_membership_cycle: 'Fall 2026',
     public_active_member_count: null,
     legacy_member_activation_enabled: false,
     legacy_member_activation_start_ms: null,
@@ -8873,6 +9220,15 @@ receipt_no: buildReceiptNumber(member)
     if (adminMomentTitle && document.activeElement !== adminMomentTitle) adminMomentTitle.value = siteSettings.hero_moment_title || SITE_DEFAULTS.hero_moment_title;
     if (adminMomentDesc && document.activeElement !== adminMomentDesc) adminMomentDesc.value = siteSettings.hero_moment_desc || SITE_DEFAULTS.hero_moment_desc;
     if (adminMomentMeta && document.activeElement !== adminMomentMeta) adminMomentMeta.value = siteSettings.hero_moment_meta || SITE_DEFAULTS.hero_moment_meta;
+
+    const activeCycle = String(siteSettings.active_membership_cycle || SITE_DEFAULTS.active_membership_cycle || 'Fall 2026');
+    window.__bubtdcActiveMembershipCycle = activeCycle;
+    const activeCycleInput = $('admin-active-membership-cycle');
+    ensureMembershipSessionOption(activeCycleInput, activeCycle);
+    if (activeCycleInput && document.activeElement !== activeCycleInput) activeCycleInput.value = activeCycle;
+    refreshMembershipSessionOptions([...membersList, ...existingMembersList]);
+    const portalCycleBadge = document.querySelector('#view-portal .portal-badge');
+    if (portalCycleBadge) portalCycleBadge.textContent = activeCycle;
 
     const regSwitch = $('admin-registration-open');
     const regState = $('registration-state-label');
@@ -9746,7 +10102,8 @@ receipt_no: buildReceiptNumber(member)
           'hero_title','hero_subtitle','hero_desc',
           'hero_moment_title','hero_moment_desc','hero_moment_meta',
           'registration_enabled','hero_images','public_active_member_count',
-          'legacy_member_activation_enabled','legacy_member_activation_start_ms','legacy_member_activation_end_ms'
+          'legacy_member_activation_enabled','legacy_member_activation_start_ms','legacy_member_activation_end_ms',
+          'active_membership_cycle'
         ];
         const fallbackPatch = {};
         fallbackKeys.forEach((key) => {
@@ -9912,7 +10269,7 @@ receipt_no: buildReceiptNumber(member)
     $('gender-legend').innerHTML = [['Male',genders.Male,'#2563eb'],['Female',genders.Female,'#ec4899'],['Other',genders.Other,'#6366f1'],['Unknown',genders.Unknown,'#64748b']].map(([n,c,col])=>`<div class="legend-row"><span class="legend-dot" style="background:${col};"></span><span>${n}</span><strong style="margin-left:auto;color:var(--text-main);">${c}</strong></div>`).join('');
 
     const recent = [...allMembers].sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0)).slice(0,5);
-    $('recent-registrations').innerHTML = recent.length ? recent.map(m=>`<div class="recent-item"><div><div class="recent-name">${escapeHTML(m.name||'Unnamed')}</div><div class="recent-meta">${escapeHTML(m.department||'—')} • ${escapeHTML(m.status||'—')} • ${isExistingMemberRecord(m) ? 'Existing Member' : 'New Member'}</div></div><div style="text-align:right;"><div style="font-size:.7rem;font-weight:700;color:var(--text-muted);">${fmtDate(m.timestamp)}</div><div style="font-size:.65rem;color:var(--text-muted);">${fmtTime(m.timestamp)}</div></div></div>`).join('') : '<div style="font-size:.75rem;color:var(--text-muted);">No registrations yet.</div>';
+    $('recent-registrations').innerHTML = recent.length ? recent.map(m=>`<div class="recent-item"><div><div class="recent-name">${escapeHTML(m.name||'Unnamed')}</div><div class="recent-meta">${escapeHTML(m.department||'—')} • ${escapeHTML(m.status||'—')} • ${isExistingMemberRecord(m) ? 'Old Member' : 'New Member'}</div></div><div style="text-align:right;"><div style="font-size:.7rem;font-weight:700;color:var(--text-muted);">${fmtDate(m.timestamp)}</div><div style="font-size:.65rem;color:var(--text-muted);">${fmtTime(m.timestamp)}</div></div></div>`).join('') : '<div style="font-size:.75rem;color:var(--text-muted);">No registrations yet.</div>';
   }
 
   // Try the deployed asset path variants before falling back to a small club mark.
@@ -11686,7 +12043,8 @@ receipt_no: buildReceiptNumber(member)
         hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
         hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
         hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
-        registration_enabled: $('admin-registration-open').checked
+        registration_enabled: $('admin-registration-open').checked,
+        active_membership_cycle: $('admin-active-membership-cycle')?.value || SITE_DEFAULTS.active_membership_cycle
       };
 
       siteSettings = nextSettings;
@@ -12361,6 +12719,8 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
           status:
             "Pending",
 
+          membership_cycle: String(siteSettings.active_membership_cycle || SITE_DEFAULTS.active_membership_cycle || 'Fall 2026'),
+
           tracking_id:
             trackingID,
 password_enabled:
@@ -12807,7 +13167,11 @@ password_enabled:
           '__system_member_serial_counter__', '__bubtdc_member_serial_counter__'
         ]);
         const memberRecords = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
+          .map(d => {
+            const data = d.data() || {};
+            const rawCycle = String(data.membership_cycle || data.membership_session || '').trim();
+            return { ...data, id: d.id, membership_cycle: getMembershipCycle(data), membership_cycle_unassigned: !rawCycle };
+          })
           .filter(member => {
             if (['bubtdc-member-serial-counter','__system_member_serial_counter__','__bubtdc_member_serial_counter__'].includes(member.id)) return false;
             if (!member.student_id && !member.name && (member.last_serial_no != null || member.member_serial_counter_last_serial_no != null)) return false;
@@ -12831,6 +13195,7 @@ password_enabled:
           .filter(member => !isExistingMemberRecord(member) && (!String(member.role || '').trim() || ['General Member', 'Member'].includes(String(member.role || '').trim())))
           .sort(newestFirst);
 
+        refreshMembershipSessionOptions(memberRecords);
         renderTable();
         renderExistingMemberTable();
         renderAnalytics();
@@ -13141,57 +13506,96 @@ password_enabled:
   // ==========================================
   // DELETE MEMBER
   // ==========================================
-  window.deleteMember =
-    async (id) => {
-
-      if (
-        isAdmin &&
-        confirm(
-          "Are you sure you want to permanently delete this record?"
-        )
-      ) {
-
-        try {
-
-          await deleteDoc(
-            doc(
-              db,
-              "members",
-              id
-            )
-          );
-
-
-          showToast(
-            "Deleted successfully!"
-          );
-
-        } catch (e) {
-
-          console.error(
-            "Delete error:",
-            e
-          );
-
-
-          showToast(
-            "Failed to delete record.",
-            "error"
-          );
-
-        }
-
+  window.deleteMember = async (id) => {
+    const key = String(id ?? '').trim();
+    if (!isAdmin || !auth.currentUser) {
+      showToast('Please sign in to the administrator dashboard before deleting a member.', 'error');
+      return;
+    }
+    const cached = findAdminMemberRecord(key);
+    const displayName = String(cached?.name || cached?.student_id || 'this member');
+    if (!key) { showToast('Member record ID is missing. Refresh the dashboard and try again.', 'error'); return; }
+    if (!window.confirm(`Permanently delete ${displayName}? This cannot be undone.`)) return;
+    try {
+      const ref = doc(db, 'members', key);
+      const before = await getDoc(ref);
+      if (!before.exists()) {
+        membersList = membersList.filter(item => String(item.id) !== key);
+        existingMembersList = existingMembersList.filter(item => String(item.id) !== key);
+        renderTable(); renderExistingMemberTable(); renderAnalytics();
+        showToast('This record was already removed. The dashboard has been refreshed.');
+        return;
       }
+      await deleteDoc(ref);
+      const verified = await getDoc(ref);
+      if (verified.exists()) throw new Error('Firebase returned success, but the record is still present. Refresh and try again.');
+      membersList = membersList.filter(item => String(item.id) !== key);
+      existingMembersList = existingMembersList.filter(item => String(item.id) !== key);
+      renderTable(); renderExistingMemberTable(); renderAnalytics();
+      showToast(`${displayName} was deleted successfully.`);
+    } catch (error) {
+      console.error('Member delete failed:', error);
+      showToast(firestoreWriteError(error, 'delete'), 'error');
+    }
+  };
 
-    };
 
+  // One-time membership session migration requested by the club: assign every current member
+  // and Old Member record to Fall 2026. Future registrations use the active session in Website Settings.
+  window.bubtdcAssignUnassignedToFall2026 = async () => {
+    if (!isAdmin || !auth.currentUser) {
+      showToast('Please sign in to the administrator dashboard again.', 'error');
+      return;
+    }
+    const candidates = [...membersList, ...existingMembersList].filter(item => item?.id);
+    if (!candidates.length) {
+      showToast('There are no member records to assign.', 'error');
+      return;
+    }
+    const confirmed = window.confirm(`Set ALL ${candidates.length} current member and Old Member record(s) to Fall 2026?\n\nThis intentionally replaces any session currently saved on those records. After this one-time update, use Website Settings → Active Membership Session to choose the next intake/session for new registrations.`);
+    if (!confirmed) return;
+    const buttons = [
+      document.getElementById('admin-member-assign-fall'),
+      document.getElementById('admin-existing-assign-fall')
+    ].filter(Boolean);
+    const originalLabels = buttons.map(button => button.innerHTML);
+    buttons.forEach(button => {
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Assigning…';
+    });
+    try {
+      const unique = [...new Map(candidates.map(item => [String(item.id), item])).values()];
+      for (let offset = 0; offset < unique.length; offset += 400) {
+        const batch = writeBatch(db);
+        unique.slice(offset, offset + 400).forEach(item => {
+          batch.update(doc(db, 'members', String(item.id)), {
+            membership_cycle: 'Fall 2026',
+            membership_session: 'Fall 2026',
+            updated_at: Date.now(),
+            updated_by: auth.currentUser.email || auth.currentUser.uid || 'Admin'
+          });
+        });
+        await batch.commit();
+      }
+      showToast(`${unique.length} member record(s) assigned to Fall 2026.`);
+      loadAdminData();
+    } catch (error) {
+      console.error('Fall 2026 session assignment failed:', error);
+      showToast(firestoreWriteError(error, 'assign Fall 2026 to existing members'), 'error');
+    } finally {
+      buttons.forEach((button, index) => {
+        button.disabled = false;
+        button.innerHTML = originalLabels[index];
+      });
+    }
+  };
 
   // ==========================================
   // CSV EXPORT — no member serial number dependency
   // ==========================================
   $("btn-export").onclick = () => {
     if (!membersList.length) { showToast("No data available to export", "error"); return; }
-    const headers = ["Name","Student ID","Department","Batch","DOB","Gender","Contact","Email","Skills","Experience","Format","Payment Method","Payment Ref","Status"];
+    const headers = ["Name","Student ID","Department","Intake / Batch","Membership Session","DOB","Gender","Contact","Email","Skills","Experience","Format","Payment Method","Payment Ref","Status"];
     const cell = value => {
       let text = value == null ? "" : (Array.isArray(value) ? value.join("; ") : String(value));
       if (/^[=+@]/.test(text)) text = "'" + text;
@@ -13201,20 +13605,20 @@ password_enabled:
       const time = value => value && typeof value.toMillis === 'function' ? value.toMillis() : (Number(value) || Date.parse(value || '') || 0);
       return time(b.timestamp) - time(a.timestamp);
     });
-    const rows = [headers, ...sorted.map(m => [m.name,m.student_id,m.department,m.intake,m.dob,m.gender,m.phone,m.email,m.skills,m.experience,m.format,m.payment_method,m.payment_ref,m.status || 'Pending'])];
+    const rows = [headers, ...sorted.map(m => [m.name,m.student_id,m.department,m.intake,getMembershipCycle(m),m.dob,m.gender,m.phone,m.email,m.skills,m.experience,m.format,m.payment_method,m.payment_ref,m.status || 'Pending'])];
     const blob = new Blob(['\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8;'});
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'Debating_Club_BUBT_Members.csv';
+    const a = document.createElement('a'); a.href = url; a.download = 'Debating_Club_BUBT_Fall2026_Members.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
     showToast('Member list exported successfully.');
   };
 
   // Member Directory Copy for Sheets: copies the same member fields as TSV.
-  const memberSheetsHeaders = ['Name','Student ID','Department','Batch','DOB','Gender','Contact','Email','Skills','Experience','Format','Payment Method','Payment Ref','Status'];
+  const memberSheetsHeaders = ['Name','Student ID','Department','Intake / Batch','Membership Session','DOB','Gender','Contact','Email','Skills','Experience','Format','Payment Method','Payment Ref','Status'];
   function memberSheetsRows() {
     const toTimestamp = value => value && typeof value.toMillis === 'function' ? value.toMillis() : (Number(value) || Date.parse(value || '') || 0);
     return [...membersList].sort((a,b) => toTimestamp(b.timestamp) - toTimestamp(a.timestamp)).map(m => [
-      m.name, m.student_id, m.department, m.intake, m.dob, m.gender, m.phone, m.email,
+      m.name, m.student_id, m.department, m.intake, getMembershipCycle(m), m.dob, m.gender, m.phone, m.email,
       Array.isArray(m.skills) ? m.skills.join('; ') : (m.skills || ''), m.experience, m.format,
       m.payment_method, m.payment_ref, m.status || 'Pending'
     ]);
@@ -13245,12 +13649,12 @@ password_enabled:
   function existingMemberExportRows() {
     const toTimestamp = value => value && typeof value.toMillis === 'function' ? value.toMillis() : (Number(value) || Date.parse(value || '') || 0);
     return [...existingMembersList].sort((a,b)=>toTimestamp(b.timestamp)-toTimestamp(a.timestamp)).map(m => [
-      m.name, m.student_id, m.department, m.intake, m.dob, m.gender, m.phone, m.email,
+      m.name, m.student_id, m.department, m.intake, getMembershipCycle(m), m.dob, m.gender, m.phone, m.email,
       Array.isArray(m.skills) ? m.skills.join('; ') : (m.skills || ''), m.experience, m.format, m.payment_method, m.payment_ref,
       m.timestamp ? `${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}` : '', m.status || m.claim_status || 'Pending'
     ]);
   }
-  const existingMemberExportHeaders = ['Applicant Name','Student ID','Department','Intake / Batch','Date of Birth','Gender','Contact','Email','Skills','Debate Experience','Preferred Format','Payment Method','Payment Ref','Registration Time','Status'];
+  const existingMemberExportHeaders = ['Applicant Name','Student ID','Department','Intake / Batch','Membership Session','Date of Birth','Gender','Contact','Email','Skills','Debate Experience','Preferred Format','Payment Method','Payment Ref','Registration Time','Status'];
   window.bubtdcExportExistingMembers = () => {
     if (!existingMembersList.length) { showToast('No existing-member records available to export.', 'error'); return; }
     const rows = [existingMemberExportHeaders, ...existingMemberExportRows()];
@@ -13258,10 +13662,10 @@ password_enabled:
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url; link.download = 'Debating_Club_BUBT_Existing_Members.csv';
+    link.href = url; link.download = 'Debating_Club_BUBT_Old_Members.csv';
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast('Existing Member list exported. Open the CSV in Google Sheets.');
+    showToast('Old Member list exported. Open the CSV in Google Sheets.');
   };
   window.bubtdcCopyExistingMembersForSheets = async () => {
     if (!existingMembersList.length) { showToast('No existing-member records available to copy.', 'error'); return; }
@@ -13279,7 +13683,7 @@ password_enabled:
       const copied = document.execCommand('copy'); area.remove();
       if (!copied) { showToast('Clipboard access was blocked. Use Export CSV instead.', 'error'); return; }
     }
-    showToast('Existing Member data copied. Paste it into Google Sheets cell A1.');
+    showToast('Old Member data copied. Paste it into Google Sheets cell A1.');
   };
 
   // ==========================================
@@ -13292,7 +13696,10 @@ password_enabled:
       return '<span class="payment-method-brand payment-method-brand--cash"><span class="payment-method-symbol payment-method-symbol--cash" aria-hidden="true"><i class="fa-solid fa-money-bill-1-wave"></i></span><span>Cash</span></span>';
     }
     if (normalized === "bkash" || normalized === "b-kash") {
-      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="https://upload.wikimedia.org/wikipedia/commons/c/cb/BKash-Bangla-Logo-01.png" alt="bKash logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="payment-brand-fallback" hidden>bKash</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg" alt="bKash logo" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="payment-brand-fallback" hidden>bKash</span></span>';
+    }
+    if (normalized === "nagad") {
+      return '<span class="payment-method-brand payment-method-brand--nagad"><img class="payment-brand-image payment-brand-image--inline payment-brand-image--nagad" src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad logo" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="payment-brand-fallback payment-brand-fallback--nagad" hidden>Nagad</span></span>';
     }
     return `<span class="payment-method-brand payment-method-brand--other"><span class="payment-method-symbol payment-method-symbol--other" aria-hidden="true"><i class="fa-regular fa-circle-minus"></i></span><span>${escapeHTML(label)}</span></span>`;
   }
@@ -13478,7 +13885,8 @@ password_enabled:
           m => `
 
           <tr
-            data-member-search="${escapeHTML([m.name, m.student_id, m.email, m.department, m.intake, m.phone].filter(Boolean).join(' ').toLowerCase())}"
+            data-member-search="${escapeHTML([m.name, m.student_id, m.email, m.department, m.intake, m.phone, getMembershipCycle(m)].filter(Boolean).join(' ').toLowerCase())}"
+            data-membership-cycle="${escapeHTML(getMembershipCycle(m))}"
             data-member-name="${escapeHTML(m.name || '')}"
             class="
               hover:bg-slate-50
@@ -13578,6 +13986,8 @@ password_enabled:
                       ?.split(' ')[0]
                   )}
                 </span>
+
+                <span style="background:rgba(37,99,235,.09);border:1px solid rgba(59,130,246,.22);padding:2px 6px;border-radius:999px;color:#60a5fa;font-size:.64rem;font-weight:800;">${escapeHTML(getMembershipCycle(m))}</span>
 
               </div>
 
@@ -13702,7 +14112,7 @@ password_enabled:
 
                 ${
                   !['approved', 'rejected'].includes(String(m.status || '').toLowerCase()) && isExistingMemberRecord(m)
-                    ? `<button type="button" onclick="rejectExistingMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Reject Existing Member Request" aria-label="Reject ${escapeHTML(m.name || 'existing member')} request" style="background:rgba(239,68,68,.1);width:28px;height:28px;border-radius:5px;"><i class="fa-solid fa-xmark"></i></button>`
+                    ? `<button type="button" onclick="rejectExistingMember('${escapeHTML(m.id)}')" class="action-btn btn-delete" title="Reject Old Member Request" aria-label="Reject ${escapeHTML(m.name || 'old member')} request" style="background:rgba(239,68,68,.1);width:28px;height:28px;border-radius:5px;"><i class="fa-solid fa-xmark"></i></button>`
                     : ''
                 }
                 <button
@@ -14986,7 +15396,7 @@ password_enabled:
       const btn = $("save-site-settings"), original = btn.innerHTML;
       try {
         btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Live Radar…';
-      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked};
+      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked,active_membership_cycle:$("admin-active-membership-cycle")?.value||SITE_DEFAULTS.active_membership_cycle};
         siteSettings=nextSettings;applySiteSettings();
         await saveLiveRadarMessage(nextSettings.ticker_message);
         try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
@@ -15004,6 +15414,7 @@ password_enabled:
     const items = cleanMessage.split('|').map(s => s.trim()).filter(Boolean);
     await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), {
       role: SITE_EDITOR_ROLE, ticker_message: cleanMessage, ticker_items: items, status:'System',
+      active_membership_cycle: siteSettings.active_membership_cycle || SITE_DEFAULTS.active_membership_cycle,
       updated_by: auth.currentUser?.uid || '', updated_at: Date.now(), timestamp: Date.now()
     }, { merge:true });
     return SITE_EDITOR_DOC_ID;
@@ -15195,6 +15606,63 @@ password_enabled:
   };
 
   // =========================================================
+  // MEMBERSHIP SESSION MANAGEMENT
+  // =========================================================
+  function ensureMembershipSessionOption(select, value, label = value) {
+    if (!select) return;
+    const normalized = String(value || '').trim();
+    if (!normalized || normalized === '__add_custom_session__' || normalized === 'all') return;
+    if (![...select.options].some(option => option.value === normalized)) {
+      const option = document.createElement('option');
+      option.value = normalized;
+      option.textContent = label;
+      const sentinel = [...select.options].find(item => item.value === '__add_custom_session__');
+      const allOption = [...select.options].find(item => item.value === 'all');
+      select.insertBefore(option, sentinel || allOption || null);
+    }
+  }
+
+  function refreshMembershipSessionOptions(records = []) {
+    const cycles = new Set([
+      'Fall 2026', 'Summer 2026', 'Spring 2027', 'Summer 2027', 'Fall 2027',
+      String(siteSettings?.active_membership_cycle || SITE_DEFAULTS.active_membership_cycle || 'Fall 2026').trim(),
+      ...records.map(record => String(record?.membership_cycle || record?.membership_session || '').trim())
+    ].filter(Boolean));
+    ['admin-active-membership-cycle', 'edit-membership-cycle', 'admin-member-cycle', 'admin-existing-cycle'].forEach(id => {
+      const select = document.getElementById(id);
+      if (!select) return;
+      const current = select.value;
+      cycles.forEach(cycle => ensureMembershipSessionOption(select, cycle));
+      if ([...select.options].some(option => option.value === current)) select.value = current;
+    });
+  }
+
+  function handleCustomMembershipSession(select) {
+    if (!select) return;
+    select.dataset.previousValue = select.value || 'Fall 2026';
+    select.addEventListener('focus', () => {
+      if (select.value !== '__add_custom_session__') select.dataset.previousValue = select.value;
+    });
+    select.addEventListener('change', () => {
+      if (select.value !== '__add_custom_session__') {
+        select.dataset.previousValue = select.value;
+        return;
+      }
+      const previous = select.dataset.previousValue || 'Fall 2026';
+      const entered = window.prompt('Enter the new membership session (example: Spring 2028):', 'Spring 2028');
+      const custom = String(entered || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!custom) { select.value = previous; return; }
+      ['admin-active-membership-cycle', 'edit-membership-cycle', 'admin-member-cycle', 'admin-existing-cycle'].forEach(id => {
+        ensureMembershipSessionOption(document.getElementById(id), custom);
+      });
+      select.value = custom;
+      select.dataset.previousValue = custom;
+    });
+  }
+  handleCustomMembershipSession(document.getElementById('admin-active-membership-cycle'));
+  handleCustomMembershipSession(document.getElementById('edit-membership-cycle'));
+
+  // =========================================================
   // PROFESSIONAL MEMBER EDITOR
   // =========================================================
   function setMemberEditorPhoto(url="") {
@@ -15205,42 +15673,113 @@ password_enabled:
   }
 
   window.openEdit = (id) => {
-    const m = findAdminMemberRecord(id); if(!m)return;
-    $("edit-id").value=m.id; $("edit-name").value=m.name||""; $("edit-studentid").value=m.student_id||""; $("edit-department").value=m.department||""; $("edit-intake").value=m.intake||""; $("edit-dob").value=m.dob||""; $("edit-gender").value=m.gender||""; $("edit-phone").value=m.phone||""; $("edit-email").value=m.email||""; $("edit-experience").value=m.experience||""; $("edit-format").value=m.format||""; $("edit-payment-method").value=m.payment_method||"Cash"; $("edit-payment-ref").value=m.payment_ref||""; $("edit-status").value=m.status||"Pending";  $("edit-tracking-id").value=m.tracking_id||"";
-    const skills=Array.isArray(m.skills)?m.skills:[]; document.querySelectorAll('input[name="edit-skills"]').forEach(cb=>cb.checked=skills.includes(cb.value));
-    memberEditorOriginalPhotoUrl=m.photo_url||m.profile_photo||m.member_photo_url||m.photo||m.photoUrl||m.photoURL||""; memberEditorPhotoUrl=memberEditorOriginalPhotoUrl;
-    $("edit-photo-url").value=memberEditorOriginalPhotoUrl; setMemberEditorPhoto(memberEditorPhotoUrl);
-    $("edit-system-id").textContent=m.id||"—"; $("edit-system-auth-email").textContent=m.auth_email||"Not set / managed separately"; $("edit-system-timestamp").textContent=m.timestamp?`${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}`:"—";
+    const key = String(id ?? '');
+    const m = findAdminMemberRecord(key);
+    if (!m) { showToast('Member record not found in the current list. Refresh the dashboard and try again.', 'error'); return; }
+    $("edit-id").value = String(m.id);
+    $("edit-name").value = m.name || "";
+    $("edit-studentid").value = m.student_id || "";
+    $("edit-department").value = m.department || "";
+    $("edit-intake").value = m.intake || "";
+    refreshMembershipSessionOptions([...membersList, ...existingMembersList]);
+    ensureMembershipSessionOption($("edit-membership-cycle"), getMembershipCycle(m));
+    if ($("edit-membership-cycle")) $("edit-membership-cycle").value = getMembershipCycle(m);
+    $("edit-dob").value = m.dob || "";
+    $("edit-gender").value = m.gender || "";
+    $("edit-phone").value = m.phone || "";
+    $("edit-email").value = m.email || "";
+    $("edit-experience").value = m.experience || "";
+    $("edit-format").value = m.format || "";
+    $("edit-payment-method").value = m.payment_method || "Cash";
+    $("edit-payment-ref").value = m.payment_ref || "";
+    $("edit-status").value = m.status || "Pending";
+    $("edit-tracking-id").value = m.tracking_id || "";
+    const skills = Array.isArray(m.skills) ? m.skills : [];
+    document.querySelectorAll('input[name="edit-skills"]').forEach(cb => cb.checked = skills.includes(cb.value));
+    memberEditorOriginalPhotoUrl = m.photo_url || m.profile_photo || m.member_photo_url || m.photo || m.photoUrl || m.photoURL || "";
+    memberEditorPhotoUrl = memberEditorOriginalPhotoUrl;
+    $("edit-photo-url").value = memberEditorOriginalPhotoUrl;
+    setMemberEditorPhoto(memberEditorPhotoUrl);
+    $("edit-system-id").textContent = m.id || "—";
+    $("edit-system-auth-email").textContent = m.auth_email || "Not set / managed separately";
+    $("edit-system-timestamp").textContent = m.timestamp ? `${fmtDate(m.timestamp)} ${fmtTime(m.timestamp)}` : "—";
     $("edit-modal").classList.add("active");
   };
 
-  $("edit-remove-photo")?.addEventListener("click",()=>{memberEditorPhotoUrl="";$("edit-photo-url").value="";$("edit-photo-file").value="";setMemberEditorPhoto("");});
-  $("edit-photo-url")?.addEventListener("input",e=>{memberEditorPhotoUrl=e.target.value.trim();setMemberEditorPhoto(memberEditorPhotoUrl);});
-  $("edit-photo-file")?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw new Error("Member photo must be 5 MB or smaller.");memberEditorPhotoUrl=await optimizeStudentPhoto(file);$("edit-photo-url").value=memberEditorPhotoUrl;setMemberEditorPhoto(memberEditorPhotoUrl);}catch(err){showToast(err.message||"Unable to process member photo.","error");}});
-  $("close-modal-inline")?.addEventListener("click",()=>$("edit-modal")?.classList.remove("active"));
+  $("edit-remove-photo")?.addEventListener("click", () => { memberEditorPhotoUrl = ""; $("edit-photo-url").value = ""; $("edit-photo-file").value = ""; setMemberEditorPhoto(""); });
+  $("edit-photo-url")?.addEventListener("input", e => { memberEditorPhotoUrl = e.target.value.trim(); setMemberEditorPhoto(memberEditorPhotoUrl); });
+  $("edit-photo-file")?.addEventListener("change", async e => {
+    const file = e.target.files?.[0]; if (!file) return;
+    try { if (file.size > 5*1024*1024) throw new Error("Member photo must be 5 MB or smaller."); memberEditorPhotoUrl = await optimizeStudentPhoto(file); $("edit-photo-url").value = memberEditorPhotoUrl; setMemberEditorPhoto(memberEditorPhotoUrl); }
+    catch (err) { showToast(err.message || "Unable to process member photo.", "error"); }
+  });
+  $("close-modal-inline")?.addEventListener("click", () => $("edit-modal")?.classList.remove("active"));
 
   if ($("edit-form")) $("edit-form").onsubmit = null;
-  $("edit-form")?.addEventListener("submit", async e=>{
+  $("edit-form")?.addEventListener("submit", async e => {
     e.preventDefault();
-    if(!isAdmin)return;
-    const btn=e.currentTarget.querySelector('button[type="submit"]'),original=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving All Details…';
-    try{
-      const id=$("edit-id").value; if(!id)throw new Error("Member record not found.");
-      const photo=$("edit-photo-url").value.trim()||memberEditorPhotoUrl||"";
-      const skills=[...document.querySelectorAll('input[name="edit-skills"]:checked')].map(cb=>cb.value);
-      const payload={
-        name:escapeHTML($("edit-name").value.trim()),student_id:escapeHTML($("edit-studentid").value.trim()),department:escapeHTML($("edit-department").value.trim()),intake:escapeHTML($("edit-intake").value.trim()),dob:escapeHTML($("edit-dob").value),gender:escapeHTML($("edit-gender").value),phone:escapeHTML($("edit-phone").value.trim()),email:escapeHTML($("edit-email").value.trim()),skills,experience:escapeHTML($("edit-experience").value),format:escapeHTML($("edit-format").value),payment_method:$("edit-payment-method").value,payment_ref:escapeHTML($("edit-payment-ref").value.trim()),status:$("edit-status").value,tracking_id:escapeHTML($("edit-tracking-id").value.trim()),photo_url:photo,profile_photo:photo,member_photo_url:photo,photo_updated_at:photo!==memberEditorOriginalPhotoUrl?Date.now():(findAdminMemberRecord(id)?.photo_updated_at || null)
+    const form = e.currentTarget;
+    const btn = form.querySelector('button[type="submit"]');
+    const original = btn?.innerHTML || '';
+    try {
+      if (!auth.currentUser) throw new Error('Please sign in to the administrator dashboard again.');
+      const id = String($("edit-id").value || '').trim();
+      if (!id) throw new Error("Member record ID is missing. Close the editor, refresh the dashboard, and try again.");
+      const photo = $("edit-photo-url").value.trim() || memberEditorPhotoUrl || "";
+      const skills = [...document.querySelectorAll('input[name="edit-skills"]:checked')].map(cb => cb.value);
+      const payload = {
+        name: escapeHTML($("edit-name").value.trim()),
+        student_id: escapeHTML($("edit-studentid").value.trim()),
+        department: escapeHTML($("edit-department").value.trim()),
+        intake: escapeHTML($("edit-intake").value.trim()),
+        membership_cycle: $("edit-membership-cycle")?.value || 'Fall 2026',
+        dob: escapeHTML($("edit-dob").value), gender: escapeHTML($("edit-gender").value),
+        phone: escapeHTML($("edit-phone").value.trim()), email: escapeHTML($("edit-email").value.trim()),
+        skills, experience: escapeHTML($("edit-experience").value), format: escapeHTML($("edit-format").value),
+        payment_method: $("edit-payment-method").value, payment_ref: escapeHTML($("edit-payment-ref").value.trim()),
+        status: $("edit-status").value, tracking_id: escapeHTML($("edit-tracking-id").value.trim()),
+        photo_url: photo, profile_photo: photo, member_photo_url: photo,
+        photo_updated_at: photo !== memberEditorOriginalPhotoUrl ? Date.now() : (findAdminMemberRecord(id)?.photo_updated_at || null),
+        updated_at: Date.now(), updated_by: auth.currentUser.email || auth.currentUser.uid || 'Admin'
       };
       const currentRecord = findAdminMemberRecord(id);
       const wasApproved = String(currentRecord?.status || '').toLowerCase() === 'approved';
-      const willBeApproved = String(payload.status || '').toLowerCase() === 'approved';
-      if (!wasApproved && willBeApproved) {
-        throw new Error('Use the Approve action to approve a member and send the confirmation email through the approval workflow.');
+      const requestedStatus = String(payload.status || 'Pending');
+      const shouldApproveAfterSave = !wasApproved && requestedStatus.toLowerCase() === 'approved';
+      // Save profile edits first; status changes to Approved go through the existing approval workflow.
+      if (shouldApproveAfterSave) payload.status = currentRecord?.status || currentRecord?.claim_status || 'Pending';
+      const ref = doc(db, 'members', id);
+      const before = await getDoc(ref);
+      if (!before.exists()) throw new Error('This member record no longer exists. Refresh the dashboard and try again.');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving and verifying…'; }
+      await updateDoc(ref, payload);
+      const verified = await getDoc(ref);
+      if (!verified.exists()) throw new Error('The record could not be verified after save. Refresh the dashboard and retry.');
+      const saved = verified.data() || {};
+      if (String(saved.name || '') !== String(payload.name || '') || String(saved.membership_cycle || 'Fall 2026') !== String(payload.membership_cycle || 'Fall 2026')) throw new Error('Firebase did not return the expected saved values. Check Firestore write permissions and refresh.');
+      membersList = membersList.map(item => String(item.id) === id ? ({ ...item, ...saved, id }) : item);
+      existingMembersList = existingMembersList.map(item => String(item.id) === id ? ({ ...item, ...saved, id }) : item);
+      renderTable(); renderExistingMemberTable(); renderAnalytics();
+      $("edit-modal").classList.remove("active");
+      if (shouldApproveAfterSave) {
+        if (typeof window.approveMember !== 'function') {
+          showToast('Profile details were saved, but the approval workflow is unavailable. Use the Approve action to finish.', 'error');
+          return;
+        }
+        await window.approveMember(id);
+        const finalStatusSnap = await getDoc(ref);
+        if (!finalStatusSnap.exists() || String(finalStatusSnap.data()?.status || '').toLowerCase() !== 'approved') {
+          showToast('Profile details were saved, but approval did not complete. Check Firestore permissions or the approval error.', 'error');
+        }
+      } else {
+        showToast('Member details saved and verified successfully.');
       }
-      await updateDoc(doc(db,"members",id),payload);
-      showToast("All editable member details updated successfully!");$("edit-modal").classList.remove("active");
-    }catch(err){console.error("Professional member edit failed:",err);showToast(err?.message||"Failed to update all member details.","error");}
-    finally{btn.disabled=false;btn.innerHTML=original;}
+    } catch (err) {
+      console.error('Professional member edit failed:', err);
+      showToast(firestoreWriteError(err, 'save these member changes'), 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = original; }
+    }
   });
 
   // =========================================================
@@ -17185,7 +17724,7 @@ password_enabled:
       <nav class="admin-sidebar-nav">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-description="A live overview of member registrations, approvals, departments and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Member Management" data-description="Manage new membership applications, profiles, approvals and member records."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Existing Member" data-description="Review existing-member requests and manage existing-member profiles, approvals, edits and exports."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Existing Member</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Member" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Member</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Media Management" data-description="Manage the homepage slider and the public photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries & Media</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Manage elected committee terms, member profiles and committee applications."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
@@ -17208,7 +17747,7 @@ password_enabled:
     const panelSpecs = [
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
       { id: 'members', title: 'Member Management', items: [memberTable] },
-      { id: 'existing', title: 'Existing Member', items: [existingMemberTable] },
+      { id: 'existing', title: 'Old Member', items: [existingMemberTable] },
       { id: 'events', title: 'Event Management', items: [events] },
       { id: 'media', title: 'Media Management', items: [hero, gallery] },
       { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager, committeeApplications] },
@@ -17274,10 +17813,12 @@ password_enabled:
       toolbar.className = 'admin-member-toolbar';
       toolbar.innerHTML = `
         <div class="admin-member-searchbox"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="admin-member-search" aria-label="Search members" placeholder="Search name, email, Student ID, department or intake..."></div>
+        <select id="admin-member-cycle" aria-label="Filter members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
         <select id="admin-member-status" aria-label="Filter by member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option></select>
         <button type="button" id="admin-member-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
         <button type="button" id="admin-member-reset-button" class="admin-mini-secondary">Reset</button>
-        <button type="button" id="btn-member-copy-sheets" class="admin-mini-secondary" title="Copy all Member Directory rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>`;
+        <button type="button" id="btn-member-copy-sheets" class="admin-mini-secondary" title="Copy all Member Directory rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
+        <button type="button" id="admin-member-assign-fall" class="admin-mini-secondary" title="Set every current member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>`;
       const tableWrap = memberTable.querySelector('.table-responsive');
       const cardHead = document.createElement('div');
       cardHead.className = 'admin-section-head admin-member-card-head';
@@ -17291,16 +17832,18 @@ password_enabled:
       const toolbar = document.createElement('div');
       toolbar.className = 'admin-member-toolbar';
       toolbar.innerHTML = `
-        <div class="admin-member-searchbox"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="admin-existing-search" aria-label="Search existing members" placeholder="Search name, email, Student ID, department or intake..."></div>
-        <select id="admin-existing-status" aria-label="Filter existing-member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
+        <div class="admin-member-searchbox"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="admin-existing-search" aria-label="Search old members" placeholder="Search name, email, Student ID, department or intake..."></div>
+        <select id="admin-existing-cycle" aria-label="Filter old members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
+        <select id="admin-existing-status" aria-label="Filter old-member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
         <button type="button" id="admin-existing-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
         <button type="button" id="admin-existing-reset-button" class="admin-mini-secondary">Reset</button>
-        <button type="button" id="btn-existing-copy-sheets" class="admin-mini-secondary" title="Copy all existing-member rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
+        <button type="button" id="btn-existing-copy-sheets" class="admin-mini-secondary" title="Copy all old-member rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
+        <button type="button" id="admin-existing-assign-fall" class="admin-mini-secondary" title="Set every current member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>
         <button type="button" id="btn-existing-export" class="btn-export"><i class="fa-solid fa-file-excel"></i> Export CSV</button>`;
       const tableWrap = existingMemberTable.querySelector('.table-responsive');
       const cardHead = document.createElement('div');
       cardHead.className = 'admin-section-head admin-member-card-head';
-      cardHead.innerHTML = '<div><h3>Existing Member Records</h3><p>Existing members, activation requests and their current approval status.</p></div><span class="admin-badge"><i class="fa-solid fa-database"></i> <span id="admin-existing-visible-count">0</span> visible / <span id="existing-member-record-total">0</span> total</span>';
+      cardHead.innerHTML = '<div><h3>Old Member Records</h3><p>Manage old-member records, profile updates and approval status by membership session.</p></div><span class="admin-badge"><i class="fa-solid fa-database"></i> <span id="admin-existing-visible-count">0</span> visible / <span id="existing-member-record-total">0</span> total</span>';
       existingMemberTable.insertBefore(cardHead, existingMemberTable.firstChild);
       existingMemberTable.insertBefore(toolbar, tableWrap || existingMemberTable.firstChild.nextSibling);
     }
@@ -17368,6 +17911,7 @@ password_enabled:
     const normalizeAdminMemberSearch = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
     const memberSearch = dashboard.querySelector('#admin-member-search');
     const memberStatus = dashboard.querySelector('#admin-member-status');
+    const memberCycle = dashboard.querySelector('#admin-member-cycle');
     const memberVisibleCount = dashboard.querySelector('#admin-member-visible-count');
     function applyMemberFilters() {
       const body = dashboard.querySelector('#members-table-body');
@@ -17375,17 +17919,19 @@ password_enabled:
       const query = normalizeAdminMemberSearch(memberSearch?.value || '');
       const searchTerms = query ? query.split(' ').filter(Boolean) : [];
       const status = String(memberStatus?.value || 'all').trim().toLowerCase();
+      const cycle = String(memberCycle?.value || 'Fall 2026').trim();
       const rows = Array.from(body.querySelectorAll('tr'));
       let visible = 0;
       rows.forEach(row => {
         const cells = Array.from(row.cells || []);
-        const statusText = String(cells[5]?.innerText || '').toLowerCase();
+        const statusText = String(cells[4]?.innerText || '').toLowerCase();
         const rowText = normalizeAdminMemberSearch(row.dataset.memberSearch || [cells[1]?.innerText, cells[2]?.innerText].filter(Boolean).join(' '));
         const emptyState = cells.length === 1 && Number(cells[0]?.colSpan || 1) > 1;
         // Match every search term against profile identity fields only. Payment references are excluded.
         const queryMatch = !searchTerms.length || searchTerms.every(term => rowText.includes(term));
         const statusMatch = status === 'all' || statusText.includes(status);
-        const show = emptyState || (queryMatch && statusMatch);
+        const cycleMatch = cycle === 'all' || String(row.dataset.membershipCycle || 'Fall 2026') === cycle;
+        const show = emptyState || (queryMatch && statusMatch && cycleMatch);
         row.style.display = show ? '' : 'none';
         if (show && !emptyState) visible++;
       });
@@ -17394,19 +17940,23 @@ password_enabled:
     memberSearch?.addEventListener('input', applyMemberFilters);
     memberSearch?.addEventListener('search', applyMemberFilters);
     memberStatus?.addEventListener('change', applyMemberFilters);
+    memberCycle?.addEventListener('change', applyMemberFilters);
     dashboard.querySelector('#admin-member-search-button')?.addEventListener('click', applyMemberFilters);
     dashboard.querySelector('#admin-member-reset-button')?.addEventListener('click', () => {
       if (memberSearch) memberSearch.value = '';
       if (memberStatus) memberStatus.value = 'all';
+      if (memberCycle) memberCycle.value = 'Fall 2026';
       applyMemberFilters();
     });
     dashboard.querySelector('#btn-member-copy-sheets')?.addEventListener('click', () => window.bubtdcCopyMembersForSheets?.());
+    dashboard.querySelector('#admin-member-assign-fall')?.addEventListener('click', () => window.bubtdcAssignUnassignedToFall2026?.());
     if (memberSearch) memberSearch.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); applyMemberFilters(); }
     });
 
     const existingSearch = dashboard.querySelector('#admin-existing-search');
     const existingStatus = dashboard.querySelector('#admin-existing-status');
+    const existingCycle = dashboard.querySelector('#admin-existing-cycle');
     const existingVisibleCount = dashboard.querySelector('#admin-existing-visible-count');
     function applyExistingMemberFilters() {
       const body = dashboard.querySelector('#existing-members-table-body');
@@ -17414,16 +17964,18 @@ password_enabled:
       const query = normalizeAdminMemberSearch(existingSearch?.value || '');
       const searchTerms = query ? query.split(' ').filter(Boolean) : [];
       const status = String(existingStatus?.value || 'all').trim().toLowerCase();
+      const cycle = String(existingCycle?.value || 'Fall 2026').trim();
       const rows = Array.from(body.querySelectorAll('tr'));
       let visible = 0;
       rows.forEach(row => {
         const cells = Array.from(row.cells || []);
-        const statusText = String(cells[5]?.innerText || '').toLowerCase();
+        const statusText = String(cells[4]?.innerText || '').toLowerCase();
         const rowText = normalizeAdminMemberSearch(row.dataset.memberSearch || [cells[1]?.innerText, cells[2]?.innerText].filter(Boolean).join(' '));
         const emptyState = cells.length === 1 && Number(cells[0]?.colSpan || 1) > 1;
         const queryMatch = !searchTerms.length || searchTerms.every(term => rowText.includes(term));
         const statusMatch = status === 'all' || statusText.includes(status);
-        const show = emptyState || (queryMatch && statusMatch);
+        const cycleMatch = cycle === 'all' || String(row.dataset.membershipCycle || 'Fall 2026') === cycle;
+        const show = emptyState || (queryMatch && statusMatch && cycleMatch);
         row.style.display = show ? '' : 'none';
         if (show && !emptyState) visible++;
       });
@@ -17432,14 +17984,17 @@ password_enabled:
     existingSearch?.addEventListener('input', applyExistingMemberFilters);
     existingSearch?.addEventListener('search', applyExistingMemberFilters);
     existingStatus?.addEventListener('change', applyExistingMemberFilters);
+    existingCycle?.addEventListener('change', applyExistingMemberFilters);
     dashboard.querySelector('#admin-existing-search-button')?.addEventListener('click', applyExistingMemberFilters);
     dashboard.querySelector('#admin-existing-reset-button')?.addEventListener('click', () => {
       if (existingSearch) existingSearch.value = '';
       if (existingStatus) existingStatus.value = 'all';
+      if (existingCycle) existingCycle.value = 'Fall 2026';
       applyExistingMemberFilters();
     });
     dashboard.querySelector('#btn-existing-export')?.addEventListener('click', () => window.bubtdcExportExistingMembers?.());
     dashboard.querySelector('#btn-existing-copy-sheets')?.addEventListener('click', () => window.bubtdcCopyExistingMembersForSheets?.());
+    dashboard.querySelector('#admin-existing-assign-fall')?.addEventListener('click', () => window.bubtdcAssignUnassignedToFall2026?.());
     existingSearch?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); applyExistingMemberFilters(); } });
     const existingRefreshButton = dashboard.querySelector('#existing-members-refresh');
     existingRefreshButton?.addEventListener('click', () => window.bubtdcRefreshAdminData?.());
@@ -17607,7 +18162,7 @@ password_enabled:
     manager.className = 'legacy-member-admin-manager';
     manager.innerHTML = `
       <div class="legacy-admin-header">
-        <div><span class="legacy-admin-eyebrow"><i class="fa-solid fa-calendar-check"></i> MEMBER ONBOARDING</span><h3>Existing Member Registration Window</h3><p>Set the allowed start and end time for existing members to submit their details. Every request appears in the Existing Member table below and remains pending until approved.</p></div>
+        <div><span class="legacy-admin-eyebrow"><i class="fa-solid fa-calendar-check"></i> MEMBER ONBOARDING</span><h3>Old Member Registration Window</h3><p>Set the allowed start and end time for existing members to submit their details. Every request appears in the Old Member table below and remains pending until approved.</p></div>
         <span id="legacy-window-admin-badge" class="legacy-window-badge is-closed"><i class="fa-solid fa-lock"></i> Closed</span>
       </div>
       <div class="legacy-window-settings-grid">
@@ -17616,7 +18171,7 @@ password_enabled:
         <label><span>End date &amp; time</span><input type="datetime-local" id="legacy-window-end"></label>
       </div>
       <div class="legacy-window-period" id="legacy-window-period">No activation schedule saved yet.</div>
-      <div class="legacy-admin-actions"><button type="button" id="legacy-window-save" class="legacy-admin-primary"><i class="fa-solid fa-floppy-disk"></i> Save Registration Schedule</button><button type="button" id="existing-members-refresh" class="legacy-admin-secondary"><i class="fa-solid fa-rotate"></i> Refresh Existing Members</button></div>
+      <div class="legacy-admin-actions"><button type="button" id="legacy-window-save" class="legacy-admin-primary"><i class="fa-solid fa-floppy-disk"></i> Save Registration Schedule</button><button type="button" id="existing-members-refresh" class="legacy-admin-secondary"><i class="fa-solid fa-rotate"></i> Refresh Old Members</button></div>
       <p id="legacy-admin-feedback" class="legacy-admin-feedback" hidden></p>`;
     existingMemberCard.insertBefore(manager, existingMemberCard.firstChild);
   }
@@ -18129,9 +18684,12 @@ body.admin-dashboard-active footer{display:none!important;}
 #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:minmax(200px,1fr) 160px auto auto auto;}
 #bubtdc-admin-layout .admin-member-searchbox{min-width:0;position:relative;}
 #bubtdc-admin-layout .admin-member-searchbox>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8495ad;font-size:12px;pointer-events:none;}
-#bubtdc-admin-layout #admin-member-search,#bubtdc-admin-layout #admin-existing-search,#bubtdc-admin-layout #admin-member-status,#bubtdc-admin-layout #admin-existing-status{width:100%;min-width:0;height:42px;padding:0 13px;border:1px solid var(--border-color);border-radius:9px;outline:none;background:var(--card-bg);color:var(--text-main);font:500 12px 'Inter',sans-serif;}
+#bubtdc-admin-layout #admin-member-search,#bubtdc-admin-layout #admin-existing-search,#bubtdc-admin-layout #admin-member-status,#bubtdc-admin-layout #admin-existing-status,#bubtdc-admin-layout #admin-member-cycle,#bubtdc-admin-layout #admin-existing-cycle{width:100%;min-width:0;height:42px;padding:0 13px;border:1px solid var(--border-color);border-radius:9px;outline:none;background:var(--card-bg);color:var(--text-main);font:500 12px 'Inter',sans-serif;}
+#bubtdc-admin-layout #admin-member-assign-fall,#bubtdc-admin-layout #admin-existing-assign-fall{white-space:nowrap;border-color:rgba(59,130,246,.30);color:#93c5fd;background:rgba(59,130,246,.09);}
+#bubtdc-admin-layout #admin-member-assign-fall:hover,#bubtdc-admin-layout #admin-existing-assign-fall:hover{background:rgba(59,130,246,.16);}
+#bubtdc-admin-layout #admin-member-assign-fall:disabled,#bubtdc-admin-layout #admin-existing-assign-fall:disabled{opacity:.65;cursor:wait;}
 #bubtdc-admin-layout #admin-member-search,#bubtdc-admin-layout #admin-existing-search{padding-left:37px;}
-#bubtdc-admin-layout #admin-member-search:focus,#bubtdc-admin-layout #admin-existing-search:focus,#bubtdc-admin-layout #admin-member-status:focus,#bubtdc-admin-layout #admin-existing-status:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+#bubtdc-admin-layout #admin-member-search:focus,#bubtdc-admin-layout #admin-existing-search:focus,#bubtdc-admin-layout #admin-member-status:focus,#bubtdc-admin-layout #admin-existing-status:focus,#bubtdc-admin-layout #admin-member-cycle:focus,#bubtdc-admin-layout #admin-existing-cycle:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12);}
 #bubtdc-admin-layout .admin-mini-primary,#bubtdc-admin-layout .admin-mini-secondary{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:9px;white-space:nowrap;font:750 12px 'Inter',sans-serif;cursor:pointer;transition:.2s ease;}
 #bubtdc-admin-layout .admin-mini-primary{background:#3b82f6;border:1px solid #3b82f6;color:white;}
 #bubtdc-admin-layout .admin-mini-primary:hover{background:#2563eb;}
@@ -18173,8 +18731,8 @@ body.admin-dashboard-active footer{display:none!important;}
   #bubtdc-admin-layout .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   #bubtdc-admin-layout .admin-analytics-grid,#bubtdc-admin-layout .recent-grid{grid-template-columns:1fr;}
   #bubtdc-admin-layout .admin-analytics-grid .analytics-card:last-child{grid-column:auto;}
-  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:minmax(0,1fr) 150px;}
-  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:minmax(0,1fr) 150px;}
+  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:minmax(210px,1fr) 140px 125px auto auto auto auto;}
+  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:minmax(210px,1fr) 140px 125px auto auto auto;}
 }
 @media(max-width:760px){
   #bubtdc-admin-layout.admin-layout-shell{grid-template-columns:minmax(0,1fr);}
@@ -18207,16 +18765,18 @@ body.admin-dashboard-active footer{display:none!important;}
   #bubtdc-admin-layout .admin-kpi-note{font-size:10px;}
   #bubtdc-admin-layout .analytics-card,#bubtdc-admin-layout .form-card{padding:15px!important;border-radius:13px!important;}
   #bubtdc-admin-layout .admin-profile-card{padding:16px!important;}
-  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:minmax(0,1fr) minmax(110px,.6fr);gap:8px;}
-  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:minmax(0,1fr) minmax(110px,.6fr);}
+  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:minmax(0,1fr) minmax(115px,.55fr);gap:8px;}
+  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:minmax(0,1fr) minmax(115px,.55fr);}
   #bubtdc-admin-layout .admin-mini-primary,#bubtdc-admin-layout .admin-mini-secondary{height:38px;padding:0 10px;font-size:11px;}
-  #bubtdc-admin-layout #admin-member-search,#bubtdc-admin-layout #admin-existing-search,#bubtdc-admin-layout #admin-member-status,#bubtdc-admin-layout #admin-existing-status{height:40px;font-size:11px;}
+  #bubtdc-admin-layout #admin-member-search,#bubtdc-admin-layout #admin-existing-search,#bubtdc-admin-layout #admin-member-status,#bubtdc-admin-layout #admin-existing-status,#bubtdc-admin-layout #admin-member-cycle,#bubtdc-admin-layout #admin-existing-cycle{height:40px;font-size:11px;}
   #bubtdc-admin-layout .admin-member-card-head{align-items:flex-start;}
 }
 @media(max-width:420px){
   #bubtdc-admin-layout .admin-overview-grid{grid-template-columns:1fr 1fr;}
-  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:1fr;}
-  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:1fr;}
+  #bubtdc-admin-layout .admin-member-toolbar{grid-template-columns:1fr 1fr;}
+  #bubtdc-admin-layout .admin-member-toolbar .admin-member-searchbox{grid-column:1/-1;}
+  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar{grid-template-columns:1fr 1fr;}
+  #bubtdc-admin-layout #admin-panel-members .admin-member-toolbar .admin-member-searchbox{grid-column:1/-1;}
   #bubtdc-admin-layout .admin-member-card-head .admin-badge{display:none;}
   #bubtdc-admin-layout .admin-topbar-actions>div{padding:7px 9px!important;}
 }
@@ -18591,8 +19151,8 @@ body.admin-dashboard-active .admin-member-modal footer {
     <button type="button" class="bkash-payment-close" id="bkash-payment-close" aria-label="Close bKash payment instructions"><i class="fa-solid fa-xmark"></i></button>
     <div class="bkash-payment-brand-row">
       <div class="bkash-payment-logo-wrap" id="payment-modal-brand">
-        <img id="payment-modal-brand-image" src="https://upload.wikimedia.org/wikipedia/commons/c/cb/BKash-Bangla-Logo-01.png" alt="bKash" onerror="this.style.display='none'">
-        <span id="payment-modal-brand-text" class="payment-modal-brand-text" hidden>Nagad</span>
+        <img id="payment-modal-brand-image" src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg" alt="bKash logo" onerror="this.hidden=true;document.getElementById('payment-modal-brand-text').hidden=false">
+        <span id="payment-modal-brand-text" class="payment-modal-brand-text" hidden>bKash</span>
       </div>
       <span class="bkash-payment-secure"><i class="fa-solid fa-shield-halved"></i> Secure payment instructions</span>
     </div>
@@ -18706,14 +19266,24 @@ body.admin-dashboard-active .admin-member-modal footer {
     const numberText = document.getElementById('bkash-payment-number');
     const copyStatus = document.getElementById('bkash-copy-status');
     const copyButton = document.getElementById('bkash-copy-number');
-    if (brandImage) {
-      brandImage.hidden = isNagad;
-      brandImage.style.display = isNagad ? 'none' : 'block';
-      brandImage.alt = isNagad ? 'Nagad' : 'bKash';
-    }
     if (brandText) {
-      brandText.hidden = !isNagad;
-      brandText.textContent = isNagad ? 'Nagad' : '';
+      brandText.hidden = true;
+      brandText.textContent = activePaymentMethod;
+    }
+    if (brandImage) {
+      brandImage.hidden = false;
+      brandImage.alt = isNagad ? 'Nagad logo' : 'bKash logo';
+      brandImage.onerror = function () {
+        brandImage.hidden = true;
+        if (brandText) {
+          brandText.textContent = activePaymentMethod;
+          brandText.hidden = false;
+        }
+      };
+      brandImage.onload = function () {
+        if (brandText) brandText.hidden = true;
+      };
+      brandImage.src = isNagad ? 'https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png' : 'https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg';
     }
     if (title) title.textContent = isNagad ? 'Pay with Nagad' : 'Pay with bKash';
     if (appName) appName.textContent = activePaymentMethod;
@@ -19932,181 +20502,139 @@ body.event-details-open .event-view-placeholder-note { color:#94a3b8; font-size:
 </style>
 
 
-
-<style id="bubtdc-it-club-inspired-leadership-layout">
-  /* Leadership message/profile layout only. All other site sections remain untouched. */
-  .leadership-section .vc-card {
-    width: min(100%, 990px);
-    max-width: 990px;
-    margin: 0 auto clamp(2.5rem, 4vw, 3.5rem);
-    padding: clamp(1.35rem, 2.8vw, 2.3rem);
-    display: flex;
-    align-items: center;
-    gap: clamp(1.2rem, 2.4vw, 2rem);
-    text-align: left;
-    border-radius: 1.5rem;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 10px 28px rgba(0,0,0,.06);
-  }
-  .leadership-section .vc-avatar {
-    width: clamp(112px, 13vw, 158px);
-    height: clamp(112px, 13vw, 158px);
-    flex: 0 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center top;
-    border: 3px solid rgba(37,99,235,.24);
-    box-shadow: 0 4px 12px rgba(0,0,0,.12);
-  }
-  .leadership-vc-copy { flex: 1 1 auto; min-width: 0; }
-  .leadership-section .leadership-vc-copy h4 {
-    margin: 0 0 .25rem !important;
-    color: var(--text-main) !important;
-    font-family: 'Manrope', sans-serif !important;
-    font-size: clamp(1.25rem, 2vw, 1.65rem) !important;
-    font-weight: 800 !important;
-    line-height: 1.3;
-  }
-  .leadership-section .leadership-vc-copy > span {
-    display: inline-block;
-    color: var(--primary) !important;
-    font-size: .9rem !important;
-    font-weight: 800 !important;
-  }
-  .leadership-vc-affiliation {
-    margin: .45rem 0 .8rem !important;
-    color: var(--text-muted) !important;
-    font-size: .95rem !important;
-    line-height: 1.5;
-  }
-  .leadership-section .vc-quote {
-    margin: .85rem 0 0;
-    padding: .65rem 0 .65rem 1rem;
-    border-left: 4px solid var(--primary);
-    border-radius: 0 .8rem .8rem 0;
-    color: var(--text-muted);
-    font-size: clamp(.92rem, 1.2vw, 1.05rem);
-    line-height: 1.65;
-    font-style: italic;
-  }
-
-  .leadership-group { width: 100%; }
-  .leadership-group + .leadership-group { margin-top: clamp(2.6rem, 4vw, 3.7rem); }
-  .leadership-group-heading {
-    margin: 0 0 1.35rem;
-    padding: 0 0 .72rem;
-    width: fit-content;
-    min-width: 172px;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--text-main);
-    text-align: left;
-    font-family: 'Manrope', sans-serif;
-    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
-    font-weight: 800;
-    line-height: 1.3;
-  }
-  .leadership-cards {
-    display: grid;
-    align-items: stretch;
-    gap: clamp(1rem, 1.3vw, 1.35rem);
-  }
-  .moderator-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .advisor-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 540px));
-    justify-content: start;
-  }
-  .leadership-section .leadership-card {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 0;
-    min-height: 0;
-    padding: clamp(1rem, 1.45vw, 1.45rem);
-    border-radius: 1.25rem;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 8px 22px rgba(0,0,0,.055);
-    text-align: left;
-  }
-  .leadership-card-head {
-    display: grid;
-    grid-template-columns: clamp(82px, 7.5vw, 116px) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(.85rem, 1.25vw, 1.2rem);
-    min-width: 0;
-  }
-  .leadership-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: clamp(82px, 7.5vw, 116px);
-    height: clamp(82px, 7.5vw, 116px);
-    min-width: 0;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center top;
-    border: 2px solid rgba(37,99,235,.24);
-    background: var(--input-bg);
-    color: var(--primary);
-    font-size: 2rem;
-  }
-  .leadership-person { min-width: 0; }
-  .leadership-name {
-    margin: 0 0 .25rem;
-    color: var(--text-main);
-    font-family: 'Manrope', sans-serif;
-    font-size: clamp(1rem, 1.35vw, 1.22rem);
-    font-weight: 800;
-    line-height: 1.38;
-    overflow-wrap: anywhere;
-  }
-  .leadership-role {
-    display: block;
-    margin: 0 0 .4rem;
-    color: var(--primary);
-    font-size: .83rem;
-    font-weight: 800;
-    line-height: 1.4;
-  }
-  .leadership-affiliation {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: .83rem;
-    line-height: 1.55;
-  }
-  .leadership-section .leadership-quote {
-    margin: 1.15rem 0 0;
-    padding: .2rem 0 .2rem 1rem;
-    border-left: 4px solid var(--primary);
-    color: var(--text-muted);
-    font-size: .94rem;
-    font-style: italic;
-    line-height: 1.6;
-  }
-  .leadership-advisor-avatar { background: rgba(37,99,235,.1); }
-
-  @media (max-width: 1080px) {
-    .moderator-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 700px) {
-    .leadership-section .vc-card {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 1rem;
-      padding: 1.4rem 1.1rem;
-    }
-    .leadership-section .vc-avatar { width: 118px; height: 118px; }
-    .leadership-section .vc-quote { text-align: left; }
-    .moderator-grid, .advisor-grid { grid-template-columns: minmax(0, 1fr); }
-    .advisor-grid { max-width: 100%; }
-    .leadership-section .leadership-card { padding: 1.1rem; }
-    .leadership-card-head { grid-template-columns: 82px minmax(0, 1fr); gap: .85rem; }
-    .leadership-avatar { width: 82px; height: 82px; font-size: 1.6rem; }
-    .leadership-name { font-size: 1.02rem; }
+<style id="bubtdc-itclub-typography-only">
+  /* Typography-only adjustment inspired by the BUBT IT Club event pages.
+     Keep the existing layout, spacing, colors, behavior and content unchanged. */
+  #view-events .event-title,
+  #view-events .gallery-item-title.event-title,
+  body.event-details-open .event-view-title,
+  body.event-details-open .event-view-placeholder-title {
+    font-family: 'Roboto Slab', Georgia, serif !important;
   }
 </style>
+
+<style id="bubtdc-home-faq-and-payment-logo-fixes">
+  /* Home FAQ section: inspired by the supplied IT Club reference, without changing other sections. */
+  #view-home .home-faq-section {
+    height:auto !important;
+    min-height:0 !important;
+    padding:clamp(3.2rem,6vw,5.2rem) 0 clamp(3.8rem,6vw,5.5rem) !important;
+    margin:0 !important;
+    background:var(--bg-main) !important;
+    border:0 !important;
+    overflow:visible !important;
+  }
+  #view-home .home-faq-heading {
+    max-width:860px;
+    margin:0 auto 2.35rem;
+    padding:0 1rem;
+    text-align:center;
+  }
+  #view-home .home-faq-eyebrow {
+    display:inline-block;
+    margin:0 0 .75rem;
+    color:#60a5fa;
+    font-size:.76rem;
+    font-weight:850;
+    letter-spacing:.16em;
+    line-height:1.4;
+    text-transform:uppercase;
+  }
+  #view-home #home-faq-title {
+    margin:0;
+    color:var(--text-main);
+    font-family:'Manrope','Inter',sans-serif;
+    font-size:clamp(2rem,4.2vw,3rem);
+    font-weight:850;
+    letter-spacing:-.045em;
+    line-height:1.12;
+  }
+  #view-home .home-faq-heading p {
+    max-width:760px;
+    margin:1rem auto 0;
+    color:var(--text-muted);
+    font-size:clamp(.92rem,1.5vw,1.03rem);
+    line-height:1.75;
+  }
+  #view-home .home-faq-list {
+    width:min(100%, 1060px);
+    margin:0 auto;
+    padding:.65rem 1rem;
+    border:1px solid var(--border-color);
+    border-radius:1.35rem;
+    background:var(--card-bg);
+    box-shadow:0 16px 45px rgba(2,8,23,.08);
+  }
+  #view-home .home-faq-item { display:block; margin:0; border-bottom:1px solid var(--border-color); }
+  #view-home .home-faq-item:last-child { border-bottom:0; }
+  #view-home .home-faq-item summary {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    min-height:65px;
+    padding:1.15rem 1rem;
+    color:var(--text-main);
+    font-size:.96rem;
+    font-weight:750;
+    line-height:1.55;
+    list-style:none;
+    cursor:pointer;
+    outline:none;
+    transition:color .18s ease,background .18s ease;
+  }
+  #view-home .home-faq-item summary::-webkit-details-marker { display:none; }
+  #view-home .home-faq-item summary::marker { content:''; }
+  #view-home .home-faq-item summary::after {
+    content:'\f078';
+    flex:0 0 auto;
+    color:var(--primary);
+    font-family:'Font Awesome 6 Free';
+    font-size:.82rem;
+    font-weight:900;
+    transition:transform .2s ease;
+  }
+  #view-home .home-faq-item[open] summary { color:var(--text-main); }
+  #view-home .home-faq-item[open] summary::after { transform:rotate(180deg); }
+  #view-home .home-faq-item summary:hover { color:var(--primary); }
+  #view-home .home-faq-item summary:focus-visible { outline:2px solid var(--primary); outline-offset:-3px; border-radius:.7rem; }
+  #view-home .home-faq-answer { padding:0 2.25rem 1.35rem 1rem; color:var(--text-muted); }
+  #view-home .home-faq-answer p { margin:0; font-size:.94rem; line-height:1.8; }
+  #view-home .home-faq-inline-link { display:inline-flex; align-items:center; gap:.48rem; margin-top:.85rem; color:#60a5fa; font-size:.86rem; font-weight:750; text-decoration:none; }
+  #view-home .home-faq-inline-link:hover { color:var(--primary); text-decoration:underline; }
+  #view-home .home-faq-inline-link i { font-size:.76rem; }
+  @media(max-width:640px) {
+    #view-home .home-faq-section { padding:2.6rem 0 3rem !important; }
+    #view-home .home-faq-heading { margin-bottom:1.6rem; padding:0 .2rem; }
+    #view-home .home-faq-eyebrow { font-size:.65rem; letter-spacing:.13em; }
+    #view-home #home-faq-title { font-size:2rem; }
+    #view-home .home-faq-heading p { margin-top:.8rem; font-size:.88rem; line-height:1.7; }
+    #view-home .home-faq-list { padding:.3rem .55rem; border-radius:1rem; }
+    #view-home .home-faq-item summary { min-height:59px; padding:1rem .55rem; font-size:.88rem; gap:.7rem; }
+    #view-home .home-faq-answer { padding:0 .55rem 1.1rem; }
+    #view-home .home-faq-answer p { font-size:.86rem; line-height:1.75; }
+  }
+
+  /* Brand asset fixes: the previous Wikimedia bKash image was removed/unavailable. */
+  .payment-brand-image--choice,
+  .payment-brand-image--inline { object-fit:contain !important; object-position:center !important; }
+  .payment-brand-image[hidden], .payment-brand-fallback[hidden], #payment-modal-brand-text[hidden] { display:none !important; }
+  .payment-choice-content--nagad .payment-brand-image--nagad { flex:0 0 auto; }
+  .payment-method-brand--nagad { min-width:0; }
+  .payment-brand-fallback--nagad { color:#f26522 !important; }
+  .payment-modal-brand-text { color:#e2136e; }
+  .bkash-payment-overlay.nagad-mode .payment-modal-brand-text { color:#f26522; }
+</style>
+<script id="bubtdc-home-faq-accordion-behavior">
+(function () {
+  const items = document.querySelectorAll('#home-faq .home-faq-item');
+  items.forEach(item => item.addEventListener('toggle', function () {
+    if (!item.open) return;
+    items.forEach(other => { if (other !== item) other.open = false; });
+  }));
+})();
+</script>
 
 </body>
 </html>
