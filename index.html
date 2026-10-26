@@ -8998,21 +8998,55 @@
 
   let isAdmin = false;
 
-  window.__bubtdcAdminStateSync = (user) => {
-    isAdmin = !!user;
-    window.__bubtdcAdminAuthenticated = !!user;
-    try { updateHeaderProfile(); } catch (_) {}
+  // UI authorization is based on a server-issued Firebase custom claim, never
+  // merely on the fact that a Firebase user has signed in. Firestore Rules and
+  // callable functions must enforce the same claim server-side.
+  window.__bubtdcAdminStateSync = async (user) => {
     const loginBox = document.getElementById('admin-login');
     const dashboard = document.getElementById('admin-dashboard');
-    if (user) {
-      loginBox?.classList.add('hidden-section');
-      dashboard?.classList.remove('hidden-section');
-      const email = document.getElementById('current-admin-email');
-      if (email) email.textContent = user.email || user.uid || 'Firebase Administrator';
-    } else {
+    const status = document.getElementById('admin-auth-status');
+
+    isAdmin = false;
+    window.__bubtdcAdminAuthenticated = false;
+
+    if (!user) {
       loginBox?.classList.remove('hidden-section');
       dashboard?.classList.add('hidden-section');
+      try { updateHeaderProfile(); } catch (_) {}
+      return false;
     }
+
+    let authorized = false;
+    try {
+      const tokenResult = await user.getIdTokenResult(true);
+      authorized = tokenResult?.claims?.admin === true;
+    } catch (error) {
+      console.error('Unable to verify the Firebase administrator claim:', error);
+    }
+
+    if (!authorized) {
+      loginBox?.classList.remove('hidden-section');
+      dashboard?.classList.add('hidden-section');
+      if (status) {
+        status.textContent = 'This account is not authorized as a BUBTDC administrator. Ask the project owner to grant the admin role, then sign in again.';
+        status.style.display = 'block';
+        status.style.borderColor = 'rgba(239,68,68,.22)';
+        status.style.background = 'rgba(239,68,68,.08)';
+        status.style.color = '#fca5a5';
+      }
+      try { updateHeaderProfile(); } catch (_) {}
+      return false;
+    }
+
+    isAdmin = true;
+    window.__bubtdcAdminAuthenticated = true;
+    loginBox?.classList.add('hidden-section');
+    dashboard?.classList.remove('hidden-section');
+    const email = document.getElementById('current-admin-email');
+    if (email) email.textContent = user.email || user.uid || 'Firebase Administrator';
+    if (status) status.style.display = 'none';
+    try { updateHeaderProfile(); } catch (_) {}
+    return true;
   };
 
   let membersList = [];
@@ -12329,18 +12363,20 @@ receipt_no: buildReceiptNumber(member)
     auth,
     async (user) => {
 
-      if (typeof window.__bubtdcAdminStateSync === 'function') {
-        window.__bubtdcAdminStateSync(user);
-      } else {
-        isAdmin = !!user;
-        updateHeaderProfile();
+      const authorizedAdmin = typeof window.__bubtdcAdminStateSync === 'function'
+        ? await window.__bubtdcAdminStateSync(user)
+        : false;
+
+      if (user && !authorizedAdmin) {
+        // Fail closed: do not initialize or render private administrator data.
+        $("admin-login")?.classList.remove("hidden-section");
+        $("admin-dashboard")?.classList.add("hidden-section");
+        return;
       }
 
+      if (user && authorizedAdmin) {
 
-      if (user) {
-
-        // Reveal the dashboard immediately. Optional profile/hero data loads
-        // in the background and can never block admin access.
+        // Only a server-claimed administrator may open the dashboard.
         $("admin-login")?.classList.add("hidden-section");
         $("admin-dashboard")?.classList.remove("hidden-section");
 
@@ -13038,8 +13074,14 @@ password_enabled:
         const signedInUser = credential?.user || auth.currentUser;
 
         if (!signedInUser) throw new Error('Firebase signed in, but no administrator session was returned.');
-        if (typeof window.__bubtdcAdminStateSync === 'function') {
-          window.__bubtdcAdminStateSync(signedInUser);
+        const authorizedAdmin = typeof window.__bubtdcAdminStateSync === 'function'
+          ? await window.__bubtdcAdminStateSync(signedInUser)
+          : false;
+        if (!authorizedAdmin) {
+          try { await signOut(auth); } catch (_) {}
+          const accessError = new Error('This Firebase account does not have the required BUBTDC administrator claim. Ask the project owner to assign admin access, then sign in again.');
+          accessError.code = 'app/not-admin';
+          throw accessError;
         }
         window.navigate('admin');
         document.getElementById('admin-login')?.classList.add('hidden-section');
@@ -17616,25 +17658,30 @@ password_enabled:
       status.style.color = isError ? "#fca5a5" : "#86efac";
     };
 
-    const sync = (user) => {
-      window.__bubtdcAdminAuthenticated = !!user;
+    const sync = async (user) => {
+      let authorized = false;
       if (typeof window.__bubtdcAdminStateSync === "function") {
-        try { window.__bubtdcAdminStateSync(user); } catch (_) {}
+        try { authorized = await window.__bubtdcAdminStateSync(user); }
+        catch (error) { console.error("Admin claim verification failed:", error); }
       }
-      if (user) {
+      window.__bubtdcAdminAuthenticated = authorized === true;
+      if (user && authorized) {
         loginBox?.classList.add("hidden-section");
         dashboard?.classList.remove("hidden-section");
         const email = document.getElementById("current-admin-email");
         if (email) email.textContent = user.email || user.uid || "Firebase Administrator";
-        showStatus("Administrator session active.", false);
+        showStatus("Administrator session verified.", false);
         setTimeout(() => showStatus("", false), 1200);
-      } else {
-        loginBox?.classList.remove("hidden-section");
-        dashboard?.classList.add("hidden-section");
+        return true;
       }
+      loginBox?.classList.remove("hidden-section");
+      dashboard?.classList.add("hidden-section");
+      if (user) showStatus("This account does not have the BUBTDC admin role. Ask the project owner to grant access.", true);
+      else showStatus("", false);
+      return false;
     };
 
-    onAuthStateChanged(recoveryAuth, sync);
+    onAuthStateChanged(recoveryAuth, user => { void sync(user); });
 
     if (form) {
       form.onsubmit = async (event) => {
@@ -17650,7 +17697,11 @@ password_enabled:
         showStatus("Connecting to Firebase Authentication…", false);
         try {
           const credential = await signInWithEmailAndPassword(recoveryAuth, email, password);
-          sync(credential?.user || recoveryAuth.currentUser);
+          const authorized = await sync(credential?.user || recoveryAuth.currentUser);
+          if (!authorized) {
+            try { await signOut(recoveryAuth); } catch (_) {}
+            throw new Error("This Firebase account does not have the required BUBTDC administrator claim. Ask the project owner to grant admin access, then sign in again.");
+          }
           if (typeof window.navigate === "function") window.navigate("admin");
         } catch (error) {
           const code = error?.code || "";
