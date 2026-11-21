@@ -9160,3 +9160,189 @@ body.admin-dashboard-active {
   text-overflow: ellipsis !important;
   vertical-align: middle !important;
 }
+
+
+/* ======================================================================
+   BUBTDC ADMIN — BITC-STYLE SIDEBAR FINAL SPACING
+   Keep the first five management destinations visible on normal desktop
+   heights while preserving the remaining destinations in the scroll area.
+   ====================================================================== */
+#bubtdc-admin-layout .admin-sidebar-nav {
+  gap: 5px !important;
+  padding: 0 12px 12px !important;
+}
+#bubtdc-admin-layout .admin-nav-item {
+  min-height: 51px !important;
+  padding: 5px 12px !important;
+  gap: 11px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+#bubtdc-admin-layout .admin-nav-icon {
+  width: 37px !important;
+  height: 37px !important;
+  flex-basis: 37px !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+}
+#bubtdc-admin-layout .admin-sidebar-bottom {
+  padding: 11px 14px 13px !important;
+}
+#bubtdc-admin-layout .admin-sidebar-footnote {
+  display: none !important;
+}
+#bubtdc-admin-layout .admin-theme-toggle {
+  min-height: 39px !important;
+  padding: 4px 9px !important;
+}
+#bubtdc-admin-layout .admin-sidebar-logout-slot {
+  margin-top: 5px !important;
+}
+#bubtdc-admin-layout .admin-sidebar-logout {
+  min-height: 44px !important;
+}
+
+/* The website shortcut now sits beside the dashboard title, not in the
+   fixed sidebar footer, leaving room for the same compact menu as BITC. */
+#bubtdc-admin-layout .admin-back-website-topbar {
+  width: auto !important;
+  min-width: max-content !important;
+  min-height: 39px !important;
+  align-self: center !important;
+  margin: 0 0 0 10px !important;
+  padding: 6px 11px !important;
+  border: 1px solid #263b59 !important;
+  border-radius: 9px !important;
+  background: #111f33 !important;
+  color: #c7dcf8 !important;
+  font-size: 12px !important;
+  gap: 7px !important;
+}
+#bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-icon {
+  width: 23px !important;
+  height: 23px !important;
+  flex-basis: 23px !important;
+  border-radius: 7px !important;
+}
+#bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-external {
+  font-size: 10px !important;
+}
+#bubtdc-admin-layout .admin-topbar .admin-back-website-topbar:hover {
+  border-color: #0ea5e9 !important;
+  background: #132b43 !important;
+  color: #f0f9ff !important;
+}
+#bubtdc-admin-layout.admin-light .admin-back-website-topbar {
+  border-color: #d7e2ef !important;
+  background: #f1f7fd !important;
+  color: #2563a5 !important;
+}
+#bubtdc-admin-layout.admin-light .admin-back-website-topbar .admin-sidebar-back-icon {
+  background: #dbeafe !important;
+  color: #2563eb !important;
+}
+
+#bubtdc-admin-layout #admin-panel-members .admin-member-card-head {
+  padding: 20px 21px 15px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid #202b3a;
+  background: #0d1420;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-card-head h3 {
+  color: #f4f7fb !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-card-head p {
+  color: #91a1b8 !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members .admin-member-card-head {
+  border-color: #dce4ee;
+  background: #fff;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members .admin-member-card-head h3 { color: #172033 !important; }
+#bubtdc-admin-layout.admin-light #admin-panel-members .admin-member-card-head p { color: #64748b !important; }
+
+@media (max-height: 760px) and (min-width: 761px) {
+  #bubtdc-admin-layout .admin-sidebar-brand { height: 82px !important; min-height: 82px !important; }
+  #bubtdc-admin-layout .admin-sidebar-profile { min-height: 88px !important; padding: 12px 20px !important; }
+  #bubtdc-admin-layout .admin-sidebar-avatar { width: 46px !important; height: 46px !important; flex-basis: 46px !important; }
+  #bubtdc-admin-layout .admin-sidebar-section-label { padding-top: 14px !important; padding-bottom: 8px !important; }
+  #bubtdc-admin-layout .admin-nav-item { min-height: 46px !important; }
+  #bubtdc-admin-layout .admin-nav-icon { width: 34px !important; height: 34px !important; flex-basis: 34px !important; }
+  #bubtdc-admin-layout .admin-sidebar-bottom { padding-top: 7px !important; padding-bottom: 8px !important; }
+  #bubtdc-admin-layout .admin-theme-toggle { min-height: 34px !important; }
+  #bubtdc-admin-layout .admin-sidebar-logout { min-height: 39px !important; }
+}
+@media (max-width: 760px) {
+  #bubtdc-admin-layout .admin-back-website-topbar {
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+  }
+  #bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-icon {
+    width: 20px !important;
+    height: 20px !important;
+    flex-basis: 20px !important;
+  }
+}
+
+
+/* BITC footer treatment: a compact Theme label with a sun/moon tile. */
+#bubtdc-admin-layout .admin-theme-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 48px !important;
+  padding: 4px 7px 4px 9px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+#bubtdc-admin-layout .admin-theme-toggle > span:first-child {
+  display: grid !important;
+  order: 2;
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  place-items: center !important;
+  border: 1px solid #243247 !important;
+  border-radius: 8px !important;
+  background: #0e1725 !important;
+  color: #facc15 !important;
+  font-size: 17px !important;
+}
+#bubtdc-admin-layout .admin-theme-toggle > span:nth-child(2) {
+  order: 1;
+  flex: 1 1 auto !important;
+  color: #a5b4c7 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+#bubtdc-admin-layout .admin-theme-track { display: none !important; }
+#bubtdc-admin-layout.admin-light .admin-theme-toggle > span:first-child {
+  border-color: #dbe3ee !important;
+  background: #f8fafc !important;
+  color: #2563eb !important;
+}
+#bubtdc-admin-layout.admin-light .admin-theme-toggle > span:nth-child(2) { color: #64748b !important; }
+#bubtdc-admin-layout .admin-nav-group-label {
+  flex: 0 0 auto;
+  margin: 10px 12px 2px;
+  padding: 11px 7px 5px;
+  border-top: 1px solid #202b3a;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+#bubtdc-admin-layout.admin-light .admin-nav-group-label {
+  border-color: #e2e8f0;
+  color: #94a3b8;
+}
+@media (max-height: 760px) and (min-width: 761px) {
+  #bubtdc-admin-layout .admin-theme-toggle { min-height: 39px !important; }
+  #bubtdc-admin-layout .admin-theme-toggle > span:first-child { width: 34px !important; height: 34px !important; flex-basis: 34px !important; }
+}

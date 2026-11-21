@@ -44,10 +44,11 @@
       <div class="admin-sidebar-section-label">MANAGEMENT</div>
       <nav class="admin-sidebar-nav">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Manage BUBTDC Members" data-kicker="MEMBER MANAGEMENT" data-description="Search by name, email, student ID, intake, section, role, mobile number or gender. Review debate profiles, payment details and membership status."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="New Members" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>New Members</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Media Management" data-description="Manage the homepage slider and the public photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries & Media</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Galleries" data-description="Manage homepage slider images and the public club photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries</span></button>
+        <div class="admin-nav-group-label">CLUB OPERATIONS</div>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Manage elected committee terms, member profiles and committee applications."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Notice & Announcement Center" data-description="Schedule announcements, publish priority notices and manage expiry dates."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Notices</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Control Center" data-description="Update homepage content and manage administrator profile settings."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
@@ -121,21 +122,30 @@
         titleWrap.appendChild(desc);
       }
       const controls = header.querySelector('.admin-controls');
+      const backWebsiteButton = sidebar.querySelector('#admin-back-website');
       const logout = header.querySelector('#btn-logout');
+      if (backWebsiteButton && controls) {
+        backWebsiteButton.classList.add('admin-back-website-topbar');
+        header.insertBefore(backWebsiteButton, controls);
+      }
       const logoutSlot = sidebar.querySelector('#admin-sidebar-logout-slot');
       if (logout && logoutSlot) {
-        logout.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Sign out</span>';
+        logout.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Logout</span>';
         logout.classList.add('admin-sidebar-logout');
         logoutSlot.appendChild(logout);
       }
       if (controls) controls.classList.add('admin-topbar-actions');
 
-      // The website shortcut lives in the fixed sidebar footer, outside all dashboard panels.
+      // The website shortcut stays in the persistent top bar, outside all dashboard panels.
     }
 
     // Add IT Club-inspired member search controls while preserving the original Firebase table and actions.
     if (memberTable && !memberTable.querySelector('#admin-member-search')) {
       memberTable.classList.add('admin-member-table-card');
+      const memberCardHead = document.createElement('div');
+      memberCardHead.className = 'admin-section-head admin-member-card-head';
+      memberCardHead.innerHTML = '<div><h3>New Members</h3><p>Review and manage recent membership applications and approved member records.</p></div><span class="admin-badge"><i class="fa-solid fa-user-plus"></i> New registrations</span>';
+      memberTable.insertBefore(memberCardHead, memberTable.firstChild);
       const toolbar = document.createElement('div');
       toolbar.className = 'admin-member-toolbar';
       toolbar.innerHTML = `
@@ -208,7 +218,7 @@
       if (tableWrap) tableWrap.insertAdjacentElement('afterend', footer);
       else card.appendChild(footer);
     }
-    ensureMemberPagination(memberTable, 'admin-member-pagination', 'Member Directory');
+    ensureMemberPagination(memberTable, 'admin-member-pagination', 'New Members');
     ensureMemberPagination(existingMemberTable, 'admin-existing-pagination', 'Old Members');
 
     // Install the new shell and keep every original form/ID intact for existing Firebase handlers.
@@ -253,7 +263,7 @@
     }
     navItems.forEach(item => item.addEventListener('click', () => activatePanel(item.dataset.adminPanel)));
 
-    sidebar.querySelector('#admin-back-website')?.addEventListener('click', () => {
+    document.getElementById('admin-back-website')?.addEventListener('click', () => {
       if (typeof window.navigate === 'function') window.navigate('home');
       else {
         document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active-view'));
