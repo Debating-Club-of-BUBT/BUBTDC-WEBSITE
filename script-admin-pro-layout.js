@@ -16,7 +16,7 @@
     const profile = pickClass('admin-profile-card');
     const website = pickHeading('Website Control Center');
     const notices = pickHeading('Notice & Announcement Center');
-    const events = pickHeading('Event Registration Manager');
+    const events = direct.find(el => el.id === 'event-admin-manager') || pickHeading('Event Registration Manager');
     const hero = pickHeading('Homepage Hero Slider');
     const gallery = pickHeading('Gallery Manager');
     const archiveSetup = pickHeading('Committee Archive Setup');
@@ -246,6 +246,7 @@
       }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
       header?.classList.toggle('is-overview', name === 'overview');
+      header?.classList.toggle('is-hidden-for-events', name === 'events');
       if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();

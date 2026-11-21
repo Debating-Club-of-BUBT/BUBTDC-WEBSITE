@@ -2851,60 +2851,119 @@
       
 
 
-      <!-- PROFESSIONAL EVENT REGISTRATION MANAGER -->
-      <div class="form-card" id="event-admin-manager" style="margin-bottom:1.5rem;">
-        <div class="admin-section-head">
-          <div>
-            <h3 style="margin-bottom:.25rem;"><i class="fa-solid fa-calendar-plus" style="color:var(--primary);margin-right:.45rem;"></i>Event Registration Manager</h3>
-            <p style="font-size:.72rem;color:var(--text-muted);line-height:1.55;">Create upcoming events from the Admin Dashboard. Add a Google Form registration link, event photo, schedule and full details—no HTML editing required.</p>
-          </div>
-          <span class="admin-badge"><i class="fa-solid fa-globe"></i> Website Ready</span>
-        </div>
-
-        <form id="event-admin-form">
-          <input type="hidden" id="event-editor-id" value="">
-          <div class="event-admin-grid">
-            <div class="form-card" style="padding:1rem;background:var(--input-bg);">
-              <div class="form-group"><label class="form-label required-dot">Event Title</label><input id="event-editor-title" class="form-input" type="text" required placeholder="e.g. BUBT Inter Department Debate Competition 2026"></div>
-              <div class="event-admin-grid">
-                <div class="form-group"><label class="form-label required-dot">Event Date</label><input id="event-editor-date" class="form-input" type="date" required></div>
-                <div class="form-group"><label class="form-label">Event Time</label><input id="event-editor-time" class="form-input" type="text" placeholder="e.g. 11:00 AM"></div>
-              </div>
-              <div class="form-group"><label class="form-label">Venue / Location</label><input id="event-editor-venue" class="form-input" type="text" placeholder="e.g. BUBT Campus, Building-4"></div>
-              <div class="form-group"><label class="form-label">Event Category</label><input id="event-editor-category" class="form-input" type="text" placeholder="e.g. Debate Competition"></div>
-              <div class="form-group"><label class="form-label">Event Description</label><textarea id="event-editor-description" class="form-input" rows="5" style="resize:vertical;" placeholder="Write the event details, instructions and highlights..."></textarea></div>
+      <!-- PROFESSIONAL BUBTDC EVENT MANAGEMENT -->
+      <section class="event-admin-workspace" id="event-admin-manager" aria-label="Event management">
+        <div id="event-admin-list-view">
+          <div class="event-admin-page-heading">
+            <div>
+              <span class="event-admin-kicker">EVENT MANAGEMENT</span>
+              <h3>Manage BUBTDC Events</h3>
+              <p>Create, update and organize club events. Search by event title, category, organizer or location.</p>
             </div>
-
-            <div class="form-card" style="padding:1rem;background:var(--input-bg);">
-              <div class="form-group">
-                <label class="form-label">Google Form Registration Link</label>
-                <input id="event-editor-registration-url" class="form-input" type="url" inputmode="url" placeholder="https://docs.google.com/forms/d/e/.../viewform">
-                <p style="font-size:.66rem;color:var(--text-muted);line-height:1.5;margin-top:.4rem;">Paste the public Google Form link here. Visitors can click <strong>Register Now</strong> from the event and complete the form in a new tab.</p>
-              </div>
-              <div class="form-group"><label class="form-label">Registration Button Text</label><input id="event-editor-registration-label" class="form-input" type="text" maxlength="40" value="Register Now"></div>
-              <div class="admin-switch-row"><div><div style="font-size:.8rem;font-weight:800;color:var(--text-main);">Registration Open</div><div id="event-editor-open-label" style="font-size:.7rem;color:#10b981;margin-top:.15rem;">Open — visitors can register</div></div><label class="admin-switch"><input type="checkbox" id="event-editor-registration-open" checked><span class="admin-slider"></span></label></div>
-              <div class="form-group">
-                <label class="form-label">Event Photo</label>
-                <label for="event-editor-photo" class="btn-primary" style="cursor:pointer;border-radius:.7rem;width:100%;margin:0;"><i class="fa-solid fa-image"></i> Choose Event Photo</label>
-                <input id="event-editor-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                <div id="event-editor-photo-status" style="font-size:.66rem;color:var(--text-muted);margin-top:.45rem;">JPG, PNG or WEBP • up to 30 MB source photo</div>
-                <div id="event-editor-photo-preview" class="event-editor-preview"><div class="placeholder"><i class="fa-solid fa-image"></i><span>No photo selected</span></div><img id="event-editor-photo-preview-img" alt="Event preview"></div>
-              </div>
+            <div class="event-admin-heading-actions">
+              <button type="button" id="event-admin-refresh" class="event-admin-outline-btn" aria-label="Refresh events"><i class="fa-solid fa-arrows-rotate"></i></button>
+              <button type="button" id="event-admin-add" class="event-admin-primary-btn"><i class="fa-solid fa-plus"></i><span>Add Event</span></button>
             </div>
           </div>
 
-          <div class="event-editor-actions">
-            <button type="button" id="event-editor-reset" class="committee-admin-btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
-            <button type="submit" id="event-editor-save" class="committee-admin-btn primary"><i class="fa-solid fa-floppy-disk"></i> Save Event</button>
+          <div class="event-admin-stat-grid" id="event-admin-stats">
+            <article class="event-admin-stat-card"><span class="event-admin-stat-icon"><i class="fa-regular fa-calendar"></i></span><div><span>Total Events</span><strong id="event-admin-total-count">0</strong></div></article>
+            <article class="event-admin-stat-card"><span class="event-admin-stat-icon upcoming"><i class="fa-regular fa-clock"></i></span><div><span>Upcoming</span><strong id="event-admin-upcoming-count">0</strong></div></article>
+            <article class="event-admin-stat-card"><span class="event-admin-stat-icon live"><i class="fa-solid fa-door-open"></i></span><div><span>Registration Open</span><strong id="event-admin-open-count">0</strong></div></article>
+            <article class="event-admin-stat-card"><span class="event-admin-stat-icon completed"><i class="fa-solid fa-check"></i></span><div><span>Completed</span><strong id="event-admin-completed-count">0</strong></div></article>
           </div>
-        </form>
 
-        <div class="admin-section-head" style="margin-top:1.25rem;">
-          <div><h3>Events Control Center</h3><p style="font-size:.7rem;color:var(--text-muted);margin-top:.15rem;">Manage registration status, edit details, reorder events, and keep closed events in the archive.</p></div>
-          <button type="button" id="event-admin-refresh" class="committee-admin-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+          <div class="event-admin-table-card">
+            <div class="event-admin-table-toolbar">
+              <div class="event-admin-table-title"><h4>All Events</h4><p>Manage event information and registration status.</p></div>
+              <div class="event-admin-filters">
+                <label class="event-admin-search"><i class="fa-solid fa-magnifying-glass"></i><input id="admin-event-search" type="search" placeholder="Search events by title or category…" autocomplete="off"></label>
+                <select id="admin-event-status-filter" aria-label="Filter events by status">
+                  <option value="all">All Status</option><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="draft">Draft</option><option value="hidden">Hidden</option>
+                </select>
+              </div>
+            </div>
+            <div class="event-admin-table-scroll">
+              <table class="event-admin-table">
+                <thead><tr><th>Event</th><th>Category</th><th>Status</th><th>Date &amp; Time</th><th>Location</th><th class="event-admin-actions-heading">Actions</th></tr></thead>
+                <tbody id="event-admin-list"><tr><td colspan="6" class="event-admin-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading events…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="event-admin-table-footer"><span id="event-admin-result-count">Showing 0 events</span><span><i class="fa-solid fa-shield-halved"></i> BUBTDC Admin</span></div>
+          </div>
         </div>
-        <div id="event-admin-list" class="event-admin-list"></div>
-      </div>
+
+        <div id="event-editor-view" class="event-editor-view" hidden>
+          <button type="button" id="event-editor-back" class="event-editor-back"><i class="fa-solid fa-arrow-left"></i> Back to Events</button>
+          <div class="event-editor-page-heading">
+            <div><span class="event-admin-kicker">EVENT MANAGEMENT</span><h3 id="event-editor-heading">Add Event</h3><p id="event-editor-subheading">Create a new event for the Debating Club of BUBT.</p></div>
+          </div>
+
+          <form id="event-admin-form" class="event-editor-form">
+            <input type="hidden" id="event-editor-id" value="">
+            <input type="hidden" id="event-editor-description" value="">
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Basic Information</h4><p>Set the event title, category and main visual details.</p></div></div>
+              <div class="event-editor-field-grid two">
+                <div class="event-editor-field"><label for="event-editor-title">Event Title <span>*</span></label><input id="event-editor-title" type="text" required maxlength="150" placeholder="e.g. BUBT Inter Department Debate Competition 2026"></div>
+                <div class="event-editor-field"><label for="event-editor-slug">Event Slug</label><input id="event-editor-slug" type="text" placeholder="event-title-url-slug"><small>Used as a readable identifier for this event.</small></div>
+                <div class="event-editor-field"><label for="event-editor-category">Category</label><input id="event-editor-category" type="text" list="event-category-options" placeholder="e.g. Debate Competition"><datalist id="event-category-options"><option value="Debate Competition"><option value="Workshop"><option value="Seminar"><option value="Membership"><option value="Tour"><option value="Competition"><option value="Club Event"></datalist></div>
+                <div class="event-editor-field"><label for="event-editor-photo">Event Image</label><label class="event-image-upload" for="event-editor-photo"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose event image</strong><small>JPG, PNG or WEBP · Maximum 30 MB</small></span><em>Browse</em></label><input id="event-editor-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden><div id="event-editor-photo-status" class="event-image-status">No new image selected. Existing image will be kept when editing.</div><div id="event-editor-photo-preview" class="event-editor-preview"><div class="placeholder"><i class="fa-regular fa-image"></i><span>Event image preview</span></div><img id="event-editor-photo-preview-img" alt="Event image preview"></div></div>
+                <div class="event-editor-field full"><label for="event-editor-short-description">Short Description</label><textarea id="event-editor-short-description" rows="3" maxlength="500" placeholder="Write a short introduction that summarizes this event..."></textarea><small>This short summary can be used in event cards and previews.</small></div>
+              </div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Schedule &amp; Location</h4><p>Specify when and where the event will take place.</p></div></div>
+              <div class="event-editor-field-grid three">
+                <div class="event-editor-field"><label for="event-editor-date">Event Date <span>*</span></label><input id="event-editor-date" type="date" required></div>
+                <div class="event-editor-field"><label for="event-editor-start-time">Start Time</label><input id="event-editor-start-time" type="time"></div>
+                <div class="event-editor-field"><label for="event-editor-end-time">End Time</label><input id="event-editor-end-time" type="time"></div>
+                <div class="event-editor-field span-two"><label for="event-editor-venue">Location / Venue</label><input id="event-editor-venue" type="text" placeholder="e.g. BUBT Campus, Building-4"></div>
+                <div class="event-editor-field"><label for="event-editor-organizer">Organizer</label><input id="event-editor-organizer" type="text" value="Debating Club of BUBT" placeholder="Organizer name"></div>
+              </div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Description Paragraphs</h4><p>Add event information in separate, easy-to-read paragraphs.</p></div><button type="button" class="event-editor-add-btn" data-event-add-row="paragraph"><i class="fa-solid fa-plus"></i> Add Paragraph</button></div>
+              <div id="event-editor-paragraphs" class="event-editor-dynamic-list"></div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Timeline</h4><p>Add important activities or milestones with their details.</p></div><button type="button" class="event-editor-add-btn" data-event-add-row="timeline"><i class="fa-solid fa-plus"></i> Add Event</button></div>
+              <div id="event-editor-timeline" class="event-editor-dynamic-list"></div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Requirements</h4><p>List the documents, eligibility or items participants need.</p></div><button type="button" class="event-editor-add-btn" data-event-add-row="requirement"><i class="fa-solid fa-plus"></i> Add Requirement</button></div>
+              <div id="event-editor-requirements" class="event-editor-dynamic-list"></div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Prizes</h4><p>Add awards, recognition or prize details for the event.</p></div><button type="button" class="event-editor-add-btn" data-event-add-row="prize"><i class="fa-solid fa-plus"></i> Add Prize</button></div>
+              <div id="event-editor-prizes" class="event-editor-dynamic-list"></div>
+            </section>
+
+            <section class="event-editor-section">
+              <div class="event-editor-section-heading"><div><h4>Status &amp; Options</h4><p>Manage registration, publication and event visibility.</p></div></div>
+              <div class="event-editor-field-grid two">
+                <div class="event-editor-field"><label for="event-editor-registration-url">Registration Link</label><input id="event-editor-registration-url" type="url" inputmode="url" placeholder="https://forms.gle/..."><small>Paste the public Google Form or registration page URL.</small></div>
+                <div class="event-editor-field"><label for="event-editor-registration-label">Registration Button Text</label><input id="event-editor-registration-label" type="text" maxlength="40" value="Register Now" placeholder="Register Now"></div>
+                <div class="event-editor-field"><label for="event-editor-event-status">Event Status</label><select id="event-editor-event-status"><option value="Upcoming">Upcoming</option><option value="Ongoing">Ongoing</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+                <div class="event-editor-field"><label for="event-editor-visibility">Website Visibility</label><select id="event-editor-visibility"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Hidden">Hidden</option></select></div>
+              </div>
+              <div class="event-editor-option-grid">
+                <label class="event-editor-option"><input type="checkbox" id="event-editor-registration-open" checked><span><strong>Registration Open</strong><small id="event-editor-open-label">Visitors can register for this event.</small></span><i class="event-editor-switch-ui"></i></label>
+                <label class="event-editor-option"><input type="checkbox" id="event-editor-certificate"><span><strong>Certificate Available</strong><small>Show that participants can receive a certificate.</small></span><i class="event-editor-switch-ui"></i></label>
+                <label class="event-editor-option"><input type="checkbox" id="event-editor-featured"><span><strong>Featured Event</strong><small>Mark this event as a featured club event.</small></span><i class="event-editor-switch-ui"></i></label>
+              </div>
+            </section>
+
+            <div class="event-editor-form-footer"><button type="button" id="event-editor-cancel" class="event-editor-cancel-btn">Cancel</button><button type="submit" id="event-editor-save" class="event-admin-primary-btn"><i class="fa-solid fa-floppy-disk"></i> Save Event</button></div>
+          </form>
+        </div>
+      </section>
 
       <div class="form-card" style="margin-bottom:1.5rem;">
         <div class="admin-section-head">
@@ -3788,6 +3847,11 @@
           <section class="event-view-panel">
             <div class="event-view-section-heading"><i class="fa-solid fa-list-check"></i> Participation & Requirements</div>
             <ul id="event-view-requirements" class="event-view-requirements"></ul>
+          </section>
+
+          <section class="event-view-panel" id="event-view-prizes-panel" style="display:none;">
+            <div class="event-view-section-heading"><i class="fa-solid fa-trophy"></i> Prizes & Recognition</div>
+            <ul id="event-view-prizes" class="event-view-requirements"></ul>
           </section>
         </main>
 

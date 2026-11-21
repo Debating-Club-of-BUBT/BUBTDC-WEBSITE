@@ -6986,13 +6986,26 @@ password_enabled:
 
   async function writeStoredEvents(items) {
     const clean = (items || []).map((item, i) => ({
+      ...item,
       id: String(item.id || `settings_event_${Date.now()}_${i}`),
       title: String(item.title || ''),
+      slug: String(item.slug || ''),
       event_date: String(item.event_date || ''),
       event_time: String(item.event_time || ''),
+      start_time: String(item.start_time || ''),
+      end_time: String(item.end_time || ''),
       venue: String(item.venue || ''),
+      organizer: String(item.organizer || 'Debating Club of BUBT'),
       category: String(item.category || 'Club Event'),
+      short_description: String(item.short_description || ''),
       description: String(item.description || ''),
+      description_paragraphs: Array.isArray(item.description_paragraphs) ? item.description_paragraphs.map(String) : [],
+      timeline: Array.isArray(item.timeline) ? item.timeline.map(row => ({ title: String(row?.title || ''), description: String(row?.description || '') })) : [],
+      requirements: Array.isArray(item.requirements) ? item.requirements.map(String) : [],
+      prizes: Array.isArray(item.prizes) ? item.prizes.map(String) : [],
+      event_status: String(item.event_status || 'Upcoming'),
+      certificate_available: item.certificate_available === true,
+      featured_event: item.featured_event === true,
       registration_url: cleanExternalUrl(item.registration_url || ''),
       registration_label: String(item.registration_label || 'Register Now'),
       registration_open: item.registration_open !== false,
@@ -7137,20 +7150,42 @@ password_enabled:
   }
 
   function normalizeEvent(item, index=0) {
+    const paragraphs = Array.isArray(item.description_paragraphs)
+      ? item.description_paragraphs.map(value => decodeHTMLText(value || '')).filter(Boolean)
+      : [];
+    const timeline = Array.isArray(item.timeline)
+      ? item.timeline.map(row => ({
+          title: decodeHTMLText(row?.title || ''),
+          description: decodeHTMLText(row?.description || '')
+        })).filter(row => row.title || row.description)
+      : [];
     return {
       id:item.id || '',
       title:decodeHTMLText(item.title || 'Club Event'),
+      slug:decodeHTMLText(item.slug || ''),
       event_date:item.event_date || '',
       event_time:decodeHTMLText(item.event_time || ''),
+      start_time:decodeHTMLText(item.start_time || ''),
+      end_time:decodeHTMLText(item.end_time || ''),
       venue:decodeHTMLText(item.venue || ''),
+      organizer:decodeHTMLText(item.organizer || 'Debating Club of BUBT'),
       category:decodeHTMLText(item.category || 'Club Event'),
+      short_description:decodeHTMLText(item.short_description || ''),
       description:decodeHTMLText(item.description || ''),
+      description_paragraphs:paragraphs,
+      timeline,
+      requirements:Array.isArray(item.requirements) ? item.requirements.map(value => decodeHTMLText(value || '')).filter(Boolean) : [],
+      prizes:Array.isArray(item.prizes) ? item.prizes.map(value => decodeHTMLText(value || '')).filter(Boolean) : [],
+      event_status:decodeHTMLText(item.event_status || (eventIsUpcoming(item) ? 'Upcoming' : 'Completed')),
+      certificate_available:item.certificate_available === true,
+      featured_event:item.featured_event === true,
       registration_url:cleanExternalUrl(item.registration_url || ''),
       registration_label:decodeHTMLText(item.registration_label || 'Register Now') || 'Register Now',
       registration_open:item.registration_open !== false,
       photo_url:item.photo_url || '',
       event_order:Number.isFinite(Number(item.event_order)) ? Number(item.event_order) : index,
       timestamp:Number(item.timestamp) || 0,
+      updated_at:Number(item.updated_at) || 0,
       status:item.status || 'Published',
       created_by:item.created_by || ''
     };
@@ -7194,7 +7229,7 @@ password_enabled:
         <div class="gallery-item-body event-info">
           <div class="gallery-item-label event-category-label"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</div>
           <h3 class="gallery-item-title event-title">${escapeHTML(e.title)}</h3>
-          <p class="gallery-item-description event-desc">${escapeHTML(e.description || 'Open this event to view the complete details.')}</p>
+          <p class="gallery-item-description event-desc">${escapeHTML(e.short_description || e.description || 'Open this event to view the complete details.')}</p>
           <div class="event-meta-row">
             ${e.event_time?`<span class="event-meta-chip"><i class="fa-solid fa-clock"></i>${escapeHTML(e.event_time)}</span>`:''}
             ${e.venue?`<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`:''}
@@ -7236,53 +7271,78 @@ password_enabled:
     });
   }
 
+  function getAdminEventStatus(event) {
+    const raw = String(event.event_status || '').trim();
+    if (raw) return raw;
+    return eventIsUpcoming(event) ? 'Upcoming' : 'Completed';
+  }
+
   function renderAdminEvents() {
-    const list=$('event-admin-list'); if(!list)return;
-    if(!eventItems.length){
-      list.innerHTML='<div style="padding:1rem;border:1px dashed var(--border-color);border-radius:1rem;text-align:center;color:var(--text-muted);font-size:.74rem;">No events created yet. Add your first event above.</div>';
-      return;
+    const list = $('event-admin-list');
+    if (!list) return;
+
+    const total = eventItems.length;
+    const upcoming = eventItems.filter(e => getAdminEventStatus(e) === 'Upcoming').length;
+    const open = eventItems.filter(e => e.registration_open !== false && e.status !== 'Hidden' && e.status !== 'Draft').length;
+    const completed = eventItems.filter(e => getAdminEventStatus(e) === 'Completed').length;
+    if ($('event-admin-total-count')) $('event-admin-total-count').textContent = total;
+    if ($('event-admin-upcoming-count')) $('event-admin-upcoming-count').textContent = upcoming;
+    if ($('event-admin-open-count')) $('event-admin-open-count').textContent = open;
+    if ($('event-admin-completed-count')) $('event-admin-completed-count').textContent = completed;
+
+    const queryText = String($('admin-event-search')?.value || '').trim().toLowerCase();
+    const selectedStatus = String($('admin-event-status-filter')?.value || 'all').toLowerCase();
+    const sorted = [...eventItems].sort((a, b) => {
+      const ao = Number(a.event_order), bo = Number(b.event_order);
+      if (ao !== bo) return ao - bo;
+      return String(a.event_date || '').localeCompare(String(b.event_date || ''));
+    });
+    const filtered = sorted.filter(event => {
+      const searchable = [event.title, event.category, event.venue, event.organizer, event.short_description]
+        .join(' ').toLowerCase();
+      if (queryText && !searchable.includes(queryText)) return false;
+      const visibility = String(event.status || 'Published').toLowerCase();
+      const lifecycle = getAdminEventStatus(event).toLowerCase();
+      if (selectedStatus === 'draft') return visibility === 'draft';
+      if (selectedStatus === 'hidden') return visibility === 'hidden';
+      if (selectedStatus !== 'all' && lifecycle !== selectedStatus) return false;
+      return true;
+    });
+
+    const statusClass = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (!filtered.length) {
+      const message = total
+        ? 'No events match your search or selected filter.'
+        : 'No events have been created yet. Select “Add Event” to publish your first club event.';
+      list.innerHTML = `<tr><td colspan="6"><div class="event-admin-empty"><span><i class="fa-regular fa-calendar-xmark"></i></span><strong>No events found</strong><p>${escapeHTML(message)}</p></div></td></tr>`;
+    } else {
+      list.innerHTML = filtered.map(event => {
+        const id = escapeHTML(event.id);
+        const title = escapeHTML(event.title);
+        const isOpen = event.registration_open !== false && event.status !== 'Hidden' && event.status !== 'Draft';
+        const visibility = String(event.status || 'Published');
+        const lifecycle = getAdminEventStatus(event);
+        const date = escapeHTML(formatEventDate(event.event_date));
+        const times = [event.start_time, event.end_time].filter(Boolean);
+        const timeText = times.length ? times.join(' – ') : (event.event_time || 'Time TBA');
+        const image = event.photo_url
+          ? `<img class="event-admin-row-image" src="${escapeHTML(event.photo_url)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+          : `<span class="event-admin-row-image event-admin-row-placeholder"><i class="fa-regular fa-calendar-days"></i></span>`;
+        const regLabel = isOpen ? 'Registration open' : 'Registration closed';
+        return `<tr class="event-admin-table-row" data-event-admin-id="${id}">
+          <td><div class="event-admin-event-cell">${image}<div class="event-admin-event-copy"><strong>${title}</strong><span>${escapeHTML(event.organizer || 'Debating Club of BUBT')}${event.featured_event ? ' · <i class="fa-solid fa-star" aria-label="Featured"></i> Featured' : ''}</span></div></div></td>
+          <td><span class="event-admin-category">${escapeHTML(event.category || 'Club Event')}</span></td>
+          <td><div class="event-admin-status-cell"><span class="event-admin-status-pill ${statusClass(lifecycle)}">${escapeHTML(lifecycle)}</span><label class="event-admin-registration-switch" title="${regLabel}"><input type="checkbox" data-event-toggle="${id}" ${isOpen ? 'checked' : ''} ${visibility === 'Draft' || visibility === 'Hidden' ? 'disabled' : ''} aria-label="Toggle registration for ${title}"><span></span></label><small>${visibility === 'Draft' ? 'Draft' : visibility === 'Hidden' ? 'Hidden' : regLabel}</small></div></td>
+          <td><div class="event-admin-date-cell"><strong>${date}</strong><span><i class="fa-regular fa-clock"></i> ${escapeHTML(timeText)}</span></div></td>
+          <td><div class="event-admin-location-cell"><i class="fa-solid fa-location-dot"></i><span>${escapeHTML(event.venue || 'Location TBA')}</span></div></td>
+          <td><div class="event-admin-row-actions"><button type="button" class="event-admin-icon-btn edit" data-event-edit="${id}" title="Edit event" aria-label="Edit ${title}"><i class="fa-solid fa-pen"></i></button><button type="button" class="event-admin-icon-btn delete" data-event-delete="${id}" title="Delete event" aria-label="Delete ${title}"><i class="fa-regular fa-trash-can"></i></button></div></td>
+        </tr>`;
+      }).join('');
     }
 
-    const sorted=[...eventItems].sort((a,b)=>{
-      const ao=Number(a.event_order),bo=Number(b.event_order);
-      if(ao!==bo)return ao-bo;
-      return String(a.event_date).localeCompare(String(b.event_date));
-    });
-    // Admin grouping follows the same switch: ON stays in Registration Open,
-    // OFF moves to Archive immediately, independent of whether a Google Form
-    // URL has been added yet.
-    const active=sorted.filter(e=>e.status!=='Hidden' && e.registration_open);
-    const closed=sorted.filter(e=>e.status==='Hidden' || !e.registration_open);
-
-    const itemHTML=(e)=>{
-      const img=e.photo_url?`<img src="${escapeHTML(e.photo_url)}" alt="">`:`<div class="event-admin-placeholder"><i class="fa-solid fa-calendar-days"></i></div>`;
-      const isOpen=e.status!=='Hidden' && !!e.registration_open;
-      const state=e.status==='Hidden'?'Hidden':(isOpen?'Registration Open':(e.status==='Archived'?'Archived':'Registration Closed / Past'));
-      return `<div class="event-admin-item" data-event-admin-id="${escapeHTML(e.id)}">
-        ${img}
-        <div style="min-width:0;"><div class="event-admin-title">${escapeHTML(e.title)}</div><div class="event-admin-meta">${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}<br><strong style="color:${isOpen?'#10b981':'var(--text-muted)'};">${escapeHTML(state)}</strong></div></div>
-        <div class="event-admin-actions">
-          <div class="event-admin-toggle" title="Turn registration on or off">
-            <span class="event-admin-toggle-label">${isOpen?'OPEN':'CLOSED'}</span>
-            <label class="admin-switch">
-              <input type="checkbox" data-event-toggle="${escapeHTML(e.id)}" ${e.registration_open!==false?'checked':''} aria-label="Toggle registration for ${escapeHTML(e.title)}">
-              <span class="admin-slider"></span>
-            </label>
-          </div>
-          <button type="button" class="committee-admin-btn icon-only" title="Move Up" data-event-move="up" data-event-id="${escapeHTML(e.id)}"><i class="fa-solid fa-arrow-up"></i></button>
-          <button type="button" class="committee-admin-btn icon-only" title="Move Down" data-event-move="down" data-event-id="${escapeHTML(e.id)}"><i class="fa-solid fa-arrow-down"></i></button>
-          <button type="button" class="committee-admin-btn" data-event-edit="${escapeHTML(e.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
-          <button type="button" class="committee-admin-btn danger" data-event-delete="${escapeHTML(e.id)}"><i class="fa-solid fa-trash"></i> Delete</button>
-        </div>
-      </div>`;
-    };
-
-    let html='';
-    html += `<div class="event-admin-group-head"><div><span class="event-section-kicker"><i class="fa-solid fa-bolt"></i> Live</span><h4>Registration Open</h4><p>These events appear at the top of the public Events page.</p></div><span class="event-section-count">${active.length}</span></div>`;
-    html += active.length ? active.map(itemHTML).join('') : '<div class="event-section-empty">No event is currently open for registration.</div>';
-    html += `<div class="event-admin-group-head past"><div><span class="event-section-kicker"><i class="fa-solid fa-clock-rotate-left"></i> Archive</span><h4>Past Events / Registration Closed</h4><p>When you switch Registration Open OFF, the event is automatically listed here on the public website.</p></div><span class="event-section-count">${closed.length}</span></div>`;
-    html += closed.length ? closed.map(itemHTML).join('') : '<div class="event-section-empty">No closed or archived events yet.</div>';
-    list.innerHTML=html;
+    if ($('event-admin-result-count')) {
+      $('event-admin-result-count').textContent = `Showing ${filtered.length} of ${total} event${total === 1 ? '' : 's'}`;
+    }
   }
 
   async function loadEvents() {
@@ -7333,46 +7393,191 @@ password_enabled:
     if(isAdmin) renderAdminEvents();
   }
 
-  function resetEventEditor(){
-    $('event-editor-id').value='';
-    $('event-editor-title').value='';
-    $('event-editor-date').value='';
-    $('event-editor-time').value='';
-    $('event-editor-venue').value='';
-    $('event-editor-category').value='';
-    $('event-editor-description').value='';
-    $('event-editor-registration-url').value='';
-    $('event-editor-registration-label').value='Register Now';
-    $('event-editor-registration-open').checked=true;
-    $('event-editor-open-label').textContent='Open — visitors can register';
-    $('event-editor-photo').value='';
-    eventEditorPhotoUrl='';
-    const img=$('event-editor-photo-preview-img'), ph=$('event-editor-photo-preview')?.querySelector('.placeholder');
-    if(img){img.removeAttribute('src');img.style.display='none';}
-    if(ph)ph.style.display='flex';
-    $('event-editor-photo-status').textContent='JPG, PNG or WEBP • up to 30 MB source photo';
-    $('event-editor-save').innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save Event';
+  function createEventEditorRow(type, value = {}) {
+    const containerId = {
+      paragraph: 'event-editor-paragraphs',
+      timeline: 'event-editor-timeline',
+      requirement: 'event-editor-requirements',
+      prize: 'event-editor-prizes'
+    }[type];
+    const container = $(containerId);
+    if (!container) return;
+
+    const row = document.createElement('div');
+    row.className = `event-editor-dynamic-row ${type}`;
+    if (type === 'paragraph') {
+      const area = document.createElement('textarea');
+      area.rows = 3;
+      area.placeholder = 'Write an event description paragraph...';
+      area.value = typeof value === 'string' ? value : (value.text || '');
+      area.dataset.eventField = 'paragraph';
+      row.appendChild(area);
+    } else if (type === 'timeline') {
+      const fields = document.createElement('div');
+      fields.className = 'event-editor-timeline-fields';
+      const title = document.createElement('input');
+      title.type = 'text';
+      title.placeholder = 'Timeline title (e.g. Registration Begins)';
+      title.value = value.title || '';
+      title.dataset.eventField = 'title';
+      const description = document.createElement('textarea');
+      description.rows = 2;
+      description.placeholder = 'Add details about this activity or milestone...';
+      description.value = value.description || '';
+      description.dataset.eventField = 'description';
+      fields.append(title, description);
+      row.appendChild(fields);
+    } else {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = type === 'requirement' ? 'e.g. Valid BUBT Student ID Card' : 'e.g. Champion – Crest and Certificate';
+      input.value = typeof value === 'string' ? value : (value.text || '');
+      input.dataset.eventField = type;
+      row.appendChild(input);
+    }
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'event-editor-remove-row';
+    remove.dataset.eventRemoveRow = 'true';
+    remove.setAttribute('aria-label', 'Remove item');
+    remove.title = 'Remove item';
+    remove.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+    row.appendChild(remove);
+    container.appendChild(row);
   }
 
-  function editEvent(id){
-    const e=eventItems.find(x=>x.id===id); if(!e)return;
-    $('event-editor-id').value=e.id;
-    $('event-editor-title').value=e.title;
-    $('event-editor-date').value=e.event_date||'';
-    $('event-editor-time').value=e.event_time||'';
-    $('event-editor-venue').value=e.venue||'';
-    $('event-editor-category').value=e.category||'';
-    $('event-editor-description').value=e.description||'';
-    $('event-editor-registration-url').value=e.registration_url||'';
-    $('event-editor-registration-label').value=e.registration_label||'Register Now';
-    $('event-editor-registration-open').checked=e.registration_open!==false;
-    $('event-editor-open-label').textContent=e.registration_open!==false?'Open — visitors can register':'Closed — registration disabled';
-    eventEditorPhotoUrl=e.photo_url||'';
-    const img=$('event-editor-photo-preview-img'), ph=$('event-editor-photo-preview')?.querySelector('.placeholder');
-    if(img&&eventEditorPhotoUrl){img.src=eventEditorPhotoUrl;img.style.display='block';if(ph)ph.style.display='none';}
-    else {if(img){img.removeAttribute('src');img.style.display='none';}if(ph)ph.style.display='flex';}
-    $('event-editor-save').innerHTML='<i class="fa-solid fa-floppy-disk"></i> Update Event';
-    $('event-admin-manager')?.scrollIntoView({behavior:'smooth',block:'start'});
+  function setEventEditorRows(type, values) {
+    const containerId = {
+      paragraph: 'event-editor-paragraphs',
+      timeline: 'event-editor-timeline',
+      requirement: 'event-editor-requirements',
+      prize: 'event-editor-prizes'
+    }[type];
+    const container = $(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    (Array.isArray(values) ? values : []).forEach(value => createEventEditorRow(type, value));
+    if (type === 'paragraph' && !container.children.length) createEventEditorRow(type, '');
+  }
+
+  function getEventEditorRows(type) {
+    const containerId = {
+      paragraph: 'event-editor-paragraphs',
+      timeline: 'event-editor-timeline',
+      requirement: 'event-editor-requirements',
+      prize: 'event-editor-prizes'
+    }[type];
+    const rows = Array.from($(containerId)?.querySelectorAll('.event-editor-dynamic-row') || []);
+    if (type === 'paragraph') {
+      return rows.map(row => row.querySelector('[data-event-field="paragraph"]')?.value.trim() || '').filter(Boolean);
+    }
+    if (type === 'timeline') {
+      return rows.map(row => ({
+        title: row.querySelector('[data-event-field="title"]')?.value.trim() || '',
+        description: row.querySelector('[data-event-field="description"]')?.value.trim() || ''
+      })).filter(row => row.title || row.description);
+    }
+    return rows.map(row => row.querySelector(`[data-event-field="${type}"]`)?.value.trim() || '').filter(Boolean);
+  }
+
+  function showEventEditor(showEditor) {
+    const listView = $('event-admin-list-view');
+    const editorView = $('event-editor-view');
+    if (listView) listView.hidden = !!showEditor;
+    if (editorView) editorView.hidden = !showEditor;
+    if (showEditor) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => $('event-editor-title')?.focus({ preventScroll: true }), 180);
+    }
+  }
+
+  function resetEventEditor() {
+    $('event-editor-id').value = '';
+    $('event-editor-title').value = '';
+    $('event-editor-slug').value = '';
+    delete $('event-editor-slug').dataset.manual;
+    $('event-editor-category').value = '';
+    $('event-editor-date').value = '';
+    $('event-editor-start-time').value = '';
+    $('event-editor-end-time').value = '';
+    $('event-editor-venue').value = '';
+    $('event-editor-organizer').value = 'Debating Club of BUBT';
+    $('event-editor-short-description').value = '';
+    $('event-editor-description').value = '';
+    $('event-editor-registration-url').value = '';
+    $('event-editor-registration-label').value = 'Register Now';
+    $('event-editor-registration-open').checked = true;
+    $('event-editor-event-status').value = 'Upcoming';
+    $('event-editor-visibility').value = 'Published';
+    $('event-editor-certificate').checked = false;
+    $('event-editor-featured').checked = false;
+    $('event-editor-open-label').textContent = 'Visitors can register for this event.';
+    $('event-editor-photo').value = '';
+    eventEditorPhotoUrl = '';
+    const img = $('event-editor-photo-preview-img');
+    const placeholder = $('event-editor-photo-preview')?.querySelector('.placeholder');
+    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+    if (placeholder) placeholder.style.display = 'flex';
+    $('event-editor-photo-status').textContent = 'No new image selected. Existing image will be kept when editing.';
+    setEventEditorRows('paragraph', []);
+    setEventEditorRows('timeline', []);
+    setEventEditorRows('requirement', []);
+    setEventEditorRows('prize', []);
+    $('event-editor-heading').textContent = 'Add Event';
+    $('event-editor-subheading').textContent = 'Create a new event for the Debating Club of BUBT.';
+    $('event-editor-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Event';
+    showEventEditor(false);
+  }
+
+  function editEvent(id) {
+    const event = eventItems.find(item => String(item.id) === String(id));
+    if (!event) return;
+    $('event-editor-id').value = event.id;
+    $('event-editor-title').value = event.title || '';
+    $('event-editor-slug').value = event.slug || '';
+    $('event-editor-category').value = event.category || '';
+    $('event-editor-date').value = event.event_date || '';
+    $('event-editor-start-time').value = event.start_time || event.event_time || '';
+    $('event-editor-end-time').value = event.end_time || '';
+    $('event-editor-venue').value = event.venue || '';
+    $('event-editor-organizer').value = event.organizer || 'Debating Club of BUBT';
+    $('event-editor-short-description').value = event.short_description || '';
+    $('event-editor-description').value = event.description || '';
+    $('event-editor-registration-url').value = event.registration_url || '';
+    $('event-editor-registration-label').value = event.registration_label || 'Register Now';
+    $('event-editor-registration-open').checked = event.registration_open !== false;
+    $('event-editor-event-status').value = event.event_status || (eventIsUpcoming(event) ? 'Upcoming' : 'Completed');
+    $('event-editor-visibility').value = ['Published', 'Draft', 'Hidden'].includes(event.status) ? event.status : 'Published';
+    $('event-editor-certificate').checked = event.certificate_available === true;
+    $('event-editor-featured').checked = event.featured_event === true;
+    $('event-editor-open-label').textContent = event.registration_open !== false ? 'Visitors can register for this event.' : 'Registration is currently closed.';
+
+    eventEditorPhotoUrl = event.photo_url || '';
+    const image = $('event-editor-photo-preview-img');
+    const placeholder = $('event-editor-photo-preview')?.querySelector('.placeholder');
+    if (image && eventEditorPhotoUrl) {
+      image.src = eventEditorPhotoUrl;
+      image.style.display = 'block';
+      if (placeholder) placeholder.style.display = 'none';
+      $('event-editor-photo-status').textContent = 'Current event image loaded. Choose a new file to replace it.';
+    } else {
+      if (image) { image.removeAttribute('src'); image.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = 'flex';
+      $('event-editor-photo-status').textContent = 'No event image has been added yet.';
+    }
+
+    const paragraphRows = event.description_paragraphs?.length
+      ? event.description_paragraphs
+      : (event.description ? event.description.split(/\n\s*\n/).filter(Boolean) : []);
+    setEventEditorRows('paragraph', paragraphRows);
+    setEventEditorRows('timeline', event.timeline || []);
+    setEventEditorRows('requirement', event.requirements || []);
+    setEventEditorRows('prize', event.prizes || []);
+    $('event-editor-heading').textContent = 'Edit Event';
+    $('event-editor-subheading').textContent = 'Update the information, schedule and settings for this event.';
+    $('event-editor-save').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+    showEventEditor(true);
   }
 
   async function moveEvent(id,direction){
@@ -7554,7 +7759,7 @@ password_enabled:
     if(e.venue) meta.push(`<span><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`);
     $('event-view-top-meta').innerHTML=meta.join('');
 
-    $('event-view-description').textContent=e.description||'No additional description has been provided for this event.';
+    $('event-view-description').textContent=e.description||e.short_description||'No additional description has been provided for this event.';
 
     const image=$('event-view-image'), ph=$('event-view-image-placeholder');
     if(image&&e.photo_url){image.src=e.photo_url;image.style.display='block';if(ph)ph.style.display='none';}
@@ -7571,25 +7776,37 @@ password_enabled:
     details.push(`<div class="event-view-detail"><i class="fa-solid fa-calendar-days"></i><div><strong>Date</strong><span>${escapeHTML(formatEventDate(e.event_date))}</span></div></div>`);
     if(e.event_time) details.push(`<div class="event-view-detail"><i class="fa-solid fa-clock"></i><div><strong>Time</strong><span>${escapeHTML(e.event_time)}</span></div></div>`);
     if(e.venue) details.push(`<div class="event-view-detail"><i class="fa-solid fa-location-dot"></i><div><strong>Venue / Location</strong><span>${escapeHTML(e.venue)}</span></div></div>`);
-    details.push(`<div class="event-view-detail"><i class="fa-solid fa-microphone-lines"></i><div><strong>Organizer</strong><span>Debating Club of BUBT</span></div></div>`);
+    details.push(`<div class="event-view-detail"><i class="fa-solid fa-microphone-lines"></i><div><strong>Organizer</strong><span>${escapeHTML(e.organizer || 'Debating Club of BUBT')}</span></div></div>`);
+    if(e.certificate_available) details.push(`<div class="event-view-detail"><i class="fa-solid fa-award"></i><div><strong>Certificate</strong><span>Certificate available for participants</span></div></div>`);
     details.push(`<div class="event-view-detail"><i class="fa-solid fa-building-columns"></i><div><strong>Club Office</strong><span>Building-4 • Lift 8 • Room-1002</span></div></div>`);
     details.push(`<div class="event-view-detail"><i class="fa-solid ${e.registration_open?'fa-door-open':'fa-lock'}"></i><div><strong>Registration</strong><span>${e.registration_open?(e.registration_url?'Open via official Google Form':'Registration link not added yet'):'Closed'}</span></div></div>`);
     $('event-view-details').innerHTML=details.join('');
 
-    const timeline=[];
-    if(e.registration_open && e.registration_url){
+    const timeline = [];
+    if (Array.isArray(e.timeline) && e.timeline.length) {
+      e.timeline.forEach(item => {
+        timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>${escapeHTML(item.title || 'Event update')}</strong><span>${escapeHTML(item.description || '')}</span></div></div>`);
+      });
+    } else if (e.registration_open && e.registration_url) {
       timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Online Registration</strong><span>Complete the official registration form before participating.</span></div></div>`);
+      timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Event Day</strong><span>${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}</span></div></div>`);
     } else {
+      timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Event Schedule</strong><span>${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}</span></div></div>`);
       timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Registration</strong><span>${e.registration_open?'The registration link will be updated here.':'Registration is currently closed.'}</span></div></div>`);
     }
-    timeline.push(`<div class="event-view-timeline-item"><span class="event-view-timeline-dot"></span><div><strong>Event Day</strong><span>${escapeHTML(formatEventDate(e.event_date))}${e.event_time?' • '+escapeHTML(e.event_time):''}${e.venue?' • '+escapeHTML(e.venue):''}</span></div></div>`);
-    $('event-view-timeline').innerHTML=timeline.join('');
+    $('event-view-timeline').innerHTML = timeline.join('');
 
-    $('event-view-requirements').innerHTML=[
-      e.registration_url && e.registration_open ? 'Complete the official Google Form registration to participate.' : 'Check the event information and registration status before participating.',
-      'Follow the participation rules, schedule, and instructions provided by the Debating Club of BUBT.',
-      'For event-specific eligibility or required documents, follow the instructions shown in the official registration form.'
-    ].map(x=>`<li>${escapeHTML(x)}</li>`).join('');
+    const defaultRequirements = [
+      e.registration_url && e.registration_open ? 'Complete the official registration form to participate.' : 'Check the event information and registration status before participating.',
+      'Follow the participation rules, schedule, and instructions provided by the Debating Club of BUBT.'
+    ];
+    $('event-view-requirements').innerHTML = (e.requirements?.length ? e.requirements : defaultRequirements)
+      .map(value => `<li>${escapeHTML(value)}</li>`).join('');
+    const prizesPanel = $('event-view-prizes-panel');
+    if (prizesPanel) {
+      prizesPanel.style.display = e.prizes?.length ? 'block' : 'none';
+      $('event-view-prizes').innerHTML = (e.prizes || []).map(value => `<li>${escapeHTML(value)}</li>`).join('');
+    }
 
     const reg=$('event-view-register'), disabled=$('event-view-register-disabled');
     const canRegister=!!e.registration_url && e.registration_open;
@@ -7637,73 +7854,142 @@ password_enabled:
   window.closeEventDetails=closeEventDetails;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('event-view-modal')?.classList.contains('active'))closeEventDetails();});
 
-  $('event-editor-registration-open')?.addEventListener('change',e=>{
-    $('event-editor-open-label').textContent=e.target.checked?'Open — visitors can register':'Closed — registration disabled';
+  $('event-admin-add')?.addEventListener('click', () => {
+    resetEventEditor();
+    $('event-editor-heading').textContent = 'Add Event';
+    $('event-editor-subheading').textContent = 'Create a new event for the Debating Club of BUBT.';
+    showEventEditor(true);
   });
-  $('event-editor-photo')?.addEventListener('change',e=>{
-    const file=e.target.files?.[0]; if(!file)return;
-    try{
-      if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose JPG, PNG or WEBP.');
-      if(file.size>30*1024*1024)throw new Error('Event photo must be 30 MB or smaller.');
-      const url=URL.createObjectURL(file); eventEditorPhotoUrl='';
-      const img=$('event-editor-photo-preview-img'),ph=$('event-editor-photo-preview')?.querySelector('.placeholder');
-      if(img){img.onload=()=>URL.revokeObjectURL(url);img.src=url;img.style.display='block';if(ph)ph.style.display='none';}
-      $('event-editor-photo-status').textContent=`Ready: ${file.name}`;
-    }catch(err){showToast(err.message||'Invalid event image.','error');e.target.value='';}
+  $('event-editor-back')?.addEventListener('click', resetEventEditor);
+  $('event-editor-cancel')?.addEventListener('click', resetEventEditor);
+  $('event-admin-refresh')?.addEventListener('click', async () => {
+    const button = $('event-admin-refresh');
+    if (button) { button.disabled = true; button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; }
+    try { await loadEvents(); }
+    finally { if (button) { button.disabled = false; button.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>'; } }
+  });
+  $('admin-event-search')?.addEventListener('input', renderAdminEvents);
+  $('admin-event-status-filter')?.addEventListener('change', renderAdminEvents);
+
+  $('event-admin-form')?.addEventListener('click', event => {
+    const add = event.target.closest('[data-event-add-row]');
+    if (add) {
+      createEventEditorRow(add.dataset.eventAddRow);
+      return;
+    }
+    const remove = event.target.closest('[data-event-remove-row]');
+    if (remove) {
+      const row = remove.closest('.event-editor-dynamic-row');
+      const type = row?.classList.contains('paragraph') ? 'paragraph' : '';
+      row?.remove();
+      if (type && !$('event-editor-paragraphs')?.children.length) createEventEditorRow('paragraph');
+    }
   });
 
-  $('event-admin-form')?.addEventListener('submit',async e=>{
-    e.preventDefault();
-    if(!isAdmin||!auth.currentUser){showToast('Please login as admin first.','error');return;}
-
-    const title=$('event-editor-title').value.trim();
-    const date=$('event-editor-date').value;
-    if(!title||!date){showToast('Event title and date are required.','error');return;}
-
-    const rawRegUrl=$('event-editor-registration-url').value.trim();
-    const regUrl=cleanExternalUrl(rawRegUrl);
-    if(rawRegUrl&&!regUrl){showToast('Please enter a valid http/https registration link.','error');return;}
-
-    const btn=$('event-editor-save'),original=btn.innerHTML;
+  $('event-editor-title')?.addEventListener('input', () => {
+    const slug = $('event-editor-slug');
+    if (slug && !slug.dataset.manual) {
+      slug.value = $('event-editor-title').value.toLowerCase().normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+  });
+  $('event-editor-slug')?.addEventListener('input', event => { event.target.dataset.manual = 'true'; });
+  $('event-editor-registration-open')?.addEventListener('change', event => {
+    $('event-editor-open-label').textContent = event.target.checked
+      ? 'Visitors can register for this event.'
+      : 'Registration is currently closed.';
+  });
+  $('event-editor-photo')?.addEventListener('change', event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
     try {
-      btn.disabled=true;
-      btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing Event…';
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Choose JPG, PNG or WEBP.');
+      if (file.size > 30 * 1024 * 1024) throw new Error('Event photo must be 30 MB or smaller.');
+      const url = URL.createObjectURL(file);
+      eventEditorPhotoUrl = '';
+      const image = $('event-editor-photo-preview-img');
+      const placeholder = $('event-editor-photo-preview')?.querySelector('.placeholder');
+      if (image) {
+        image.onload = () => URL.revokeObjectURL(url);
+        image.src = url;
+        image.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      }
+      $('event-editor-photo-status').textContent = `Ready to upload: ${file.name}`;
+    } catch (error) {
+      showToast(error.message || 'Invalid event image.', 'error');
+      event.target.value = '';
+    }
+  });
 
-      let photo=eventEditorPhotoUrl;
-      const file=$('event-editor-photo').files?.[0];
-      if(file){
-        $('event-editor-photo-status').textContent='Optimizing event photo…';
-        photo=await optimizeEventImage(file);
+  $('event-admin-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!isAdmin || !auth.currentUser) { showToast('Please login as admin first.', 'error'); return; }
+
+    const title = $('event-editor-title').value.trim();
+    const date = $('event-editor-date').value;
+    if (!title || !date) { showToast('Event title and date are required.', 'error'); return; }
+
+    const rawRegUrl = $('event-editor-registration-url').value.trim();
+    const regUrl = cleanExternalUrl(rawRegUrl);
+    if (rawRegUrl && !regUrl) { showToast('Please enter a valid http/https registration link.', 'error'); return; }
+
+    const btn = $('event-editor-save');
+    const original = btn.innerHTML;
+    try {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing Event…';
+
+      let photo = eventEditorPhotoUrl;
+      const file = $('event-editor-photo').files?.[0];
+      if (file) {
+        $('event-editor-photo-status').textContent = 'Optimizing event image…';
+        photo = await optimizeEventImage(file);
       }
 
-      const id=$('event-editor-id').value.trim();
-      const existing=eventItems.find(x=>x.id===id);
-      const now=Date.now();
-      const payload={
-        id:id||`event_${now}_${Math.random().toString(36).slice(2,8)}`,
-        title:escapeHTML(title),
-        event_date:date,
-        event_time:escapeHTML($('event-editor-time').value.trim()),
-        venue:escapeHTML($('event-editor-venue').value.trim()),
-        category:escapeHTML($('event-editor-category').value.trim()||'Club Event'),
-        description:escapeHTML($('event-editor-description').value.trim()),
-        registration_url:regUrl,
-        registration_label:escapeHTML($('event-editor-registration-label').value.trim()||'Register Now'),
-        registration_open:$('event-editor-registration-open').checked,
-        photo_url:photo||'',
-        status:'Published',
-        event_order:existing?Number(existing.event_order):eventItems.length,
-        timestamp:existing?.timestamp||now,
-        updated_at:now,
-        created_by:existing?.created_by||auth.currentUser.uid
+      const id = $('event-editor-id').value.trim();
+      const existing = eventItems.find(item => item.id === id);
+      const now = Date.now();
+      const paragraphs = getEventEditorRows('paragraph');
+      const timeline = getEventEditorRows('timeline');
+      const requirements = getEventEditorRows('requirement');
+      const prizes = getEventEditorRows('prize');
+      const startTime = $('event-editor-start-time').value;
+      const endTime = $('event-editor-end-time').value;
+      const slug = $('event-editor-slug').value.trim() || title.toLowerCase()
+        .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      const payload = {
+        id: id || `event_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        title: escapeHTML(title),
+        slug: escapeHTML(slug),
+        event_date: date,
+        event_time: escapeHTML(startTime && endTime ? `${startTime} - ${endTime}` : (startTime || endTime)),
+        start_time: startTime,
+        end_time: endTime,
+        venue: escapeHTML($('event-editor-venue').value.trim()),
+        organizer: escapeHTML($('event-editor-organizer').value.trim() || 'Debating Club of BUBT'),
+        category: escapeHTML($('event-editor-category').value.trim() || 'Club Event'),
+        short_description: escapeHTML($('event-editor-short-description').value.trim()),
+        description: escapeHTML(paragraphs.join('\n\n')),
+        description_paragraphs: paragraphs.map(value => escapeHTML(value)),
+        timeline: timeline.map(row => ({ title: escapeHTML(row.title), description: escapeHTML(row.description) })),
+        requirements: requirements.map(value => escapeHTML(value)),
+        prizes: prizes.map(value => escapeHTML(value)),
+        event_status: $('event-editor-event-status').value,
+        certificate_available: $('event-editor-certificate').checked,
+        featured_event: $('event-editor-featured').checked,
+        registration_url: regUrl,
+        registration_label: escapeHTML($('event-editor-registration-label').value.trim() || 'Register Now'),
+        registration_open: $('event-editor-registration-open').checked,
+        photo_url: photo || '',
+        status: $('event-editor-visibility').value,
+        event_order: existing ? Number(existing.event_order) : eventItems.length,
+        timestamp: existing?.timestamp || now,
+        updated_at: now,
+        created_by: existing?.created_by || auth.currentUser.uid
       };
 
-      btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Event…';
-
-      // Save to the existing record's storage location. For member-backed
-      // events, setDoc + merge is used instead of updateDoc so an old/missing
-      // document can never produce the NOT_FOUND error you were seeing.
-      // New events also get their own deterministic member document ID.
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Event…';
       const saved = await persistEventRecord({
         ...payload,
         id: payload.id,
@@ -7713,32 +7999,34 @@ password_enabled:
 
       await loadEvents();
       resetEventEditor();
-      showToast(id?'Event updated successfully!':'Event published successfully!');
-    } catch(err) {
-      console.error('Event save failed:',err);
-      const code=err?.code?` (${err.code})`:'';
-      showToast(`${err?.message||'Could not save event.'}${code}`,'error');
+      showToast(id ? 'Event updated successfully!' : 'Event published successfully!');
+    } catch (error) {
+      console.error('Event save failed:', error);
+      const code = error?.code ? ` (${error.code})` : '';
+      showToast(`${error?.message || 'Could not save event.'}${code}`, 'error');
     } finally {
-      btn.disabled=false;
-      btn.innerHTML=original;
-      $('event-editor-photo-status').textContent='JPG, PNG or WEBP • up to 30 MB source photo';
+      btn.disabled = false;
+      btn.innerHTML = original;
+      $('event-editor-photo-status').textContent = 'No new image selected. Existing image will be kept when editing.';
     }
   });
 
-  $('event-editor-reset')?.addEventListener('click',resetEventEditor);
-  $('event-admin-refresh')?.addEventListener('click',loadEvents);
-  $('event-admin-list')?.addEventListener('click',e=>{
-    const edit=e.target.closest('[data-event-edit]'); if(edit){editEvent(edit.dataset.eventEdit);return;}
-    const del=e.target.closest('[data-event-delete]'); if(del){deleteEvent(del.dataset.eventDelete);return;}
-    const move=e.target.closest('[data-event-move]'); if(move){moveEvent(move.dataset.eventId,move.dataset.eventMove);return;}
+  $('event-admin-list')?.addEventListener('click', event => {
+    const edit = event.target.closest('[data-event-edit]');
+    if (edit) { editEvent(edit.dataset.eventEdit); return; }
+    const del = event.target.closest('[data-event-delete]');
+    if (del) { deleteEvent(del.dataset.eventDelete); return; }
+    const move = event.target.closest('[data-event-move]');
+    if (move) moveEvent(move.dataset.eventId, move.dataset.eventMove);
   });
-  $('event-admin-list')?.addEventListener('change',e=>{
-    const toggle=e.target.closest('[data-event-toggle]');
-    if(toggle){
-      e.stopPropagation();
+  $('event-admin-list')?.addEventListener('change', event => {
+    const toggle = event.target.closest('[data-event-toggle]');
+    if (toggle) {
+      event.stopPropagation();
       toggleEventRegistration(toggle.dataset.eventToggle, !!toggle.checked);
     }
   });
+
   function bindEventDetailModal(){
     $('event-view-back')?.addEventListener('click',closeEventDetails);
     $('event-view-close')?.addEventListener('click',closeEventDetails);
