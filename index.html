@@ -278,21 +278,16 @@
 
 </header>
 
-<!-- Live Announcement Radar -->
-<div class="radar-bar print-hidden" role="region" aria-label="Live club announcements">
+<!-- Continuous Club Announcements -->
+<div class="radar-bar print-hidden" role="region" aria-label="Club announcements">
   <div class="container-custom radar-inner">
-    <span class="radar-announcement-badge">
-      <span class="radar-live-dot" aria-hidden="true"></span>
-      <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
-      <span>LIVE UPDATES</span>
-    </span>
     <div class="ticker-wrap" aria-label="Club announcement ticker">
       <div class="ticker-text" id="live-ticker-text" aria-label="Latest announcements">
         <div class="ticker-group">
-          <span class="ticker-item"><span class="ticker-item-label">ANNOUNCEMENT:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
         <div class="ticker-group" aria-hidden="true">
-          <span class="ticker-item"><span class="ticker-item-label">ANNOUNCEMENT:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
       </div>
     </div>
@@ -2820,18 +2815,18 @@
         <div class="admin-settings-grid">
           <div>
             <div class="form-group">
-  <label class="form-label">Live Radar Studio</label>
+  <label class="form-label">Announcement Manager</label>
   <div id="radar-admin-list"></div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem;">
     <button type="button" id="radar-add-item" class="committee-admin-btn primary"><i class="fa-solid fa-plus"></i> Add Update</button>
     <button type="button" id="radar-preview-toggle" class="committee-admin-btn"><i class="fa-solid fa-eye"></i> Preview</button>
   </div>
   <div id="radar-admin-preview" class="radar-admin-preview hidden-section">
-    <div class="radar-admin-preview-label"><i class="fa-solid fa-satellite-dish"></i> Homepage Live Radar Preview</div>
+    <div class="radar-admin-preview-label"><i class="fa-solid fa-bullhorn"></i> Homepage Announcement Preview</div>
     <div id="radar-admin-preview-text" style="font-size:.76rem;color:var(--text-main);line-height:1.55;"></div>
   </div>
   <textarea id="admin-site-ticker" class="form-input" rows="3" style="display:none;" aria-hidden="true"></textarea>
-  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">Add multiple updates separately, reorder them, and remove outdated updates. Saving this panel updates the homepage Live Radar immediately.</p>
+  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">Add announcements separately, reorder them, and remove outdated items. Saving this panel updates the homepage announcement ticker immediately.</p>
 </div>
             <div class="form-group"><label class="form-label">Hero Title</label><input id="admin-site-hero-title" class="form-input" type="text"></div>
             <div class="form-group"><label class="form-label">Hero Subtitle</label><input id="admin-site-hero-subtitle" class="form-input" type="text"></div>

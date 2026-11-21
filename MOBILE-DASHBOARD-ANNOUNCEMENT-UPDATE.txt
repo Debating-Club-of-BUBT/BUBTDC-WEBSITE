@@ -8,8 +8,9 @@ Mobile Admin Dashboard
 - The sidebar name, email and profile photo are synchronized with the authenticated admin profile.
 
 Live Announcements
-- Each individual ticker message now starts with an ANNOUNCEMENT: label.
-- The static bar badge now reads LIVE UPDATES.
+- The ANNOUNCEMENT heading is part of the moving ticker track and scrolls together with all messages.
+- The heading appears once per seamless loop; it is not fixed and is not repeated before each message.
+- Removed the separate LIVE UPDATES badge and the colon-prefixed per-message labels.
 - Removed touch/hover pause behavior and force the duplicated ticker track to loop continuously on desktop and mobile.
 - Preserved the existing Firestore ticker settings format and the admin announcement editor.
 

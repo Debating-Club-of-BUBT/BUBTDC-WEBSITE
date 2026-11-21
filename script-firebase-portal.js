@@ -661,9 +661,12 @@ receipt_no: buildReceiptNumber(member)
       .filter(Boolean)
       .map(item => item.replace(/\s+/g, ' ')))];
     const items = normalized.length ? normalized : ['Welcome to the Debating Club of BUBT.'];
-    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-item-label">ANNOUNCEMENT:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
+    // Each announcement is a self-contained moving unit: its own label,
+    // separator marker and message travel together through the continuous ticker.
+    // The duplicated group keeps the animation seamless without any fixed label.
+    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
     host.innerHTML = renderGroup(false) + renderGroup(true);
-    const charCount = items.reduce((total, item) => total + item.length, 0);
+    const charCount = items.reduce((total, item) => total + 'ANNOUNCEMENT'.length + item.length, 0);
     host.style.setProperty('--ticker-duration', `${Math.min(48, Math.max(16, charCount / 7.2))}s`);
     host.setAttribute('aria-label', items.join('. '));
   }
@@ -1888,7 +1891,7 @@ receipt_no: buildReceiptNumber(member)
 
   async function saveLiveRadarMessage(message) {
     const cleanMessage = String(message || '').trim();
-    if (!cleanMessage) throw new Error('Live Radar message cannot be empty.');
+    if (!cleanMessage) throw new Error('Announcement message cannot be empty.');
 
     const payload = {
       role: SITE_EDITOR_ROLE,
@@ -3847,7 +3850,7 @@ receipt_no: buildReceiptNumber(member)
         throw new Error('Could not save Live Radar. Please check Firestore permissions for the members collection.');
       }
 
-      showToast(tickerSaved ? 'Live Radar updated successfully!' : 'Website settings updated successfully!');
+      showToast(tickerSaved ? 'Announcements updated successfully!' : 'Website settings updated successfully!');
     } catch (e) {
       console.error('Website settings save failed:', e);
       showToast(e?.message || 'Failed to save website settings.', 'error');
@@ -7154,7 +7157,7 @@ password_enabled:
     if (!list) return;
     const values = getTickerMessages();
     if (!values.length) values.push(SITE_DEFAULTS.ticker_message);
-    list.innerHTML = values.map((value,index)=>`<div class="radar-admin-item"><div class="radar-admin-number">${index+1}</div><div class="radar-admin-text"><input type="text" class="form-input" data-radar-input value="${escapeHTML(value)}" placeholder="Write a live update…"></div><div class="radar-admin-actions"><button type="button" class="radar-action-btn" data-radar-up="${index}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="radar-action-btn" data-radar-down="${index}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="radar-action-btn danger" data-radar-delete="${index}" title="Remove"><i class="fa-solid fa-trash"></i></button></div></div>`).join("");
+    list.innerHTML = values.map((value,index)=>`<div class="radar-admin-item"><div class="radar-admin-number">${index+1}</div><div class="radar-admin-text"><input type="text" class="form-input" data-radar-input value="${escapeHTML(value)}" placeholder="Write an announcement…"></div><div class="radar-admin-actions"><button type="button" class="radar-action-btn" data-radar-up="${index}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="radar-action-btn" data-radar-down="${index}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="radar-action-btn danger" data-radar-delete="${index}" title="Remove"><i class="fa-solid fa-trash"></i></button></div></div>`).join("");
     [...list.querySelectorAll("[data-radar-input]")].forEach(input=>input.addEventListener("input",()=>syncRadarTextareaFromBuilder()));
     syncRadarTextareaFromBuilder();
   }
@@ -7165,7 +7168,7 @@ password_enabled:
   function renderRadarPreview(values = getTickerMessages()) {
     const preview = $("radar-admin-preview-text");
     if (!preview) return;
-    preview.innerHTML = values.length ? values.map((v,i)=>`${i ? '<span style="opacity:.45;padding:0 .45rem;">•</span>' : ''}<strong style="font-weight:800;">${escapeHTML(v)}</strong>`).join("") : '<span style="color:var(--text-muted);">No live updates yet.</span>';
+    preview.innerHTML = values.length ? values.map((v,i)=>`${i ? '<span style="opacity:.45;padding:0 .45rem;">•</span>' : ''}<strong style="font-weight:800;">${escapeHTML(v)}</strong>`).join("") : '<span style="color:var(--text-muted);">No announcements yet.</span>';
   }
 
   function setupRadarBuilder() {
@@ -7173,7 +7176,7 @@ password_enabled:
     $("radar-add-item")?.addEventListener("click",()=>{
       const hidden = $("admin-site-ticker");
       const current = getTickerMessages();
-      current.push("📢 New live update — edit this message before saving.");
+      current.push("📢 New announcement — edit this message before saving.");
       siteSettings.ticker_items=current; siteSettings.ticker_message=current.join(" | ");
       if(hidden) hidden.value=siteSettings.ticker_message;
       renderRadarBuilder();
@@ -7218,17 +7221,17 @@ password_enabled:
     $("save-site-settings").onclick = async () => {
       if (!isAdmin) return;
       const values = syncRadarTextareaFromBuilder();
-      if (!values.length) { showToast("Add at least one Live Radar update.","error"); return; }
+      if (!values.length) { showToast("Add at least one announcement.","error"); return; }
       const btn = $("save-site-settings"), original = btn.innerHTML;
       try {
-        btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Live Radar…';
+        btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving announcement…';
       const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked,active_membership_cycle:$("admin-active-membership-cycle")?.value||SITE_DEFAULTS.active_membership_cycle};
         siteSettings=nextSettings;applySiteSettings();
         await saveLiveRadarMessage(nextSettings.ticker_message);
         try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
-        showToast("Live Radar updated successfully!");
+        showToast("Announcements updated successfully!");
         renderRadarBuilder();
-      } catch(e){ console.error(e); showToast(e?.message||"Unable to save Live Radar.","error"); }
+      } catch(e){ console.error(e); showToast(e?.message||"Unable to save announcements.","error"); }
       finally { btn.disabled=false;btn.innerHTML=original; }
     };
   }
@@ -7236,7 +7239,7 @@ password_enabled:
   // Extend Live Radar loading compatibility without changing the existing siteSettings schema.
   saveLiveRadarMessage = async function(message) {
     const cleanMessage = String(message || '').trim();
-    if (!cleanMessage) throw new Error('Live Radar message cannot be empty.');
+    if (!cleanMessage) throw new Error('Announcement message cannot be empty.');
     const items = cleanMessage.split('|').map(s => s.trim()).filter(Boolean);
     await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), {
       role: SITE_EDITOR_ROLE, ticker_message: cleanMessage, ticker_items: items, status:'System',

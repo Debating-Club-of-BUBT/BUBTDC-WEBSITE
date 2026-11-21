@@ -10596,3 +10596,60 @@ body.admin-dashboard-active {
   .ticker-item-label { padding: .22rem .42rem; font-size: .64em; }
   .ticker-group { gap: 1.15rem !important; padding-right: 1.15rem !important; }
 }
+
+
+/* Announcement-only ticker: no live badge, no hover/touch pauses, and no gaps between animation loops. */
+.radar-inner { gap: 0 !important; }
+.radar-announcement-badge { display: none !important; }
+.ticker-wrap {
+  display: block !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+#live-ticker-text.ticker-text {
+  animation: tickerSeamless var(--ticker-duration, 30s) linear infinite !important;
+  animation-play-state: running !important;
+}
+.ticker-wrap:hover #live-ticker-text,
+.ticker-wrap:focus-within #live-ticker-text,
+#live-ticker-text:hover,
+#live-ticker-text:focus,
+#live-ticker-text:active {
+  animation-play-state: running !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #live-ticker-text.ticker-text {
+    animation: tickerSeamless var(--ticker-duration, 30s) linear infinite !important;
+  }
+}
+
+
+/* The word ANNOUNCEMENT belongs to the moving ticker itself: no fixed badge,
+   no colon-prefixed label on each message, and no hover/touch pause. */
+.ticker-stream-label {
+  display: inline-flex !important;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: inherit;
+  font: inherit;
+  font-weight: 900 !important;
+  letter-spacing: .045em;
+  padding: 0 !important;
+  margin: 0 .15rem 0 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.ticker-item-label { display: none !important; }
+.ticker-group { align-items: center !important; }
+#live-ticker-text.ticker-text,
+.ticker-wrap:hover #live-ticker-text,
+.ticker-wrap:focus-within #live-ticker-text,
+#live-ticker-text:hover,
+#live-ticker-text:focus,
+#live-ticker-text:active {
+  animation-play-state: running !important;
+}
