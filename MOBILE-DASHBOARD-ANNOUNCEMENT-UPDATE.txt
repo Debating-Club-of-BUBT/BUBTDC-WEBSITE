@@ -1,0 +1,20 @@
+BUBTDC MOBILE DASHBOARD & ANNOUNCEMENT UPDATE
+
+Mobile Admin Dashboard
+- Replaced the horizontal mobile navigation strip with a full-height slide-in sidebar drawer.
+- Added the mobile ADMIN DASHBOARD top bar, hamburger menu, close button and dimmed backdrop.
+- Kept the administrator profile, Management navigation, scrollable menu, Theme and Logout visible in the drawer.
+- Updated mobile overview analytics to use clean two-column summary cards and stacked analytics panels.
+- The sidebar name, email and profile photo are synchronized with the authenticated admin profile.
+
+Live Announcements
+- Each individual ticker message now starts with an ANNOUNCEMENT: label.
+- The static bar badge now reads LIVE UPDATES.
+- Removed touch/hover pause behavior and force the duplicated ticker track to loop continuously on desktop and mobile.
+- Preserved the existing Firestore ticker settings format and the admin announcement editor.
+
+Files updated
+- index.html
+- script-admin-pro-layout.js
+- script-firebase-portal.js
+- style.css

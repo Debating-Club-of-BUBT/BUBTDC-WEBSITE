@@ -67,12 +67,14 @@
       <div class="admin-sidebar-brand">
         <span class="admin-brand-mark" aria-hidden="true"><i class="fa-solid fa-border-all"></i></span>
         <div class="admin-brand-copy"><strong>BUBTDC ADMIN</strong></div>
+        <button type="button" class="admin-sidebar-close" id="admin-sidebar-close" aria-label="Close admin menu"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
       <div class="admin-sidebar-profile">
         <div class="admin-sidebar-avatar" id="admin-sidebar-avatar"><i class="fa-solid fa-user-shield"></i><img id="admin-sidebar-photo" alt="Administrator profile" hidden></div>
-        <div class="admin-sidebar-usercopy"><strong>Administrator</strong><span id="admin-sidebar-email">Secure admin access</span></div>
+        <div class="admin-sidebar-usercopy"><strong id="admin-sidebar-name">Administrator</strong><span id="admin-sidebar-email">Secure admin access</span></div>
       </div>
-      <nav class="admin-sidebar-nav">
+      <div class="admin-sidebar-section-label">MANAGEMENT</div>
+      <nav class="admin-sidebar-nav" aria-label="Admin sections">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="New Members" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>New Members</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
@@ -91,6 +93,20 @@
 
     const workspace = document.createElement('div');
     workspace.className = 'admin-workspace';
+
+    const mobileTopbar = document.createElement('div');
+    mobileTopbar.className = 'admin-mobile-topbar';
+    mobileTopbar.innerHTML = `
+      <button type="button" class="admin-mobile-menu-toggle" id="admin-mobile-menu-toggle" aria-label="Open admin menu" aria-controls="bubtdc-admin-sidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <strong>ADMIN DASHBOARD</strong>`;
+
+    const mobileBackdrop = document.createElement('button');
+    mobileBackdrop.type = 'button';
+    mobileBackdrop.className = 'admin-drawer-backdrop';
+    mobileBackdrop.setAttribute('aria-label', 'Close admin menu');
+    mobileBackdrop.setAttribute('tabindex', '-1');
+
+    sidebar.id = 'bubtdc-admin-sidebar';
     const panelsHost = document.createElement('div');
     panelsHost.className = 'admin-panels-host';
     panelsHost.id = 'admin-panels-host';
@@ -243,12 +259,43 @@
 
     // Install the new shell and keep every original form/ID intact for existing Firebase handlers.
     dashboard.replaceChildren();
+    shell.appendChild(mobileBackdrop);
     shell.appendChild(sidebar);
+    workspace.appendChild(mobileTopbar);
     if (header) workspace.appendChild(header);
     workspace.appendChild(panelsHost);
     shell.appendChild(workspace);
     dashboard.appendChild(shell);
     dashboard.dataset.proLayoutReady = '1';
+
+    const mobileMenuButton = mobileTopbar.querySelector('#admin-mobile-menu-toggle');
+    const closeMenuButton = sidebar.querySelector('#admin-sidebar-close');
+    function closeAdminDrawer() {
+      sidebar.classList.remove('is-open');
+      shell.classList.remove('admin-drawer-open');
+      document.body.classList.remove('admin-drawer-open');
+      mobileMenuButton?.setAttribute('aria-expanded', 'false');
+    }
+    function openAdminDrawer() {
+      if (!window.matchMedia('(max-width: 760px)').matches) return;
+      sidebar.classList.add('is-open');
+      shell.classList.add('admin-drawer-open');
+      document.body.classList.add('admin-drawer-open');
+      mobileMenuButton?.setAttribute('aria-expanded', 'true');
+      closeMenuButton?.focus({ preventScroll: true });
+    }
+    mobileMenuButton?.addEventListener('click', openAdminDrawer);
+    closeMenuButton?.addEventListener('click', closeAdminDrawer);
+    mobileBackdrop.addEventListener('click', closeAdminDrawer);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && shell.classList.contains('admin-drawer-open')) {
+        closeAdminDrawer();
+        mobileMenuButton?.focus({ preventScroll: true });
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (!window.matchMedia('(max-width: 760px)').matches) closeAdminDrawer();
+    }, { passive: true });
 
     const navItems = Array.from(sidebar.querySelectorAll('[data-admin-panel]'));
     const panels = Array.from(panelsHost.querySelectorAll('[data-admin-panel-view]'));
@@ -283,6 +330,7 @@
     }
     navItems.forEach(item => item.addEventListener('click', () => {
       if (item.dataset.adminPanel === 'profile') {
+        closeAdminDrawer();
         if (!window.__bubtdcAdminAuthenticated) {
           window.showToast?.('Please sign in as an administrator to view this profile.', 'error');
           window.navigate?.('admin');
@@ -296,6 +344,7 @@
         return;
       }
       activatePanel(item.dataset.adminPanel);
+      closeAdminDrawer();
     }));
     dashboard.querySelector('#admin-logout-all-devices')?.addEventListener('click', async event => {
       const button = event.currentTarget;
@@ -798,6 +847,7 @@
           : (member?.payment_status || (String(member?.status || '').toLowerCase() === 'approved' ? 'Completed' : 'Pending'));
         const registration = publicProfileDate(member?.timestamp || member?.claim_submitted_at);
 
+        publicProfileText('admin-sidebar-name', displayName);
         publicProfileText('public-admin-profile-name', displayName);
         publicProfileText('public-admin-profile-role', role);
         publicProfileText('public-admin-profile-student-id', member?.student_id || 'Not linked');

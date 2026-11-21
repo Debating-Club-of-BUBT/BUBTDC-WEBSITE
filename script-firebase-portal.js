@@ -661,7 +661,7 @@ receipt_no: buildReceiptNumber(member)
       .filter(Boolean)
       .map(item => item.replace(/\s+/g, ' ')))];
     const items = normalized.length ? normalized : ['Welcome to the Debating Club of BUBT.'];
-    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
+    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-item-label">ANNOUNCEMENT:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
     host.innerHTML = renderGroup(false) + renderGroup(true);
     const charCount = items.reduce((total, item) => total + item.length, 0);
     host.style.setProperty('--ticker-duration', `${Math.min(48, Math.max(16, charCount / 7.2))}s`);
