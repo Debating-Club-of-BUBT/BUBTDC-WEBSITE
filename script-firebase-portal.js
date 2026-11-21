@@ -7154,6 +7154,17 @@ password_enabled:
     return !Number.isNaN(d.getTime()) && d >= today;
   }
 
+  // Public archive classification must not depend on the registration switch
+  // alone. Older events may still have registration_open=true from legacy data
+  // or from an admin who forgot to close registration. A past date or an
+  // explicit Completed/Cancelled status always places that event in the archive.
+  function eventIsPast(item) {
+    const status = String(item?.event_status || '').trim().toLowerCase();
+    if (status === 'completed' || status === 'cancelled') return true;
+    if (item?.event_date) return !eventIsUpcoming(item);
+    return item?.registration_open === false;
+  }
+
   function normalizeEvent(item, index=0) {
     const paragraphs = Array.isArray(item.description_paragraphs)
       ? item.description_paragraphs.map(value => decodeHTMLText(value || '')).filter(Boolean)
@@ -7205,17 +7216,17 @@ password_enabled:
       .filter(e=>e.status!=='Hidden' && e.status!=='Draft')
       .map((e,i)=>normalizeEvent(e,i));
 
-    // Registration-open events always stay at the top. Once the admin switches
-    // registration OFF, the event moves automatically into Past Events.
-    // Registration status is the single source of truth for the public sections:
-    // ON = Registration Open Now, OFF = Past Events. A missing form link no
-    // longer pushes an event into the archive; it can stay live with a
-    // professional "registration coming soon" state.
+    // Keep every published event in the correct public section:
+    // - Past date => Past Events, even if an old registration switch is still ON.
+    // - Completed/Cancelled => Past Events, regardless of the date field.
+    // - Registration OFF => Past Events (preserves the existing admin workflow).
+    // - Only non-past events with registration ON appear in Live Registration.
+    // A missing form link does not hide an otherwise upcoming event.
     const live=visible
-      .filter(e=>e.registration_open)
+      .filter(e=>!eventIsPast(e) && e.registration_open)
       .sort((a,b)=>String(a.event_date).localeCompare(String(b.event_date)));
     const past=visible
-      .filter(e=>!e.registration_open)
+      .filter(e=>eventIsPast(e) || !e.registration_open)
       .sort((a,b)=>{
         const d=String(b.event_date).localeCompare(String(a.event_date));
         return d!==0?d:Number(b.timestamp)-Number(a.timestamp);
