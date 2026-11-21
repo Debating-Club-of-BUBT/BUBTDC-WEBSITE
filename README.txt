@@ -30,3 +30,31 @@ Validation completed:
 - CSS parser reported zero stylesheet parse errors.
 - Member Directory and Old Member table headers were checked for structural consistency.
 - Live Firebase actions and authenticated browser deployment were not tested in this offline build environment.
+
+ADMIN PROFILE & SESSION MANAGEMENT UPDATE
+
+Additional updated files:
+- script-admin-pro-layout.js
+- script-firebase-portal.js
+- script-admin-auth-recovery.js
+- style.css
+- index.html
+
+Added:
+- A dedicated Profile page in the administrator sidebar.
+- Account details including name, email, phone, UID, provider, creation date, last sign-in, email verification, current website, device and IP address.
+- Separate Mobile Session and Desktop Session lists.
+- Session cards showing device type, browser, platform, IP address, last activity and expiry, with the current device marked clearly.
+- Session heartbeat and a shared session epoch so connected website sessions are signed out when Logout from All Devices is used. Devices that are offline are invalidated by the epoch check when they next load the admin dashboard.
+- The existing administrator profile photo record is preserved when the photo is removed, because that document also stores device-session data.
+
+Deployment/security notes:
+- The administrator must be allowed by Firestore Security Rules to read and write their own members/admin_profile_<uid> profile document. This is the same profile document used by the existing administrator photo feature.
+- Public IP lookup uses api.ipify.org; if the service is unavailable, the IP field displays Not available.
+- The included cross-device logout invalidates BUBTDC website sessions through Firestore session records. Immediate Firebase refresh-token revocation for arbitrary Firebase API use requires a trusted Admin SDK Cloud Function; no backend Functions source or deployment configuration was included in the uploaded ZIP.
+
+Validation:
+- JavaScript syntax checks passed for the edited JavaScript files.
+- CSS parser reported zero parse errors.
+- HTML structure and the new Profile/Session Management elements were checked.
+- Live Firebase permissions and real multi-device behavior could not be exercised in this offline build environment.

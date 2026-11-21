@@ -5415,12 +5415,8 @@ body.admin-dashboard-active footer{display:none!important;}
   .payment-brand-fallback{font-size:.8rem;font-weight:900;color:#e2136e;letter-spacing:-.025em;}
   .payment-choice-content .payment-brand-fallback{font-size:.9rem;}
   .receipt-payment-mode .payment-method-brand{font-size:.7rem;}
-  #bubtdc-admin-layout .admin-back-website{width:100%;min-height:43px;display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:10px;border:1px solid rgba(96,165,250,.24);border-radius:10px;background:rgba(59,130,246,.11);color:#bfdbfe;text-align:left;font:750 12px 'Inter',sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease;}
-  #bubtdc-admin-layout .admin-back-website:hover{background:rgba(59,130,246,.2);border-color:rgba(96,165,250,.5);transform:translateX(-1px);}
-  #bubtdc-admin-layout .admin-back-website>span:nth-child(2){flex:1;}
-  #bubtdc-admin-layout .admin-back-website-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;background:rgba(96,165,250,.16);color:#93c5fd;}
-  #bubtdc-admin-layout .admin-back-website>i:last-child{font-size:10px;color:#7c91ad;}
-  .admin-member-modal{position:fixed;inset:0;z-index:100500;display:none;place-items:center;padding:20px;background:rgba(2,6,23,.76);backdrop-filter:blur(7px);overflow:auto;}
+
+.admin-member-modal{position:fixed;inset:0;z-index:100500;display:none;place-items:center;padding:20px;background:rgba(2,6,23,.76);backdrop-filter:blur(7px);overflow:auto;}
   .admin-member-modal.is-open{display:grid;}
   .admin-member-modal-card{width:min(780px,100%);max-height:min(90vh,900px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #dbe4f0;border-radius:20px;box-shadow:0 28px 90px rgba(0,0,0,.35);font-family:'Inter',sans-serif;}
   .admin-member-modal-header{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px;background:rgba(255,255,255,.96);border-bottom:1px solid #e5eaf2;backdrop-filter:blur(10px);}
@@ -7613,42 +7609,8 @@ body.admin-dashboard-active {
   display: none !important;
 }
 
-#bubtdc-admin-layout .admin-back-website {
-  order: 3;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 40px;
-  margin: 0 0 0 auto;
-  padding: 9px 13px;
-  border: 1px solid #27364b;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, .62);
-  color: #cbd5e1;
-  white-space: nowrap;
-  font: 700 12px 'Inter', sans-serif;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-}
 
-#bubtdc-admin-layout .admin-back-website:hover {
-  transform: translateY(-1px);
-  border-color: rgba(56, 189, 248, .45);
-  background: rgba(56, 189, 248, .09);
-  color: #7dd3fc;
-}
 
-#bubtdc-admin-layout .admin-back-website > i:first-child {
-  color: #38bdf8;
-  font-size: 13px;
-}
-
-#bubtdc-admin-layout .admin-back-website > i:last-child {
-  color: #71829b;
-  font-size: 10px;
-}
 
 #bubtdc-admin-layout .admin-panels-host {
   display: block;
@@ -7744,12 +7706,7 @@ body.admin-dashboard-active {
     padding-bottom: 18px;
   }
 
-  #bubtdc-admin-layout .admin-back-website {
-    order: 2;
-    margin-left: 0;
-  }
-
-  #bubtdc-admin-layout .admin-topbar-title {
+#bubtdc-admin-layout .admin-topbar-title {
     flex: 1 1 100%;
   }
 
@@ -7760,10 +7717,6 @@ body.admin-dashboard-active {
 }
 
 
-/* ======================================================================
-   BUBTDC ADMIN — BACK TO WEBSITE SHORTCUT IN FIXED SIDEBAR FOOTER
-   Keep this action outside Analytics and all scrollable dashboard panels.
-   ====================================================================== */
 #bubtdc-admin-layout .admin-sidebar-bottom {
   flex: 0 0 auto !important;
   margin-top: 0 !important;
@@ -7772,54 +7725,9 @@ body.admin-dashboard-active {
   border-top: 1px solid rgba(148, 163, 184, .16);
 }
 
-#bubtdc-admin-layout .admin-sidebar-back-website {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 10px;
-  padding: 8px 11px;
-  border: 1px solid rgba(96, 165, 250, .24);
-  border-radius: 11px;
-  background: rgba(37, 99, 235, .10);
-  color: #c7ddff;
-  text-align: left;
-  font: 750 12px 'Inter', sans-serif;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease, color .18s ease;
-}
 
-#bubtdc-admin-layout .admin-sidebar-back-website:hover {
-  transform: translateY(-1px);
-  border-color: rgba(96, 165, 250, .52);
-  background: rgba(37, 99, 235, .18);
-  color: #eff6ff;
-}
 
-#bubtdc-admin-layout .admin-sidebar-back-icon {
-  width: 29px;
-  height: 29px;
-  flex: 0 0 29px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: rgba(96, 165, 250, .16);
-  color: #60a5fa;
-  font-size: 13px;
-}
 
-#bubtdc-admin-layout .admin-sidebar-back-label {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-#bubtdc-admin-layout .admin-sidebar-back-external {
-  flex: 0 0 auto;
-  color: #7891b1;
-  font-size: 10px;
-}
 
 @media (max-width: 760px) {
   #bubtdc-admin-layout .admin-sidebar-bottom {
@@ -7830,12 +7738,7 @@ body.admin-dashboard-active {
     padding: 10px 12px 12px !important;
   }
 
-  #bubtdc-admin-layout .admin-sidebar-back-website {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  #bubtdc-admin-layout .admin-sidebar-bottom .admin-theme-toggle,
+#bubtdc-admin-layout .admin-sidebar-bottom .admin-theme-toggle,
   #bubtdc-admin-layout .admin-sidebar-bottom .admin-sidebar-logout-slot {
     min-width: 0;
     margin: 0;
@@ -8033,25 +7936,6 @@ body.admin-dashboard-active {
   border-top: 1px solid #202c40 !important;
 }
 
-#bubtdc-admin-layout .admin-sidebar-back-website {
-  min-height: 39px !important;
-  margin: 0 0 7px !important;
-  padding: 6px 9px !important;
-  border: 1px solid #263b59 !important;
-  border-radius: 9px !important;
-  background: #111f33 !important;
-  color: #c7dcf8 !important;
-  font-size: 12px !important;
-}
-
-#bubtdc-admin-layout .admin-sidebar-back-icon {
-  width: 27px !important;
-  height: 27px !important;
-  flex-basis: 27px !important;
-  border-radius: 8px !important;
-  background: #1a3454 !important;
-  color: #60a5fa !important;
-}
 
 #bubtdc-admin-layout .admin-theme-toggle {
   min-height: 38px !important;
@@ -8229,12 +8113,7 @@ body.admin-dashboard-active {
     padding: 8px 10px 10px !important;
   }
 
-  #bubtdc-admin-layout .admin-sidebar-back-website {
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  #bubtdc-admin-layout .admin-theme-toggle {
+#bubtdc-admin-layout .admin-theme-toggle {
     width: 100% !important;
   }
 
@@ -9204,43 +9083,10 @@ body.admin-dashboard-active {
 
 /* The website shortcut now sits beside the dashboard title, not in the
    fixed sidebar footer, leaving room for the same compact menu as BITC. */
-#bubtdc-admin-layout .admin-back-website-topbar {
-  width: auto !important;
-  min-width: max-content !important;
-  min-height: 39px !important;
-  align-self: center !important;
-  margin: 0 0 0 10px !important;
-  padding: 6px 11px !important;
-  border: 1px solid #263b59 !important;
-  border-radius: 9px !important;
-  background: #111f33 !important;
-  color: #c7dcf8 !important;
-  font-size: 12px !important;
-  gap: 7px !important;
-}
-#bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-icon {
-  width: 23px !important;
-  height: 23px !important;
-  flex-basis: 23px !important;
-  border-radius: 7px !important;
-}
-#bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-external {
-  font-size: 10px !important;
-}
-#bubtdc-admin-layout .admin-topbar .admin-back-website-topbar:hover {
-  border-color: #0ea5e9 !important;
-  background: #132b43 !important;
-  color: #f0f9ff !important;
-}
-#bubtdc-admin-layout.admin-light .admin-back-website-topbar {
-  border-color: #d7e2ef !important;
-  background: #f1f7fd !important;
-  color: #2563a5 !important;
-}
-#bubtdc-admin-layout.admin-light .admin-back-website-topbar .admin-sidebar-back-icon {
-  background: #dbeafe !important;
-  color: #2563eb !important;
-}
+
+
+
+
 
 #bubtdc-admin-layout #admin-panel-members .admin-member-card-head {
   padding: 20px 21px 15px !important;
@@ -9277,17 +9123,6 @@ body.admin-dashboard-active {
   #bubtdc-admin-layout .admin-sidebar-logout { min-height: 39px !important; }
 }
 @media (max-width: 760px) {
-  #bubtdc-admin-layout .admin-back-website-topbar {
-    min-height: 34px !important;
-    margin: 0 !important;
-    padding: 5px 9px !important;
-    font-size: 11px !important;
-  }
-  #bubtdc-admin-layout .admin-back-website-topbar .admin-sidebar-back-icon {
-    width: 20px !important;
-    height: 20px !important;
-    flex-basis: 20px !important;
-  }
 }
 
 
@@ -9346,3 +9181,369 @@ body.admin-dashboard-active {
   #bubtdc-admin-layout .admin-theme-toggle { min-height: 39px !important; }
   #bubtdc-admin-layout .admin-theme-toggle > span:first-child { width: 34px !important; height: 34px !important; flex-basis: 34px !important; }
 }
+
+/* ======================================================================
+   BUBTDC ADMIN PROFILE + DEVICE SESSION MANAGEMENT
+   ====================================================================== */
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-card {
+  display: grid !important;
+  grid-template-columns: 116px minmax(0, 1fr) !important;
+  gap: 23px !important;
+  align-items: center !important;
+  padding: 25px !important;
+  border: 1px solid rgba(148,163,184,.17) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, rgba(18,31,49,.98), rgba(12,20,33,.98)) !important;
+}
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-photo-wrap {
+  width: 108px !important;
+  height: 108px !important;
+  margin: 0 !important;
+}
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-photo,
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-photo-placeholder {
+  width: 108px !important;
+  height: 108px !important;
+  border-radius: 24px !important;
+}
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-card h3 {
+  color: #f1f5f9 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-card p,
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-card #admin-profile-photo-status {
+  color: #9aaac0 !important;
+}
+#bubtdc-admin-layout #admin-panel-profile .admin-profile-card #admin-profile-email-display {
+  color: #e2e8f0 !important;
+  font-size: .84rem !important;
+  margin: 10px 0 12px !important;
+}
+#bubtdc-admin-layout .admin-session-management {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(148,163,184,.17) !important;
+  border-radius: 18px !important;
+  background: #0c1421 !important;
+}
+#bubtdc-admin-layout .admin-session-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 25px;
+  border-bottom: 1px solid rgba(148,163,184,.14);
+  background: linear-gradient(120deg, #111f32, #0d1726);
+}
+#bubtdc-admin-layout .admin-profile-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #66b9f3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+#bubtdc-admin-layout .admin-session-heading h3 {
+  margin: 0 0 5px !important;
+  color: #f8fafc !important;
+  font-size: 20px !important;
+  font-weight: 850 !important;
+}
+#bubtdc-admin-layout .admin-session-heading p,
+#bubtdc-admin-layout .admin-account-details-head p,
+#bubtdc-admin-layout .admin-session-group-head p {
+  margin: 0 !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+#bubtdc-admin-layout .admin-session-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid rgba(56,189,248,.22);
+  border-radius: 10px;
+  background: rgba(14,165,233,.08);
+  color: #a5dcfa;
+  font-size: 11px;
+  font-weight: 750;
+}
+#bubtdc-admin-layout .admin-session-count strong { color: #f8fafc; font-size: 14px; }
+#bubtdc-admin-layout .admin-account-details {
+  margin: 21px 22px 4px;
+  padding: 19px;
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 14px;
+  background: rgba(18,29,45,.72);
+}
+#bubtdc-admin-layout .admin-account-details-head,
+#bubtdc-admin-layout .admin-session-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#bubtdc-admin-layout .admin-account-details-head h4,
+#bubtdc-admin-layout .admin-session-group-head h4 {
+  margin: 0 0 4px;
+  color: #eaf1f8;
+  font-size: 14px;
+  font-weight: 800;
+}
+#bubtdc-admin-layout .admin-account-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #79d8b0;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+#bubtdc-admin-layout .admin-account-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 17px;
+}
+#bubtdc-admin-layout .admin-account-grid > div {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(148,163,184,.11);
+  border-radius: 10px;
+  background: rgba(7,14,24,.42);
+}
+#bubtdc-admin-layout .admin-account-grid span {
+  display: block;
+  margin-bottom: 6px;
+  color: #8495ab;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+#bubtdc-admin-layout .admin-account-grid strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#bubtdc-admin-layout .admin-session-current-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 18px 22px 3px;
+  padding: 12px 15px;
+  border: 1px solid rgba(34,197,94,.19);
+  border-radius: 11px;
+  background: rgba(22,163,74,.075);
+}
+#bubtdc-admin-layout .admin-session-live-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34,197,94,.11);
+}
+#bubtdc-admin-layout .admin-session-current-banner strong,
+#bubtdc-admin-layout .admin-session-current-banner span:not(.admin-session-live-dot) {
+  display: block;
+}
+#bubtdc-admin-layout .admin-session-current-banner strong { color: #c9f7dc; font-size: 12px; }
+#bubtdc-admin-layout .admin-session-current-banner div span { margin-top: 2px; color: #8dbda1; font-size: 10px; }
+#bubtdc-admin-layout .admin-session-group { padding: 20px 22px 3px; }
+#bubtdc-admin-layout .admin-session-group-head > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+#bubtdc-admin-layout .admin-session-group-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 15px;
+}
+#bubtdc-admin-layout .admin-session-group-icon.mobile { background: rgba(14,165,233,.12); color: #67c7f5; }
+#bubtdc-admin-layout .admin-session-group-icon.desktop { background: rgba(129,140,248,.12); color: #a5adff; }
+#bubtdc-admin-layout .admin-session-type-label {
+  padding: 5px 8px;
+  border: 1px solid rgba(148,163,184,.15);
+  border-radius: 7px;
+  color: #8fa0b7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+#bubtdc-admin-layout .admin-session-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 11px;
+  margin-top: 13px;
+}
+#bubtdc-admin-layout .admin-session-card {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 12px;
+  background: #101c2c;
+}
+#bubtdc-admin-layout .admin-session-card.is-current {
+  border-color: rgba(34,197,94,.35);
+  background: linear-gradient(145deg, rgba(16,44,42,.72), #101c2c 65%);
+}
+#bubtdc-admin-layout .admin-session-device-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(100,116,139,.14);
+  color: #b8c7d9;
+  font-size: 15px;
+}
+#bubtdc-admin-layout .admin-session-content { flex: 1; min-width: 0; }
+#bubtdc-admin-layout .admin-session-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#bubtdc-admin-layout .admin-session-topline strong {
+  color: #e7eef7;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#bubtdc-admin-layout .admin-session-status {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(56,189,248,.1);
+  color: #8bd4f8;
+  font-size: 9px;
+  font-weight: 800;
+}
+#bubtdc-admin-layout .admin-session-status.current { background: rgba(34,197,94,.12); color: #8de0ae; }
+#bubtdc-admin-layout .admin-session-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 9px 12px;
+}
+#bubtdc-admin-layout .admin-session-meta-item { min-width: 0; }
+#bubtdc-admin-layout .admin-session-meta-item span {
+  display: block;
+  margin-bottom: 3px;
+  color: #8293aa;
+  font-size: 9px;
+  font-weight: 650;
+}
+#bubtdc-admin-layout .admin-session-meta-item strong {
+  display: block;
+  color: #d4deea;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#bubtdc-admin-layout .admin-session-empty {
+  padding: 16px;
+  border: 1px dashed rgba(148,163,184,.2);
+  border-radius: 10px;
+  color: #8596ab;
+  font-size: 11px;
+  text-align: center;
+  background: rgba(13,23,37,.5);
+}
+#bubtdc-admin-layout .admin-session-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 22px 0;
+  padding: 17px 0;
+  border-top: 1px solid rgba(148,163,184,.14);
+}
+#bubtdc-admin-layout .admin-session-footer > div strong { display: block; color: #e8eef7; font-size: 12px; }
+#bubtdc-admin-layout .admin-session-footer > div p { margin: 4px 0 0; color: #8798ad; font-size: 10px; line-height: 1.5; }
+#bubtdc-admin-layout .admin-logout-all-btn {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(248,113,113,.3);
+  border-radius: 9px;
+  background: rgba(239,68,68,.09);
+  color: #fda4a4;
+  font: 750 11px 'Inter',sans-serif;
+  cursor: pointer;
+  transition: background .18s ease,border-color .18s ease;
+}
+#bubtdc-admin-layout .admin-logout-all-btn:hover { background: rgba(239,68,68,.16); border-color: rgba(248,113,113,.52); }
+#bubtdc-admin-layout .admin-logout-all-btn:disabled { opacity: .55; cursor: wait; }
+#bubtdc-admin-layout .admin-session-privacy-note {
+  display: flex;
+  gap: 8px;
+  margin: 0 22px 20px !important;
+  color: #74859b !important;
+  font-size: 10px !important;
+  line-height: 1.55 !important;
+}
+#bubtdc-admin-layout .admin-session-privacy-note i { flex: 0 0 auto; margin-top: 2px; color: #7cb8df; }
+#bubtdc-admin-layout.admin-light #admin-panel-profile .admin-profile-card,
+#bubtdc-admin-layout.admin-light .admin-session-management { background: #fff !important; border-color: #dce5ef !important; }
+#bubtdc-admin-layout.admin-light #admin-panel-profile .admin-profile-card h3,
+#bubtdc-admin-layout.admin-light .admin-session-heading h3,
+#bubtdc-admin-layout.admin-light .admin-account-details-head h4,
+#bubtdc-admin-layout.admin-light .admin-session-group-head h4,
+#bubtdc-admin-layout.admin-light .admin-session-footer > div strong { color: #172033 !important; }
+#bubtdc-admin-layout.admin-light .admin-session-heading { background: #f4f8fc; border-color: #e0e7ef; }
+#bubtdc-admin-layout.admin-light .admin-account-details { background: #f7f9fc; border-color: #e1e8f0; }
+#bubtdc-admin-layout.admin-light .admin-account-grid > div { background: #fff; border-color: #e4eaf1; }
+#bubtdc-admin-layout.admin-light .admin-account-grid strong,
+#bubtdc-admin-layout.admin-light .admin-session-topline strong,
+#bubtdc-admin-layout.admin-light .admin-session-meta-item strong { color: #243248; }
+#bubtdc-admin-layout.admin-light .admin-session-card { background: #f8fafc; border-color: #dfe7ef; }
+#bubtdc-admin-layout.admin-light .admin-session-card.is-current { background: #f1fbf5; border-color: #a7e2bd; }
+#bubtdc-admin-layout.admin-light .admin-session-empty { background: #fafcff; color: #64748b; border-color: #d5dfeb; }
+#bubtdc-admin-layout.admin-light .admin-session-footer { border-color: #e0e7ef; }
+@media (max-width: 900px) {
+  #bubtdc-admin-layout .admin-account-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #bubtdc-admin-layout .admin-session-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  #bubtdc-admin-layout #admin-panel-profile .admin-profile-card { grid-template-columns: 1fr !important; text-align: center; padding: 18px !important; gap: 13px !important; }
+  #bubtdc-admin-layout #admin-panel-profile .admin-profile-photo-wrap { margin: 0 auto !important; }
+  #bubtdc-admin-layout #admin-panel-profile .admin-profile-card .admin-profile-upload-actions { justify-content: center; }
+  #bubtdc-admin-layout .admin-session-heading { align-items: flex-start; flex-direction: column; padding: 19px; }
+  #bubtdc-admin-layout .admin-account-details { margin: 14px 13px 0; padding: 13px; }
+  #bubtdc-admin-layout .admin-account-details-head,
+  #bubtdc-admin-layout .admin-session-group-head { align-items: flex-start; }
+  #bubtdc-admin-layout .admin-account-secure { display: none; }
+  #bubtdc-admin-layout .admin-account-grid { grid-template-columns: 1fr; gap: 7px; }
+  #bubtdc-admin-layout .admin-account-grid > div { padding: 10px; }
+  #bubtdc-admin-layout .admin-session-current-banner { margin: 14px 13px 0; }
+  #bubtdc-admin-layout .admin-session-group { padding: 17px 13px 0; }
+  #bubtdc-admin-layout .admin-session-card { padding: 11px; }
+  #bubtdc-admin-layout .admin-session-topline { flex-direction: column; }
+  #bubtdc-admin-layout .admin-session-footer { flex-direction: column; align-items: stretch; margin: 17px 13px 0; }
+  #bubtdc-admin-layout .admin-logout-all-btn { width: 100%; }
+  #bubtdc-admin-layout .admin-session-privacy-note { margin: 0 13px 15px !important; }
+}
+
+#bubtdc-admin-layout .admin-session-status.inactive { background: rgba(148,163,184,.12); color: #aebbd0; }
+#bubtdc-admin-layout.admin-light .admin-session-status.inactive { background: #eef2f7; color: #64748b; }

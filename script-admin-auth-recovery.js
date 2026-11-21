@@ -102,7 +102,10 @@
     }
 
     document.getElementById("btn-logout")?.addEventListener("click", async () => {
-      try { await signOut(recoveryAuth); } catch (_) {}
+      try {
+        if (typeof window.bubtdcAdminSignOutCurrent === "function") await window.bubtdcAdminSignOutCurrent();
+        else await signOut(recoveryAuth);
+      } catch (_) {}
       sync(null);
     }, true);
   }

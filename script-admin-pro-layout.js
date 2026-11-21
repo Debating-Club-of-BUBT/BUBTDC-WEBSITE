@@ -25,6 +25,37 @@
     const committeeManager = direct.find(el => el.id === 'committee-admin-manager');
     const committeeApplications = pickHeading('Committee Applications');
 
+    const sessionPanel = document.createElement('section');
+    sessionPanel.className = 'form-card admin-session-management';
+    sessionPanel.id = 'admin-session-management';
+    sessionPanel.innerHTML = `
+      <div class="admin-session-heading">
+        <div><span class="admin-profile-eyebrow">ACCOUNT SECURITY</span><h3>Session Management</h3><p>Review devices currently signed in to this administrator account.</p></div>
+        <span class="admin-session-count"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <strong id="admin-session-total">0</strong> Active Sessions</span>
+      </div>
+      <div class="admin-account-details">
+        <div class="admin-account-details-head"><div><h4>Account Information</h4><p>Administrator identity and current website access details.</p></div><span class="admin-account-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i> Verified account</span></div>
+        <div class="admin-account-grid">
+          <div><span>Full name</span><strong id="admin-account-name">Loading…</strong></div>
+          <div><span>Email address</span><strong id="admin-account-email">Loading…</strong></div>
+          <div><span>Phone number</span><strong id="admin-account-phone">Loading…</strong></div>
+          <div><span>Administrator UID</span><strong id="admin-account-uid">Loading…</strong></div>
+          <div><span>Website</span><strong id="admin-account-website">Loading…</strong></div>
+          <div><span>Sign-in method</span><strong id="admin-account-provider">Loading…</strong></div>
+          <div><span>Account created</span><strong id="admin-account-created">Loading…</strong></div>
+          <div><span>Last sign-in</span><strong id="admin-account-last-signin">Loading…</strong></div>
+          <div><span>Email verification</span><strong id="admin-account-email-verified">Loading…</strong></div>
+          <div><span>Current session</span><strong id="admin-account-current-device">Loading…</strong></div>
+          <div><span>Current IP address</span><strong id="admin-account-current-ip">Loading…</strong></div>
+        </div>
+      </div>
+      <div class="admin-session-current-banner"><span class="admin-session-live-dot"></span><div><strong>Current Session</strong><span id="admin-current-session-state">Checking this device…</span></div></div>
+      <div class="admin-session-group"><div class="admin-session-group-head"><div><span class="admin-session-group-icon mobile"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></span><div><h4>Mobile Session</h4><p>Phones and tablets currently signed in</p></div></div><span class="admin-session-type-label">MOBILE</span></div><div id="admin-mobile-sessions" class="admin-session-list"><div class="admin-session-empty">Loading mobile sessions…</div></div></div>
+      <div class="admin-session-group"><div class="admin-session-group-head"><div><span class="admin-session-group-icon desktop"><i class="fa-solid fa-desktop" aria-hidden="true"></i></span><div><h4>Desktop Session</h4><p>Desktop and laptop browsers currently signed in</p></div></div><span class="admin-session-type-label">DESKTOP</span></div><div id="admin-desktop-sessions" class="admin-session-list"><div class="admin-session-empty">Loading desktop sessions…</div></div></div>
+      <div class="admin-session-footer"><div><strong>Sign out everywhere</strong><p>End all active administrator sessions across connected devices.</p></div><button type="button" id="admin-logout-all-devices" class="admin-logout-all-btn"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout from All Devices</button></div>
+      <p class="admin-session-privacy-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> IP addresses are retrieved through a public IP lookup service for account-security visibility. Session details update while devices are connected to the website.</p>
+    `;
+
     const shell = document.createElement('div');
     shell.className = 'admin-layout-shell';
     shell.id = 'bubtdc-admin-layout';
@@ -41,24 +72,18 @@
         <div class="admin-sidebar-avatar" id="admin-sidebar-avatar"><i class="fa-solid fa-user-shield"></i><img id="admin-sidebar-photo" alt="Administrator profile" hidden></div>
         <div class="admin-sidebar-usercopy"><strong>Administrator</strong><span id="admin-sidebar-email">Secure admin access</span></div>
       </div>
-      <div class="admin-sidebar-section-label">MANAGEMENT</div>
       <nav class="admin-sidebar-nav">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="New Members" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>New Members</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Galleries" data-description="Manage homepage slider images and the public club photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries</span></button>
-        <div class="admin-nav-group-label">CLUB OPERATIONS</div>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Manage elected committee terms, member profiles and committee applications."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Notice & Announcement Center" data-description="Schedule announcements, publish priority notices and manage expiry dates."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Notices</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Control Center" data-description="Update homepage content and manage administrator profile settings."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="profile" data-title="Profile" data-kicker="ACCOUNT & SECURITY" data-description="View administrator information, review active sessions and manage account security."><span class="admin-nav-icon"><i class="fa-solid fa-user-shield"></i></span><span>Profile</span></button>
       </nav>
       <div class="admin-sidebar-bottom">
-        <button type="button" class="admin-sidebar-back-website" id="admin-back-website" aria-label="Back to Website">
-          <span class="admin-sidebar-back-icon"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
-          <span class="admin-sidebar-back-label">Back to Website</span>
-          <i class="fa-solid fa-arrow-up-right-from-square admin-sidebar-back-external" aria-hidden="true"></i>
-        </button>
         <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Theme</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
         <div class="admin-sidebar-footnote"><i class="fa-solid fa-shield-halved"></i> Protected administrator area</div>
@@ -78,7 +103,8 @@
       { id: 'media', title: 'Media Management', items: [hero, gallery] },
       { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager, committeeApplications] },
       { id: 'notices', title: 'Notice & Announcement Center', items: [notices] },
-      { id: 'website', title: 'Website Control Center', items: [profile, website] }
+      { id: 'website', title: 'Website Settings', items: [website] },
+      { id: 'profile', title: 'Profile', items: [profile, sessionPanel] }
     ];
 
     const used = new Set([header]);
@@ -122,12 +148,7 @@
         titleWrap.appendChild(desc);
       }
       const controls = header.querySelector('.admin-controls');
-      const backWebsiteButton = sidebar.querySelector('#admin-back-website');
       const logout = header.querySelector('#btn-logout');
-      if (backWebsiteButton && controls) {
-        backWebsiteButton.classList.add('admin-back-website-topbar');
-        header.insertBefore(backWebsiteButton, controls);
-      }
       const logoutSlot = sidebar.querySelector('#admin-sidebar-logout-slot');
       if (logout && logoutSlot) {
         logout.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Logout</span>';
@@ -136,7 +157,6 @@
       }
       if (controls) controls.classList.add('admin-topbar-actions');
 
-      // The website shortcut stays in the persistent top bar, outside all dashboard panels.
     }
 
     // Add IT Club-inspired member search controls while preserving the original Firebase table and actions.
@@ -262,14 +282,20 @@
       if (name === 'existing') applyExistingMemberFilters();
     }
     navItems.forEach(item => item.addEventListener('click', () => activatePanel(item.dataset.adminPanel)));
-
-    document.getElementById('admin-back-website')?.addEventListener('click', () => {
-      if (typeof window.navigate === 'function') window.navigate('home');
-      else {
-        document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active-view'));
-        document.getElementById('view-home')?.classList.add('active-view');
+    dashboard.querySelector('#admin-logout-all-devices')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (button.disabled) return;
+      if (typeof window.bubtdcAdminLogoutAllSessions !== 'function') {
+        window.showToast?.('Session security is not available right now. Refresh the dashboard and try again.', 'error');
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!window.confirm('Log out this administrator account from all active devices?')) return;
+      button.disabled = true;
+      const original = button.innerHTML;
+      button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Signing out…';
+      try { await window.bubtdcAdminLogoutAllSessions(); }
+      catch (error) { window.showToast?.(error?.message || 'Could not end all sessions.', 'error'); }
+      finally { button.disabled = false; button.innerHTML = original; }
     });
 
     const committeeShortcut = header?.querySelector('#btn-open-committee-manager');
@@ -519,6 +545,104 @@
       if (sourcePhoto) new MutationObserver(syncSidebarProfile).observe(sourcePhoto, { attributes: true, attributeFilter: ['src', 'style', 'class'] });
     }
     sidebarPhoto?.addEventListener('error', () => { sidebarPhoto.hidden = true; sidebarAvatar?.classList.remove('has-photo'); });
+
+    // Profile details and session cards are rendered by the authenticated Firebase module.
+    window.bubtdcAdminProfileUI = {
+      renderAccount(details) {
+        const fields = {
+          'admin-account-name': details?.name,
+          'admin-account-email': details?.email,
+          'admin-account-phone': details?.phone,
+          'admin-account-uid': details?.uid,
+          'admin-account-website': details?.website,
+          'admin-account-provider': details?.provider,
+          'admin-account-created': details?.created,
+          'admin-account-last-signin': details?.lastSignIn,
+          'admin-account-email-verified': details?.emailVerified,
+          'admin-account-current-device': details?.currentDevice,
+          'admin-account-current-ip': details?.currentIp
+        };
+        Object.entries(fields).forEach(([id, value]) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = value == null || value === '' ? 'Not available' : String(value);
+        });
+      },
+      renderSessions(state) {
+        const currentId = state?.currentId || '';
+        const sessions = Object.values(state?.sessions || {}).filter(session => Number(session?.expires_at || 0) > Date.now());
+        const renderGroup = (containerId, type) => {
+          const host = document.getElementById(containerId);
+          if (!host) return;
+          const filtered = sessions.filter(session => String(session.device_type || '').toLowerCase() === type);
+          host.replaceChildren();
+          if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'admin-session-empty';
+            empty.textContent = `No active ${type} sessions.`;
+            host.appendChild(empty);
+            return;
+          }
+          filtered.sort((a, b) => Number(b.last_active || 0) - Number(a.last_active || 0));
+          filtered.forEach(session => {
+            const card = document.createElement('article');
+            card.className = 'admin-session-card' + (session.id === currentId ? ' is-current' : '');
+            const icon = document.createElement('div');
+            icon.className = 'admin-session-device-icon';
+            icon.innerHTML = type === 'mobile' ? '<i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>' : '<i class="fa-solid fa-desktop" aria-hidden="true"></i>';
+            const content = document.createElement('div');
+            content.className = 'admin-session-content';
+            const top = document.createElement('div');
+            top.className = 'admin-session-topline';
+            const title = document.createElement('strong');
+            title.textContent = `${session.browser || 'Unknown browser'} · ${session.platform || 'Unknown platform'}`;
+            const status = document.createElement('span');
+            const isOnline = session.id === currentId || (Date.now() - Number(session.last_active || 0) <= 12 * 60 * 1000);
+            status.className = 'admin-session-status' + (session.id === currentId ? ' current' : isOnline ? '' : ' inactive');
+            status.textContent = session.id === currentId ? 'Current Session' : isOnline ? 'Active' : 'Inactive';
+            top.append(title, status);
+            const metadata = document.createElement('div');
+            metadata.className = 'admin-session-meta';
+            const rows = [
+              ['Device', type === 'mobile' ? 'Mobile' : 'Desktop'],
+              ['Browser', session.browser || 'Not available'],
+              ['Platform', session.platform || 'Not available'],
+              ['IP address', session.ip_address || 'Not available'],
+              ['Last active', formatAdminSessionDate(session.last_active)],
+              ['Expiry', formatAdminSessionDate(session.expires_at)]
+            ];
+            rows.forEach(([label, value]) => {
+              const item = document.createElement('div');
+              item.className = 'admin-session-meta-item';
+              const caption = document.createElement('span');
+              caption.textContent = label;
+              const valueNode = document.createElement('strong');
+              valueNode.textContent = value;
+              item.append(caption, valueNode);
+              metadata.appendChild(item);
+            });
+            content.append(top, metadata);
+            card.append(icon, content);
+            host.appendChild(card);
+          });
+        };
+        renderGroup('admin-mobile-sessions', 'mobile');
+        renderGroup('admin-desktop-sessions', 'desktop');
+        const total = sessions.length;
+        const count = document.getElementById('admin-session-total');
+        if (count) count.textContent = String(total);
+        const current = document.getElementById('admin-current-session-state');
+        if (current) current.textContent = currentId && sessions.some(item => item.id === currentId) ? 'Active on this device' : 'Session unavailable';
+      }
+    };
+    function formatAdminSessionDate(timestamp) {
+      const value = Number(timestamp || 0);
+      if (!value) return 'Not available';
+      try { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
+      catch (_) { return new Date(value).toLocaleString(); }
+    }
+    if (window.__bubtdcAdminAccountDetails) window.bubtdcAdminProfileUI.renderAccount(window.__bubtdcAdminAccountDetails);
+    if (window.__bubtdcAdminSessionState) window.bubtdcAdminProfileUI.renderSessions(window.__bubtdcAdminSessionState);
+    window.addEventListener('bubtdc-admin-session-update', event => window.bubtdcAdminProfileUI?.renderSessions(event.detail));
 
     // Update the count chip using the existing live analytics values.
     const sidebarCount = sidebar.querySelector('#admin-sidebar-member-count');

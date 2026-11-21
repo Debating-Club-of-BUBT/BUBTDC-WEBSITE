@@ -1,15 +1,6 @@
-BUBTDC ADMIN SIDEBAR UPDATE
+Admin Dashboard Update
 
-Changes included:
-- Renamed the admin Member Directory navigation item and page title to New Members.
-- Renamed the media navigation item to Galleries.
-- Kept Analytics, New Members, Old Members, Events and Galleries as the first five primary destinations.
-- Kept Committees, Notices and Website Settings available below CLUB OPERATIONS in the scrollable sidebar.
-- Tightened desktop menu spacing so at least five primary items are visible on common desktop screen heights.
-- Moved Back to Website to the persistent top bar to free sidebar space.
-- Matched the sidebar Theme icon tile and Logout footer styling to the BITC reference.
-- Added a New Members heading to the member-management table card.
-
-No Firebase collections, credentials, records or data schemas were changed.
-
-Apply by replacing the existing project folder with this complete ZIP, then commit and push to the deployment branch. After deployment, hard-refresh the admin dashboard (Ctrl + Shift + R).
+- Removed the previous sidebar group labels and external shortcut.
+- Added a dedicated Profile area for administrator account details and security.
+- Added live Mobile Session and Desktop Session sections with device, browser, platform, IP address, last activity and expiry details.
+- Added Logout from All Devices using the shared administrator session epoch.

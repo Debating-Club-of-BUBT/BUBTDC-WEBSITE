@@ -76,6 +76,314 @@
   // The matching callable function must be deployed to this region.
   const cloudFunctions = getFunctions(app, "asia-south1");
 
+  // Administrator device/session tracking is stored alongside the existing
+  // private admin profile document. Each device receives a stable local ID;
+  // an incremented session epoch invalidates all devices on their next sync.
+  const ADMIN_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  const ADMIN_SESSION_HEARTBEAT_MS = 4 * 60 * 1000;
+  const ADMIN_SESSION_ID_KEY = 'bubtdc_admin_device_session_id';
+  const ADMIN_SESSION_EPOCH_KEY = 'bubtdc_admin_session_epoch';
+  const ADMIN_FRESH_LOGIN_KEY = 'bubtdc_admin_fresh_login';
+  let activeAdminSessionId = '';
+  let activeAdminSessionUid = '';
+  let activeAdminSessionEpoch = 0;
+  let activeAdminSessionUnsubscribe = null;
+  let activeAdminSessionHeartbeat = null;
+  let adminSessionShutdownInProgress = false;
+
+  document.getElementById('login-form')?.addEventListener('submit', () => {
+    try { sessionStorage.setItem(ADMIN_FRESH_LOGIN_KEY, '1'); } catch (_) {}
+  }, true);
+
+  function adminSessionStorageGet(key) {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+  }
+  function adminSessionStorageSet(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (_) {}
+  }
+  function getAdminDeviceSessionId() {
+    let id = adminSessionStorageGet(ADMIN_SESSION_ID_KEY);
+    if (!id) {
+      id = (window.crypto?.randomUUID?.() || `adm_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`);
+      adminSessionStorageSet(ADMIN_SESSION_ID_KEY, id);
+    }
+    return id;
+  }
+  function getAdminDeviceDetails() {
+    const ua = String(navigator.userAgent || '');
+    const platform = String(navigator.userAgentData?.platform || navigator.platform || '');
+    const isMobile = /android|iphone|ipad|ipod|mobile|tablet/i.test(`${ua} ${platform}`);
+    let browser = 'Unknown browser';
+    if (/edg\//i.test(ua)) browser = 'Microsoft Edge';
+    else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = 'Opera';
+    else if (/firefox\//i.test(ua)) browser = 'Mozilla Firefox';
+    else if (/chrome\//i.test(ua) && !/edg\//i.test(ua)) browser = 'Google Chrome';
+    else if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) browser = 'Safari';
+    let devicePlatform = platform;
+    if (/android/i.test(ua)) devicePlatform = 'Android';
+    else if (/iphone|ipad|ipod/i.test(ua)) devicePlatform = 'iOS';
+    else if (/windows/i.test(ua)) devicePlatform = 'Windows';
+    else if (/mac os|macintosh/i.test(ua)) devicePlatform = 'macOS';
+    else if (/cros/i.test(ua)) devicePlatform = 'ChromeOS';
+    else if (/linux/i.test(ua)) devicePlatform = 'Linux';
+    if (!devicePlatform) devicePlatform = 'Unknown platform';
+    return {
+      device_type: isMobile ? 'mobile' : 'desktop',
+      browser,
+      platform: devicePlatform,
+      user_agent: ua.slice(0, 420)
+    };
+  }
+  function adminSessionFormatDate(value) {
+    const timestamp = Number(value || 0);
+    if (!timestamp) return 'Not available';
+    try { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp)); }
+    catch (_) { return new Date(timestamp).toLocaleString(); }
+  }
+  async function getAdminPublicIp() {
+    try {
+      const response = await fetch('https://api.ipify.org?format=json', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new Error('IP lookup unavailable');
+      const payload = await response.json();
+      return String(payload?.ip || '').slice(0, 64) || 'Not available';
+    } catch (_) { return 'Not available'; }
+  }
+  function publishAdminSessionState(sessions = {}, currentId = activeAdminSessionId, epoch = activeAdminSessionEpoch) {
+    const state = { sessions: sessions || {}, currentId: currentId || '', epoch: Number(epoch || 0) };
+    window.__bubtdcAdminSessionState = state;
+    window.dispatchEvent(new CustomEvent('bubtdc-admin-session-update', { detail: state }));
+  }
+  function stopAdminSessionWatchers() {
+    if (activeAdminSessionUnsubscribe) {
+      try { activeAdminSessionUnsubscribe(); } catch (_) {}
+      activeAdminSessionUnsubscribe = null;
+    }
+    if (activeAdminSessionHeartbeat) {
+      clearInterval(activeAdminSessionHeartbeat);
+      activeAdminSessionHeartbeat = null;
+    }
+  }
+  async function forceAdminSessionLogout(message) {
+    if (adminSessionShutdownInProgress) return;
+    adminSessionShutdownInProgress = true;
+    stopAdminSessionWatchers();
+    activeAdminSessionId = '';
+    activeAdminSessionUid = '';
+    activeAdminSessionEpoch = 0;
+    try { await signOut(auth); } catch (_) {}
+    if (message && typeof showToast === 'function') showToast(message, 'error');
+    adminSessionShutdownInProgress = false;
+  }
+  async function updateAdminSessionHeartbeat() {
+    const user = auth.currentUser;
+    if (!user || !activeAdminSessionId || !activeAdminSessionUid) return;
+    const now = Date.now();
+    const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${activeAdminSessionUid}`);
+    try {
+      const result = await runTransaction(db, async transaction => {
+        const snap = await transaction.get(profileRef);
+        const data = snap.exists() ? snap.data() || {} : {};
+        const epoch = Number(data.admin_session_epoch || 0);
+        if (epoch !== activeAdminSessionEpoch) return { invalid: true, epoch };
+        const sessions = { ...(data.admin_sessions || {}) };
+        if (!sessions[activeAdminSessionId]) return { invalid: true, epoch };
+        sessions[activeAdminSessionId] = {
+          ...sessions[activeAdminSessionId],
+          last_active: now,
+          expires_at: now + ADMIN_SESSION_TTL_MS
+        };
+        transaction.update(profileRef, { admin_sessions: sessions, admin_session_updated_at: now });
+        return { invalid: false, epoch, sessions };
+      });
+      if (result?.invalid) {
+        await forceAdminSessionLogout('This administrator session has ended. Please sign in again.');
+        return;
+      }
+      publishAdminSessionState(result.sessions, activeAdminSessionId, result.epoch);
+    } catch (error) {
+      console.warn('Admin session heartbeat could not be saved:', error?.code || error);
+    }
+  }
+  let adminSessionStartPromise = null;
+  async function startAdminDeviceSession(user) {
+    if (!user?.uid) return true;
+    if (activeAdminSessionUid === user.uid && activeAdminSessionId) return true;
+    if (adminSessionStartPromise) return adminSessionStartPromise;
+    adminSessionStartPromise = startAdminDeviceSessionNow(user);
+    try { return await adminSessionStartPromise; }
+    finally { adminSessionStartPromise = null; }
+  }
+  async function startAdminDeviceSessionNow(user) {
+    if (!user?.uid) return true;
+    stopAdminSessionWatchers();
+    adminSessionShutdownInProgress = false;
+    const sessionId = getAdminDeviceSessionId();
+    const details = getAdminDeviceDetails();
+    const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${user.uid}`);
+    const epochStorageKey = `${ADMIN_SESSION_EPOCH_KEY}_${user.uid}`;
+    let freshLogin = false;
+    try {
+      freshLogin = sessionStorage.getItem(ADMIN_FRESH_LOGIN_KEY) === '1';
+      sessionStorage.removeItem(ADMIN_FRESH_LOGIN_KEY);
+    } catch (_) {}
+    const storedEpoch = adminSessionStorageGet(epochStorageKey);
+    const ipAddress = await getAdminPublicIp();
+    const now = Date.now();
+
+    let registration;
+    try {
+      registration = await runTransaction(db, async transaction => {
+        const snap = await transaction.get(profileRef);
+        const data = snap.exists() ? snap.data() || {} : {};
+        const epoch = Number(data.admin_session_epoch || 0);
+        // Existing browser sessions with an old epoch are stale after Logout from All Devices.
+        if (!freshLogin && ((storedEpoch !== null && Number(storedEpoch) !== epoch) || (storedEpoch === null && epoch > 0))) {
+          return { allowed: false, epoch };
+        }
+        const sessions = { ...(data.admin_sessions || {}) };
+        Object.entries(sessions).forEach(([id, item]) => {
+          const expiry = Number(item?.expires_at || 0);
+          if (!expiry || expiry <= now) delete sessions[id];
+        });
+        sessions[sessionId] = {
+          id: sessionId,
+          ...details,
+          ip_address: ipAddress,
+          created_at: Number(sessions[sessionId]?.created_at || now),
+          last_active: now,
+          expires_at: now + ADMIN_SESSION_TTL_MS
+        };
+        const sessionPayload = {
+          role: ADMIN_PROFILE_ROLE,
+          admin_uid: user.uid,
+          email: user.email || '',
+          admin_sessions: sessions,
+          admin_session_epoch: epoch,
+          admin_session_updated_at: now
+        };
+        if (snap.exists()) transaction.update(profileRef, sessionPayload);
+        else transaction.set(profileRef, sessionPayload);
+        return { allowed: true, epoch, sessions };
+      });
+    } catch (error) {
+      console.warn('Admin session registration failed:', error?.code || error);
+      publishAdminSessionState({}, sessionId, 0);
+      const detail = error?.code === 'permission-denied'
+        ? 'Session tracking needs admin write access to the administrator profile record.'
+        : 'Session information could not be synchronized. Check your internet connection.';
+      if (typeof showToast === 'function') showToast(detail, 'error');
+      return true; // Keep the already-verified administrator account usable if tracking is unavailable.
+    }
+
+    if (!registration?.allowed) {
+      try { sessionStorage.removeItem(ADMIN_FRESH_LOGIN_KEY); } catch (_) {}
+      return false;
+    }
+
+    activeAdminSessionId = sessionId;
+    activeAdminSessionUid = user.uid;
+    activeAdminSessionEpoch = Number(registration.epoch || 0);
+    adminSessionStorageSet(epochStorageKey, activeAdminSessionEpoch);
+    publishAdminSessionState(registration.sessions, sessionId, activeAdminSessionEpoch);
+
+    const providerIds = Array.isArray(user.providerData) ? user.providerData.map(item => item?.providerId).filter(Boolean) : [];
+    const currentDevice = `${details.device_type === 'mobile' ? 'Mobile' : 'Desktop'} · ${details.platform} · ${details.browser}`;
+    const accountDetails = {
+      name: user.displayName || user.providerData?.find(item => item?.displayName)?.displayName || 'Administrator',
+      email: user.email || 'Not available',
+      phone: user.phoneNumber || 'Not added',
+      uid: user.uid || 'Not available',
+      website: window.location.host || window.location.origin || 'This website',
+      provider: providerIds.length ? providerIds.map(id => id === 'password' ? 'Email & Password' : id).join(', ') : 'Email & Password',
+      created: adminSessionFormatDate(user.metadata?.creationTime ? Date.parse(user.metadata.creationTime) : 0),
+      lastSignIn: adminSessionFormatDate(user.metadata?.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0),
+      emailVerified: user.emailVerified ? 'Verified' : 'Not verified',
+      currentDevice,
+      currentIp: ipAddress
+    };
+    window.__bubtdcAdminAccountDetails = accountDetails;
+    window.bubtdcAdminProfileUI?.renderAccount?.(accountDetails);
+
+    activeAdminSessionUnsubscribe = onSnapshot(profileRef, snap => {
+      if (!snap.exists()) {
+        void forceAdminSessionLogout('Your administrator session record is no longer available. Please sign in again.');
+        return;
+      }
+      const data = snap.data() || {};
+      const liveEpoch = Number(data.admin_session_epoch || 0);
+      const liveSessions = data.admin_sessions || {};
+      const ownSession = liveSessions[sessionId];
+      if (liveEpoch !== activeAdminSessionEpoch || !ownSession || Number(ownSession.expires_at || 0) <= Date.now()) {
+        void forceAdminSessionLogout('You have been signed out because this session was ended from another device.');
+        return;
+      }
+      publishAdminSessionState(liveSessions, sessionId, liveEpoch);
+    }, error => console.warn('Admin session listener failed:', error?.code || error));
+
+    activeAdminSessionHeartbeat = setInterval(() => { void updateAdminSessionHeartbeat(); }, ADMIN_SESSION_HEARTBEAT_MS);
+    return true;
+  }
+
+  async function removeCurrentAdminDeviceSession() {
+    const uid = activeAdminSessionUid || auth.currentUser?.uid || '';
+    const sessionId = activeAdminSessionId;
+    if (!uid || !sessionId) return;
+    stopAdminSessionWatchers();
+    const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`);
+    try {
+      await runTransaction(db, async transaction => {
+        const snap = await transaction.get(profileRef);
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        const sessions = { ...(data.admin_sessions || {}) };
+        delete sessions[sessionId];
+        transaction.update(profileRef, { admin_sessions: sessions, admin_session_updated_at: Date.now() });
+      });
+    } catch (error) { console.warn('Could not remove current admin session:', error?.code || error); }
+    activeAdminSessionId = '';
+    activeAdminSessionUid = '';
+    activeAdminSessionEpoch = 0;
+  }
+
+  window.bubtdcAdminLogoutAllSessions = async () => {
+    const user = auth.currentUser;
+    if (!user?.uid) throw new Error('Please sign in again before ending all sessions.');
+    const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${user.uid}`);
+    const result = await runTransaction(db, async transaction => {
+      const snap = await transaction.get(profileRef);
+      const data = snap.exists() ? snap.data() || {} : {};
+      const nextEpoch = Number(data.admin_session_epoch || 0) + 1;
+      const sessionPayload = {
+        role: ADMIN_PROFILE_ROLE,
+        admin_uid: user.uid,
+        email: user.email || '',
+        admin_sessions: {},
+        admin_session_epoch: nextEpoch,
+        admin_session_updated_at: Date.now()
+      };
+      if (snap.exists()) transaction.update(profileRef, sessionPayload);
+      else transaction.set(profileRef, sessionPayload);
+      return nextEpoch;
+    });
+    stopAdminSessionWatchers();
+    activeAdminSessionId = '';
+    activeAdminSessionUid = '';
+    activeAdminSessionEpoch = 0;
+    await signOut(auth);
+    showToast('Signed out from all registered devices.');
+    return result;
+  };
+  let adminSignOutPromise = null;
+  window.bubtdcAdminSignOutCurrent = async () => {
+    if (adminSignOutPromise) return adminSignOutPromise;
+    adminSignOutPromise = (async () => {
+      await removeCurrentAdminDeviceSession();
+      await signOut(auth);
+    })();
+    try { return await adminSignOutPromise; }
+    finally { adminSignOutPromise = null; }
+  };
+
   let memberAuthReadyResolved = false;
   const memberAuthReadyPromise = new Promise((resolve) => {
     onAuthStateChanged(memberAuth, (user) => {
@@ -118,6 +426,23 @@
       authorized = tokenResult?.claims?.admin === true;
     } catch (error) {
       console.error('Unable to verify the Firebase administrator claim:', error);
+    }
+
+    if (authorized) {
+      const sessionAllowed = await startAdminDeviceSession(user);
+      if (!sessionAllowed) {
+        loginBox?.classList.remove('hidden-section');
+        dashboard?.classList.add('hidden-section');
+        if (status) {
+          status.textContent = 'This device session has ended. Please sign in again to continue.';
+          status.style.display = 'block';
+          status.style.borderColor = 'rgba(239,68,68,.22)';
+          status.style.background = 'rgba(239,68,68,.08)';
+          status.style.color = '#fca5a5';
+        }
+        try { await signOut(auth); } catch (_) {}
+        return false;
+      }
     }
 
     if (!authorized) {
@@ -1770,6 +2095,7 @@ receipt_no: buildReceiptNumber(member)
     }, 3000);
 
   }
+  window.showToast = showToast;
 
 
   // ==========================================
@@ -3120,7 +3446,13 @@ receipt_no: buildReceiptNumber(member)
       let removed = false;
 
       try {
-        await deleteDoc(doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`));
+        await setDoc(doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${uid}`), {
+          role: ADMIN_PROFILE_ROLE,
+          admin_uid: uid,
+          email: auth.currentUser.email || '',
+          photo_url: '',
+          updated_at: now
+        }, { merge: true });
         removed = true;
       } catch (memberRemoveError) {
         console.warn('Admin profile member-document removal failed:', memberRemoveError);
@@ -3550,7 +3882,7 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
   $("btn-logout")
     .onclick = () => {
 
-      signOut(auth)
+      (window.bubtdcAdminSignOutCurrent ? window.bubtdcAdminSignOutCurrent() : signOut(auth))
         .then(() => {
 
           showToast(
