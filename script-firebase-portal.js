@@ -7235,7 +7235,7 @@ password_enabled:
     const cardHTML=(e,isLive)=>{
       const image=e.photo_url
         ? `<img src="${escapeHTML(e.photo_url)}" alt="${escapeHTML(e.title)}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
-        : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span>${escapeHTML(e.category||'Club Event')}</span></div>`;
+        : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span class="event-placeholder-category" title="${escapeHTML(e.category||'Club Event')}">${escapeHTML(e.category||'Club Event')}</span></div>`;
       return `<article class="gallery-item event-card" data-event-open="${escapeHTML(e.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(e.title)}">
         <div class="gallery-item-media event-img-wrap">
           ${image}
@@ -7243,7 +7243,7 @@ password_enabled:
           <div class="event-badge">${escapeHTML(formatEventDate(e.event_date))}</div>
         </div>
         <div class="gallery-item-body event-info">
-          <div class="gallery-item-label event-category-label"><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</div>
+          <div class="gallery-item-label event-category-label" title="${escapeHTML(e.category||'Club Event')}"><i class="fa-solid fa-tag" aria-hidden="true"></i><span class="event-category-text">${escapeHTML(e.category||'Club Event')}</span></div>
           <h3 class="gallery-item-title event-title">${escapeHTML(e.title)}</h3>
           <p class="gallery-item-description event-desc">${escapeHTML(e.short_description || e.description || 'Open this event to view the complete details.')}</p>
           <div class="event-meta-row">
