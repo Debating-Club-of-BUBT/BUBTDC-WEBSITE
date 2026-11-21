@@ -3477,6 +3477,11 @@ receipt_no: buildReceiptNumber(member)
         $("admin-login")?.classList.add("hidden-section");
         $("admin-dashboard")?.classList.remove("hidden-section");
 
+        // Event records may finish loading before the Firebase admin session is
+        // verified. Re-render now that the authorized dashboard is available so
+        // the Events table cannot remain stuck on its initial Loading row.
+        renderAdminEvents();
+
         try {
           const adminEmailEl = $("current-admin-email");
           if (adminEmailEl) adminEmailEl.textContent = user.email || user.uid || 'Firebase Admin';
