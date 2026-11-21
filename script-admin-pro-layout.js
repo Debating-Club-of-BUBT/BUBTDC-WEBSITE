@@ -44,7 +44,7 @@
       <div class="admin-sidebar-section-label">MANAGEMENT</div>
       <nav class="admin-sidebar-nav">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Member Management" data-description="Manage new membership applications, profiles, approvals and member records."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Manage BUBTDC Members" data-kicker="MEMBER MANAGEMENT" data-description="Search by name, email, student ID, intake, section, role, mobile number or gender. Review debate profiles, payment details and membership status."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Member" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Member</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Media Management" data-description="Manage the homepage slider and the public photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries & Media</span></button>
@@ -133,25 +133,36 @@
       // The website shortcut lives in the fixed sidebar footer, outside all dashboard panels.
     }
 
-    // Add useful search controls to the existing member table without replacing its data or action buttons.
+    // Add IT Club-inspired member search controls while preserving the original Firebase table and actions.
     if (memberTable && !memberTable.querySelector('#admin-member-search')) {
       memberTable.classList.add('admin-member-table-card');
       const toolbar = document.createElement('div');
       toolbar.className = 'admin-member-toolbar';
       toolbar.innerHTML = `
-        <div class="admin-member-searchbox"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="admin-member-search" aria-label="Search members" placeholder="Search name, email, Student ID, department or intake..."></div>
-        <select id="admin-member-cycle" aria-label="Filter members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
-        <select id="admin-member-status" aria-label="Filter by member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option></select>
-        <button type="button" id="admin-member-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-        <button type="button" id="admin-member-reset-button" class="admin-mini-secondary">Reset</button>
-        <button type="button" id="btn-member-copy-sheets" class="admin-mini-secondary" title="Copy all Member Directory rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
-        <button type="button" id="admin-member-assign-fall" class="admin-mini-secondary" title="Set every current member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>`;
+        <div class="admin-member-toolbar-main">
+          <label class="admin-member-searchbox" for="admin-member-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="admin-member-search" aria-label="Search members" placeholder="Search by name, email, student ID, intake, section, role, mobile or gender..."></label>
+          <select id="admin-member-cycle" aria-label="Filter members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
+          <select id="admin-member-status" aria-label="Filter by member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
+          <button type="button" id="admin-member-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+          <button type="button" id="admin-member-reset-button" class="admin-mini-secondary">Reset</button>
+        </div>
+        <div class="admin-member-utilities">
+          <span class="admin-member-count"><i class="fa-solid fa-database" aria-hidden="true"></i> <span id="admin-member-visible-count">0 records</span></span>
+          <button type="button" id="btn-member-copy-sheets" class="admin-mini-secondary" title="Copy all Member Directory rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
+          <button type="button" id="admin-member-assign-fall" class="admin-mini-secondary" title="Set every current member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>
+        </div>`;
       const tableWrap = memberTable.querySelector('.table-responsive');
-      const cardHead = document.createElement('div');
-      cardHead.className = 'admin-section-head admin-member-card-head';
-      cardHead.innerHTML = '<div><h3>Member Records</h3><p>All member applications and their current approval status.</p></div><span class="admin-badge"><i class="fa-solid fa-database"></i> <span id="admin-member-visible-count">0 records</span></span>';
-      memberTable.insertBefore(cardHead, memberTable.firstChild);
-      memberTable.insertBefore(toolbar, tableWrap || memberTable.firstChild.nextSibling);
+      memberTable.insertBefore(toolbar, tableWrap || memberTable.firstChild);
+
+      // Reuse the original CSV export button and its existing export handler.
+      const exportButton = header?.querySelector('#btn-export');
+      if (exportButton) {
+        exportButton.classList.remove('btn-export');
+        exportButton.classList.add('admin-mini-export');
+        exportButton.title = 'Export Member Directory as CSV';
+        exportButton.innerHTML = '<i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export CSV';
+        toolbar.querySelector('.admin-member-toolbar-main')?.appendChild(exportButton);
+      }
     }
 
     if (existingMemberTable && !existingMemberTable.querySelector('#admin-existing-search')) {

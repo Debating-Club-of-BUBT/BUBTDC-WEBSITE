@@ -5024,7 +5024,7 @@ password_enabled:
           m => `
 
           <tr
-            data-member-search="${escapeHTML([m.name, m.student_id, m.email, m.department, m.intake, m.phone, getMembershipCycle(m)].filter(Boolean).join(' ').toLowerCase())}"
+            data-member-search="${escapeHTML([m.name, m.student_id, m.email, m.department, m.intake, m.section, m.phone, m.gender, m.role, m.experience, m.format, ...(Array.isArray(m.skills) ? m.skills : [m.skills]), getMembershipCycle(m)].filter(Boolean).join(' ').toLowerCase())}"
             data-membership-cycle="${escapeHTML(getMembershipCycle(m))}"
             data-member-name="${escapeHTML(m.name || '')}"
             class="
@@ -5050,6 +5050,7 @@ password_enabled:
                 <div class="admin-applicant-details">
                   <div class="admin-applicant-name">${escapeHTML(m.name || 'Unnamed Member')}</div>
                   <div class="admin-applicant-meta">ID: ${escapeHTML(m.student_id || '—')} <span aria-hidden="true">•</span> ${escapeHTML(m.phone || '—')}</div>
+                  ${m.email ? `<div class="admin-applicant-email"><i class="fa-regular fa-envelope" aria-hidden="true"></i> ${escapeHTML(m.email)}</div>` : ''}
                 </div>
               </div>
             </td>
@@ -5079,6 +5080,7 @@ password_enabled:
                   (
                   ${escapeHTML(m.intake)}
                   )
+                  ${m.section ? `<span style="font-size:.72rem;color:var(--text-muted);"> • Section ${escapeHTML(m.section)}</span>` : ''}
                 </span>
 
               </div>
@@ -5142,7 +5144,7 @@ password_enabled:
                   font-size:0.75rem;
                   font-weight:600;
                   color:var(--text-main);
-                  margin-bottom:0.2rem;
+                  margin-bottom:0.35rem;
                 "
               >
 
@@ -5150,6 +5152,12 @@ password_enabled:
 
               </div>
 
+              ${(() => {
+                const isLegacyRecord = isExistingMemberRecord(m);
+                const paymentStatus = isLegacyRecord ? 'Not Applicable' : String(m.payment_status || (m.payment_ref ? 'Paid' : 'Pending')).trim();
+                const paid = paymentStatus.toLowerCase() === 'paid';
+                return `<div class="admin-payment-status ${paid ? 'is-paid' : (isLegacyRecord ? 'is-na' : 'is-pending')}"><i class="fa-solid ${paid ? 'fa-circle-check' : (isLegacyRecord ? 'fa-circle-minus' : 'fa-clock')}"></i>${escapeHTML(paymentStatus)}</div>`;
+              })()}
 
               <div
                 style="
