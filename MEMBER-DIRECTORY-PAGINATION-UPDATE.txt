@@ -1,0 +1,25 @@
+BUBTDC ADMIN DASHBOARD — MEMBER DIRECTORY UPDATE
+
+WHAT CHANGED
+- Member Directory shows 10 member rows per page.
+- Old Members shows 10 member rows per page.
+- Previous, numbered-page, and Next controls appear when more than 10 matching records exist.
+- Search, membership-session, and status filters are applied before pagination.
+- Changing a filter or search starts again at page 1.
+- Member rows, profile images, text, and action buttons have been made more compact.
+- The same dark navy / cyan styling is applied to both directories, with matching light-theme support.
+- Existing Firebase data fields and member action handlers have been preserved; no database schema change is required.
+
+FILES UPDATED
+- script-admin-pro-layout.js
+- style.css
+
+INSTALLATION
+1. Make a backup of your current website folder.
+2. Replace the existing script-admin-pro-layout.js and style.css with the versions in this update.
+3. Keep the files in the project root, beside index.html.
+4. Commit and push the changes to GitHub.
+5. Let Vercel redeploy, then hard-refresh the admin dashboard (Ctrl + Shift + R).
+
+NOTE
+The update was syntax-checked and structurally validated. The live Firebase account and production deployment still need to be tested on the club website.

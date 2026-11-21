@@ -45,7 +45,7 @@
       <nav class="admin-sidebar-nav">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Manage BUBTDC Members" data-kicker="MEMBER MANAGEMENT" data-description="Search by name, email, student ID, intake, section, role, mobile number or gender. Review debate profiles, payment details and membership status."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Member" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Member</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Media Management" data-description="Manage the homepage slider and the public photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries & Media</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Manage elected committee terms, member profiles and committee applications."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
@@ -72,7 +72,7 @@
     const panelSpecs = [
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
       { id: 'members', title: 'Member Management', items: [memberTable] },
-      { id: 'existing', title: 'Old Member', items: [existingMemberTable] },
+      { id: 'existing', title: 'Old Members', items: [existingMemberTable] },
       { id: 'events', title: 'Event Management', items: [events] },
       { id: 'media', title: 'Media Management', items: [hero, gallery] },
       { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager, committeeApplications] },
@@ -170,14 +170,18 @@
       const toolbar = document.createElement('div');
       toolbar.className = 'admin-member-toolbar';
       toolbar.innerHTML = `
-        <div class="admin-member-searchbox"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="admin-existing-search" aria-label="Search old members" placeholder="Search name, email, Student ID, department or intake..."></div>
-        <select id="admin-existing-cycle" aria-label="Filter old members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
-        <select id="admin-existing-status" aria-label="Filter old-member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
-        <button type="button" id="admin-existing-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-        <button type="button" id="admin-existing-reset-button" class="admin-mini-secondary">Reset</button>
-        <button type="button" id="btn-existing-copy-sheets" class="admin-mini-secondary" title="Copy all old-member rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
-        <button type="button" id="admin-existing-assign-fall" class="admin-mini-secondary" title="Set every current member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>
-        <button type="button" id="btn-existing-export" class="btn-export"><i class="fa-solid fa-file-excel"></i> Export CSV</button>`;
+        <div class="admin-member-toolbar-main">
+          <label class="admin-member-searchbox" for="admin-existing-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="admin-existing-search" aria-label="Search old members" placeholder="Search by name, email, student ID, intake, section or mobile..."></label>
+          <select id="admin-existing-cycle" aria-label="Filter old members by membership session"><option value="Fall 2026" selected>Fall 2026</option><option value="Summer 2026">Summer 2026</option><option value="Spring 2027">Spring 2027</option><option value="Summer 2027">Summer 2027</option><option value="Fall 2027">Fall 2027</option><option value="all">All sessions</option></select>
+          <select id="admin-existing-status" aria-label="Filter old-member status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
+          <button type="button" id="admin-existing-search-button" class="admin-mini-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+          <button type="button" id="admin-existing-reset-button" class="admin-mini-secondary">Reset</button>
+          <button type="button" id="btn-existing-export" class="admin-mini-export"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+        <div class="admin-member-utilities">
+          <button type="button" id="btn-existing-copy-sheets" class="admin-mini-secondary" title="Copy all old-member rows for Google Sheets"><i class="fa-solid fa-copy"></i> Copy for Sheets</button>
+          <button type="button" id="admin-existing-assign-fall" class="admin-mini-secondary" title="Set every current old-member record to Fall 2026"><i class="fa-solid fa-calendar-check"></i> Set All → Fall 2026</button>
+        </div>`;
       const tableWrap = existingMemberTable.querySelector('.table-responsive');
       const cardHead = document.createElement('div');
       cardHead.className = 'admin-section-head admin-member-card-head';
@@ -185,6 +189,27 @@
       existingMemberTable.insertBefore(cardHead, existingMemberTable.firstChild);
       existingMemberTable.insertBefore(toolbar, tableWrap || existingMemberTable.firstChild.nextSibling);
     }
+
+    // Add matching 10-row pagination footers to both member tables.
+    function ensureMemberPagination(card, footerId, label) {
+      if (!card || card.querySelector(`#${footerId}`)) return;
+      const footer = document.createElement('div');
+      footer.className = 'admin-member-pagination';
+      footer.id = footerId;
+      footer.setAttribute('aria-label', `${label} pagination`);
+      footer.innerHTML = `
+        <div class="admin-pagination-summary" aria-live="polite">Showing 0 members</div>
+        <div class="admin-pagination-controls">
+          <button type="button" class="admin-page-arrow" data-page-step="-1" aria-label="Previous page"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Previous</span></button>
+          <div class="admin-page-numbers" aria-label="Page numbers"></div>
+          <button type="button" class="admin-page-arrow" data-page-step="1" aria-label="Next page"><span>Next</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>`;
+      const tableWrap = card.querySelector('.table-responsive');
+      if (tableWrap) tableWrap.insertAdjacentElement('afterend', footer);
+      else card.appendChild(footer);
+    }
+    ensureMemberPagination(memberTable, 'admin-member-pagination', 'Member Directory');
+    ensureMemberPagination(existingMemberTable, 'admin-existing-pagination', 'Old Members');
 
     // Install the new shell and keep every original form/ID intact for existing Firebase handlers.
     dashboard.replaceChildren();
@@ -250,106 +275,207 @@
       if (label) label.textContent = light ? 'Light appearance' : 'Dark appearance';
     });
 
-    const searchInput = sidebar.querySelector('#unused-member-search'); // intentionally null; controls live in the Members panel
     const normalizeAdminMemberSearch = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+    // A single controller keeps filtering and pagination in sync for both directories.
+    function createMemberPaginationController(bodyId, footerId, memberLabel) {
+      const body = dashboard.querySelector(`#${bodyId}`);
+      const footer = dashboard.querySelector(`#${footerId}`);
+      const summary = footer?.querySelector('.admin-pagination-summary');
+      const pageNumbers = footer?.querySelector('.admin-page-numbers');
+      const pageSize = 10;
+      const state = { page: 1, total: 0, matches: [] };
+      if (!body || !footer || !summary || !pageNumbers) {
+        return { render: () => {}, reset: () => {} };
+      }
+
+      let noMatchRow = null;
+      function ensureNoMatchRow() {
+        if (!noMatchRow) {
+          noMatchRow = document.createElement('tr');
+          noMatchRow.dataset.adminPaginationEmpty = 'true';
+          noMatchRow.innerHTML = '<td colspan="6" class="admin-pagination-empty-cell">No matching members found. Try changing your search or filters.</td>';
+        }
+        if (!body.contains(noMatchRow)) body.appendChild(noMatchRow);
+      }
+
+      function pageList(totalPages, currentPage) {
+        if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1);
+        const pages = [1];
+        const middleStart = Math.max(2, currentPage - 1);
+        const middleEnd = Math.min(totalPages - 1, currentPage + 1);
+        if (middleStart > 2) pages.push('…');
+        for (let page = middleStart; page <= middleEnd; page++) pages.push(page);
+        if (middleEnd < totalPages - 1) pages.push('…');
+        pages.push(totalPages);
+        return pages;
+      }
+
+      function renderPage() {
+        ensureNoMatchRow();
+        const rows = Array.from(body.querySelectorAll('tr')).filter(row => row !== noMatchRow);
+        const actualRows = rows.filter(row => !(row.cells.length === 1 && Number(row.cells[0]?.colSpan || 1) > 1));
+        const originalEmptyRow = rows.find(row => row.cells.length === 1 && Number(row.cells[0]?.colSpan || 1) > 1);
+
+        if (!actualRows.length && originalEmptyRow) {
+          originalEmptyRow.style.display = '';
+          noMatchRow.style.display = 'none';
+          footer.hidden = true;
+          summary.textContent = `0 ${memberLabel.toLowerCase()}`;
+          pageNumbers.innerHTML = '';
+          footer.querySelector('[data-page-step="-1"]').disabled = true;
+          footer.querySelector('[data-page-step="1"]').disabled = true;
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(state.matches.length / pageSize));
+        state.page = Math.min(Math.max(1, state.page), totalPages);
+        const startIndex = (state.page - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, state.matches.length);
+        const visibleRows = new Set(state.matches.slice(startIndex, endIndex));
+
+        actualRows.forEach(row => { row.style.display = visibleRows.has(row) ? '' : 'none'; });
+        if (originalEmptyRow) originalEmptyRow.style.display = 'none';
+        noMatchRow.style.display = state.matches.length ? 'none' : '';
+
+        if (state.matches.length) {
+          summary.textContent = `Showing page ${state.page} of ${totalPages} • ${state.matches.length} total ${memberLabel.toLowerCase()}`;
+        } else {
+          summary.textContent = `No ${memberLabel.toLowerCase()} match the selected filters`;
+        }
+
+        footer.hidden = state.matches.length <= pageSize;
+        const previous = footer.querySelector('[data-page-step="-1"]');
+        const next = footer.querySelector('[data-page-step="1"]');
+        previous.disabled = state.page <= 1;
+        next.disabled = state.page >= totalPages;
+        pageNumbers.innerHTML = pageList(totalPages, state.page).map(page => {
+          if (page === '…') return '<span class="admin-page-ellipsis" aria-hidden="true">…</span>';
+          const active = page === state.page;
+          return `<button type="button" class="admin-page-number${active ? ' is-active' : ''}" data-page-number="${page}" aria-label="Go to page ${page}" aria-current="${active ? 'page' : 'false'}">${page}</button>`;
+        }).join('');
+      }
+
+      footer.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button || button.disabled) return;
+        if (button.hasAttribute('data-page-number')) {
+          state.page = Number(button.dataset.pageNumber) || 1;
+        } else if (button.hasAttribute('data-page-step')) {
+          state.page += Number(button.dataset.pageStep) || 0;
+        } else {
+          return;
+        }
+        renderPage();
+      });
+
+      return {
+        render(matches, resetPage = false) {
+          state.matches = Array.isArray(matches) ? matches : [];
+          state.total = state.matches.length;
+          if (resetPage) state.page = 1;
+          renderPage();
+        },
+        reset() { state.page = 1; }
+      };
+    }
+
+    const memberPagination = createMemberPaginationController('members-table-body', 'admin-member-pagination', 'members');
+    const existingPagination = createMemberPaginationController('existing-members-table-body', 'admin-existing-pagination', 'old members');
+
     const memberSearch = dashboard.querySelector('#admin-member-search');
     const memberStatus = dashboard.querySelector('#admin-member-status');
     const memberCycle = dashboard.querySelector('#admin-member-cycle');
     const memberVisibleCount = dashboard.querySelector('#admin-member-visible-count');
-    function applyMemberFilters() {
+    function applyMemberFilters(resetPage = false) {
       const body = dashboard.querySelector('#members-table-body');
       if (!body) return;
       const query = normalizeAdminMemberSearch(memberSearch?.value || '');
       const searchTerms = query ? query.split(' ').filter(Boolean) : [];
       const status = String(memberStatus?.value || 'all').trim().toLowerCase();
       const cycle = String(memberCycle?.value || 'Fall 2026').trim();
-      const rows = Array.from(body.querySelectorAll('tr'));
-      let visible = 0;
-      rows.forEach(row => {
+      const rows = Array.from(body.querySelectorAll('tr')).filter(row => !row.hasAttribute('data-admin-pagination-empty'));
+      const dataRows = rows.filter(row => !(row.cells.length === 1 && Number(row.cells[0]?.colSpan || 1) > 1));
+      const matchingRows = dataRows.filter(row => {
         const cells = Array.from(row.cells || []);
         const statusText = String(cells[4]?.innerText || '').toLowerCase();
         const rowText = normalizeAdminMemberSearch(row.dataset.memberSearch || [cells[1]?.innerText, cells[2]?.innerText].filter(Boolean).join(' '));
-        const emptyState = cells.length === 1 && Number(cells[0]?.colSpan || 1) > 1;
-        // Match every search term against profile identity fields only. Payment references are excluded.
         const queryMatch = !searchTerms.length || searchTerms.every(term => rowText.includes(term));
         const statusMatch = status === 'all' || statusText.includes(status);
         const cycleMatch = cycle === 'all' || String(row.dataset.membershipCycle || 'Fall 2026') === cycle;
-        const show = emptyState || (queryMatch && statusMatch && cycleMatch);
-        row.style.display = show ? '' : 'none';
-        if (show && !emptyState) visible++;
+        return queryMatch && statusMatch && cycleMatch;
       });
-      if (memberVisibleCount) memberVisibleCount.textContent = `${visible} record${visible === 1 ? '' : 's'}`;
+      memberPagination.render(matchingRows, resetPage);
+      if (memberVisibleCount) memberVisibleCount.textContent = `${matchingRows.length} record${matchingRows.length === 1 ? '' : 's'}`;
     }
-    memberSearch?.addEventListener('input', applyMemberFilters);
-    memberSearch?.addEventListener('search', applyMemberFilters);
-    memberStatus?.addEventListener('change', applyMemberFilters);
-    memberCycle?.addEventListener('change', applyMemberFilters);
-    dashboard.querySelector('#admin-member-search-button')?.addEventListener('click', applyMemberFilters);
+    memberSearch?.addEventListener('input', () => applyMemberFilters(true));
+    memberSearch?.addEventListener('search', () => applyMemberFilters(true));
+    memberStatus?.addEventListener('change', () => applyMemberFilters(true));
+    memberCycle?.addEventListener('change', () => applyMemberFilters(true));
+    dashboard.querySelector('#admin-member-search-button')?.addEventListener('click', () => applyMemberFilters(true));
     dashboard.querySelector('#admin-member-reset-button')?.addEventListener('click', () => {
       if (memberSearch) memberSearch.value = '';
       if (memberStatus) memberStatus.value = 'all';
       if (memberCycle) memberCycle.value = 'Fall 2026';
-      applyMemberFilters();
+      applyMemberFilters(true);
     });
     dashboard.querySelector('#btn-member-copy-sheets')?.addEventListener('click', () => window.bubtdcCopyMembersForSheets?.());
     dashboard.querySelector('#admin-member-assign-fall')?.addEventListener('click', () => window.bubtdcAssignUnassignedToFall2026?.());
     if (memberSearch) memberSearch.addEventListener('keydown', event => {
-      if (event.key === 'Enter') { event.preventDefault(); applyMemberFilters(); }
+      if (event.key === 'Enter') { event.preventDefault(); applyMemberFilters(true); }
     });
 
     const existingSearch = dashboard.querySelector('#admin-existing-search');
     const existingStatus = dashboard.querySelector('#admin-existing-status');
     const existingCycle = dashboard.querySelector('#admin-existing-cycle');
     const existingVisibleCount = dashboard.querySelector('#admin-existing-visible-count');
-    function applyExistingMemberFilters() {
+    function applyExistingMemberFilters(resetPage = false) {
       const body = dashboard.querySelector('#existing-members-table-body');
       if (!body) return;
       const query = normalizeAdminMemberSearch(existingSearch?.value || '');
       const searchTerms = query ? query.split(' ').filter(Boolean) : [];
       const status = String(existingStatus?.value || 'all').trim().toLowerCase();
       const cycle = String(existingCycle?.value || 'Fall 2026').trim();
-      const rows = Array.from(body.querySelectorAll('tr'));
-      let visible = 0;
-      rows.forEach(row => {
+      const rows = Array.from(body.querySelectorAll('tr')).filter(row => !row.hasAttribute('data-admin-pagination-empty'));
+      const dataRows = rows.filter(row => !(row.cells.length === 1 && Number(row.cells[0]?.colSpan || 1) > 1));
+      const matchingRows = dataRows.filter(row => {
         const cells = Array.from(row.cells || []);
         const statusText = String(cells[4]?.innerText || '').toLowerCase();
         const rowText = normalizeAdminMemberSearch(row.dataset.memberSearch || [cells[1]?.innerText, cells[2]?.innerText].filter(Boolean).join(' '));
-        const emptyState = cells.length === 1 && Number(cells[0]?.colSpan || 1) > 1;
         const queryMatch = !searchTerms.length || searchTerms.every(term => rowText.includes(term));
         const statusMatch = status === 'all' || statusText.includes(status);
         const cycleMatch = cycle === 'all' || String(row.dataset.membershipCycle || 'Fall 2026') === cycle;
-        const show = emptyState || (queryMatch && statusMatch && cycleMatch);
-        row.style.display = show ? '' : 'none';
-        if (show && !emptyState) visible++;
+        return queryMatch && statusMatch && cycleMatch;
       });
-      if (existingVisibleCount) existingVisibleCount.textContent = `${visible} record${visible === 1 ? '' : 's'}`;
+      existingPagination.render(matchingRows, resetPage);
+      if (existingVisibleCount) existingVisibleCount.textContent = `${matchingRows.length}`;
     }
-    existingSearch?.addEventListener('input', applyExistingMemberFilters);
-    existingSearch?.addEventListener('search', applyExistingMemberFilters);
-    existingStatus?.addEventListener('change', applyExistingMemberFilters);
-    existingCycle?.addEventListener('change', applyExistingMemberFilters);
-    dashboard.querySelector('#admin-existing-search-button')?.addEventListener('click', applyExistingMemberFilters);
+    existingSearch?.addEventListener('input', () => applyExistingMemberFilters(true));
+    existingSearch?.addEventListener('search', () => applyExistingMemberFilters(true));
+    existingStatus?.addEventListener('change', () => applyExistingMemberFilters(true));
+    existingCycle?.addEventListener('change', () => applyExistingMemberFilters(true));
+    dashboard.querySelector('#admin-existing-search-button')?.addEventListener('click', () => applyExistingMemberFilters(true));
     dashboard.querySelector('#admin-existing-reset-button')?.addEventListener('click', () => {
       if (existingSearch) existingSearch.value = '';
       if (existingStatus) existingStatus.value = 'all';
       if (existingCycle) existingCycle.value = 'Fall 2026';
-      applyExistingMemberFilters();
+      applyExistingMemberFilters(true);
     });
     dashboard.querySelector('#btn-existing-export')?.addEventListener('click', () => window.bubtdcExportExistingMembers?.());
     dashboard.querySelector('#btn-existing-copy-sheets')?.addEventListener('click', () => window.bubtdcCopyExistingMembersForSheets?.());
     dashboard.querySelector('#admin-existing-assign-fall')?.addEventListener('click', () => window.bubtdcAssignUnassignedToFall2026?.());
-    existingSearch?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); applyExistingMemberFilters(); } });
+    existingSearch?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); applyExistingMemberFilters(true); } });
     const existingRefreshButton = dashboard.querySelector('#existing-members-refresh');
     existingRefreshButton?.addEventListener('click', () => window.bubtdcRefreshAdminData?.());
 
-    // Reapply filters after the original renderer replaces table rows.
+    // Reapply filters and current-page visibility after Firebase replaces table rows.
     const memberBody = dashboard.querySelector('#members-table-body');
     if (memberBody && 'MutationObserver' in window) {
-      new MutationObserver(() => applyMemberFilters()).observe(memberBody, { childList: true, subtree: true });
+      new MutationObserver(() => applyMemberFilters(false)).observe(memberBody, { childList: true, subtree: true });
     }
     const existingMemberBody = dashboard.querySelector('#existing-members-table-body');
     if (existingMemberBody && 'MutationObserver' in window) {
-      new MutationObserver(() => applyExistingMemberFilters()).observe(existingMemberBody, { childList: true, subtree: true });
+      new MutationObserver(() => applyExistingMemberFilters(false)).observe(existingMemberBody, { childList: true, subtree: true });
     }
 
     // Mirror the current account email and saved profile picture in the sidebar.

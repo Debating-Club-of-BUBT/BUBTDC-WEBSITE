@@ -8458,3 +8458,349 @@ body.admin-dashboard-active {
 #bubtdc-admin-layout #admin-panel-members .admin-payment-status.is-na{background:rgba(148,163,184,.1);color:#9aa9bd;}
 #bubtdc-admin-layout.admin-light #admin-panel-members .admin-payment-status.is-paid{background:#e7fbf3;color:#047857;}
 #bubtdc-admin-layout.admin-light #admin-panel-members .admin-payment-status.is-pending{background:#fff7df;color:#a16207;}
+
+/* ======================================================================
+   BUBTDC ADMIN — COMPACT IT-CLUB-STYLE MEMBER DIRECTORY + PAGINATION
+   Shared by Member Directory and Old Members.
+   ====================================================================== */
+#bubtdc-admin-layout #admin-panel-members .table-responsive,
+#bubtdc-admin-layout #admin-panel-existing .table-responsive {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #0d1420;
+}
+#bubtdc-admin-layout #admin-panel-members table,
+#bubtdc-admin-layout #admin-panel-existing table {
+  width: 100%;
+  min-width: 1040px;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+#bubtdc-admin-layout #admin-panel-members thead th,
+#bubtdc-admin-layout #admin-panel-existing thead th {
+  padding: 12px 13px !important;
+  background: #171f2c !important;
+  color: #8192aa !important;
+  border-bottom: 1px solid #202b3a !important;
+  font: 700 11px/1.4 'Inter', sans-serif !important;
+  white-space: nowrap;
+}
+#bubtdc-admin-layout #admin-panel-members tbody td,
+#bubtdc-admin-layout #admin-panel-existing tbody td {
+  padding: 10px 13px !important;
+  background: #0d1420;
+  color: #e7edf5;
+  border-bottom: 1px solid #1d2938 !important;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+#bubtdc-admin-layout #admin-panel-members tbody tr:hover td,
+#bubtdc-admin-layout #admin-panel-existing tbody tr:hover td {
+  background: #111d2c;
+}
+#bubtdc-admin-layout #admin-panel-members tbody tr:last-child td,
+#bubtdc-admin-layout #admin-panel-existing tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-info,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-photo,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-photo {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  background: #dfe6f0;
+  border: 1px solid rgba(148, 163, 184, .28);
+  color: #8798b1;
+  overflow: hidden;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-photo img,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-name,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-name {
+  max-width: 190px;
+  color: #f4f7fb;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-meta,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-meta {
+  margin-top: 2px;
+  color: #91a2b9;
+  font-size: 9px;
+  line-height: 1.35;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-email,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-email {
+  display: block;
+  max-width: 190px;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #7f93ad;
+  font-size: 9px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-applicant-email i,
+#bubtdc-admin-layout #admin-panel-existing .admin-applicant-email i {
+  color: #16b8eb;
+  margin-right: 3px;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions-cell,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions-cell {
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  text-align: center;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 27px);
+  justify-content: center;
+  gap: 4px;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions .action-btn,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions .action-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 27px !important;
+  height: 27px !important;
+  min-width: 27px;
+  padding: 0 !important;
+  border-radius: 7px !important;
+  font-size: 11px;
+  line-height: 1;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions .btn-edit,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions .btn-edit {
+  color: #fbbf24 !important;
+  background: rgba(245, 158, 11, .1) !important;
+  border-color: rgba(245, 158, 11, .2) !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions .btn-delete,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions .btn-delete {
+  color: #fb7185 !important;
+  background: rgba(244, 63, 94, .1) !important;
+  border-color: rgba(244, 63, 94, .2) !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions .btn-approve,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions .btn-approve {
+  color: #00d49a !important;
+  background: rgba(0, 212, 154, .1) !important;
+  border-color: rgba(0, 212, 154, .22) !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-actions .admin-action-profile,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-actions .admin-action-profile {
+  color: #21c1f4 !important;
+  background: rgba(8, 169, 232, .1) !important;
+  border-color: rgba(8, 169, 232, .22) !important;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-payment-status,
+#bubtdc-admin-layout #admin-panel-existing .admin-payment-status {
+  margin: 0 0 4px;
+  padding: 3px 8px;
+  font-size: 9px;
+}
+#bubtdc-admin-layout #admin-panel-members .admin-member-pagination,
+#bubtdc-admin-layout #admin-panel-existing .admin-member-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 11px 18px;
+  border-top: 1px solid #202b3a;
+  background: #0d1420;
+  color: #91a1b8;
+}
+#bubtdc-admin-layout .admin-member-pagination[hidden] { display: none !important; }
+#bubtdc-admin-layout .admin-pagination-summary {
+  min-width: 0;
+  color: #91a1b8;
+  font: 500 12px/1.5 'Inter', sans-serif;
+}
+#bubtdc-admin-layout .admin-pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#bubtdc-admin-layout .admin-page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#bubtdc-admin-layout .admin-page-number,
+#bubtdc-admin-layout .admin-page-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #dce5f0;
+  font: 700 12px/1 'Inter', sans-serif;
+  cursor: pointer;
+  transition: .16s ease;
+}
+#bubtdc-admin-layout .admin-page-number:hover,
+#bubtdc-admin-layout .admin-page-arrow:not(:disabled):hover {
+  border-color: #26384d;
+  background: #121f30;
+  color: #28c5f4;
+}
+#bubtdc-admin-layout .admin-page-number.is-active {
+  border-color: #17283e;
+  border-radius: 50%;
+  background: #172338;
+  color: #fff;
+}
+#bubtdc-admin-layout .admin-page-arrow:disabled {
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: .58;
+}
+#bubtdc-admin-layout .admin-page-ellipsis {
+  min-width: 18px;
+  color: #718198;
+  text-align: center;
+}
+#bubtdc-admin-layout .admin-pagination-empty-cell {
+  padding: 28px 14px !important;
+  color: #91a1b8 !important;
+  text-align: center;
+  font-size: 12px;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members .table-responsive,
+#bubtdc-admin-layout.admin-light #admin-panel-existing .table-responsive,
+#bubtdc-admin-layout.admin-light #admin-panel-members .admin-member-pagination,
+#bubtdc-admin-layout.admin-light #admin-panel-existing .admin-member-pagination {
+  background: #fff;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members thead th,
+#bubtdc-admin-layout.admin-light #admin-panel-existing thead th {
+  background: #edf2f7 !important;
+  color: #526176 !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members tbody td,
+#bubtdc-admin-layout.admin-light #admin-panel-existing tbody td {
+  background: #fff;
+  color: #172033;
+  border-bottom-color: #e8edf4 !important;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members tbody tr:hover td,
+#bubtdc-admin-layout.admin-light #admin-panel-existing tbody tr:hover td {
+  background: #f4fbff;
+}
+#bubtdc-admin-layout.admin-light #admin-panel-members .admin-applicant-name,
+#bubtdc-admin-layout.admin-light #admin-panel-existing .admin-applicant-name {
+  color: #172033;
+}
+#bubtdc-admin-layout.admin-light .admin-pagination-summary { color: #64748b; }
+#bubtdc-admin-layout.admin-light .admin-page-number,
+#bubtdc-admin-layout.admin-light .admin-page-arrow { color: #334155; }
+#bubtdc-admin-layout.admin-light .admin-page-number.is-active { background: #e8f7fd; border-color: #c4eafa; color: #078cbe; }
+@media (max-width: 900px) {
+  #bubtdc-admin-layout #admin-panel-members .admin-member-pagination,
+  #bubtdc-admin-layout #admin-panel-existing .admin-member-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #bubtdc-admin-layout .admin-pagination-controls { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 560px) {
+  #bubtdc-admin-layout .admin-pagination-controls { gap: 3px; }
+  #bubtdc-admin-layout .admin-page-number,
+  #bubtdc-admin-layout .admin-page-arrow { min-width: 30px; height: 31px; padding: 0 7px; font-size: 10px; }
+  #bubtdc-admin-layout .admin-page-arrow span { display: none; }
+  #bubtdc-admin-layout #admin-panel-members table,
+  #bubtdc-admin-layout #admin-panel-existing table { min-width: 980px; }
+}
+
+/* Keep old-member filters aligned with the Member Directory toolbar. */
+#bubtdc-admin-layout #admin-existing-search {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px 0 43px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background: #101827;
+  color: #f3f6fb;
+  font: 500 14px 'Inter', sans-serif;
+  outline: none;
+}
+#bubtdc-admin-layout #admin-existing-search::placeholder { color: #71839d; opacity: 1; }
+#bubtdc-admin-layout #admin-existing-cycle,
+#bubtdc-admin-layout #admin-existing-status {
+  width: 100%;
+  height: 52px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background: #101827;
+  color: #f4f7fb;
+  font: 500 14px 'Inter', sans-serif;
+  outline: none;
+}
+#bubtdc-admin-layout #admin-existing-search:focus,
+#bubtdc-admin-layout #admin-existing-cycle:focus,
+#bubtdc-admin-layout #admin-existing-status:focus {
+  border-color: #08a9e8;
+  box-shadow: 0 0 0 3px rgba(8, 169, 232, .12);
+}
+#bubtdc-admin-layout #admin-existing-assign-fall {
+  color: #8aa0ba;
+  border-color: #26364b;
+  background: #101827;
+}
+#bubtdc-admin-layout #admin-existing-assign-fall:hover {
+  color: #32c2f2;
+  border-color: #098fc5;
+  background: #0e2131;
+}
+#bubtdc-admin-layout.admin-light #admin-existing-search,
+#bubtdc-admin-layout.admin-light #admin-existing-cycle,
+#bubtdc-admin-layout.admin-light #admin-existing-status {
+  background: #f5f8fc;
+  color: #172033;
+  border-color: #e2e8f0;
+}
+@media (max-width: 1400px) {
+  #bubtdc-admin-layout .admin-member-toolbar-main { grid-template-columns: minmax(220px,1fr) 145px 130px auto auto auto; }
+}
+@media (max-width: 1100px) {
+  #bubtdc-admin-layout .admin-member-toolbar-main { grid-template-columns: minmax(210px,1fr) 145px 130px auto auto; }
+  #bubtdc-admin-layout .admin-mini-export { grid-column: 2/-1; }
+}
+@media (max-width: 760px) {
+  #bubtdc-admin-layout #admin-existing-search,
+  #bubtdc-admin-layout #admin-existing-cycle,
+  #bubtdc-admin-layout #admin-existing-status { height: 43px; font-size: 11px; }
+  #bubtdc-admin-layout.admin-light #admin-existing-search,
+  #bubtdc-admin-layout.admin-light #admin-existing-cycle,
+  #bubtdc-admin-layout.admin-light #admin-existing-status { background: #f5f8fc; }
+}
