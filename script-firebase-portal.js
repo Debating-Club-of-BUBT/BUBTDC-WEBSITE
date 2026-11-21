@@ -656,11 +656,20 @@ receipt_no: buildReceiptNumber(member)
   function renderLiveTickerMessages(messages) {
     const host = $('live-ticker-text');
     if (!host) return;
-    const normalized = [...new Set((Array.isArray(messages) ? messages : [messages])
+    const items = [...new Set((Array.isArray(messages) ? messages : [messages])
       .map(item => String(item ?? '').trim())
       .filter(Boolean)
       .map(item => item.replace(/\s+/g, ' ')))];
-    const items = normalized.length ? normalized : ['Welcome to the Debating Club of BUBT.'];
+
+    // An empty list is a valid saved state: clear the public ticker rather than
+    // silently restoring a default announcement the administrator deleted.
+    if (!items.length) {
+      host.replaceChildren();
+      host.style.removeProperty('--ticker-duration');
+      host.setAttribute('aria-label', 'No announcements published');
+      return;
+    }
+
     // Each announcement is a self-contained moving unit: its own label,
     // separator marker and message travel together through the continuous ticker.
     // The duplicated group keeps the animation seamless without any fixed label.
@@ -668,7 +677,7 @@ receipt_no: buildReceiptNumber(member)
     host.innerHTML = renderGroup(false) + renderGroup(true);
     const charCount = items.reduce((total, item) => total + 'ANNOUNCEMENT'.length + item.length, 0);
     host.style.setProperty('--ticker-duration', `${Math.min(48, Math.max(16, charCount / 7.2))}s`);
-    host.setAttribute('aria-label', items.join('. '));
+    host.setAttribute('aria-label', items.map(item => `Announcement: ${item}`).join('. '));
   }
 
   function applySiteSettings() {
@@ -1839,45 +1848,87 @@ receipt_no: buildReceiptNumber(member)
   });
 
   async function loadSiteSettings() {
+    let generalData = null;
+    let memberEditorData = null;
+
     try {
       const snap = await getDoc(doc(db, 'siteSettings', 'general'));
-      if (snap.exists()) siteSettings = { ...SITE_DEFAULTS, ...snap.data() };
+      if (snap.exists()) generalData = snap.data() || {};
     } catch (e) {
-      console.warn('Site settings load failed; using defaults and member-based settings fallback:', e);
+      console.warn('Site settings load failed; using member-based settings fallback:', e);
     }
 
-    // Live Radar also has a members-collection copy so it keeps working when
-    // Firestore rules do not allow the admin to write siteSettings/general.
+    // Live Radar also has a members-collection copy for projects whose rules
+    // do not allow writes to siteSettings/general. Prefer the newest ticker copy.
     try {
       const tickerSnap = await getDocs(
         query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
       );
       if (!tickerSnap.empty) {
-        const tickerDoc = tickerSnap.docs.find(d => d.id === SITE_EDITOR_DOC_ID) || tickerSnap.docs[0];
-        const tickerData = tickerDoc.data() || {};
-        if (typeof tickerData.ticker_message === 'string' && tickerData.ticker_message.trim()) {
-          siteSettings = { ...siteSettings, ticker_message: tickerData.ticker_message };
-        }
-        if (Array.isArray(tickerData.ticker_items) && tickerData.ticker_items.length) {
-          siteSettings = { ...siteSettings, ticker_items: tickerData.ticker_items };
-        }
-        // The members-based site editor record is also a complete fallback for
-        // homepage copy, Club Moment content and registration state.
-        const fallbackKeys = [
-          'hero_title','hero_subtitle','hero_desc',
-          'hero_moment_title','hero_moment_desc','hero_moment_meta',
-          'registration_enabled','hero_images','public_active_member_count',
-          'legacy_member_activation_enabled','legacy_member_activation_start_ms','legacy_member_activation_end_ms',
-          'active_membership_cycle'
-        ];
-        const fallbackPatch = {};
-        fallbackKeys.forEach((key) => {
-          if (tickerData[key] !== undefined && tickerData[key] !== null) fallbackPatch[key] = tickerData[key];
-        });
-        if (Object.keys(fallbackPatch).length) siteSettings = { ...siteSettings, ...fallbackPatch };
+        const docs = [...tickerSnap.docs];
+        const selected = docs.sort((a, b) => {
+          const aData = a.data() || {};
+          const bData = b.data() || {};
+          const aTickerTime = Number(aData.ticker_updated_at || 0);
+          const bTickerTime = Number(bData.ticker_updated_at || 0);
+          if (bTickerTime !== aTickerTime) return bTickerTime - aTickerTime;
+          const aTime = Number(aData.updated_at || aData.timestamp || 0);
+          const bTime = Number(bData.updated_at || bData.timestamp || 0);
+          if (bTime !== aTime) return bTime - aTime;
+          if (a.id === SITE_EDITOR_DOC_ID) return -1;
+          if (b.id === SITE_EDITOR_DOC_ID) return 1;
+          return 0;
+        })[0];
+        memberEditorData = selected?.data() || null;
       }
     } catch (e) {
       console.warn('Member-based Live Radar settings load failed:', e);
+    }
+
+    siteSettings = { ...SITE_DEFAULTS, ...(generalData || {}) };
+
+    const hasTickerFields = data => !!data && (
+      Object.prototype.hasOwnProperty.call(data, 'ticker_items') ||
+      Object.prototype.hasOwnProperty.call(data, 'ticker_message')
+    );
+    const generalHasTicker = hasTickerFields(generalData);
+    const memberHasTicker = hasTickerFields(memberEditorData);
+    const generalTickerTime = Number(generalData?.ticker_updated_at || 0);
+    const memberTickerTime = Number(memberEditorData?.ticker_updated_at || 0);
+    const tickerSource = memberHasTicker && (!generalHasTicker || memberTickerTime > generalTickerTime)
+      ? memberEditorData
+      : (generalHasTicker ? generalData : (memberHasTicker ? memberEditorData : null));
+
+    if (tickerSource) {
+      if (typeof tickerSource.ticker_message === 'string') {
+        siteSettings.ticker_message = tickerSource.ticker_message;
+      }
+      // Do not test .length here: [] means the administrator intentionally
+      // deleted every announcement and must remain an empty list after reload.
+      if (Array.isArray(tickerSource.ticker_items)) {
+        siteSettings.ticker_items = tickerSource.ticker_items
+          .map(value => String(value ?? '').trim())
+          .filter(Boolean);
+      } else if (typeof tickerSource.ticker_message === 'string') {
+        siteSettings.ticker_items = tickerSource.ticker_message
+          .split('|').map(value => value.trim()).filter(Boolean);
+      }
+    }
+
+    // Keep the members-based settings fallback for the non-ticker site fields.
+    if (memberEditorData) {
+      const fallbackKeys = [
+        'hero_title','hero_subtitle','hero_desc',
+        'hero_moment_title','hero_moment_desc','hero_moment_meta',
+        'registration_enabled','hero_images','public_active_member_count',
+        'legacy_member_activation_enabled','legacy_member_activation_start_ms','legacy_member_activation_end_ms',
+        'active_membership_cycle'
+      ];
+      fallbackKeys.forEach(key => {
+        if (memberEditorData[key] !== undefined && memberEditorData[key] !== null) {
+          siteSettings[key] = memberEditorData[key];
+        }
+      });
     }
 
     if (!Array.isArray(siteSettings.hero_images) || !siteSettings.hero_images.length) {
@@ -3804,61 +3855,7 @@ receipt_no: buildReceiptNumber(member)
     }
   });
 
-  $('save-site-settings').onclick = async () => {
-    if (!isAdmin) return;
-    const btn = $('save-site-settings');
-    const original = btn.innerHTML;
-
-    try {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-
-      const tickerValue = $('admin-site-ticker').value.trim() || SITE_DEFAULTS.ticker_message;
-      const nextSettings = {
-        ...siteSettings,
-        ticker_message: tickerValue,
-        hero_title: $('admin-site-hero-title').value.trim() || SITE_DEFAULTS.hero_title,
-        hero_subtitle: $('admin-site-hero-subtitle').value.trim() || SITE_DEFAULTS.hero_subtitle,
-        hero_desc: $('admin-site-hero-desc').value.trim() || SITE_DEFAULTS.hero_desc,
-        registration_enabled: $('admin-registration-open').checked,
-        active_membership_cycle: $('admin-active-membership-cycle')?.value || SITE_DEFAULTS.active_membership_cycle
-      };
-
-      siteSettings = nextSettings;
-      applySiteSettings();
-
-      let tickerSaved = false;
-      let legacySettingsSaved = false;
-
-      // Primary Live Radar save path: members collection already used by this portal.
-      try {
-        await saveLiveRadarMessage(tickerValue);
-        tickerSaved = true;
-      } catch (tickerError) {
-        console.warn('Member-based Live Radar save failed:', tickerError);
-      }
-
-      // Keep legacy siteSettings in sync when allowed by the Firestore rules.
-      try {
-        await setDoc(doc(db, 'siteSettings', 'general'), { ...nextSettings, updated_at: Date.now() }, { merge: true });
-        legacySettingsSaved = true;
-      } catch (settingsError) {
-        console.warn('Legacy siteSettings save failed:', settingsError);
-      }
-
-      if (!tickerSaved && !legacySettingsSaved) {
-        throw new Error('Could not save Live Radar. Please check Firestore permissions for the members collection.');
-      }
-
-      showToast(tickerSaved ? 'Announcements updated successfully!' : 'Website settings updated successfully!');
-    } catch (e) {
-      console.error('Website settings save failed:', e);
-      showToast(e?.message || 'Failed to save website settings.', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = original;
-    }
-  };
+  // Website Settings save actions are bound with the announcement manager below.
 
   $('admin-registration-open').addEventListener('change', () => {
     $('registration-state-label').textContent = $('admin-registration-open').checked ? 'Open — students can register' : 'Closed — new registrations are blocked';
@@ -7129,124 +7126,320 @@ password_enabled:
   };
 
   // =========================================================
-  // PROFESSIONAL LIVE RADAR BUILDER
+  // PROFESSIONAL ANNOUNCEMENT MANAGER — editable drafts + reliable save
   // =========================================================
+  let radarDraftItems = null;
+  let radarDraftDirty = false;
+  let radarSaveInFlight = false;
+
   function getTickerMessages() {
-    const messageItems = String(siteSettings.ticker_message || SITE_DEFAULTS.ticker_message)
-      .split('|').map(value => value.trim()).filter(Boolean);
-    const savedItems = Array.isArray(siteSettings.ticker_items)
-      ? siteSettings.ticker_items.map(value => String(value).trim()).filter(Boolean)
-      : [];
-    const sameList = savedItems.length === messageItems.length && savedItems.every((value, index) => value === messageItems[index]);
-    const chosen = savedItems.length && (!messageItems.length || sameList) ? savedItems : messageItems;
-    return [...new Set(chosen.map(value => value.replace(/\s+/g, ' ')).filter(Boolean))];
+    if (Array.isArray(siteSettings.ticker_items)) {
+      return [...new Set(siteSettings.ticker_items
+        .map(value => String(value ?? '').trim().replace(/\s+/g, ' '))
+        .filter(Boolean))];
+    }
+    return [...new Set(String(siteSettings.ticker_message ?? '')
+      .split('|').map(value => value.trim().replace(/\s+/g, ' ')).filter(Boolean))];
   }
 
-  function syncRadarTextareaFromBuilder() {
-    const values = [...document.querySelectorAll("[data-radar-input]")].map(i=>i.value.trim()).filter(Boolean);
-    const hidden = $("admin-site-ticker");
-    if (hidden) hidden.value = values.join(" | ");
-    siteSettings.ticker_items = values;
-    siteSettings.ticker_message = values.join(" | ");
+  function readRadarDraftFromDOM() {
+    const list = $('radar-admin-list');
+    if (!list) return Array.isArray(radarDraftItems) ? [...radarDraftItems] : getTickerMessages();
+    return [...list.querySelectorAll('[data-radar-input]')]
+      .map(input => String(input.value || '').trim().replace(/\s+/g, ' '))
+      .filter(Boolean);
+  }
+
+  function updateRadarSaveStatus(state = 'saved', message = '') {
+    const status = $('radar-admin-save-status');
+    if (!status) return;
+    const presets = {
+      saved: { icon: 'fa-circle-check', text: message || 'All announcements are saved to the website.', className: 'success' },
+      dirty: { icon: 'fa-circle-exclamation', text: message || 'You have unsaved announcement changes.', className: 'pending' },
+      saving: { icon: 'fa-circle-notch fa-spin', text: message || 'Saving announcements…', className: 'saving' },
+      error: { icon: 'fa-circle-xmark', text: message || 'Could not save announcements. Please try again.', className: 'error' }
+    };
+    const item = presets[state] || presets.saved;
+    status.className = `radar-admin-save-status ${item.className}`;
+    status.innerHTML = `<i class="fa-solid ${item.icon}" aria-hidden="true"></i><span>${escapeHTML(item.text)}</span>`;
+  }
+
+  function syncRadarTextareaFromBuilder(markDirty = true) {
+    const values = readRadarDraftFromDOM();
+    radarDraftItems = values;
+    const hidden = $('admin-site-ticker');
+    if (hidden) hidden.value = values.join(' | ');
     renderRadarPreview(values);
+    const count = $('radar-admin-count');
+    const savedDraftCount = values.length;
+    if (count) count.textContent = `${savedDraftCount} announcement${savedDraftCount === 1 ? '' : 's'}`;
+    if (markDirty) {
+      radarDraftDirty = true;
+      updateRadarSaveStatus('dirty');
+    }
     return values;
   }
 
-  function renderRadarBuilder() {
-    const list = $("radar-admin-list");
+  function renderRadarBuilder(values = null) {
+    const list = $('radar-admin-list');
     if (!list) return;
-    const values = getTickerMessages();
-    if (!values.length) values.push(SITE_DEFAULTS.ticker_message);
-    list.innerHTML = values.map((value,index)=>`<div class="radar-admin-item"><div class="radar-admin-number">${index+1}</div><div class="radar-admin-text"><input type="text" class="form-input" data-radar-input value="${escapeHTML(value)}" placeholder="Write an announcement…"></div><div class="radar-admin-actions"><button type="button" class="radar-action-btn" data-radar-up="${index}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="radar-action-btn" data-radar-down="${index}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="radar-action-btn danger" data-radar-delete="${index}" title="Remove"><i class="fa-solid fa-trash"></i></button></div></div>`).join("");
-    [...list.querySelectorAll("[data-radar-input]")].forEach(input=>input.addEventListener("input",()=>syncRadarTextareaFromBuilder()));
-    syncRadarTextareaFromBuilder();
+    if (Array.isArray(values)) radarDraftItems = [...values];
+    else if (radarDraftItems === null || !radarDraftDirty) radarDraftItems = getTickerMessages();
+
+    const current = Array.isArray(radarDraftItems) ? radarDraftItems : [];
+    if (!current.length) {
+      list.innerHTML = `
+        <div class="radar-admin-empty">
+          <span class="radar-admin-empty-icon"><i class="fa-regular fa-bell-slash"></i></span>
+          <strong>No announcements added yet</strong>
+          <span>Add your first announcement to display it in the homepage ticker.</span>
+        </div>`;
+    } else {
+      list.innerHTML = current.map((value, index) => `
+        <div class="radar-admin-item" data-radar-row="${index}">
+          <div class="radar-admin-number">${index + 1}</div>
+          <div class="radar-admin-text">
+            <label class="radar-admin-input-label" for="radar-announcement-${index}">Announcement ${index + 1}</label>
+            <input id="radar-announcement-${index}" type="text" class="form-input" data-radar-input value="${escapeHTML(value)}" maxlength="240" placeholder="Write your announcement here…" aria-label="Announcement ${index + 1}">
+          </div>
+          <div class="radar-admin-actions">
+            <button type="button" class="radar-action-btn" data-radar-up="${index}" title="Move up" aria-label="Move announcement ${index + 1} up" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" class="radar-action-btn" data-radar-down="${index}" title="Move down" aria-label="Move announcement ${index + 1} down" ${index === current.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" class="radar-action-btn danger" data-radar-delete="${index}" title="Delete announcement" aria-label="Delete announcement ${index + 1}"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`).join('');
+    }
+
+    const hidden = $('admin-site-ticker');
+    if (hidden) hidden.value = current.join(' | ');
+    const count = $('radar-admin-count');
+    const visibleCount = current.filter(value => String(value || '').trim()).length;
+    if (count) count.textContent = `${visibleCount} announcement${visibleCount === 1 ? '' : 's'}`;
+    renderRadarPreview(current.filter(value => String(value || '').trim()));
+    if (!radarDraftDirty) updateRadarSaveStatus('saved');
   }
 
   function updateClubMomentAdminPreview() {}
   function bindClubMomentEditorPreview() {}
 
-  function renderRadarPreview(values = getTickerMessages()) {
-    const preview = $("radar-admin-preview-text");
+  function renderRadarPreview(values = Array.isArray(radarDraftItems) ? radarDraftItems : getTickerMessages()) {
+    const preview = $('radar-admin-preview-text');
     if (!preview) return;
-    preview.innerHTML = values.length ? values.map((v,i)=>`${i ? '<span style="opacity:.45;padding:0 .45rem;">•</span>' : ''}<strong style="font-weight:800;">${escapeHTML(v)}</strong>`).join("") : '<span style="color:var(--text-muted);">No announcements yet.</span>';
+    const visibleValues = values.map(value => String(value || '').trim()).filter(Boolean);
+    preview.innerHTML = visibleValues.length
+      ? visibleValues.map(value => `<div class="radar-preview-item"><strong>ANNOUNCEMENT</strong><span class="radar-preview-separator">•</span><span>${escapeHTML(value)}</span></div>`).join('')
+      : '<span class="radar-preview-empty">No announcements will be shown until you add one.</span>';
   }
 
   function setupRadarBuilder() {
-    renderRadarBuilder();
-    $("radar-add-item")?.addEventListener("click",()=>{
-      const hidden = $("admin-site-ticker");
-      const current = getTickerMessages();
-      current.push("📢 New announcement — edit this message before saving.");
-      siteSettings.ticker_items=current; siteSettings.ticker_message=current.join(" | ");
-      if(hidden) hidden.value=siteSettings.ticker_message;
-      renderRadarBuilder();
+    radarDraftItems = getTickerMessages();
+    renderRadarBuilder(radarDraftItems);
+
+    const list = $('radar-admin-list');
+    if (list && !list.dataset.radarBound) {
+      list.dataset.radarBound = 'true';
+      list.addEventListener('input', event => {
+        if (event.target.matches('[data-radar-input]')) syncRadarTextareaFromBuilder(true);
+      });
+      list.addEventListener('click', event => {
+        const up = event.target.closest('[data-radar-up]');
+        const down = event.target.closest('[data-radar-down]');
+        const del = event.target.closest('[data-radar-delete]');
+        if (!up && !down && !del) return;
+
+        const current = [...list.querySelectorAll('[data-radar-input]')]
+          .map(input => String(input.value || '').trim().replace(/\s+/g, ' '));
+        if (up) {
+          const index = Number(up.dataset.radarUp);
+          if (index > 0 && index < current.length) [current[index - 1], current[index]] = [current[index], current[index - 1]];
+        } else if (down) {
+          const index = Number(down.dataset.radarDown);
+          if (index >= 0 && index < current.length - 1) [current[index], current[index + 1]] = [current[index + 1], current[index]];
+        } else if (del) {
+          const index = Number(del.dataset.radarDelete);
+          if (index >= 0 && index < current.length && !window.confirm('Delete this announcement? Remember to save your changes.')) return;
+          if (index >= 0 && index < current.length) current.splice(index, 1);
+        }
+        radarDraftItems = current.filter(Boolean);
+        radarDraftDirty = true;
+        renderRadarBuilder(radarDraftItems);
+        updateRadarSaveStatus('dirty');
+      });
+    }
+
+    $('radar-add-item')?.addEventListener('click', () => {
+      const current = readRadarDraftFromDOM();
+      current.push('');
+      radarDraftItems = current;
+      radarDraftDirty = true;
+      renderRadarBuilder(current);
+      updateRadarSaveStatus('dirty');
+      const inputs = $('radar-admin-list')?.querySelectorAll('[data-radar-input]');
+      inputs?.[inputs.length - 1]?.focus();
     });
-    $("radar-preview-toggle")?.addEventListener("click",()=>$("radar-admin-preview")?.classList.toggle("hidden-section"));
-    $("radar-admin-list")?.addEventListener("click",event=>{
-      const up = event.target.closest("[data-radar-up]");
-      const down = event.target.closest("[data-radar-down]");
-      const del = event.target.closest("[data-radar-delete]");
 
-      // Do not re-render when the admin clicks inside a text field.
-      // Re-rendering here was stealing focus and made the message impossible to type.
-      if (!up && !down && !del) return;
+    $('radar-preview-toggle')?.addEventListener('click', () => {
+      const preview = $('radar-admin-preview');
+      preview?.classList.toggle('hidden-section');
+      const button = $('radar-preview-toggle');
+      if (button) button.innerHTML = preview?.classList.contains('hidden-section')
+        ? '<i class="fa-solid fa-eye"></i> Preview'
+        : '<i class="fa-solid fa-eye-slash"></i> Hide Preview';
+    });
 
-      const list = $("radar-admin-list");
-      const current = [...list.querySelectorAll("[data-radar-input]")]
-        .map(i=>i.value.trim())
-        .filter(Boolean);
-
-      if(up){
-        const i=Number(up.dataset.radarUp);
-        if(i>0){[current[i-1],current[i]]=[current[i],current[i-1]];}
+    $('radar-save-announcements')?.addEventListener('click', async () => {
+      if (radarSaveInFlight) return;
+      if (!isAdmin || !auth.currentUser) {
+        showToast('Please sign in as an authorized administrator first.', 'error');
+        return;
       }
-      if(down){
-        const i=Number(down.dataset.radarDown);
-        if(i<current.length-1){[current[i],current[i+1]]=[current[i+1],current[i]];}
-      }
-      if(del){
-        const i=Number(del.dataset.radarDelete);
-        current.splice(i,1);
-      }
-
-      siteSettings.ticker_items=current;
-      siteSettings.ticker_message=current.join(" | ");
-      syncRadarTextareaFromBuilder();
-      renderRadarBuilder();
+      const values = readRadarDraftFromDOM();
+      await saveWebsiteSettingsFromEditor({ tickerItems: values, includeGeneralFields: false });
     });
   }
 
-  const legacySaveSiteSettings = $("save-site-settings")?.onclick;
-  if ($("save-site-settings")) {
-    $("save-site-settings").onclick = async () => {
-      if (!isAdmin) return;
-      const values = syncRadarTextareaFromBuilder();
-      if (!values.length) { showToast("Add at least one announcement.","error"); return; }
-      const btn = $("save-site-settings"), original = btn.innerHTML;
-      try {
-        btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Saving announcement…';
-      const nextSettings={...siteSettings,ticker_message:values.join(" | "),ticker_items:values,hero_title:$("admin-site-hero-title").value.trim()||SITE_DEFAULTS.hero_title,hero_subtitle:$("admin-site-hero-subtitle").value.trim()||SITE_DEFAULTS.hero_subtitle,hero_desc:$("admin-site-hero-desc").value.trim()||SITE_DEFAULTS.hero_desc,registration_enabled:$("admin-registration-open").checked,active_membership_cycle:$("admin-active-membership-cycle")?.value||SITE_DEFAULTS.active_membership_cycle};
-        siteSettings=nextSettings;applySiteSettings();
-        await saveLiveRadarMessage(nextSettings.ticker_message);
-        try { await setDoc(doc(db,"members",SITE_EDITOR_DOC_ID),{...nextSettings,role:SITE_EDITOR_ROLE,updated_at:Date.now(),updated_by:auth.currentUser?.email||auth.currentUser?.uid||"Admin"},{merge:true}); } catch(_) {}
-        showToast("Announcements updated successfully!");
-        renderRadarBuilder();
-      } catch(e){ console.error(e); showToast(e?.message||"Unable to save announcements.","error"); }
-      finally { btn.disabled=false;btn.innerHTML=original; }
+  async function saveWebsiteSettingsFromEditor({ tickerItems = null, includeGeneralFields = true } = {}) {
+    if (radarSaveInFlight) return false;
+    if (!isAdmin || !auth.currentUser) {
+      showToast('Please sign in as an authorized administrator first.', 'error');
+      return false;
+    }
+
+    const items = (Array.isArray(tickerItems) ? tickerItems : readRadarDraftFromDOM())
+      .map(value => String(value ?? '').trim().replace(/\s+/g, ' '))
+      .filter(Boolean);
+    const now = Date.now();
+    const nextSettings = {
+      ...siteSettings,
+      ticker_message: items.join(' | '),
+      ticker_items: items,
+      ticker_updated_at: now
+    };
+
+    if (includeGeneralFields) {
+      nextSettings.hero_title = $('admin-site-hero-title')?.value.trim() || SITE_DEFAULTS.hero_title;
+      nextSettings.hero_subtitle = $('admin-site-hero-subtitle')?.value.trim() || SITE_DEFAULTS.hero_subtitle;
+      nextSettings.hero_desc = $('admin-site-hero-desc')?.value.trim() || SITE_DEFAULTS.hero_desc;
+      nextSettings.registration_enabled = !!$('admin-registration-open')?.checked;
+      nextSettings.active_membership_cycle = $('admin-active-membership-cycle')?.value || SITE_DEFAULTS.active_membership_cycle;
+    }
+
+    const saveButton = includeGeneralFields ? $('save-site-settings') : $('radar-save-announcements');
+    const originalButtonHTML = saveButton?.innerHTML || '';
+    radarSaveInFlight = true;
+    [ $('radar-save-announcements'), $('save-site-settings') ].forEach(button => { if (button) button.disabled = true; });
+    if (saveButton) saveButton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving…';
+    updateRadarSaveStatus('saving');
+
+    try {
+      await saveLiveRadarMessage(items, nextSettings);
+      siteSettings = nextSettings;
+      radarDraftItems = [...items];
+      radarDraftDirty = false;
+      applySiteSettings();
+      renderRadarBuilder(radarDraftItems);
+      updateRadarSaveStatus('saved', items.length
+        ? `${items.length} announcement${items.length === 1 ? '' : 's'} saved successfully.`
+        : 'All announcements were removed from the public ticker.');
+      showToast(items.length ? 'Announcements saved successfully!' : 'All announcements deleted successfully!');
+      return true;
+    } catch (error) {
+      console.error('Announcement / website settings save failed:', error);
+      radarDraftDirty = true;
+      const readableError = error?.cause
+        ? firestoreWriteError(error.cause, 'save announcements')
+        : (error?.message || 'Could not save announcements. Please check your connection and Firebase permissions.');
+      updateRadarSaveStatus('error', readableError);
+      showToast(readableError, 'error');
+      return false;
+    } finally {
+      radarSaveInFlight = false;
+      [ $('radar-save-announcements'), $('save-site-settings') ].forEach(button => { if (button) button.disabled = false; });
+      if (saveButton) saveButton.innerHTML = originalButtonHTML;
+    }
+  }
+
+  if ($('save-site-settings')) {
+    $('save-site-settings').onclick = async () => {
+      const values = readRadarDraftFromDOM();
+      await saveWebsiteSettingsFromEditor({ tickerItems: values, includeGeneralFields: true });
     };
   }
 
-  // Extend Live Radar loading compatibility without changing the existing siteSettings schema.
-  saveLiveRadarMessage = async function(message) {
-    const cleanMessage = String(message || '').trim();
-    if (!cleanMessage) throw new Error('Announcement message cannot be empty.');
-    const items = cleanMessage.split('|').map(s => s.trim()).filter(Boolean);
-    await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), {
-      role: SITE_EDITOR_ROLE, ticker_message: cleanMessage, ticker_items: items, status:'System',
-      active_membership_cycle: siteSettings.active_membership_cycle || SITE_DEFAULTS.active_membership_cycle,
-      updated_by: auth.currentUser?.uid || '', updated_at: Date.now(), timestamp: Date.now()
-    }, { merge:true });
-    return SITE_EDITOR_DOC_ID;
+  // Write the same version to both supported stores when permitted. If one
+  // store is blocked by Firestore rules, the other remains a working source.
+  saveLiveRadarMessage = async function(message, settingsToSave = {}) {
+    const items = Array.isArray(message)
+      ? message.map(value => String(value ?? '').trim().replace(/\s+/g, ' ')).filter(Boolean)
+      : String(message ?? '').split('|').map(value => value.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    const now = Number(settingsToSave.ticker_updated_at) || Date.now();
+    const cleanSettings = {
+      ...siteSettings,
+      ...settingsToSave,
+      ticker_message: items.join(' | '),
+      ticker_items: items,
+      ticker_updated_at: now,
+      updated_at: now,
+      updated_by: auth.currentUser?.email || auth.currentUser?.uid || 'Admin'
+    };
+    const memberPayload = {
+      ...cleanSettings,
+      role: SITE_EDITOR_ROLE,
+      status: 'System',
+      timestamp: now
+    };
+
+    let memberSaved = false;
+    let generalSaved = false;
+    let memberError = null;
+    let generalError = null;
+
+    try {
+      await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), memberPayload, { merge: true });
+      memberSaved = true;
+    } catch (fixedDocumentError) {
+      memberError = fixedDocumentError;
+      // Backward compatibility: older installs may have a randomly-ID'd
+      // site-editor document created by the first version of the manager.
+      try {
+        const existing = await getDocs(query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE)));
+        const target = existing.docs.find(item => item.id === SITE_EDITOR_DOC_ID) ||
+          [...existing.docs].sort((a, b) => Number(b.data()?.updated_at || b.data()?.timestamp || 0) - Number(a.data()?.updated_at || a.data()?.timestamp || 0))[0];
+        if (target) await updateDoc(target.ref, memberPayload);
+        else await addDoc(collection(db, 'members'), memberPayload);
+        memberSaved = true;
+      } catch (legacyMemberError) {
+        memberError = legacyMemberError;
+        // Last member-store attempt: rules may allow create but not list/query.
+        try {
+          await addDoc(collection(db, 'members'), memberPayload);
+          memberSaved = true;
+        } catch (createError) {
+          memberError = createError;
+        }
+      }
+    }
+
+    try {
+      const { role, status, ...generalPayload } = cleanSettings;
+      await setDoc(doc(db, 'siteSettings', 'general'), generalPayload, { merge: true });
+      generalSaved = true;
+    } catch (error) {
+      generalError = error;
+    }
+
+    if (!memberSaved && !generalSaved) {
+      const causes = [memberError, generalError].filter(Boolean);
+      const detail = causes.map(error => error?.message || error?.code || 'Unknown Firebase error').join(' | ');
+      const failure = new Error(detail
+        ? `Announcements could not be saved. Firebase rejected both available save locations: ${detail}`
+        : 'Announcements could not be saved. Check your connection and administrator permissions.');
+      failure.cause = memberError || generalError || null;
+      failure.code = failure.cause?.code || '';
+      throw failure;
+    }
+
+    return { memberSaved, generalSaved };
   };
 
   const legacyApplySiteSettings = applySiteSettings;
@@ -7255,7 +7448,7 @@ password_enabled:
     const ticker = $("live-ticker-text");
     const values = getTickerMessages();
     if (ticker) renderLiveTickerMessages(values);
-    if (isAdmin) renderRadarBuilder();
+    if (isAdmin && !radarDraftDirty) renderRadarBuilder(values);
   };
 
   // =========================================================

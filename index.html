@@ -2814,19 +2814,29 @@
         </div>
         <div class="admin-settings-grid">
           <div>
-            <div class="form-group">
-  <label class="form-label">Announcement Manager</label>
-  <div id="radar-admin-list"></div>
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem;">
-    <button type="button" id="radar-add-item" class="committee-admin-btn primary"><i class="fa-solid fa-plus"></i> Add Update</button>
-    <button type="button" id="radar-preview-toggle" class="committee-admin-btn"><i class="fa-solid fa-eye"></i> Preview</button>
+            <div class="form-group radar-admin-manager">
+  <div class="radar-admin-manager-heading">
+    <div>
+      <label class="form-label" style="margin-bottom:.2rem;">Announcement Manager</label>
+      <p class="radar-admin-manager-description">Create, edit, arrange and publish the announcements shown in the homepage ticker.</p>
+    </div>
+    <span id="radar-admin-count" class="radar-admin-count">0 announcements</span>
   </div>
+  <div id="radar-admin-list" class="radar-admin-list"></div>
+  <div class="radar-admin-toolbar">
+    <div class="radar-admin-toolbar-left">
+      <button type="button" id="radar-add-item" class="committee-admin-btn primary"><i class="fa-solid fa-plus"></i> Add Announcement</button>
+      <button type="button" id="radar-preview-toggle" class="committee-admin-btn"><i class="fa-solid fa-eye"></i> Preview</button>
+    </div>
+    <button type="button" id="radar-save-announcements" class="radar-save-announcements"><i class="fa-solid fa-floppy-disk"></i> Save Announcements</button>
+  </div>
+  <div id="radar-admin-save-status" class="radar-admin-save-status success" role="status" aria-live="polite"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>All announcements are saved to the website.</span></div>
   <div id="radar-admin-preview" class="radar-admin-preview hidden-section">
     <div class="radar-admin-preview-label"><i class="fa-solid fa-bullhorn"></i> Homepage Announcement Preview</div>
-    <div id="radar-admin-preview-text" style="font-size:.76rem;color:var(--text-main);line-height:1.55;"></div>
+    <div id="radar-admin-preview-text" class="radar-admin-preview-content"></div>
   </div>
   <textarea id="admin-site-ticker" class="form-input" rows="3" style="display:none;" aria-hidden="true"></textarea>
-  <p style="font-size:.68rem;color:var(--text-muted);margin:.45rem 0 0;line-height:1.5;">Add announcements separately, reorder them, and remove outdated items. Saving this panel updates the homepage announcement ticker immediately.</p>
+  <p class="radar-admin-manager-help">Changes are saved only when you select <strong>Save Announcements</strong>. Deleted items are removed from the live ticker after saving. Use the arrow buttons to change their display order.</p>
 </div>
             <div class="form-group"><label class="form-label">Hero Title</label><input id="admin-site-hero-title" class="form-input" type="text"></div>
             <div class="form-group"><label class="form-label">Hero Subtitle</label><input id="admin-site-hero-subtitle" class="form-input" type="text"></div>

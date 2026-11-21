@@ -3880,6 +3880,40 @@
   .radar-action-btn { width:30px;height:30px;border:1px solid var(--border-color);border-radius:8px;background:var(--input-bg);color:var(--text-muted);cursor:pointer; }
   .radar-action-btn:hover { border-color:var(--primary);color:var(--primary); }
   .radar-action-btn.danger:hover { border-color:#ef4444;color:#ef4444; }
+  .radar-admin-manager { min-width:0; }
+  .radar-admin-manager-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;margin-bottom:.8rem; }
+  .radar-admin-manager-description { margin:0;color:var(--text-muted);font-size:.68rem;line-height:1.5; }
+  .radar-admin-count { flex:0 0 auto;padding:.32rem .58rem;border:1px solid var(--border-color);border-radius:999px;background:var(--input-bg);color:var(--text-muted);font-size:.62rem;font-weight:800;white-space:nowrap; }
+  .radar-admin-list { display:grid;gap:.55rem;min-width:0; }
+  .radar-admin-item { margin:0;grid-template-columns:30px minmax(0,1fr) auto;padding:.72rem;border-radius:.85rem; }
+  .radar-admin-input-label { display:block;margin:0 0 .3rem;color:var(--text-muted);font-size:.61rem;font-weight:800;letter-spacing:.045em;text-transform:uppercase; }
+  .radar-admin-item .form-input { min-height:42px;padding:.65rem .75rem;font-size:.78rem; }
+  .radar-admin-actions { align-items:center; }
+  .radar-action-btn { width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;transition:background .18s ease,border-color .18s ease,color .18s ease; }
+  .radar-action-btn:disabled { opacity:.35;cursor:not-allowed; }
+  .radar-action-btn.danger { color:#ef4444; }
+  .radar-admin-empty { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;min-height:128px;padding:1.2rem;border:1px dashed var(--border-color);border-radius:.9rem;background:var(--input-bg);text-align:center;color:var(--text-muted); }
+  .radar-admin-empty-icon { display:grid;place-items:center;width:38px;height:38px;margin-bottom:.2rem;border-radius:12px;background:rgba(37,99,235,.09);color:var(--primary);font-size:1rem; }
+  .radar-admin-empty strong { color:var(--text-main);font-size:.8rem;font-weight:850; }
+  .radar-admin-empty span:last-child { max-width:300px;font-size:.67rem;line-height:1.5; }
+  .radar-admin-toolbar { display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-top:.75rem; }
+  .radar-admin-toolbar-left { display:flex;gap:.5rem;flex-wrap:wrap; }
+  .radar-save-announcements { display:inline-flex;align-items:center;justify-content:center;gap:.48rem;min-height:39px;padding:.6rem .9rem;border:1px solid var(--primary);border-radius:.72rem;background:var(--primary);color:#fff;font-size:.72rem;font-weight:850;cursor:pointer;box-shadow:0 5px 14px rgba(37,99,235,.16);transition:transform .18s ease,background .18s ease; }
+  .radar-save-announcements:hover { background:var(--primary-hover);transform:translateY(-1px); }
+  .radar-save-announcements:disabled { opacity:.62;cursor:wait;transform:none; }
+  .radar-admin-save-status { display:flex;align-items:flex-start;gap:.48rem;margin-top:.7rem;padding:.6rem .72rem;border:1px solid var(--border-color);border-radius:.7rem;background:var(--input-bg);font-size:.66rem;line-height:1.45;color:var(--text-muted); }
+  .radar-admin-save-status i { flex:0 0 auto;margin-top:.08rem; }
+  .radar-admin-save-status span { min-width:0;overflow-wrap:anywhere; }
+  .radar-admin-save-status.success { color:#059669;border-color:rgba(16,185,129,.22);background:rgba(16,185,129,.055); }
+  .radar-admin-save-status.pending,.radar-admin-save-status.saving { color:#b7791f;border-color:rgba(245,158,11,.24);background:rgba(245,158,11,.06); }
+  .radar-admin-save-status.error { color:#dc2626;border-color:rgba(239,68,68,.24);background:rgba(239,68,68,.06); }
+  .radar-admin-preview-content { display:grid;gap:.45rem; }
+  .radar-preview-item { display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;font-size:.72rem;line-height:1.5;color:var(--text-main); }
+  .radar-preview-item strong { font-size:.62rem;font-weight:900;letter-spacing:.055em;color:var(--primary); }
+  .radar-preview-separator { color:var(--text-muted); }
+  .radar-preview-empty { color:var(--text-muted);font-size:.7rem; }
+  .radar-admin-manager-help { margin:.65rem 0 0;color:var(--text-muted);font-size:.65rem;line-height:1.55; }
+  .radar-admin-manager-help strong { color:var(--text-main); }
 
   .committee-dynamic-host { margin-top:1.1rem; }
   .committee-dynamic-host.hidden-section { display:none !important; }
@@ -4010,8 +4044,13 @@
     .committee-photo-editor-copy { width:100%; }
     .committee-member-admin-actions { width:100%; }
     .committee-member-admin-actions .committee-admin-btn { flex:1; }
-    .radar-admin-item { grid-template-columns:auto 1fr; }
+    .radar-admin-item { grid-template-columns:28px minmax(0,1fr);align-items:start; }
     .radar-admin-actions { grid-column:1/-1;justify-content:flex-end; }
+    .radar-admin-manager-heading { align-items:flex-start; }
+    .radar-admin-toolbar { align-items:stretch; }
+    .radar-admin-toolbar-left { width:100%; }
+    .radar-admin-toolbar-left .committee-admin-btn { flex:1;justify-content:center; }
+    .radar-save-announcements { width:100%; }
     .receipt-brand-logo { width:46px;height:46px;flex-basis:46px; }
   }
 

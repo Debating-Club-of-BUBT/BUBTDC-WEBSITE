@@ -1,0 +1,20 @@
+BUBTDC Website — Announcement Manager Update
+
+The Website Settings > Announcement Manager now supports:
+- Add announcement rows and edit their text.
+- Move announcements up or down to control ticker order.
+- Delete individual announcements with confirmation.
+- Preview the public ticker format (each item receives its own ANNOUNCEMENT label).
+- Save announcements independently with the dedicated Save Announcements button.
+- Save announcements together with the other Website Control Center fields using Save Website Changes.
+- Save an empty list intentionally; deleting every announcement no longer restores a default item.
+- Show saved, unsaved, saving, and error states in the manager.
+
+Persistence:
+- The editor attempts to save the latest settings to both members/site_editor_settings and siteSettings/general.
+- If one location is blocked by Firestore rules, the other can still be used.
+- Older randomly-ID'd members documents with role __site_editor_settings__ are supported as a compatibility fallback.
+- On load, the newest ticker_updated_at version is used so a stale copy does not overwrite a successful save.
+
+Firebase note:
+The signed-in admin must be authorized by the project's Firestore security rules to write at least one supported settings location. If both locations are denied, the manager displays the Firebase permission/connection error instead of reporting a false success. Do not make either collection publicly writable.
