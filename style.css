@@ -10104,3 +10104,61 @@ body.admin-dashboard-active {
   .gallery-editor-footer { padding: .8rem 1rem 1rem; }
   .gallery-editor-footer button { flex: 1; justify-content: center; }
 }
+
+
+/* Gallery editor: keep Cancel / Save Image actions visible while the form scrolls. */
+#admin-gallery-edit-modal .gallery-editor-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2.4rem);
+  min-height: 0;
+  overflow: hidden;
+}
+#admin-gallery-edit-modal .gallery-modal-header {
+  flex: 0 0 auto;
+}
+#admin-gallery-edit-modal .gallery-editor-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#admin-gallery-edit-modal .gallery-editor-footer {
+  position: relative;
+  z-index: 4;
+  display: flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .65rem;
+  min-height: 76px;
+  padding: .9rem 1.45rem 1rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--card-bg);
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#admin-gallery-edit-modal .gallery-editor-footer button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .7rem 1.1rem;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#admin-gallery-edit-modal .gallery-editor-save {
+  min-width: 148px;
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+#admin-gallery-edit-modal .gallery-editor-save:disabled {
+  cursor: wait;
+  opacity: .65 !important;
+}
+@media (max-width: 760px) {
+  #admin-gallery-edit-modal .gallery-editor-modal { max-height: calc(100dvh - 1rem); }
+  #admin-gallery-edit-modal .gallery-editor-footer { padding: .75rem .9rem calc(.75rem + env(safe-area-inset-bottom)); }
+  #admin-gallery-edit-modal .gallery-editor-footer button { flex: 1 1 0; }
+}
