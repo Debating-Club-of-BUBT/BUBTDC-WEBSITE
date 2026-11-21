@@ -1390,26 +1390,82 @@ receipt_no: buildReceiptNumber(member)
 
 
   // ==========================================
-  // GALLERY MANAGER
+  // GALLERY ALBUM MANAGER
+  // Each upload is a photo document; gallery_album_id groups many photos
+  // into one public gallery and one editable admin collection.
   // ==========================================
+  let galleryEditorState = null;
+
+  function galleryDateFromTimestamp(value) {
+    const date = new Date(Number(value) || Date.now());
+    if (Number.isNaN(date.getTime())) return new Date().toISOString().slice(0, 10);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function formatGalleryDate(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return 'Date not set';
+    const date = new Date(`${raw.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return escapeHTML(raw);
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  }
+
+  function getGalleryAlbums() {
+    const grouped = new Map();
+    galleryItems.forEach((item, index) => {
+      const key = String(item.gallery_album_id || `legacy-${item.id}`);
+      if (!grouped.has(key)) {
+        const date = String(item.gallery_album_date || item.gallery_date || galleryDateFromTimestamp(item.timestamp));
+        grouped.set(key, {
+          id: key,
+          title: String(item.gallery_album_title || item.title || `Gallery ${index + 1}`),
+          description: String(item.gallery_album_description ?? item.description ?? ''),
+          date,
+          createdAt: Number(item.timestamp) || 0,
+          images: []
+        });
+      }
+      const album = grouped.get(key);
+      album.images.push(item);
+      if (!album.description && item.gallery_album_description) album.description = String(item.gallery_album_description);
+      if (!album.title && item.gallery_album_title) album.title = String(item.gallery_album_title);
+      if (item.gallery_album_date || item.gallery_date) album.date = String(item.gallery_album_date || item.gallery_date);
+      album.createdAt = Math.max(album.createdAt, Number(item.timestamp) || 0);
+    });
+
+    return Array.from(grouped.values()).map(album => ({
+      ...album,
+      images: album.images.sort((a, b) => {
+        const ao = Number.isFinite(Number(a.gallery_image_order)) ? Number(a.gallery_image_order) : (Number(a.gallery_order) || 0);
+        const bo = Number.isFinite(Number(b.gallery_image_order)) ? Number(b.gallery_image_order) : (Number(b.gallery_order) || 0);
+        if (ao !== bo) return ao - bo;
+        return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
+      })
+    })).sort((a, b) => {
+      const dateDiff = String(b.date || '').localeCompare(String(a.date || ''));
+      return dateDiff || b.createdAt - a.createdAt;
+    });
+  }
+
   async function loadGalleryItems() {
     try {
       const snap = await getDocs(collection(db, 'members'));
       galleryItems = snap.docs
-        .map(d => ({ id:d.id, ...d.data() }))
+        .map(d => ({ id: d.id, ...d.data() }))
         .filter(item => item.role === GALLERY_ROLE && item.photo_url && !item.gallery_hidden)
-        .sort((a,b) => {
+        .sort((a, b) => {
           const ao = Number.isFinite(Number(a.gallery_order)) ? Number(a.gallery_order) : Number.MAX_SAFE_INTEGER;
           const bo = Number.isFinite(Number(b.gallery_order)) ? Number(b.gallery_order) : Number.MAX_SAFE_INTEGER;
           if (ao !== bo) return ao - bo;
-          return (Number(a.timestamp)||0) - (Number(b.timestamp)||0);
+          return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
         });
-
-      galleryItems = galleryItems.map((item,index) => ({
+      galleryItems = galleryItems.map((item, index) => ({
         ...item,
         gallery_order: Number.isFinite(Number(item.gallery_order)) ? Number(item.gallery_order) : index
       }));
-
       renderPublicGallery();
       renderAdminGallery();
     } catch (error) {
@@ -1422,8 +1478,12 @@ receipt_no: buildReceiptNumber(member)
 
   function renderPublicGallery() {
     const list = $('public-gallery-list');
+    const detail = $('public-gallery-detail');
     if (!list) return;
-    if (!galleryItems.length) {
+    const albums = getGalleryAlbums();
+    if (!albums.length) {
+      list.hidden = false;
+      if (detail) detail.hidden = true;
       list.innerHTML = `
         <div class="gallery-empty-state">
           <i class="fa-solid fa-images" style="font-size:1.5rem;color:var(--primary);margin-bottom:.65rem;"></i>
@@ -1433,177 +1493,335 @@ receipt_no: buildReceiptNumber(member)
       return;
     }
 
-    list.innerHTML = galleryItems.map((item,index) => `
-      <article class="gallery-item">
-        <div class="gallery-item-media">
-          <img src="${escapeHTML(item.photo_url)}" alt="${escapeHTML(item.title || `Gallery Photo ${index+1}`)}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">
-        </div>
-        <div class="gallery-item-body">
-          <div class="gallery-item-label"><i class="fa-solid fa-camera"></i> Club Moment</div>
-          <h3 class="gallery-item-title">${escapeHTML(item.title || `Gallery Photo ${index+1}`)}</h3>
-          ${item.description ? `<p class="gallery-item-description">${escapeHTML(item.description)}</p>` : '<p class="gallery-item-description">A memorable moment from the journey of Debating Club of BUBT.</p>'}
-        </div>
-      </article>`).join('');
+    list.innerHTML = albums.map(album => {
+      const cover = album.images[0];
+      const count = album.images.length;
+      return `
+        <article class="gallery-album-card">
+          <button type="button" class="gallery-album-cover" data-gallery-open="${escapeHTML(album.id)}" aria-label="Explore ${escapeHTML(album.title)}">
+            <img src="${escapeHTML(cover?.photo_url || '')}" alt="${escapeHTML(album.title)}" loading="lazy" decoding="async" onerror="this.style.opacity='.25'">
+            <span class="gallery-photo-count"><i class="fa-regular fa-images"></i> ${count} ${count === 1 ? 'photo' : 'photos'}</span>
+          </button>
+          <div class="gallery-album-content">
+            <div class="gallery-album-date"><i class="fa-regular fa-calendar"></i> ${formatGalleryDate(album.date)}</div>
+            <h3>${escapeHTML(album.title)}</h3>
+            <p>${escapeHTML(album.description || 'A collection of memorable moments from Debating Club of BUBT.')}</p>
+            <button type="button" class="gallery-explore-link" data-gallery-open="${escapeHTML(album.id)}">Explore gallery <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function openPublicGalleryDetail(albumId) {
+    const album = getGalleryAlbums().find(item => item.id === albumId);
+    const list = $('public-gallery-list');
+    const detail = $('public-gallery-detail');
+    if (!album || !list || !detail) return;
+    $('public-gallery-detail-date').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatGalleryDate(album.date)} <span>•</span> ${album.images.length} ${album.images.length === 1 ? 'photo' : 'photos'}`;
+    $('public-gallery-detail-title').textContent = album.title;
+    $('public-gallery-detail-description').textContent = album.description || '';
+    $('public-gallery-detail-images').innerHTML = album.images.map((image, index) => `
+      <figure class="gallery-detail-image">
+        <img src="${escapeHTML(image.photo_url)}" alt="${escapeHTML(album.title)} — photo ${index + 1}" loading="lazy" decoding="async">
+      </figure>`).join('');
+    list.hidden = true;
+    detail.hidden = false;
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closePublicGalleryDetail() {
+    const list = $('public-gallery-list');
+    const detail = $('public-gallery-detail');
+    if (detail) detail.hidden = true;
+    if (list) list.hidden = false;
+    $('view-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderAdminGallery() {
     const list = $('admin-gallery-list');
     if (!list) return;
-    if (!galleryItems.length) {
-      list.innerHTML = `<div class="gallery-empty-state"><i class="fa-solid fa-images" style="font-size:1.4rem;color:var(--primary);margin-bottom:.55rem;"></i><div style="font-weight:700;color:var(--text-main);margin-bottom:.25rem;">No gallery photos yet</div><div style="font-size:.72rem;">Upload your first gallery photo above.</div></div>`;
+    const albums = getGalleryAlbums();
+    const totalImages = albums.reduce((total, album) => total + album.images.length, 0);
+    const latest = albums[0]?.date || '';
+    if ($('admin-gallery-total-images')) $('admin-gallery-total-images').textContent = String(totalImages);
+    if ($('admin-gallery-total-albums')) $('admin-gallery-total-albums').textContent = String(albums.length);
+    if ($('admin-gallery-latest-date')) $('admin-gallery-latest-date').textContent = latest ? formatGalleryDate(latest) : '—';
+
+    if (!albums.length) {
+      list.innerHTML = `<div class="gallery-empty-state"><i class="fa-solid fa-images" style="font-size:1.5rem;color:var(--primary);margin-bottom:.55rem;"></i><strong style="display:block;color:var(--text-main);margin-bottom:.25rem;">No galleries yet</strong><span style="font-size:.76rem;">Create a gallery and upload multiple photos together.</span></div>`;
       return;
     }
 
-    list.innerHTML = galleryItems.map((item,index) => `
-      <div class="gallery-admin-card" data-gallery-card="${escapeHTML(item.id)}">
-        <img class="gallery-admin-thumb" src="${escapeHTML(item.photo_url)}" alt="${escapeHTML(item.title || `Gallery ${index+1}`)}" loading="lazy" decoding="async">
-        <div class="gallery-admin-body">
-          <div style="font-size:.62rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;letter-spacing:.08em;margin-bottom:.35rem;">Photo ${index+1}</div>
-          <div class="form-group" style="margin-bottom:.65rem;">
-            <label class="form-label" style="margin-bottom:.3rem;">Title</label>
-            <input class="form-input gallery-title-input" data-gallery-id="${escapeHTML(item.id)}" value="${escapeHTML(item.title || '')}" placeholder="e.g. Inter Department Debate 2026">
+    list.innerHTML = albums.map(album => {
+      const cover = album.images[0];
+      const count = album.images.length;
+      return `
+        <article class="gallery-admin-album-card" data-gallery-card="${escapeHTML(album.id)}">
+          <div class="gallery-admin-album-cover">
+            <img src="${escapeHTML(cover?.photo_url || '')}" alt="${escapeHTML(album.title)}" loading="lazy" decoding="async">
+            <span><i class="fa-regular fa-images"></i> ${count} ${count === 1 ? 'image' : 'images'}</span>
           </div>
-          <div class="form-group" style="margin-bottom:.3rem;">
-            <label class="form-label" style="margin-bottom:.3rem;">Description</label>
-            <textarea class="form-input gallery-description-input" data-gallery-id="${escapeHTML(item.id)}" rows="3" placeholder="Write a short professional description...">${escapeHTML(item.description || '')}</textarea>
+          <div class="gallery-admin-album-body">
+            <div class="gallery-admin-album-date"><i class="fa-regular fa-calendar"></i> ${formatGalleryDate(album.date)}</div>
+            <h4>${escapeHTML(album.title)}</h4>
+            <p>${escapeHTML(album.description || 'No description added yet.')}</p>
+            <div class="gallery-admin-album-actions">
+              <button type="button" class="gallery-admin-action gallery-admin-view" data-gallery-view="${escapeHTML(album.id)}"><i class="fa-regular fa-eye"></i> View</button>
+              <button type="button" class="gallery-admin-action gallery-admin-edit" data-gallery-edit="${escapeHTML(album.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button type="button" class="gallery-admin-action gallery-admin-delete" data-gallery-delete-album="${escapeHTML(album.id)}"><i class="fa-regular fa-trash-can"></i> Delete</button>
+            </div>
           </div>
-          <div class="gallery-admin-actions">
-            <button type="button" class="btn-solid gallery-save-btn" data-gallery-id="${escapeHTML(item.id)}"><i class="fa-solid fa-floppy-disk"></i> Save</button>
-            <button type="button" class="gallery-order-btn" title="Move up" data-gallery-move="up" data-gallery-id="${escapeHTML(item.id)}" ${index===0?'disabled':''}><i class="fa-solid fa-chevron-up"></i></button>
-            <button type="button" class="gallery-order-btn" title="Move down" data-gallery-move="down" data-gallery-id="${escapeHTML(item.id)}" ${index===galleryItems.length-1?'disabled':''}><i class="fa-solid fa-chevron-down"></i></button>
-            <button type="button" class="btn-logout" style="border-radius:.6rem;padding:.45rem .7rem;" data-gallery-delete="${escapeHTML(item.id)}"><i class="fa-solid fa-trash"></i></button>
-          </div>
-        </div>
+        </article>`;
+    }).join('');
+  }
+
+  function openGalleryModal(modalId) {
+    const modal = $(modalId);
+    if (!modal) return;
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeGalleryModal(modalId) {
+    const modal = $(modalId);
+    if (!modal) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.gallery-modal-overlay.active')) document.body.classList.remove('modal-open');
+  }
+
+  function openAdminGalleryView(albumId) {
+    const album = getGalleryAlbums().find(item => item.id === albumId);
+    if (!album) return;
+    $('admin-gallery-view-title').textContent = album.title;
+    $('admin-gallery-view-meta').innerHTML = `<span><i class="fa-regular fa-calendar"></i> ${formatGalleryDate(album.date)}</span><span><i class="fa-regular fa-images"></i> ${album.images.length} ${album.images.length === 1 ? 'photo' : 'photos'}</span>`;
+    $('admin-gallery-view-images').innerHTML = album.images.map((image, index) => `
+      <figure class="gallery-view-image">
+        <img src="${escapeHTML(image.photo_url)}" alt="${escapeHTML(album.title)} — photo ${index + 1}" loading="lazy" decoding="async">
+      </figure>`).join('');
+    openGalleryModal('admin-gallery-view-modal');
+  }
+
+  function openAdminGalleryEditor(albumId = null) {
+    const album = albumId ? getGalleryAlbums().find(item => item.id === albumId) : null;
+    if (albumId && !album) return;
+    galleryEditorState = {
+      albumId: album?.id || null,
+      images: album ? [...album.images] : [],
+      removedIds: new Set(),
+      newFiles: []
+    };
+    $('admin-gallery-edit-kicker').textContent = album ? 'UPDATE GALLERY' : 'CREATE GALLERY';
+    $('admin-gallery-edit-title').textContent = album ? 'Edit Gallery' : 'New Gallery';
+    $('gallery-editor-name').value = album?.title || '';
+    $('gallery-editor-description').value = album?.description || '';
+    $('gallery-editor-date').value = album?.date || new Date().toISOString().slice(0, 10);
+    $('gallery-editor-files').value = '';
+    $('gallery-editor-file-status').textContent = album ? 'Add more images to this gallery, or remove selected photos below.' : 'You can select many photos together. New photos will be added to this gallery.';
+    renderGalleryEditorPreview();
+    openGalleryModal('admin-gallery-edit-modal');
+  }
+
+  function renderGalleryEditorPreview() {
+    if (!galleryEditorState) return;
+    const title = $('gallery-editor-name').value.trim() || 'New Gallery';
+    const date = $('gallery-editor-date').value;
+    const activeImages = galleryEditorState.images.filter(image => !galleryEditorState.removedIds.has(image.id));
+    const newFiles = galleryEditorState.newFiles;
+    const cover = activeImages[0]?.photo_url || newFiles[0]?.previewUrl || '';
+    $('gallery-editor-preview-title').textContent = title;
+    $('gallery-editor-preview-date').textContent = date ? formatGalleryDate(date) : 'Date not set';
+    $('gallery-editor-cover').innerHTML = cover
+      ? `<img src="${escapeHTML(cover)}" alt="Gallery cover preview">`
+      : '<i class="fa-regular fa-image"></i><span>Gallery preview</span>';
+
+    const existingThumbs = activeImages.map(image => `
+      <div class="gallery-editor-thumb">
+        <img src="${escapeHTML(image.photo_url)}" alt="Existing gallery photo">
+        <button type="button" data-gallery-remove-existing="${escapeHTML(image.id)}" aria-label="Remove this photo"><i class="fa-solid fa-xmark"></i></button>
       </div>`).join('');
+    const newThumbs = newFiles.map((entry, index) => `
+      <div class="gallery-editor-thumb is-new">
+        <img src="${escapeHTML(entry.previewUrl)}" alt="New selected photo">
+        <span>NEW</span>
+        <button type="button" data-gallery-remove-new="${index}" aria-label="Remove selected photo"><i class="fa-solid fa-xmark"></i></button>
+      </div>`).join('');
+    $('gallery-editor-thumbnails').innerHTML = existingThumbs + newThumbs || '<p class="gallery-editor-no-images">No images added yet.</p>';
+    $('gallery-editor-file-status').textContent = `${activeImages.length} existing photo${activeImages.length === 1 ? '' : 's'} · ${newFiles.length} new photo${newFiles.length === 1 ? '' : 's'} selected`;
   }
 
-  async function saveGalleryItem(id) {
-    if (!isAdmin || !id) return;
-    const titleInput = document.querySelector(`.gallery-title-input[data-gallery-id="${CSS.escape(id)}"]`);
-    const descInput = document.querySelector(`.gallery-description-input[data-gallery-id="${CSS.escape(id)}"]`);
-    const title = titleInput?.value.trim() || 'Untitled Gallery Moment';
-    const description = descInput?.value.trim() || '';
-    try {
-      await updateDoc(doc(db,'members',id), { title, description, gallery_updated_at:Date.now() });
-      const item = galleryItems.find(x=>x.id===id);
-      if (item) { item.title = title; item.description = description; }
-      renderPublicGallery();
-      renderAdminGallery();
-      showToast('Gallery photo updated successfully!');
-    } catch (error) {
-      console.error('Gallery item update failed:',error);
-      showToast('Could not update this gallery photo.','error');
-    }
+  function cleanupGalleryEditorFiles() {
+    if (!galleryEditorState) return;
+    galleryEditorState.newFiles.forEach(entry => {
+      try { URL.revokeObjectURL(entry.previewUrl); } catch (_) {}
+    });
   }
 
-  async function persistGalleryOrder() {
-    for (let i=0;i<galleryItems.length;i++) {
-      galleryItems[i].gallery_order = i;
-      await updateDoc(doc(db,'members',galleryItems[i].id), { gallery_order:i, gallery_updated_at:Date.now() });
-    }
-  }
-
-  async function moveGalleryItem(id,direction) {
-    const current = galleryItems.findIndex(x=>x.id===id);
-    if (current < 0) return;
-    const target = direction==='up' ? current-1 : current+1;
-    if (target < 0 || target >= galleryItems.length) return;
-    const previous = [...galleryItems];
-    const next = [...galleryItems];
-    [next[current],next[target]] = [next[target],next[current]];
-    galleryItems = next;
-    renderPublicGallery();
-    renderAdminGallery();
-    try {
-      await persistGalleryOrder();
-      showToast('Gallery order updated.');
-    } catch (error) {
-      galleryItems = previous;
-      renderPublicGallery();
-      renderAdminGallery();
-      console.error('Gallery reorder failed:',error);
-      showToast('Could not reorder gallery photos.','error');
-    }
-  }
-
-  async function deleteGalleryItem(id) {
-    if (!isAdmin || !id) return;
-    const item = galleryItems.find(x=>x.id===id);
-    if (!item) return;
-    if (!confirm(`Remove "${item.title || 'this gallery photo'}" from the gallery?`)) return;
-    try {
-      await deleteDoc(doc(db,'members',id));
-      galleryItems = galleryItems.filter(x=>x.id!==id);
-      galleryItems.forEach((x,i)=>x.gallery_order=i);
-      renderPublicGallery();
-      renderAdminGallery();
-      showToast('Gallery photo removed.');
-      try { await persistGalleryOrder(); } catch (_) {}
-    } catch (error) {
-      console.error('Gallery delete failed:',error);
-      showToast('Could not remove this gallery photo.','error');
-    }
-  }
-
-  async function uploadGalleryImages(files) {
-    if (!isAdmin || !auth.currentUser) {
-      showToast('Please login as admin first.','error');
+  async function saveAdminGalleryEditor() {
+    if (!isAdmin || !auth.currentUser || !galleryEditorState) {
+      showToast('Please login as admin first.', 'error');
       return;
     }
-    const fileList = Array.from(files || []);
-    if (!fileList.length) return;
-    const uploader = $('upload-gallery-images');
-    const counter = $('admin-gallery-image-count');
-    const original = uploader?.innerHTML || '';
+    const title = $('gallery-editor-name').value.trim();
+    const description = $('gallery-editor-description').value.trim();
+    const date = $('gallery-editor-date').value;
+    const activeImages = galleryEditorState.images.filter(image => !galleryEditorState.removedIds.has(image.id));
+    const newFiles = [...galleryEditorState.newFiles];
+    if (!title) { showToast('Please enter a gallery title.', 'error'); $('gallery-editor-name').focus(); return; }
+    if (!date) { showToast('Please select the gallery date.', 'error'); $('gallery-editor-date').focus(); return; }
+    if (!activeImages.length && !newFiles.length) { showToast('Add at least one photo to this gallery.', 'error'); return; }
+
+    const wasEditing = !!galleryEditorState.albumId;
+    const saveButton = $('gallery-editor-save');
+    const original = saveButton.innerHTML;
+    saveButton.disabled = true;
     try {
-      if (uploader) uploader.disabled = true;
-      const startOrder = galleryItems.length;
-      for (let i=0;i<fileList.length;i++) {
-        const file = fileList[i];
-        if (uploader) uploader.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing ${i+1}/${fileList.length}...`;
-        if (counter) counter.textContent = `Preparing ${file.name}...`;
-        const url = await optimizeHeroImage(file);
-        const cleanName = file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
-        await addDoc(collection(db,'members'), {
-          role:GALLERY_ROLE,
-          title:cleanName || `Gallery Photo ${startOrder+i+1}`,
-          description:'',
-          photo_url:url,
-          gallery_order:startOrder+i,
-          gallery_hidden:false,
-          status:'System',
-          timestamp:Date.now()+i,
-          uploaded_by:auth.currentUser.uid
-        });
+      const albumId = galleryEditorState.albumId || `gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      galleryEditorState.albumId = albumId;
+      const metadata = {
+        gallery_album_id: albumId,
+        gallery_album_title: title,
+        gallery_album_description: description,
+        gallery_album_date: date,
+        gallery_updated_at: Date.now(),
+        title,
+        description
+      };
+
+      saveButton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving details…';
+      for (let index = 0; index < activeImages.length; index++) {
+        await updateDoc(doc(db, 'members', activeImages[index].id), { ...metadata, gallery_image_order: index });
       }
+      for (const id of galleryEditorState.removedIds) {
+        await deleteDoc(doc(db, 'members', id));
+      }
+
+      for (let index = 0; index < newFiles.length; index++) {
+        const entry = newFiles[index];
+        saveButton.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Adding ${index + 1}/${newFiles.length}…`;
+        const photoUrl = await optimizeHeroImage(entry.file);
+        const imageOrder = activeImages.length + index;
+        const savedRef = await addDoc(collection(db, 'members'), {
+          role: GALLERY_ROLE,
+          title,
+          description,
+          photo_url: photoUrl,
+          gallery_album_id: albumId,
+          gallery_album_title: title,
+          gallery_album_description: description,
+          gallery_album_date: date,
+          gallery_image_order: imageOrder,
+          gallery_order: galleryItems.length + index,
+          gallery_hidden: false,
+          status: 'System',
+          timestamp: Date.now() + index,
+          uploaded_by: auth.currentUser.uid
+        });
+        galleryEditorState.images.push({ id: savedRef.id, role: GALLERY_ROLE, title, description, photo_url: photoUrl, gallery_album_id: albumId, gallery_album_title: title, gallery_album_description: description, gallery_album_date: date, gallery_image_order: imageOrder });
+        try { URL.revokeObjectURL(entry.previewUrl); } catch (_) {}
+        galleryEditorState.newFiles = galleryEditorState.newFiles.filter(candidate => candidate !== entry);
+      }
+
+      cleanupGalleryEditorFiles();
+      galleryEditorState = null;
+      closeGalleryModal('admin-gallery-edit-modal');
       await loadGalleryItems();
-      showToast(`${fileList.length} gallery photo${fileList.length>1?'s':''} added successfully!`);
+      showToast(`Gallery ${wasEditing ? 'updated' : 'created'} successfully!`);
     } catch (error) {
-      console.error('Gallery upload failed:',error);
-      showToast(error?.message || 'Gallery upload failed. Please try again.','error');
+      console.error('Gallery save failed:', error);
+      if (galleryEditorState) renderGalleryEditorPreview();
+      showToast(error?.message || 'Could not save this gallery. Saved photos are kept; retry to continue.', 'error');
     } finally {
-      if (uploader) { uploader.disabled=false; uploader.innerHTML=original; }
-      if (counter) counter.textContent='No new photos selected';
-      const input = $('admin-gallery-images');
-      if (input) input.value='';
+      saveButton.disabled = false;
+      saveButton.innerHTML = original;
     }
   }
 
-  $('admin-gallery-images')?.addEventListener('change',(e)=>{
-    const files = Array.from(e.target.files||[]);
-    const counter=$('admin-gallery-image-count');
-    const uploader=$('upload-gallery-images');
-    if (counter) counter.textContent = files.length ? `${files.length} photo${files.length>1?'s':''} selected` : 'No new photos selected';
-    if (uploader) uploader.style.display = files.length ? 'inline-flex' : 'none';
+  async function deleteGalleryAlbum(albumId) {
+    if (!isAdmin || !albumId) return;
+    const album = getGalleryAlbums().find(item => item.id === albumId);
+    if (!album) return;
+    if (!confirm(`Delete "${album.title}" and all ${album.images.length} photo${album.images.length === 1 ? '' : 's'} in this gallery? This cannot be undone.`)) return;
+    try {
+      await Promise.all(album.images.map(image => deleteDoc(doc(db, 'members', image.id))));
+      galleryItems = galleryItems.filter(item => !album.images.some(image => image.id === item.id));
+      renderPublicGallery();
+      renderAdminGallery();
+      showToast('Gallery and its photos deleted successfully.');
+    } catch (error) {
+      console.error('Gallery album delete failed:', error);
+      showToast(error?.message || 'Could not delete this gallery.', 'error');
+    }
+  }
+
+  $('admin-gallery-add')?.addEventListener('click', () => openAdminGalleryEditor());
+  $('admin-gallery-list')?.addEventListener('click', event => {
+    const viewButton = event.target.closest('[data-gallery-view]');
+    if (viewButton) { openAdminGalleryView(viewButton.dataset.galleryView); return; }
+    const editButton = event.target.closest('[data-gallery-edit]');
+    if (editButton) { openAdminGalleryEditor(editButton.dataset.galleryEdit); return; }
+    const deleteButton = event.target.closest('[data-gallery-delete-album]');
+    if (deleteButton) deleteGalleryAlbum(deleteButton.dataset.galleryDeleteAlbum);
   });
-  $('upload-gallery-images')?.addEventListener('click',()=>uploadGalleryImages($('admin-gallery-images')?.files||[]));
-  $('admin-gallery-list')?.addEventListener('click',(event)=>{
-    const saveBtn=event.target.closest('.gallery-save-btn');
-    if (saveBtn) saveGalleryItem(saveBtn.dataset.galleryId);
-    const moveBtn=event.target.closest('[data-gallery-move]');
-    if (moveBtn) moveGalleryItem(moveBtn.dataset.galleryId,moveBtn.dataset.galleryMove);
-    const deleteBtn=event.target.closest('[data-gallery-delete]');
-    if (deleteBtn) deleteGalleryItem(deleteBtn.dataset.galleryDelete);
+
+  $('public-gallery-list')?.addEventListener('click', event => {
+    const openButton = event.target.closest('[data-gallery-open]');
+    if (openButton) openPublicGalleryDetail(openButton.dataset.galleryOpen);
+  });
+  $('public-gallery-back')?.addEventListener('click', closePublicGalleryDetail);
+
+  $('gallery-editor-name')?.addEventListener('input', renderGalleryEditorPreview);
+  $('gallery-editor-date')?.addEventListener('change', renderGalleryEditorPreview);
+  $('gallery-editor-files')?.addEventListener('change', event => {
+    if (!galleryEditorState) return;
+    const chosen = Array.from(event.target.files || []);
+    const valid = chosen.filter(file => {
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowed.includes(file.type)) { showToast(`${file.name}: only JPG, PNG or WEBP images are supported.`, 'error'); return false; }
+      if (file.size > 30 * 1024 * 1024) { showToast(`${file.name}: each image must be 30 MB or smaller.`, 'error'); return false; }
+      return true;
+    });
+    valid.forEach(file => galleryEditorState.newFiles.push({ file, previewUrl: URL.createObjectURL(file) }));
+    event.target.value = '';
+    renderGalleryEditorPreview();
+  });
+
+  $('gallery-editor-thumbnails')?.addEventListener('click', event => {
+    const removeExisting = event.target.closest('[data-gallery-remove-existing]');
+    if (removeExisting && galleryEditorState) {
+      galleryEditorState.removedIds.add(removeExisting.dataset.galleryRemoveExisting);
+      renderGalleryEditorPreview();
+      return;
+    }
+    const removeNew = event.target.closest('[data-gallery-remove-new]');
+    if (removeNew && galleryEditorState) {
+      const index = Number(removeNew.dataset.galleryRemoveNew);
+      const [removed] = galleryEditorState.newFiles.splice(index, 1);
+      if (removed) URL.revokeObjectURL(removed.previewUrl);
+      renderGalleryEditorPreview();
+    }
+  });
+
+  $('gallery-editor-save')?.addEventListener('click', saveAdminGalleryEditor);
+  $('admin-gallery-view-modal')?.addEventListener('click', event => {
+    if (event.target.id === 'admin-gallery-view-modal' || event.target.closest('[data-gallery-modal-close="view"]')) closeGalleryModal('admin-gallery-view-modal');
+  });
+  $('admin-gallery-edit-modal')?.addEventListener('click', event => {
+    if (event.target.id === 'admin-gallery-edit-modal' || event.target.closest('[data-gallery-modal-close="edit"]')) {
+      cleanupGalleryEditorFiles();
+      galleryEditorState = null;
+      closeGalleryModal('admin-gallery-edit-modal');
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    closeGalleryModal('admin-gallery-view-modal');
+    if ($('admin-gallery-edit-modal')?.classList.contains('active')) {
+      cleanupGalleryEditorFiles();
+      galleryEditorState = null;
+      closeGalleryModal('admin-gallery-edit-modal');
+    }
   });
 
   document.querySelectorAll('[data-committee-term]').forEach(button=>{

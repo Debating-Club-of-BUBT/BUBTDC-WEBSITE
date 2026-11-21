@@ -1,0 +1,35 @@
+BUBTDC GALLERY ALBUM UPDATE
+===========================
+
+The Gallery section now supports multi-photo albums while keeping compatibility
+with existing gallery photo documents.
+
+PUBLIC GALLERY
+- Gallery cards show a cover image, date, title, description and photo count.
+- “Explore gallery” opens a dedicated detail view with the full description and
+  every photo in the selected album.
+- “Back to gallery” returns to the album listing.
+
+ADMIN GALLERY
+- Admin > Galleries contains album cards with View, Edit and Delete actions.
+- View opens a detail dialog containing every photo in the album.
+- Edit allows changes to title, description and date, adding multiple photos,
+  and removing existing photos before saving.
+- Add Gallery creates a new album and accepts multiple JPG, PNG or WEBP files
+  in one selection. Additional batches can be selected while editing an album.
+- Each source image can be up to 30 MB. Images are optimized in the browser and
+  saved as separate Firestore documents, avoiding a single-document photo-count
+  limit. There is no hardcoded album photo-count cap.
+
+DATA MODEL / COMPATIBILITY
+- Images are still stored in the existing `members` collection with role
+  `__gallery__` so the existing Firestore rules and upload pattern are reused.
+- Each image document stores `gallery_album_id`, `gallery_album_title`,
+  `gallery_album_description`, `gallery_album_date`, and `gallery_image_order`.
+- Existing gallery image documents without `gallery_album_id` remain visible as
+  one-photo galleries. Editing one of these entries assigns an album ID so more
+  photos can be added without deleting the old photo.
+
+No external Firebase Storage configuration or new Firestore collection is
+required for this update. Existing access rules for admin writes to `members`
+remain applicable.

@@ -1025,12 +1025,24 @@
         </div>
       </div>
 
-      <div id="public-gallery-list" class="gallery-columns">
+      <div id="public-gallery-list" class="gallery-album-grid">
         <div class="gallery-empty-state">
           <i class="fa-solid fa-spinner fa-spin" style="font-size:1.35rem;color:var(--primary);margin-bottom:.6rem;"></i>
           <div>Loading gallery...</div>
         </div>
       </div>
+
+      <section id="public-gallery-detail" class="public-gallery-detail" hidden aria-live="polite">
+        <button type="button" id="public-gallery-back" class="gallery-back-button"><i class="fa-solid fa-arrow-left"></i> Back to gallery</button>
+        <article class="gallery-detail-shell">
+          <header class="gallery-detail-header">
+            <div id="public-gallery-detail-date" class="gallery-detail-date"></div>
+            <h1 id="public-gallery-detail-title"></h1>
+            <p id="public-gallery-detail-description"></p>
+          </header>
+          <div id="public-gallery-detail-images" class="gallery-detail-image-grid"></div>
+        </article>
+      </section>
 
     </div>
 
@@ -3027,33 +3039,22 @@
       </div>
 
 
-      <div class="form-card" style="margin-bottom:1.5rem;">
-        <div class="admin-section-head">
+      <section class="form-card gallery-admin-manager" style="margin-bottom:1.5rem;">
+        <div class="gallery-admin-heading">
           <div>
-            <h3 style="margin-bottom:.25rem;">Gallery Manager</h3>
-            <p style="font-size:.72rem;color:var(--text-muted);">Upload gallery photos, then give each photo its own professional title and description.</p>
+            <span class="gallery-admin-eyebrow">GALLERY MANAGEMENT</span>
+            <h3>Manage BUBTDC Gallery</h3>
+            <p>Create albums, preview all photos, and update or remove gallery collections.</p>
           </div>
-          <span class="admin-badge"><i class="fa-solid fa-camera-retro"></i> Fully Editable</span>
+          <button type="button" id="admin-gallery-add" class="btn-solid gallery-admin-add"><i class="fa-solid fa-plus"></i> Add Gallery</button>
         </div>
-
-        <div style="border:1px dashed var(--border-color);border-radius:1rem;padding:1rem;background:var(--input-bg);">
-          <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
-            <label for="admin-gallery-images" class="btn-primary" style="cursor:pointer;border-radius:.75rem;margin:0;">
-              <i class="fa-solid fa-cloud-arrow-up" style="margin-right:7px;"></i> Choose Gallery Photos
-            </label>
-            <input id="admin-gallery-images" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:none;">
-            <span id="admin-gallery-image-count" style="font-size:.72rem;color:var(--text-muted);">No new photos selected</span>
-            <button id="upload-gallery-images" type="button" class="btn-solid" style="display:none;">
-              <i class="fa-solid fa-plus" style="margin-right:6px;"></i> Add to Gallery
-            </button>
-          </div>
-          <p class="gallery-admin-hint">
-            JPG, PNG or WEBP • Up to 30 MB per source photo. Images are optimized automatically. After uploading, edit each card's title and description and save it.
-          </p>
+        <div class="gallery-admin-stats">
+          <div class="gallery-admin-stat"><span>Total Images</span><strong id="admin-gallery-total-images">0</strong></div>
+          <div class="gallery-admin-stat"><span>Total Galleries</span><strong id="admin-gallery-total-albums">0</strong></div>
+          <div class="gallery-admin-stat"><span>Latest Date</span><strong id="admin-gallery-latest-date">—</strong></div>
         </div>
-
-        <div id="admin-gallery-list" class="gallery-admin-grid"></div>
-      </div>
+        <div id="admin-gallery-list" class="gallery-admin-album-grid"></div>
+      </section>
 
       <div
         class="form-card"
@@ -3938,6 +3939,54 @@
 
 
 
+
+<!-- ADMIN GALLERY VIEW MODAL -->
+<div id="admin-gallery-view-modal" class="modal-overlay gallery-modal-overlay print-hidden" aria-hidden="true">
+  <section class="modal-content gallery-details-modal" role="dialog" aria-modal="true" aria-labelledby="admin-gallery-view-title">
+    <header class="gallery-modal-header">
+      <div><span class="gallery-modal-kicker">GALLERY DETAILS</span><h2 id="admin-gallery-view-title">Gallery</h2></div>
+      <button type="button" class="gallery-modal-close" data-gallery-modal-close="view" aria-label="Close gallery details"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <div id="admin-gallery-view-meta" class="gallery-modal-meta"></div>
+    <div id="admin-gallery-view-images" class="gallery-view-image-grid"></div>
+  </section>
+</div>
+
+<!-- ADMIN GALLERY CREATE / EDIT MODAL -->
+<div id="admin-gallery-edit-modal" class="modal-overlay gallery-modal-overlay print-hidden" aria-hidden="true">
+  <section class="modal-content gallery-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-gallery-edit-title">
+    <header class="gallery-modal-header">
+      <div><span class="gallery-modal-kicker" id="admin-gallery-edit-kicker">CREATE GALLERY</span><h2 id="admin-gallery-edit-title">New Gallery</h2></div>
+      <button type="button" class="gallery-modal-close" data-gallery-modal-close="edit" aria-label="Close gallery editor"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <div class="gallery-editor-layout">
+      <div class="gallery-editor-fields">
+        <label class="gallery-editor-label" for="gallery-editor-name">Title</label>
+        <input id="gallery-editor-name" class="form-input" type="text" maxlength="120" placeholder="e.g. 5th BUBTDC Debate Competition 2026">
+
+        <label class="gallery-editor-label" for="gallery-editor-description">Description</label>
+        <textarea id="gallery-editor-description" class="form-input" rows="7" maxlength="5000" placeholder="Write a description for this gallery..."></textarea>
+
+        <label class="gallery-editor-label" for="gallery-editor-files">Gallery Images</label>
+        <label for="gallery-editor-files" class="gallery-file-picker"><i class="fa-solid fa-cloud-arrow-up"></i><span>Choose multiple photos</span><small>JPG, PNG or WEBP · 30 MB max per photo</small></label>
+        <input id="gallery-editor-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div id="gallery-editor-file-status" class="gallery-editor-file-status">You can select many photos together. New photos will be added to this gallery.</div>
+
+        <label class="gallery-editor-label" for="gallery-editor-date">Date</label>
+        <input id="gallery-editor-date" class="form-input" type="date">
+      </div>
+      <aside class="gallery-editor-preview">
+        <div id="gallery-editor-cover" class="gallery-editor-cover"><i class="fa-regular fa-image"></i><span>Gallery preview</span></div>
+        <div class="gallery-editor-preview-copy"><h3 id="gallery-editor-preview-title">New Gallery</h3><p id="gallery-editor-preview-date">—</p></div>
+        <div id="gallery-editor-thumbnails" class="gallery-editor-thumbnails"></div>
+      </aside>
+    </div>
+    <footer class="gallery-editor-footer">
+      <button type="button" class="btn-outline" data-gallery-modal-close="edit">Cancel</button>
+      <button type="button" id="gallery-editor-save" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Save Gallery</button>
+    </footer>
+  </section>
+</div>
 
 <!-- PROFESSIONAL EVENT DETAILS MODAL -->
 <div id="event-view-modal" class="modal-overlay event-view-modal print-hidden" aria-hidden="true">

@@ -18,7 +18,7 @@
     const notices = pickHeading('Notice & Announcement Center');
     const events = direct.find(el => el.id === 'event-admin-manager') || pickHeading('Event Registration Manager');
     const hero = pickHeading('Homepage Hero Slider');
-    const gallery = pickHeading('Gallery Manager');
+    const gallery = dashboard.querySelector('.gallery-admin-manager') || pickHeading('Gallery Manager');
     const archiveSetup = pickHeading('Committee Archive Setup');
     const memberTable = dashboard.querySelector('#members-table-body')?.closest('.form-card');
     const existingMemberTable = direct.find(el => el.id === 'existing-member-admin-panel');
