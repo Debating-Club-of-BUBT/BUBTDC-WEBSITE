@@ -281,7 +281,22 @@
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }
-    navItems.forEach(item => item.addEventListener('click', () => activatePanel(item.dataset.adminPanel)));
+    navItems.forEach(item => item.addEventListener('click', () => {
+      if (item.dataset.adminPanel === 'profile') {
+        if (!window.__bubtdcAdminAuthenticated) {
+          window.showToast?.('Please sign in as an administrator to view this profile.', 'error');
+          window.navigate?.('admin');
+          return;
+        }
+        window.navigate?.('admin-profile');
+        if (window.__bubtdcAdminWebsiteProfileData) {
+          window.bubtdcAdminWebsiteProfile?.renderProfile(window.__bubtdcAdminWebsiteProfileData);
+        }
+        window.bubtdcAdminWebsiteProfile?.renderSessions(window.__bubtdcAdminSessionState || {});
+        return;
+      }
+      activatePanel(item.dataset.adminPanel);
+    }));
     dashboard.querySelector('#admin-logout-all-devices')?.addEventListener('click', async event => {
       const button = event.currentTarget;
       if (button.disabled) return;
@@ -642,7 +657,263 @@
     }
     if (window.__bubtdcAdminAccountDetails) window.bubtdcAdminProfileUI.renderAccount(window.__bubtdcAdminAccountDetails);
     if (window.__bubtdcAdminSessionState) window.bubtdcAdminProfileUI.renderSessions(window.__bubtdcAdminSessionState);
-    window.addEventListener('bubtdc-admin-session-update', event => window.bubtdcAdminProfileUI?.renderSessions(event.detail));
+    window.addEventListener('bubtdc-admin-session-update', event => {
+      window.bubtdcAdminProfileUI?.renderSessions(event.detail);
+      window.bubtdcAdminWebsiteProfile?.renderSessions(event.detail);
+    });
+
+    const publicProfileText = (id, value) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value == null || String(value).trim() === '' ? '—' : String(value);
+    };
+    const publicProfileDate = value => {
+      if (!value) return '—';
+      let timestamp = value;
+      if (typeof value?.toMillis === 'function') timestamp = value.toMillis();
+      else if (typeof value?.seconds === 'number') timestamp = value.seconds * 1000;
+      else if (typeof value !== 'number') timestamp = Date.parse(value);
+      if (!Number.isFinite(Number(timestamp)) || Number(timestamp) <= 0) return '—';
+      try { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'long' }).format(new Date(Number(timestamp))); }
+      catch (_) { return new Date(Number(timestamp)).toLocaleDateString(); }
+    };
+    const publicSessionDate = value => {
+      const timestamp = Number(value || 0);
+      if (!timestamp) return 'Not available';
+      try { return new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp)); }
+      catch (_) { return new Date(timestamp).toLocaleString(); }
+    };
+    function renderPublicSessionGroup(containerId, deviceType, sessions, currentId) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      host.replaceChildren();
+      const relevant = sessions.filter(session => String(session.device_type || '').toLowerCase() === deviceType)
+        .sort((a, b) => Number(b.last_active || 0) - Number(a.last_active || 0));
+      if (!relevant.length) {
+        const empty = document.createElement('div');
+        empty.className = 'admin-public-session-empty';
+        empty.textContent = `No active ${deviceType} sessions.`;
+        host.appendChild(empty);
+        return;
+      }
+      relevant.forEach(session => {
+        const isCurrent = session.id === currentId;
+        const isOnline = isCurrent || (Date.now() - Number(session.last_active || 0) <= 12 * 60 * 1000);
+        const card = document.createElement('article');
+        card.className = 'admin-public-session-card' + (isCurrent ? ' is-current' : '');
+
+        const head = document.createElement('div');
+        head.className = 'admin-public-session-card-head';
+        const left = document.createElement('div');
+        left.className = 'admin-public-session-card-identity';
+        const icon = document.createElement('span');
+        icon.className = 'admin-public-session-device-icon ' + deviceType;
+        icon.innerHTML = deviceType === 'mobile' ? '<i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>' : '<i class="fa-solid fa-desktop" aria-hidden="true"></i>';
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'admin-public-session-card-title';
+        const titleLine = document.createElement('div');
+        titleLine.className = 'admin-public-session-title-line';
+        const title = document.createElement('h4');
+        title.textContent = deviceType === 'mobile' ? 'Mobile Session' : 'Desktop Session';
+        const status = document.createElement('span');
+        status.className = 'admin-public-session-status ' + (isCurrent ? 'current' : isOnline ? 'active' : 'inactive');
+        status.textContent = isCurrent ? 'Current Session' : isOnline ? 'Active' : 'Inactive';
+        titleLine.append(title, status);
+        const subtitle = document.createElement('p');
+        subtitle.textContent = `${session.browser || 'Unknown browser'} on ${session.platform || 'Unknown platform'}`;
+        titleWrap.append(titleLine, subtitle);
+        left.append(icon, titleWrap);
+
+        const action = document.createElement('div');
+        action.className = 'admin-public-session-action';
+        if (isCurrent) {
+          const current = document.createElement('span');
+          current.className = 'admin-public-current-device';
+          current.textContent = 'Current Device';
+          action.appendChild(current);
+        } else {
+          const logout = document.createElement('button');
+          logout.type = 'button';
+          logout.className = 'admin-public-session-logout';
+          logout.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+          logout.addEventListener('click', async () => {
+            if (logout.disabled) return;
+            if (!window.confirm('Sign out this device session?')) return;
+            logout.disabled = true;
+            logout.textContent = 'Signing out…';
+            try {
+              await window.bubtdcAdminLogoutOneSession?.(session.id);
+              window.showToast?.('The selected device session has been ended.');
+            } catch (error) {
+              window.showToast?.(error?.message || 'Could not end this session.', 'error');
+              logout.disabled = false;
+              logout.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+            }
+          });
+          action.appendChild(logout);
+        }
+        head.append(left, action);
+
+        const meta = document.createElement('div');
+        meta.className = 'admin-public-session-meta-grid';
+        const items = [
+          ['IP ADDRESS', session.ip_address || 'Not available', 'fa-location-dot'],
+          ['EXPIRES AT', publicSessionDate(session.expires_at), 'fa-shield-halved'],
+          ['BROWSER', session.browser || 'Not available', 'fa-compass'],
+          ['PLATFORM', session.platform || 'Not available', deviceType === 'mobile' ? 'fa-mobile-screen-button' : 'fa-windows']
+        ];
+        items.forEach(([label, value, iconName]) => {
+          const item = document.createElement('div');
+          item.className = 'admin-public-session-meta-item';
+          const caption = document.createElement('span');
+          caption.innerHTML = `<i class="fa-solid ${iconName}" aria-hidden="true"></i> ${label}`;
+          const strong = document.createElement('strong');
+          strong.textContent = value;
+          item.append(caption, strong);
+          meta.appendChild(item);
+        });
+        const footer = document.createElement('div');
+        footer.className = 'admin-public-session-card-footer';
+        footer.innerHTML = '<i class="fa-solid fa-fingerprint" aria-hidden="true"></i> <span>Session registered</span>';
+        const last = document.createElement('span');
+        last.textContent = `Last active: ${publicSessionDate(session.last_active)}`;
+        footer.appendChild(last);
+        card.append(head, meta, footer);
+        host.appendChild(card);
+      });
+    }
+
+    window.bubtdcAdminWebsiteProfile = {
+      renderProfile(data) {
+        if (!data) return;
+        const admin = data.admin || {};
+        const member = data.member || null;
+        const displayName = member?.name || admin.name || 'Administrator';
+        const role = member?.position || (member?.role && !String(member.role).startsWith('__') ? member.role : '') || 'Administrator';
+        const status = member?.status || member?.claim_status || (member ? 'Member record found' : 'Admin account');
+        const existing = member && (member.existing_member_claim === true || String(member.role || '').includes('existing_member'));
+        const paymentMethod = member?.payment_method || 'Not recorded';
+        const paymentReference = member?.payment_ref || 'Not recorded';
+        const paymentStatus = existing || String(paymentMethod).toLowerCase() === 'not applicable'
+          ? 'Not Required'
+          : (member?.payment_status || (String(member?.status || '').toLowerCase() === 'approved' ? 'Completed' : 'Pending'));
+        const registration = publicProfileDate(member?.timestamp || member?.claim_submitted_at);
+
+        publicProfileText('public-admin-profile-name', displayName);
+        publicProfileText('public-admin-profile-role', role);
+        publicProfileText('public-admin-profile-student-id', member?.student_id || 'Not linked');
+        publicProfileText('public-admin-summary-role', role);
+        publicProfileText('public-admin-summary-semester', member?.membership_cycle || member?.membership_session || 'Not recorded');
+        publicProfileText('public-admin-summary-payment', paymentStatus);
+        publicProfileText('public-admin-summary-status', status);
+        publicProfileText('public-admin-email', member?.email || admin.email || 'Not available');
+        publicProfileText('public-admin-phone', member?.phone || admin.phone || 'Not available');
+        publicProfileText('public-admin-dob', member?.dob || 'Not recorded');
+        publicProfileText('public-admin-gender', member?.gender || 'Not recorded');
+        publicProfileText('public-admin-academic-id', member?.student_id || 'Not linked');
+        publicProfileText('public-admin-department', member?.department || 'Not recorded');
+        publicProfileText('public-admin-intake', member?.intake || 'Not recorded');
+        publicProfileText('public-admin-experience', member?.experience || 'Not recorded');
+        publicProfileText('public-admin-format', member?.format || 'Not recorded');
+        publicProfileText('public-admin-payment-method', paymentMethod);
+        publicProfileText('public-admin-payment-reference', paymentReference);
+        publicProfileText('public-admin-registration-date', registration);
+        publicProfileText('public-admin-tracking-id', member?.tracking_id ? `#${member.tracking_id}` : 'Not recorded');
+        publicProfileText('public-admin-uid', admin.uid || 'Not available');
+        publicProfileText('public-admin-provider', admin.provider || 'Not available');
+        publicProfileText('public-admin-created', admin.created || 'Not available');
+        publicProfileText('public-admin-last-signin', admin.lastSignIn || 'Not available');
+        publicProfileText('public-admin-email-verified', admin.emailVerified ? 'Verified' : 'Not verified');
+        publicProfileText('public-admin-website', admin.website || window.location.host || 'This website');
+
+        const paymentLabel = document.getElementById('public-admin-payment-reference-label');
+        if (paymentLabel) paymentLabel.childNodes[0].textContent = String(paymentMethod).toLowerCase() === 'cash' ? 'Received By' : 'Transaction ID';
+        const emailBadge = document.getElementById('public-admin-profile-email-badge');
+        if (emailBadge) {
+          emailBadge.replaceChildren();
+          const verifiedIcon = document.createElement('i'); verifiedIcon.className = 'fa-solid fa-shield-halved';
+          emailBadge.append(verifiedIcon, document.createTextNode(admin.emailVerified ? ' Email Verified' : ' Account Signed In'));
+        }
+        const paymentBadge = document.getElementById('public-admin-profile-payment-badge');
+        if (paymentBadge) {
+          paymentBadge.replaceChildren();
+          const paymentIcon = document.createElement('i'); paymentIcon.className = 'fa-solid fa-credit-card';
+          paymentBadge.append(paymentIcon, document.createTextNode(` Payment: ${paymentStatus}`));
+        }
+        const statusBadge = document.getElementById('public-admin-profile-status-badge');
+        if (statusBadge) {
+          statusBadge.replaceChildren();
+          const statusIcon = document.createElement('i'); statusIcon.className = 'fa-solid fa-user-check';
+          statusBadge.append(statusIcon, document.createTextNode(` ${String(status)}`));
+        }
+
+        const avatar = document.getElementById('public-admin-profile-avatar');
+        const avatarIcon = document.getElementById('public-admin-profile-avatar-icon');
+        const photo = member?.photo_url || member?.profile_photo || member?.member_photo_url || data.adminPhoto || '';
+        if (avatar && photo) {
+          avatar.src = photo;
+          avatar.hidden = false;
+          if (avatarIcon) avatarIcon.hidden = true;
+        } else if (avatar) {
+          avatar.removeAttribute('src');
+          avatar.hidden = true;
+          if (avatarIcon) avatarIcon.hidden = false;
+        }
+
+        const skills = document.getElementById('public-admin-skills');
+        if (skills) {
+          skills.replaceChildren();
+          const list = Array.isArray(member?.skills) ? member.skills : (typeof member?.skills === 'string' ? member.skills.split(',').map(value => value.trim()).filter(Boolean) : []);
+          if (!list.length) {
+            const empty = document.createElement('span'); empty.className = 'admin-public-empty'; empty.textContent = 'No skills listed.'; skills.appendChild(empty);
+          } else {
+            list.forEach(skill => { const chip = document.createElement('span'); chip.className = 'admin-public-skill-chip'; chip.textContent = String(skill); skills.appendChild(chip); });
+          }
+        }
+        const note = document.getElementById('public-admin-profile-note');
+        if (note) {
+          note.hidden = !!member;
+          note.textContent = member ? '' : `No BUBTDC membership record is linked to ${admin.email || 'this administrator email'}. The details shown above are limited to the authenticated administrator account; membership fields are left blank rather than guessed.`;
+        }
+        this.renderSessions(window.__bubtdcAdminSessionState || {});
+      },
+      renderSessions(state) {
+        const currentId = state?.currentId || '';
+        const sessions = Object.values(state?.sessions || {}).filter(session => Number(session?.expires_at || 0) > Date.now());
+        const count = document.getElementById('public-admin-session-total');
+        if (count) count.textContent = String(sessions.length);
+        renderPublicSessionGroup('public-admin-mobile-sessions', 'mobile', sessions, currentId);
+        renderPublicSessionGroup('public-admin-desktop-sessions', 'desktop', sessions, currentId);
+      }
+    };
+    if (window.__bubtdcAdminWebsiteProfileData) window.bubtdcAdminWebsiteProfile.renderProfile(window.__bubtdcAdminWebsiteProfileData);
+    if (window.__bubtdcAdminSessionState) window.bubtdcAdminWebsiteProfile.renderSessions(window.__bubtdcAdminSessionState);
+
+    document.getElementById('public-admin-logout-all')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (button.disabled) return;
+      if (typeof window.bubtdcAdminLogoutAllSessions !== 'function') {
+        window.showToast?.('Session security is not available right now. Refresh and try again.', 'error');
+        return;
+      }
+      if (!window.confirm('Log out this administrator account from all active devices?')) return;
+      button.disabled = true;
+      const original = button.innerHTML;
+      button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Signing out…';
+      try { await window.bubtdcAdminLogoutAllSessions(); }
+      catch (error) { window.showToast?.(error?.message || 'Could not end all sessions.', 'error'); button.disabled = false; button.innerHTML = original; }
+    });
+
+    document.querySelectorAll('[data-toggle-password]').forEach(button => {
+      if (button.dataset.bound === '1') return;
+      button.dataset.bound = '1';
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.togglePassword || '');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+      });
+    });
 
     // Update the count chip using the existing live analytics values.
     const sidebarCount = sidebar.querySelector('#admin-sidebar-member-count');

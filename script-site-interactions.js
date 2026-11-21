@@ -581,6 +581,12 @@
   // ==========================================
   window.navigate = function navigate(page) {
 
+    // The administrator profile is a private website view, not a public member route.
+    if (page === 'admin-profile' && !window.__bubtdcAdminAuthenticated) {
+      page = 'admin';
+    }
+    document.body.classList.toggle('admin-member-profile-active', page === 'admin-profile');
+
     if (document.body.classList.contains('event-details-open') && typeof window.closeEventDetails === 'function') {
       window.closeEventDetails();
     }

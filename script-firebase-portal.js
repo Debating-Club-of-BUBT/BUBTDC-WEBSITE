@@ -33,6 +33,8 @@
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     updatePassword,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
     onAuthStateChanged,
     signOut
   } from
@@ -373,6 +375,68 @@
     showToast('Signed out from all registered devices.');
     return result;
   };
+
+
+  // End a single remote device session. Its live Firestore listener will detect
+  // the removed session and sign that device out when it is connected.
+  window.bubtdcAdminLogoutOneSession = async (sessionId) => {
+    const user = auth.currentUser;
+    const targetId = String(sessionId || '').trim();
+    if (!user?.uid || !targetId) throw new Error('The selected session is not available.');
+    if (targetId === activeAdminSessionId) throw new Error('Use Logout from All Devices to end the current session.');
+    const profileRef = doc(db, 'members', `${ADMIN_PROFILE_DOC_PREFIX}${user.uid}`);
+    const removed = await runTransaction(db, async transaction => {
+      const snap = await transaction.get(profileRef);
+      if (!snap.exists()) return false;
+      const data = snap.data() || {};
+      const sessions = { ...(data.admin_sessions || {}) };
+      if (!sessions[targetId]) return false;
+      delete sessions[targetId];
+      transaction.update(profileRef, { admin_sessions: sessions, admin_session_updated_at: Date.now() });
+      return true;
+    });
+    if (!removed) throw new Error('That session is no longer active.');
+    return true;
+  };
+
+  // Change the current administrator password with Firebase re-authentication.
+  document.getElementById('admin-public-change-password-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const currentInput = document.getElementById('admin-public-current-password');
+    const nextInput = document.getElementById('admin-public-new-password');
+    const confirmInput = document.getElementById('admin-public-confirm-password');
+    const submit = document.getElementById('admin-public-password-submit');
+    const user = auth.currentUser;
+    const currentPassword = currentInput?.value || '';
+    const nextPassword = nextInput?.value || '';
+    const confirmPassword = confirmInput?.value || '';
+    if (!user?.email) { showToast('Please sign in again before changing your password.', 'error'); return; }
+    if (nextPassword.length < 8) { showToast('Your new password must contain at least 8 characters.', 'error'); return; }
+    if (nextPassword !== confirmPassword) { showToast('The new password and confirmation do not match.', 'error'); return; }
+    const supportsPassword = Array.isArray(user.providerData) && user.providerData.some(provider => provider.providerId === 'password');
+    if (!supportsPassword) { showToast('This administrator account does not use email/password sign-in. Change the password through its identity provider.', 'error'); return; }
+    if (!currentPassword) { showToast('Enter your current password to continue.', 'error'); return; }
+    const original = submit?.innerHTML || 'Update Password';
+    if (submit) { submit.disabled = true; submit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Updating…'; }
+    try {
+      const credential = EmailAuthProvider.credential(user.email, currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, nextPassword);
+      form.reset();
+      showToast('Administrator password updated successfully.');
+    } catch (error) {
+      const code = String(error?.code || '');
+      const message = code.includes('wrong-password') || code.includes('invalid-credential')
+        ? 'The current password is incorrect.'
+        : code.includes('weak-password')
+          ? 'Choose a stronger password with at least 8 characters.'
+          : error?.message || 'Could not update the password.';
+      showToast(message, 'error');
+    } finally {
+      if (submit) { submit.disabled = false; submit.innerHTML = original; }
+    }
+  });
   let adminSignOutPromise = null;
   window.bubtdcAdminSignOutCurrent = async () => {
     if (adminSignOutPromise) return adminSignOutPromise;
@@ -731,6 +795,31 @@ receipt_no: buildReceiptNumber(member)
     }
 
     return getAdminPhotoUrl();
+  }
+
+
+  // Match the authenticated admin to their real BUBTDC membership record.
+  // The record is only displayed when its email or auth UID matches exactly.
+  async function findAdminMembershipRecord(user) {
+    if (!user?.uid) return null;
+    const email = String(user.email || '').trim().toLowerCase();
+    try {
+      const snapshot = await getDocs(collection(db, 'members'));
+      const candidates = snapshot.docs.map(item => ({ id: item.id, ...(item.data() || {}) }))
+        .filter(item => item.role !== ADMIN_PROFILE_ROLE && !String(item.role || '').startsWith('__'));
+      const matched = candidates.map(item => {
+        const authUidMatch = String(item.auth_uid || item.member_auth_uid || '').trim() === user.uid;
+        const authEmailMatch = email && String(item.auth_email || '').trim().toLowerCase() === email;
+        const memberEmailMatch = email && String(item.email || '').trim().toLowerCase() === email;
+        const score = authUidMatch ? 300 : authEmailMatch ? 200 : memberEmailMatch ? 100 : 0;
+        return { item, score };
+      }).filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score || Number(String(b.item.status || '').toLowerCase() === 'approved') - Number(String(a.item.status || '').toLowerCase() === 'approved'));
+      return matched[0]?.item || null;
+    } catch (error) {
+      console.warn('Could not locate the administrator membership record:', error?.code || error);
+      return null;
+    }
   }
 
   function applyAdminProfilePhoto(photoUrl = getAdminPhotoUrl()) {
@@ -1834,15 +1923,19 @@ receipt_no: buildReceiptNumber(member)
 
     if (isAdmin && auth.currentUser) {
       const email = auth.currentUser.email || "Firebase Administrator";
+      const linkedMember = window.__bubtdcAdminMemberRecord || null;
+      const displayName = linkedMember?.name || auth.currentUser.displayName || "Administrator";
+      const displayRole = linkedMember?.position || (linkedMember?.role && !String(linkedMember.role).startsWith("__") ? linkedMember.role : "Admin");
+      const memberPhoto = linkedMember?.photo_url || linkedMember?.profile_photo || linkedMember?.member_photo_url || "";
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "none";
       if (portalLoginBtn) portalLoginBtn.style.display = "none";
-      $("header-profile-name").textContent = "Administrator";
-      $("header-profile-role").textContent = "Admin";
-      $("header-profile-menu-name").textContent = "Administrator";
-      $("header-profile-menu-meta").textContent = email;
-      setHeaderAvatar(getAdminPhotoUrl());
+      $("header-profile-name").textContent = displayName;
+      $("header-profile-role").textContent = displayRole;
+      $("header-profile-menu-name").textContent = displayName;
+      $("header-profile-menu-meta").textContent = `${displayRole} • ${email}`;
+      setHeaderAvatar(memberPhoto || getAdminPhotoUrl());
       return;
     }
 
@@ -3767,6 +3860,7 @@ receipt_no: buildReceiptNumber(member)
   document.querySelectorAll('input[type="password"]').forEach((input) => {
     if (!input.id || input.dataset.passwordPrepared === "1") return;
     input.dataset.passwordPrepared = "1";
+    if (input.closest('.admin-public-password-input-wrap')) return;
     if (input.closest('.password-field-wrap')) return;
     const wrap = document.createElement('div');
     wrap.className = 'password-field-wrap';
@@ -3835,13 +3929,38 @@ receipt_no: buildReceiptNumber(member)
 
         Promise.resolve().then(async () => {
           try {
-            const adminPhoto = await Promise.race([
-              loadAdminProfilePhoto(user.uid),
-              new Promise(resolve => setTimeout(() => resolve(''), 3500))
+            const [adminPhoto, linkedMember] = await Promise.all([
+              Promise.race([
+                loadAdminProfilePhoto(user.uid),
+                new Promise(resolve => setTimeout(() => resolve(''), 3500))
+              ]),
+              findAdminMembershipRecord(user)
             ]);
             applyAdminProfilePhoto(adminPhoto || getAdminPhotoUrl());
-          } catch (photoError) {
-            console.warn('Admin profile photo load skipped:', photoError);
+            window.__bubtdcAdminMemberRecord = linkedMember || null;
+            const profileData = {
+              admin: {
+                name: linkedMember?.name || user.displayName || 'Administrator',
+                email: user.email || 'Not available',
+                phone: user.phoneNumber || '',
+                uid: user.uid || '',
+                emailVerified: !!user.emailVerified,
+                provider: (user.providerData || []).map(provider => provider.providerId === 'password' ? 'Email & Password' : provider.providerId).join(', ') || 'Firebase Auth',
+                created: adminSessionFormatDate(user.metadata?.creationTime ? Date.parse(user.metadata.creationTime) : 0),
+                lastSignIn: adminSessionFormatDate(user.metadata?.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0),
+                website: window.location.host || window.location.origin || 'This website'
+              },
+              member: linkedMember || null,
+              adminPhoto: adminPhoto || getAdminPhotoUrl()
+            };
+            window.__bubtdcAdminWebsiteProfileData = profileData;
+            window.bubtdcAdminWebsiteProfile?.renderProfile?.(profileData);
+            updateHeaderProfile();
+          } catch (profileError) {
+            console.warn('Admin website profile load skipped:', profileError);
+            const profileData = { admin: { name: user.displayName || 'Administrator', email: user.email || 'Not available', phone: user.phoneNumber || '', uid: user.uid || '', emailVerified: !!user.emailVerified, provider: (user.providerData || []).map(provider => provider.providerId === 'password' ? 'Email & Password' : provider.providerId).join(', ') || 'Firebase Auth', created: adminSessionFormatDate(user.metadata?.creationTime ? Date.parse(user.metadata.creationTime) : 0), lastSignIn: adminSessionFormatDate(user.metadata?.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0), website: window.location.host || window.location.origin || 'This website' }, member: null, adminPhoto: getAdminPhotoUrl() };
+            window.__bubtdcAdminWebsiteProfileData = profileData;
+            window.bubtdcAdminWebsiteProfile?.renderProfile?.(profileData);
           }
           try { ensureHeroDefaultsAreEditable(); } catch (heroError) { console.warn('Hero defaults setup skipped:', heroError); }
         });
@@ -3850,6 +3969,11 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
 
       } else {
 
+        window.__bubtdcAdminMemberRecord = null;
+        window.__bubtdcAdminWebsiteProfileData = null;
+        if (document.getElementById('view-admin-profile')?.classList.contains('active-view')) {
+          window.navigate?.('admin');
+        }
         updateHeaderProfile();
 
         $("admin-login")

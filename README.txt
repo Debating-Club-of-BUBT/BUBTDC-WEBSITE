@@ -41,9 +41,11 @@ Additional updated files:
 - index.html
 
 Added:
-- A dedicated Profile page in the administrator sidebar.
-- Account details including name, email, phone, UID, provider, creation date, last sign-in, email verification, current website, device and IP address.
-- Separate Mobile Session and Desktop Session lists.
+- Clicking Profile in the authenticated administrator sidebar now opens a dedicated member-profile page inside the normal public website layout. The public header, Home, Events, Committee, Gallery and Contact navigation, and the live announcement ticker remain available.
+- A member-profile layout inspired by the supplied IT Club reference: identity card, quick summary, personal information, academic information, payment information, account/security details, skills and password controls.
+- Account details including name, email, phone, UID, provider, creation date, last sign-in, email verification and current website.
+- Member information is loaded from the actual membership document matching the authenticated administrator by exact email or linked auth UID. When no matching record exists, membership fields are not fabricated.
+- Separate Mobile Session and Desktop Session sections, with Current Session / Active / Inactive states.
 - Session cards showing device type, browser, platform, IP address, last activity and expiry, with the current device marked clearly.
 - Session heartbeat and a shared session epoch so connected website sessions are signed out when Logout from All Devices is used. Devices that are offline are invalidated by the epoch check when they next load the admin dashboard.
 - The existing administrator profile photo record is preserved when the photo is removed, because that document also stores device-session data.
@@ -58,3 +60,8 @@ Validation:
 - CSS parser reported zero parse errors.
 - HTML structure and the new Profile/Session Management elements were checked.
 - Live Firebase permissions and real multi-device behavior could not be exercised in this offline build environment.
+
+PROFILE PAGE NAVIGATION
+- The sidebar Profile item opens the new public-style profile page rather than the old embedded dashboard panel.
+- Use the normal website navigation at the top to return to Home or visit Events, Committee, Gallery and Contact.
+- The public profile page intentionally contains no Back to Website button.

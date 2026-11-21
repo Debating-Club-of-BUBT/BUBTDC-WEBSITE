@@ -3226,6 +3226,127 @@
 
 
 <!-- ========================================== -->
+<!-- ADMIN / MEMBER PROFILE VIEW -->
+<!-- Opens as a normal website page from the Admin sidebar. -->
+<!-- ========================================== -->
+<div id="view-admin-profile" class="page-view admin-public-profile-view">
+  <section class="admin-public-profile-section">
+    <div class="container-custom admin-public-profile-container">
+      <header class="admin-public-profile-heading">
+        <span class="admin-public-profile-eyebrow">MEMBER PROFILE</span>
+        <h1>Manage Your Account</h1>
+        <p>View your membership, academic, payment, and account-security details in one place.</p>
+      </header>
+
+      <article class="admin-public-identity-card">
+        <div class="admin-public-identity-avatar">
+          <i id="public-admin-profile-avatar-icon" class="fa-solid fa-user" aria-hidden="true"></i>
+          <img id="public-admin-profile-avatar" alt="Member profile photo" hidden>
+        </div>
+        <div class="admin-public-identity-copy">
+          <span class="admin-public-identity-kicker">DEBATING CLUB OF BUBT</span>
+          <h2 id="public-admin-profile-name">Loading profile…</h2>
+          <strong id="public-admin-profile-role">Administrator</strong>
+          <p>Student ID: <span id="public-admin-profile-student-id">Not linked</span></p>
+          <div class="admin-public-profile-badges">
+            <span id="public-admin-profile-email-badge"><i class="fa-solid fa-shield-halved"></i> Account verified</span>
+            <span id="public-admin-profile-payment-badge"><i class="fa-solid fa-credit-card"></i> Payment —</span>
+            <span id="public-admin-profile-status-badge"><i class="fa-solid fa-user-check"></i> Membership —</span>
+          </div>
+        </div>
+        <button type="button" class="admin-public-print-btn" onclick="window.print()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print Profile</button>
+      </article>
+
+      <p id="public-admin-profile-note" class="admin-public-profile-note" hidden></p>
+
+      <section class="admin-public-summary-section" aria-labelledby="public-admin-summary-title">
+        <h2 id="public-admin-summary-title">Quick Summary</h2>
+        <div class="admin-public-summary-grid">
+          <article class="admin-public-summary-card"><div><i class="fa-solid fa-user-gear"></i><span>Role</span></div><strong id="public-admin-summary-role">—</strong></article>
+          <article class="admin-public-summary-card"><div><i class="fa-solid fa-graduation-cap"></i><span>Joining Semester</span></div><strong id="public-admin-summary-semester">—</strong></article>
+          <article class="admin-public-summary-card"><div><i class="fa-regular fa-credit-card"></i><span>Payment</span></div><strong id="public-admin-summary-payment">—</strong></article>
+          <article class="admin-public-summary-card"><div><i class="fa-solid fa-id-card"></i><span>Membership Status</span></div><strong id="public-admin-summary-status">—</strong></article>
+        </div>
+      </section>
+
+      <div class="admin-public-details-grid">
+        <section class="admin-public-info-card">
+          <h2>Personal Information</h2>
+          <div class="admin-public-info-list">
+            <div><i class="fa-regular fa-envelope"></i><span>Email<strong id="public-admin-email">—</strong></span></div>
+            <div><i class="fa-solid fa-phone"></i><span>Mobile Number<strong id="public-admin-phone">—</strong></span></div>
+            <div><i class="fa-regular fa-calendar"></i><span>Date of Birth<strong id="public-admin-dob">—</strong></span></div>
+            <div><i class="fa-regular fa-user"></i><span>Gender<strong id="public-admin-gender">—</strong></span></div>
+          </div>
+        </section>
+
+        <section class="admin-public-info-card">
+          <h2>Academic Information</h2>
+          <div class="admin-public-info-list">
+            <div><i class="fa-solid fa-graduation-cap"></i><span>Student ID<strong id="public-admin-academic-id">—</strong></span></div>
+            <div><i class="fa-solid fa-building-columns"></i><span>Department<strong id="public-admin-department">—</strong></span></div>
+            <div><i class="fa-solid fa-layer-group"></i><span>Intake / Batch<strong id="public-admin-intake">—</strong></span></div>
+            <div><i class="fa-solid fa-microphone-lines"></i><span>Debate Experience<strong id="public-admin-experience">—</strong></span></div>
+            <div><i class="fa-solid fa-comments"></i><span>Preferred Format<strong id="public-admin-format">—</strong></span></div>
+          </div>
+        </section>
+
+        <section class="admin-public-info-card">
+          <h2>Payment Information</h2>
+          <div class="admin-public-info-list">
+            <div><i class="fa-regular fa-credit-card"></i><span>Payment Method<strong id="public-admin-payment-method">—</strong></span></div>
+            <div><i class="fa-regular fa-file-lines"></i><span id="public-admin-payment-reference-label">Transaction ID<strong id="public-admin-payment-reference">—</strong></span></div>
+            <div><i class="fa-solid fa-calendar-check"></i><span>Registration Date<strong id="public-admin-registration-date">—</strong></span></div>
+            <div><i class="fa-solid fa-hashtag"></i><span>Tracking ID<strong id="public-admin-tracking-id">—</strong></span></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="admin-public-info-card admin-public-account-card">
+        <h2>Account & Security Information</h2>
+        <div class="admin-public-account-grid">
+          <div><span>Administrator UID</span><strong id="public-admin-uid">—</strong></div>
+          <div><span>Sign-in Method</span><strong id="public-admin-provider">—</strong></div>
+          <div><span>Account Created</span><strong id="public-admin-created">—</strong></div>
+          <div><span>Last Sign-in</span><strong id="public-admin-last-signin">—</strong></div>
+          <div><span>Email Verification</span><strong id="public-admin-email-verified">—</strong></div>
+          <div><span>Website</span><strong id="public-admin-website">—</strong></div>
+        </div>
+      </section>
+
+      <section class="admin-public-skills-card">
+        <h2>Skills</h2>
+        <div id="public-admin-skills" class="admin-public-skill-list"><span class="admin-public-empty">No skills listed.</span></div>
+      </section>
+
+      <section class="admin-public-security-card admin-public-password-card">
+        <div class="admin-public-security-heading">
+          <div class="admin-public-security-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></div>
+          <div><h2>Change Password</h2><p>Keep your administrator account secure with a unique password.</p></div>
+          <span class="admin-public-security-chip"><i class="fa-solid fa-shield-halved"></i> Secure account</span>
+        </div>
+        <form id="admin-public-change-password-form" class="admin-public-password-form">
+          <div class="admin-public-password-field admin-public-password-current"><label for="admin-public-current-password">Current password</label><div class="admin-public-password-input-wrap"><input id="admin-public-current-password" type="password" autocomplete="current-password" required placeholder="Enter your current password"><button type="button" data-toggle-password="admin-public-current-password" aria-label="Show current password"><i class="fa-regular fa-eye"></i></button></div></div>
+          <div class="admin-public-password-field"><label for="admin-public-new-password">New password</label><div class="admin-public-password-input-wrap"><input id="admin-public-new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Create a new password"><button type="button" data-toggle-password="admin-public-new-password" aria-label="Show new password"><i class="fa-regular fa-eye"></i></button></div></div>
+          <div class="admin-public-password-field"><label for="admin-public-confirm-password">Confirm new password</label><div class="admin-public-password-input-wrap"><input id="admin-public-confirm-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter your new password"><button type="button" data-toggle-password="admin-public-confirm-password" aria-label="Show confirmed password"><i class="fa-regular fa-eye"></i></button></div></div>
+          <div class="admin-public-password-footer"><p>Use a password you do not reuse on other websites.</p><button type="submit" id="admin-public-password-submit"><i class="fa-solid fa-lock"></i> Update Password</button></div>
+        </form>
+      </section>
+
+      <section class="admin-public-session-section" aria-labelledby="public-admin-session-title">
+        <div class="admin-public-session-heading">
+          <div><span class="admin-public-profile-eyebrow">SESSION MANAGEMENT</span><h2 id="public-admin-session-title">Active Sessions</h2><p>Each card shows the device type, browser, platform, IP address, last activity, and expiry.</p></div>
+          <div class="admin-public-session-actions"><span class="admin-public-session-count"><i class="fa-solid fa-shield-halved"></i> <strong id="public-admin-session-total">0</strong> Active Sessions</span><button type="button" id="public-admin-logout-all" class="admin-public-logout-all"><i class="fa-solid fa-right-from-bracket"></i> Logout from All Devices</button></div>
+        </div>
+        <div class="admin-public-session-group"><div class="admin-public-session-group-heading"><div class="admin-public-session-group-icon mobile"><i class="fa-solid fa-mobile-screen-button"></i></div><div><h3>Mobile Session</h3><p>Phones and tablets</p></div></div><div id="public-admin-mobile-sessions" class="admin-public-session-list"><div class="admin-public-session-empty">Loading mobile sessions…</div></div></div>
+        <div class="admin-public-session-group"><div class="admin-public-session-group-heading"><div class="admin-public-session-group-icon desktop"><i class="fa-solid fa-desktop"></i></div><div><h3>Desktop Session</h3><p>Desktop and laptop browsers</p></div></div><div id="public-admin-desktop-sessions" class="admin-public-session-list"><div class="admin-public-session-empty">Loading desktop sessions…</div></div></div>
+        <p class="admin-public-session-footnote"><i class="fa-solid fa-circle-info"></i> Session activity updates while devices are connected. A device that is offline will be signed out when it reconnects and checks its session.</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+<!-- ========================================== -->
 <!-- CONTACT VIEW -->
 <!-- ========================================== -->
 <div id="view-contact" class="page-view">
