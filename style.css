@@ -3280,7 +3280,7 @@
     max-width: 1080px;
     margin: 0 auto 2.2rem;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 1.15rem;
   }
 
@@ -3329,6 +3329,10 @@
   .club-contact-card.messenger .club-contact-icon {
     color: #60a5fa;
     background: rgba(0,132,255,.12);
+  }
+  .club-contact-card.github .club-contact-icon {
+    color: var(--text-main);
+    background: rgba(148,163,184,.16);
   }
 
   .club-contact-card h3 {
