@@ -53,6 +53,11 @@
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Control Center" data-description="Update homepage content and manage administrator profile settings."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
       </nav>
       <div class="admin-sidebar-bottom">
+        <button type="button" class="admin-sidebar-back-website" id="admin-back-website" aria-label="Back to Website">
+          <span class="admin-sidebar-back-icon"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+          <span class="admin-sidebar-back-label">Back to Website</span>
+          <i class="fa-solid fa-arrow-up-right-from-square admin-sidebar-back-external" aria-hidden="true"></i>
+        </button>
         <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Appearance</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
         <div class="admin-sidebar-footnote"><i class="fa-solid fa-shield-halved"></i> Protected administrator area</div>
@@ -125,14 +130,7 @@
       }
       if (controls) controls.classList.add('admin-topbar-actions');
 
-      // Keep the website shortcut in the page header, not in the fixed sidebar footer.
-      // This preserves the full-height management navigation area.
-      const backWebsite = document.createElement('button');
-      backWebsite.type = 'button';
-      backWebsite.className = 'admin-back-website';
-      backWebsite.id = 'admin-back-website';
-      backWebsite.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Back to Website</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
-      header.appendChild(backWebsite);
+      // The website shortcut lives in the fixed sidebar footer, outside all dashboard panels.
     }
 
     // Add useful search controls to the existing member table without replacing its data or action buttons.
@@ -218,7 +216,7 @@
     }
     navItems.forEach(item => item.addEventListener('click', () => activatePanel(item.dataset.adminPanel)));
 
-    header?.querySelector('#admin-back-website')?.addEventListener('click', () => {
+    sidebar.querySelector('#admin-back-website')?.addEventListener('click', () => {
       if (typeof window.navigate === 'function') window.navigate('home');
       else {
         document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active-view'));

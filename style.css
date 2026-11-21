@@ -7758,3 +7758,90 @@ body.admin-dashboard-active {
     width: 100%;
   }
 }
+
+
+/* ======================================================================
+   BUBTDC ADMIN — BACK TO WEBSITE SHORTCUT IN FIXED SIDEBAR FOOTER
+   Keep this action outside Analytics and all scrollable dashboard panels.
+   ====================================================================== */
+#bubtdc-admin-layout .admin-sidebar-bottom {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  padding: 12px 14px 15px !important;
+  background: #0d1523;
+  border-top: 1px solid rgba(148, 163, 184, .16);
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-website {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border: 1px solid rgba(96, 165, 250, .24);
+  border-radius: 11px;
+  background: rgba(37, 99, 235, .10);
+  color: #c7ddff;
+  text-align: left;
+  font: 750 12px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease, color .18s ease;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-website:hover {
+  transform: translateY(-1px);
+  border-color: rgba(96, 165, 250, .52);
+  background: rgba(37, 99, 235, .18);
+  color: #eff6ff;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-icon {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(96, 165, 250, .16);
+  color: #60a5fa;
+  font-size: 13px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-external {
+  flex: 0 0 auto;
+  color: #7891b1;
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  #bubtdc-admin-layout .admin-sidebar-bottom {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 12px !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-back-website {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-bottom .admin-theme-toggle,
+  #bubtdc-admin-layout .admin-sidebar-bottom .admin-sidebar-logout-slot {
+    min-width: 0;
+    margin: 0;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-bottom .admin-sidebar-logout {
+    min-height: 42px;
+  }
+}
