@@ -41,9 +41,9 @@
         <div class="admin-sidebar-avatar" id="admin-sidebar-avatar"><i class="fa-solid fa-user-shield"></i><img id="admin-sidebar-photo" alt="Administrator profile" hidden></div>
         <div class="admin-sidebar-usercopy"><strong>Administrator</strong><span id="admin-sidebar-email">Secure admin access</span></div>
       </div>
-      <div class="admin-sidebar-section-label">WORKSPACE</div>
+      <div class="admin-sidebar-section-label">MANAGEMENT</div>
       <nav class="admin-sidebar-nav">
-        <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-description="A live overview of member registrations, approvals, departments and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
+        <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Member Management" data-description="Manage new membership applications, profiles, approvals and member records."><span class="admin-nav-icon"><i class="fa-solid fa-users"></i></span><span>Member Directory</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Member" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Member</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
@@ -106,14 +106,14 @@
       const h2 = header.querySelector('h2');
       if (h2) {
         h2.textContent = 'Analytics Dashboard';
-        h2.dataset.kicker = 'ANALYTICS';
+        h2.dataset.kicker = 'ADMIN OVERVIEW';
         const titleWrap = document.createElement('div');
         titleWrap.className = 'admin-topbar-title';
         header.insertBefore(titleWrap, h2);
         titleWrap.appendChild(h2);
         const desc = document.createElement('p');
         desc.className = 'admin-page-description';
-        desc.textContent = 'A live overview of member registrations, approvals, departments and recent activity.';
+        desc.textContent = 'Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity.';
         titleWrap.appendChild(desc);
       }
       const controls = header.querySelector('.admin-controls');
@@ -182,6 +182,7 @@
     const panels = Array.from(panelsHost.querySelectorAll('[data-admin-panel-view]'));
     const titleEl = header?.querySelector('h2');
     const descriptionEl = header?.querySelector('.admin-page-description');
+    header?.classList.add('is-overview');
 
     function activatePanel(name, shouldScroll = true) {
       const button = navItems.find(item => item.dataset.adminPanel === name);
@@ -197,9 +198,13 @@
         item.classList.toggle('is-active', active);
         item.hidden = !active;
       });
-      if (titleEl) { titleEl.textContent = button.dataset.title || button.textContent.trim(); titleEl.dataset.kicker = (button.dataset.title || button.textContent.trim()).toUpperCase(); }
+      if (titleEl) {
+        titleEl.textContent = button.dataset.title || button.textContent.trim();
+        titleEl.dataset.kicker = button.dataset.kicker || (button.dataset.title || button.textContent.trim()).toUpperCase();
+      }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
-      if (shouldScroll) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      header?.classList.toggle('is-overview', name === 'overview');
+      if (shouldScroll) panelsHost.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }

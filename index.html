@@ -2664,57 +2664,110 @@
       </div>
 
 
-      <!-- ADMIN OVERVIEW -->
-      <div class="admin-overview-grid">
-        <div class="admin-kpi"><div class="admin-kpi-label">Total Records</div><div class="admin-kpi-value" id="analytics-total">0</div><div class="admin-kpi-note">All registrations</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Approved Members</div><div class="admin-kpi-value" id="analytics-approved">0</div><div class="admin-kpi-note">Active new + old members</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Old Members</div><div class="admin-kpi-value" id="analytics-existing">0</div><div class="admin-kpi-note">Old-member records & requests</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Pending</div><div class="admin-kpi-value" id="analytics-pending">0</div><div class="admin-kpi-note">Awaiting verification</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Departments</div><div class="admin-kpi-value" id="analytics-departments">0</div><div class="admin-kpi-note">Distinct departments</div></div>
-        <div class="admin-kpi"><div class="admin-kpi-label">Today</div><div class="admin-kpi-value" id="analytics-today">0</div><div class="admin-kpi-note">Registrations today</div></div>
+      <!-- ADMIN OVERVIEW / ANALYTICS DASHBOARD -->
+      <div class="admin-overview-grid" aria-label="Membership overview metrics">
+        <article class="admin-kpi admin-kpi-new">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">NEW MEMBERS</span><span class="admin-kpi-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-new">0</div>
+          <p class="admin-kpi-note">Registrations through the member portal</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-old">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">OLD MEMBERS</span><span class="admin-kpi-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-existing">0</div>
+          <p class="admin-kpi-note">Records from previous membership sessions</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-total">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">TOTAL REGISTRATIONS</span><span class="admin-kpi-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-total">0</div>
+          <p class="admin-kpi-note">All new and old member records</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-approved">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">APPROVED MEMBERS</span><span class="admin-kpi-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-approved">0</div>
+          <p class="admin-kpi-note">Members with approved status</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-pending">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">PENDING APPLICATIONS</span><span class="admin-kpi-icon"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-pending">0</div>
+          <p class="admin-kpi-note">Awaiting review or verification</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-rejected">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">REJECTED APPLICATIONS</span><span class="admin-kpi-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-rejected">0</div>
+          <p class="admin-kpi-note">Applications marked as rejected</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-departments">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">DEPARTMENTS</span><span class="admin-kpi-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-departments">0</div>
+          <p class="admin-kpi-note">Distinct departments represented</p>
+        </article>
+
+        <article class="admin-kpi admin-kpi-today">
+          <div class="admin-kpi-top"><span class="admin-kpi-label">TODAY'S REGISTRATIONS</span><span class="admin-kpi-icon"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span></div>
+          <div class="admin-kpi-value" id="analytics-today">0</div>
+          <p class="admin-kpi-note">New records received today</p>
+        </article>
       </div>
-      <span id="analytics-new" hidden>0</span>
 
-      <div class="admin-analytics-grid">
-        <div class="analytics-card">
-          <div class="analytics-title"><i class="fa-solid fa-building-columns" style="color:var(--primary);"></i> Department Distribution</div>
-          <div id="department-bars"></div>
-        </div>
+      <div class="admin-analytics-grid" aria-label="Membership analytics">
+        <section class="analytics-card">
+          <div class="analytics-card-heading">
+            <div class="analytics-heading-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></div>
+            <div><h3 class="analytics-title">Department Distribution</h3><p class="analytics-subtitle">Member records across departments</p></div>
+          </div>
+          <div id="department-bars" class="analytics-chart-list"></div>
+        </section>
 
-        <div class="analytics-card">
-          <div class="analytics-title"><i class="fa-solid fa-credit-card" style="color:var(--primary);"></i> Payment / Status</div>
-          <div id="status-bars"></div>
-          <div style="height:1px;background:var(--border-color);margin:1rem 0;"></div>
-          <div class="analytics-title" style="font-size:.82rem;margin-bottom:.7rem;">Payment Method</div>
-          <div id="payment-bars"></div>
-        </div>
+        <section class="analytics-card">
+          <div class="analytics-card-heading">
+            <div class="analytics-heading-icon analytics-heading-icon--green"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+            <div><h3 class="analytics-title">Application Status</h3><p class="analytics-subtitle">Approval progress across all records</p></div>
+          </div>
+          <div id="status-bars" class="analytics-chart-list"></div>
+        </section>
 
-        <div class="analytics-card">
-          <div class="analytics-title"><i class="fa-solid fa-venus-mars" style="color:var(--primary);"></i> Gender Split</div>
+        <section class="analytics-card">
+          <div class="analytics-card-heading">
+            <div class="analytics-heading-icon analytics-heading-icon--purple"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></div>
+            <div><h3 class="analytics-title">Payment Methods</h3><p class="analytics-subtitle">Recorded membership payment channels</p></div>
+          </div>
+          <div id="payment-bars" class="analytics-chart-list"></div>
+        </section>
+
+        <section class="analytics-card">
+          <div class="analytics-card-heading">
+            <div class="analytics-heading-icon analytics-heading-icon--pink"><i class="fa-solid fa-venus-mars" aria-hidden="true"></i></div>
+            <div><h3 class="analytics-title">Member Gender Distribution</h3><p class="analytics-subtitle">Gender breakdown of member records</p></div>
+          </div>
           <div class="gender-wrap">
             <div class="gender-donut" id="gender-donut">
               <div class="gender-center"><strong id="gender-total">0</strong><span>Members</span></div>
             </div>
-            <div id="gender-legend"></div>
+            <div id="gender-legend" class="gender-legend"></div>
           </div>
-        </div>
+        </section>
       </div>
 
       <div class="recent-grid">
-        <div class="analytics-card">
-          <div class="admin-section-head"><h3>Recent Registrations</h3><span class="admin-badge"><i class="fa-solid fa-bolt"></i> Live</span></div>
+        <section class="analytics-card">
+          <div class="admin-section-head"><div><h3>Recent Registrations</h3><p>Latest member records received by the portal</p></div><span class="admin-badge"><i class="fa-solid fa-circle-pulse" aria-hidden="true"></i> LIVE DATA</span></div>
           <div id="recent-registrations"></div>
-        </div>
+        </section>
 
-        <div class="analytics-card">
-          <div class="admin-section-head"><h3>Admin Access</h3><span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> Protected</span></div>
-          <p style="font-size:.78rem;line-height:1.6;color:var(--text-muted);margin-bottom:.8rem;">Signed-in Firebase administrator accounts can manage member records, approvals, exports and the editable website settings from this dashboard.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;">
-            <div style="padding:.8rem;border:1px solid var(--border-color);border-radius:.7rem;"><div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;">Signed-in Admin</div><div id="current-admin-email" style="font-size:.8rem;font-weight:700;color:var(--text-main);word-break:break-word;margin-top:.25rem;">—</div></div>
-            <div style="padding:.8rem;border:1px solid var(--border-color);border-radius:.7rem;"><div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;">Security</div><div style="font-size:.8rem;font-weight:700;color:#10b981;margin-top:.25rem;">Firebase Auth</div></div>
+        <section class="analytics-card">
+          <div class="admin-section-head"><div><h3>Administrator Access</h3><p>Account and workspace security information</p></div><span class="admin-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> PROTECTED</span></div>
+          <p class="admin-access-description">This workspace is restricted to authenticated Firebase administrators. Approved administrators can manage member records, review applications, export data and update the club website.</p>
+          <div class="admin-access-details">
+            <div class="admin-access-detail"><span>SIGNED-IN ADMIN</span><strong id="current-admin-email">—</strong></div>
+            <div class="admin-access-detail"><span>AUTHENTICATION</span><strong class="admin-security-value"><i class="fa-solid fa-lock" aria-hidden="true"></i> Firebase Auth</strong></div>
           </div>
-
-        </div>
+        </section>
       </div>
 
       <div class="form-card admin-profile-card" style="margin-bottom:1.5rem;">

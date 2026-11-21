@@ -1,17 +1,16 @@
-# Debating Club of BUBT Website — separated source files
+BUBTDC ANALYTICS UPDATE
 
-This package separates the supplied single-file website into HTML, CSS, and JavaScript files.
+These are the four updated full files based on the website ZIP supplied in this conversation.
 
-## Files
-- `index.html` — original page markup and existing external CDN references.
-- `style.css` — all 23 original `<style>` blocks, combined in their original order.
-- `script-*.js` — each original inline JavaScript block extracted separately.
+HOW TO APPLY:
+1. Make a backup of your current four files.
+2. Extract this ZIP.
+3. Copy these four files into the ROOT of your existing BUBTDC website repository and replace the old versions:
+   - index.html
+   - style.css
+   - script-admin-pro-layout.js
+   - script-firebase-portal.js
+4. Keep the existing assets folder, Firebase configuration, Functions and all other project files unchanged.
+5. Commit the four changed files to the main branch and let Vercel deploy.
 
-## Important
-- The JavaScript files are kept in the project root intentionally. This preserves the original relative URL behavior for references such as `assets/Logo/logo.png`.
-- Keep the existing `assets/` directory and any Firebase/hosting configuration files in the same project as before. They were not present in the uploaded HTML file, so they are not included in this package.
-- Existing inline `style="..."` attributes and inline HTML event attributes remain in `index.html`; they are left as-is to avoid changing dynamically controlled styles or behavior.
-- No page content, labels, layout rules, CSS declarations, or JavaScript logic were intentionally edited. The original CSS block order and JavaScript execution positions/types are preserved.
-
-## GitHub
-Upload the extracted files to the same directory where the old `index.html` lived. Replace the old `index.html` with this one, and add `style.css` plus all `script-*.js` files. Keep your existing asset and backend folders unchanged.
+The update retains the existing Firebase analytics IDs and live renderAnalytics() data flow. Rejected Applications is the only new metric and uses the already-calculated rejected count.

@@ -1372,6 +1372,7 @@ receipt_no: buildReceiptNumber(member)
     $('analytics-total').textContent = total;
     $('analytics-approved').textContent = approved;
     $('analytics-pending').textContent = pending;
+    $('analytics-rejected').textContent = rejected;
     $('analytics-existing').textContent = existingMembersList.length;
     $('analytics-new').textContent = membersList.length;
     $('analytics-departments').textContent = Object.keys(departments).filter(k => k !== 'Unknown').length;
