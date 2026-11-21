@@ -7845,3 +7845,401 @@ body.admin-dashboard-active {
     min-height: 42px;
   }
 }
+
+
+/* ======================================================================
+   BUBTDC ADMIN — IT CLUB INSPIRED SIDEBAR REFINEMENT
+   Sidebar uses the same compact dark navigation language as BITC Admin.
+   Remove the decorative half-circle from every Analytics KPI card.
+   ====================================================================== */
+@media (min-width: 1021px) {
+  #bubtdc-admin-layout.admin-layout-shell {
+    grid-template-columns: 300px minmax(0, 1fr) !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  #bubtdc-admin-layout.admin-layout-shell {
+    grid-template-columns: 250px minmax(0, 1fr) !important;
+  }
+}
+
+#bubtdc-admin-layout .admin-sidebar {
+  background: #0d1422 !important;
+  border-right: 1px solid #253248 !important;
+  color: #cbd5e1 !important;
+  scrollbar-width: thin;
+  scrollbar-color: #34445d transparent;
+}
+
+#bubtdc-admin-layout .admin-sidebar-brand {
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 0 20px !important;
+  gap: 13px !important;
+  background: #0d1422 !important;
+  border-bottom: 1px solid #202c40 !important;
+}
+
+#bubtdc-admin-layout .admin-brand-mark {
+  width: 25px !important;
+  height: 25px !important;
+  flex: 0 0 25px !important;
+  color: #0ea5e9 !important;
+  font-size: 23px !important;
+}
+
+#bubtdc-admin-layout .admin-brand-copy strong {
+  color: #f8fafc !important;
+  font-size: 18px !important;
+  font-weight: 850 !important;
+  letter-spacing: .01em !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-profile {
+  min-height: 82px !important;
+  padding: 15px 20px !important;
+  gap: 12px !important;
+  background: #0d1422 !important;
+  border-bottom: 1px solid #202c40 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-avatar {
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 48px !important;
+  background: #111d30 !important;
+  color: #60a5fa !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-usercopy strong {
+  color: #f1f5f9 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-usercopy span {
+  max-width: 205px !important;
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-section-label {
+  flex: 0 0 auto !important;
+  padding: 22px 25px 11px !important;
+  color: #718198 !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  letter-spacing: .12em !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-nav {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 0 12px 16px !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin !important;
+  scrollbar-color: #34445d transparent !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 62px !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 8px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: #c0ccdc !important;
+  text-align: left !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  box-shadow: none !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item:hover {
+  background: #111d2e !important;
+  color: #f8fafc !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item.is-active {
+  background: #101b2c !important;
+  border-color: transparent !important;
+  color: #38bdf8 !important;
+  box-shadow: none !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item.is-active::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -13px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  border-radius: 0 4px 4px 0 !important;
+  background: #0ea5e9 !important;
+}
+
+#bubtdc-admin-layout .admin-nav-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  background: #152237 !important;
+  color: #71849e !important;
+  font-size: 16px !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item.is-active .admin-nav-icon {
+  background: #09243a !important;
+  color: #38bdf8 !important;
+}
+
+#bubtdc-admin-layout .admin-nav-item > span:nth-child(2) {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+#bubtdc-admin-layout .admin-nav-count {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  padding: 4px 8px !important;
+  border-radius: 999px !important;
+  background: #173354 !important;
+  color: #93c5fd !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-bottom {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  padding: 10px 14px 13px !important;
+  background: #0d1422 !important;
+  border-top: 1px solid #202c40 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-website {
+  min-height: 39px !important;
+  margin: 0 0 7px !important;
+  padding: 6px 9px !important;
+  border: 1px solid #263b59 !important;
+  border-radius: 9px !important;
+  background: #111f33 !important;
+  color: #c7dcf8 !important;
+  font-size: 12px !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-back-icon {
+  width: 27px !important;
+  height: 27px !important;
+  flex-basis: 27px !important;
+  border-radius: 8px !important;
+  background: #1a3454 !important;
+  color: #60a5fa !important;
+}
+
+#bubtdc-admin-layout .admin-theme-toggle {
+  min-height: 38px !important;
+  padding: 4px 7px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+
+/* The theme label and switch match the compact BITC footer row. */
+#bubtdc-admin-layout .admin-theme-toggle > span:first-child {
+  display: none !important;
+}
+
+#bubtdc-admin-layout .admin-theme-toggle > span:nth-child(2) {
+  flex: 1 1 auto !important;
+  color: #94a3b8 !important;
+}
+
+#bubtdc-admin-layout .admin-theme-track {
+  width: 36px !important;
+  height: 20px !important;
+  margin-left: auto !important;
+  background: #475569 !important;
+}
+
+#bubtdc-admin-layout .admin-theme-track i {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-theme-track {
+  background: #2563eb !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-theme-track i {
+  transform: translateX(16px) !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-logout-slot {
+  margin-top: 7px !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-logout {
+  min-height: 46px !important;
+  border: 1px solid rgba(239, 68, 68, .23) !important;
+  border-radius: 10px !important;
+  background: rgba(239, 68, 68, .045) !important;
+  color: #fb7185 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+#bubtdc-admin-layout .admin-sidebar-footnote {
+  margin-top: 10px !important;
+  color: #64748b !important;
+  font-size: 9px !important;
+}
+
+/* Remove the corner half-circle decoration from Analytics metric cards. */
+#bubtdc-admin-layout .admin-kpi::after,
+#bubtdc-admin-layout #admin-panel-overview .admin-kpi::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: none !important;
+}
+
+/* Keep the dark BITC-like sidebar palette when using the dashboard's light mode. */
+#bubtdc-admin-layout.admin-light .admin-sidebar {
+  background: #f8fafc !important;
+  border-right-color: #dbe3ee !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-sidebar-brand,
+#bubtdc-admin-layout.admin-light .admin-sidebar-profile,
+#bubtdc-admin-layout.admin-light .admin-sidebar-bottom {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-brand-copy strong,
+#bubtdc-admin-layout.admin-light .admin-sidebar-usercopy strong {
+  color: #172033 !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-sidebar-usercopy span,
+#bubtdc-admin-layout.admin-light .admin-theme-toggle > span:nth-child(2) {
+  color: #64748b !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-nav-item {
+  color: #475569 !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-nav-item:hover {
+  background: #eef2f7 !important;
+  color: #172033 !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-nav-item.is-active {
+  background: #eaf3ff !important;
+  color: #2563eb !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-nav-icon {
+  background: #e8eef6 !important;
+  color: #64748b !important;
+}
+
+#bubtdc-admin-layout.admin-light .admin-nav-item.is-active .admin-nav-icon {
+  background: #dbeafe !important;
+  color: #2563eb !important;
+}
+
+@media (max-width: 760px) {
+  #bubtdc-admin-layout.admin-layout-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar {
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-brand {
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 0 16px !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-profile,
+  #bubtdc-admin-layout .admin-sidebar-section-label,
+  #bubtdc-admin-layout .admin-sidebar-footnote {
+    display: none !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-nav {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 8px 10px 10px !important;
+  }
+
+  #bubtdc-admin-layout .admin-nav-item {
+    width: auto !important;
+    min-height: 42px !important;
+    flex: 0 0 auto !important;
+    padding: 6px 9px !important;
+    gap: 7px !important;
+    font-size: 11px !important;
+  }
+
+  #bubtdc-admin-layout .admin-nav-icon {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+    font-size: 12px !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-bottom {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    padding: 8px 10px 10px !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-back-website {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  #bubtdc-admin-layout .admin-theme-toggle {
+    width: 100% !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-logout-slot {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+}

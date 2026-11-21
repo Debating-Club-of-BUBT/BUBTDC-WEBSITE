@@ -58,7 +58,7 @@
           <span class="admin-sidebar-back-label">Back to Website</span>
           <i class="fa-solid fa-arrow-up-right-from-square admin-sidebar-back-external" aria-hidden="true"></i>
         </button>
-        <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Appearance</span><span class="admin-theme-track"><i></i></span></button>
+        <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Theme</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
         <div class="admin-sidebar-footnote"><i class="fa-solid fa-shield-halved"></i> Protected administrator area</div>
       </div>`;

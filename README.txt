@@ -1,25 +1,25 @@
-BUBTDC ADMIN DASHBOARD — UI REFINEMENT
+BUBTDC ADMIN — IT CLUB INSPIRED SIDEBAR REFINEMENT
 
-This update changes only the administrator layout presentation.
-
-Files to replace in the existing website project:
+Files in this package:
 1. style.css
 2. script-admin-pro-layout.js
 
 What changed:
-- The right-hand dashboard now uses the browser/page scrollbar at the far right.
-- The Analytics/content area no longer has a separate inner vertical scrollbar.
-- The left sidebar stays fixed while its Management navigation list scrolls independently, matching the reference layout.
-- The Back to Website action has moved from the fixed sidebar footer to a compact button in the workspace page header. It no longer reduces the visible Management navigation area.
-- The club logo and VOICE OF LOGIC subtitle were removed from the Admin brand bar. It now uses a blue grid icon and BUBTDC ADMIN text, inspired by the IT Club reference.
-- The existing Firebase/admin data hooks, original button IDs, and navigation actions are retained.
+- Sidebar palette, dimensions, typography, spacing and navigation icons refined to match the BITC Admin reference more closely.
+- Sidebar menu remains independently scrollable; Back to Website, Theme and Sign out remain in the fixed sidebar footer.
+- Analytics KPI corner half-circle decorations removed.
+- Theme label changed from Appearance to Theme to match the reference sidebar.
+- Existing admin panel IDs, navigation actions, Firebase logic and Back to Website click handler were preserved.
 
 How to apply:
-1. Extract this ZIP.
-2. Copy style.css and script-admin-pro-layout.js from the extracted folder.
-3. Paste them into the same root folder where your current index.html is located.
-4. Replace the two existing files when Windows asks.
-5. Do not delete or replace assets/, Firebase config, functions/, or other website files.
-6. Commit both updated files to the GitHub main branch and let Vercel deploy.
+1. Make a backup of your current style.css and script-admin-pro-layout.js.
+2. Replace those two files in the website root with the files in this package.
+3. Commit and push both files to the connected GitHub repository's main branch.
+4. After Vercel deployment is Ready, hard-refresh the website (Ctrl + Shift + R).
 
-Note: The JS file is loaded by index.html as script-admin-pro-layout.js and the stylesheet is loaded as style.css. No index.html edit is needed for this update.
+Do not delete or replace index.html, Firebase configuration, functions, assets or other project files.
+
+Validation completed:
+- JavaScript syntax check passed.
+- CSS parse check passed with no parse errors.
+- A live browser/Firebase test has not been performed in this package build.
