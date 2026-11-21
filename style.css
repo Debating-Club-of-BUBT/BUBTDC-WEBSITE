@@ -7467,3 +7467,294 @@ body.admin-dashboard-active {
   #bubtdc-admin-layout .admin-kpi-icon { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; font-size: 12px; }
   #bubtdc-admin-layout .admin-access-details { grid-template-columns: 1fr; }
 }
+
+/* ======================================================================
+   BUBTDC ADMIN — REFINED IT-CLUB-INSPIRED SHELL
+   Main dashboard uses the page scrollbar; only the sidebar menu has its
+   own scroll area. Website shortcut is kept in the top page header.
+   ====================================================================== */
+body.admin-dashboard-active {
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+
+#bubtdc-admin-layout.admin-layout-shell {
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible !important;
+  align-items: start;
+}
+
+#bubtdc-admin-layout .admin-sidebar {
+  position: sticky !important;
+  top: 0 !important;
+  align-self: start;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+
+#bubtdc-admin-layout .admin-sidebar-brand {
+  height: 96px;
+  min-height: 96px;
+  padding: 0 25px;
+  gap: 14px;
+}
+
+#bubtdc-admin-layout .admin-brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0ea5e9;
+  font-size: 25px;
+  line-height: 1;
+}
+
+#bubtdc-admin-layout .admin-brand-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#bubtdc-admin-layout .admin-brand-copy strong {
+  color: #f8fafc;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: .005em;
+  line-height: 1.2;
+}
+
+#bubtdc-admin-layout .admin-sidebar-profile {
+  min-height: 104px;
+  padding: 18px 25px;
+  gap: 13px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-avatar {
+  width: 54px;
+  height: 54px;
+  flex-basis: 54px;
+  font-size: 19px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-usercopy strong {
+  font-size: 13px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-usercopy span {
+  max-width: 190px;
+  font-size: 11px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-section-label {
+  flex: 0 0 auto;
+  padding: 22px 29px 12px;
+  font-size: 10px;
+}
+
+#bubtdc-admin-layout .admin-sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #40516a transparent;
+}
+
+#bubtdc-admin-layout .admin-sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 16px 14px 17px;
+  background: #0d1523;
+}
+
+/* The whole right-hand workspace participates in the document scroll. */
+#bubtdc-admin-layout .admin-workspace {
+  display: block !important;
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 0;
+  overflow: visible !important;
+  padding: 42px clamp(24px, 2.6vw, 48px) 54px;
+  background: #080d16;
+}
+
+#bubtdc-admin-layout .admin-topbar {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 28px;
+  padding: 5px 0 25px;
+}
+
+#bubtdc-admin-layout .admin-topbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#bubtdc-admin-layout .admin-topbar.is-overview .admin-topbar-actions {
+  display: none !important;
+}
+
+#bubtdc-admin-layout .admin-back-website {
+  order: 3;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  margin: 0 0 0 auto;
+  padding: 9px 13px;
+  border: 1px solid #27364b;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .62);
+  color: #cbd5e1;
+  white-space: nowrap;
+  font: 700 12px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+#bubtdc-admin-layout .admin-back-website:hover {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, .45);
+  background: rgba(56, 189, 248, .09);
+  color: #7dd3fc;
+}
+
+#bubtdc-admin-layout .admin-back-website > i:first-child {
+  color: #38bdf8;
+  font-size: 13px;
+}
+
+#bubtdc-admin-layout .admin-back-website > i:last-child {
+  color: #71829b;
+  font-size: 10px;
+}
+
+#bubtdc-admin-layout .admin-panels-host {
+  display: block;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0;
+  overflow: visible !important;
+  padding: 0 0 28px;
+  overscroll-behavior: auto;
+  scrollbar-width: auto;
+}
+
+#bubtdc-admin-layout .admin-panels-host::-webkit-scrollbar {
+  display: none;
+}
+
+#bubtdc-admin-layout.admin-light .admin-workspace {
+  background: #f3f6fb;
+}
+
+@media (max-width: 1020px) {
+  #bubtdc-admin-layout .admin-workspace {
+    padding: 30px 22px 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  #bubtdc-admin-layout.admin-layout-shell {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-brand {
+    height: 62px;
+    min-height: 62px;
+    padding: 0 16px;
+  }
+
+  #bubtdc-admin-layout .admin-brand-mark {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+    font-size: 22px;
+  }
+
+  #bubtdc-admin-layout .admin-brand-copy strong {
+    font-size: 15px;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-profile,
+  #bubtdc-admin-layout .admin-sidebar-section-label,
+  #bubtdc-admin-layout .admin-sidebar-footnote {
+    display: none;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-nav {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  #bubtdc-admin-layout .admin-sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 10px;
+    border-top: 0;
+  }
+
+  #bubtdc-admin-layout .admin-workspace {
+    height: auto !important;
+    min-height: 0;
+    overflow: visible !important;
+    padding: 19px 13px 30px;
+  }
+
+  #bubtdc-admin-layout .admin-topbar {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 19px;
+    padding-bottom: 18px;
+  }
+
+  #bubtdc-admin-layout .admin-back-website {
+    order: 2;
+    margin-left: 0;
+  }
+
+  #bubtdc-admin-layout .admin-topbar-title {
+    flex: 1 1 100%;
+  }
+
+  #bubtdc-admin-layout .admin-topbar-actions {
+    order: 3;
+    width: 100%;
+  }
+}

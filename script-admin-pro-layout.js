@@ -34,8 +34,8 @@
     sidebar.setAttribute('aria-label', 'Administrator navigation');
     sidebar.innerHTML = `
       <div class="admin-sidebar-brand">
-        <div class="admin-brand-logo"><img src="assets/Logo/logofavicon.png" alt="Debating Club of BUBT logo" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=&quot;admin-brand-fallback&quot;>DC</span>'"></div>
-        <div class="admin-brand-copy"><strong>BUBTDC ADMIN</strong><span>VOICE OF LOGIC</span></div>
+        <span class="admin-brand-mark" aria-hidden="true"><i class="fa-solid fa-border-all"></i></span>
+        <div class="admin-brand-copy"><strong>BUBTDC ADMIN</strong></div>
       </div>
       <div class="admin-sidebar-profile">
         <div class="admin-sidebar-avatar" id="admin-sidebar-avatar"><i class="fa-solid fa-user-shield"></i><img id="admin-sidebar-photo" alt="Administrator profile" hidden></div>
@@ -53,7 +53,6 @@
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Control Center" data-description="Update homepage content and manage administrator profile settings."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
       </nav>
       <div class="admin-sidebar-bottom">
-        <button type="button" class="admin-back-website" id="admin-back-website"><span class="admin-back-website-icon"><i class="fa-solid fa-arrow-left"></i></span><span>Back to Website</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
         <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Appearance</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
         <div class="admin-sidebar-footnote"><i class="fa-solid fa-shield-halved"></i> Protected administrator area</div>
@@ -125,6 +124,15 @@
         logoutSlot.appendChild(logout);
       }
       if (controls) controls.classList.add('admin-topbar-actions');
+
+      // Keep the website shortcut in the page header, not in the fixed sidebar footer.
+      // This preserves the full-height management navigation area.
+      const backWebsite = document.createElement('button');
+      backWebsite.type = 'button';
+      backWebsite.className = 'admin-back-website';
+      backWebsite.id = 'admin-back-website';
+      backWebsite.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Back to Website</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+      header.appendChild(backWebsite);
     }
 
     // Add useful search controls to the existing member table without replacing its data or action buttons.
@@ -204,13 +212,13 @@
       }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
       header?.classList.toggle('is-overview', name === 'overview');
-      if (shouldScroll) panelsHost.scrollTo({ top: 0, behavior: 'smooth' });
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }
     navItems.forEach(item => item.addEventListener('click', () => activatePanel(item.dataset.adminPanel)));
 
-    sidebar.querySelector('#admin-back-website')?.addEventListener('click', () => {
+    header?.querySelector('#admin-back-website')?.addEventListener('click', () => {
       if (typeof window.navigate === 'function') window.navigate('home');
       else {
         document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active-view'));
