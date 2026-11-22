@@ -65,3 +65,12 @@ PROFILE PAGE NAVIGATION
 - The sidebar Profile item opens the new public-style profile page rather than the old embedded dashboard panel.
 - Use the normal website navigation at the top to return to Home or visit Events, Committee, Gallery and Contact.
 - The public profile page intentionally contains no Back to Website button.
+
+
+DATABASE-DRIVEN ADMIN ACCESS UPDATE
+
+- Admin sign-in now verifies the entered password with Firebase Authentication, then checks the signed-in user's own Firestore `admins/{uid}` record.
+- The Admin record must have email matching the Firebase Auth email, role `admin` (or `administrator`), and active=true.
+- A member registration with the same Gmail is looked up separately so the Admin Profile can show that real membership record.
+- Passwords are never stored in Firestore.
+- IMPORTANT: see ADMIN-ACCESS-SETUP.md and FIRESTORE-ADMIN-ACCESS-ADDENDUM.txt. Create the Admin registry document in Firebase Console and merge/publish the Rules addendum into your existing Firestore Rules. The ZIP cannot modify your live Firebase project.

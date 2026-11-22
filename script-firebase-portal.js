@@ -466,9 +466,51 @@
 
   let isAdmin = false;
 
-  // UI authorization is based on a server-issued Firebase custom claim, never
-  // merely on the fact that a Firebase user has signed in. Firestore Rules and
-  // callable functions must enforce the same claim server-side.
+  // Database-driven administrator authorization.
+  // Password verification is handled by Firebase Authentication; Firestore
+  // stores only the administrator role/allowlist, never a plaintext password.
+  // The primary registry document ID is the Firebase Auth UID.
+  async function readBubtdcAdminAccess(user) {
+    if (!user?.uid || !user?.email) return { authorized: false, source: 'none' };
+    const email = String(user.email).trim().toLowerCase();
+    let registryError = null;
+
+    try {
+      const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+      if (adminSnap.exists()) {
+        const data = adminSnap.data() || {};
+        const savedEmail = String(data.email || '').trim().toLowerCase();
+        const role = String(data.role || '').trim().toLowerCase();
+        const active = data.active === true || String(data.status || '').trim().toLowerCase() === 'active';
+        if (savedEmail === email && active && ['admin', 'administrator'].includes(role)) {
+          return { authorized: true, source: 'firestore-admin-registry', record: data };
+        }
+        return { authorized: false, source: 'firestore-admin-registry', record: data };
+      }
+    } catch (error) {
+      registryError = error;
+      console.error('Could not read the administrator registry:', error?.code || error);
+    }
+
+    // Keep compatibility for an existing account with a trusted Firebase claim.
+    try {
+      const tokenResult = await user.getIdTokenResult(true);
+      if (tokenResult?.claims?.admin === true) {
+        return { authorized: true, source: 'firebase-custom-claim' };
+      }
+    } catch (error) {
+      console.error('Unable to verify the legacy Firebase administrator claim:', error);
+    }
+
+    if (registryError?.code === 'permission-denied' || registryError?.code === 'firestore/permission-denied') {
+      const error = new Error('Firebase blocked the administrator database check. Add the BUBTDC Admin Firestore Rules and create an active admins document using this Firebase Auth UID, then try again.');
+      error.code = 'app/admin-registry-permission-denied';
+      error.cause = registryError;
+      throw error;
+    }
+    return { authorized: false, source: 'none' };
+  }
+
   window.__bubtdcAdminStateSync = async (user) => {
     const loginBox = document.getElementById('admin-login');
     const dashboard = document.getElementById('admin-dashboard');
@@ -484,13 +526,8 @@
       return false;
     }
 
-    let authorized = false;
-    try {
-      const tokenResult = await user.getIdTokenResult(true);
-      authorized = tokenResult?.claims?.admin === true;
-    } catch (error) {
-      console.error('Unable to verify the Firebase administrator claim:', error);
-    }
+    const adminAccess = await readBubtdcAdminAccess(user);
+    const authorized = !!adminAccess.authorized;
 
     if (authorized) {
       const sessionAllowed = await startAdminDeviceSession(user);
@@ -513,7 +550,7 @@
       loginBox?.classList.remove('hidden-section');
       dashboard?.classList.add('hidden-section');
       if (status) {
-        status.textContent = 'This account is not authorized as a BUBTDC administrator. Ask the project owner to grant the admin role, then sign in again.';
+        status.textContent = 'This Gmail is not assigned an active BUBTDC administrator role. A member account can still sign in to its member profile.';
         status.style.display = 'block';
         status.style.borderColor = 'rgba(239,68,68,.22)';
         status.style.background = 'rgba(239,68,68,.08)';
@@ -525,6 +562,8 @@
 
     isAdmin = true;
     window.__bubtdcAdminAuthenticated = true;
+    window.__bubtdcAdminAccessSource = adminAccess.source;
+    window.__bubtdcAdminAccessRecord = adminAccess.record || null;
     loginBox?.classList.add('hidden-section');
     dashboard?.classList.remove('hidden-section');
     const email = document.getElementById('current-admin-email');
@@ -810,26 +849,31 @@ receipt_no: buildReceiptNumber(member)
   }
 
 
-  // Match the authenticated admin to their real BUBTDC membership record.
-  // The record is only displayed when its email or auth UID matches exactly.
+  // Match the administrator to the member registration created with the same Gmail.
+  // Query only that email so the profile never has to scan unrelated records.
   async function findAdminMembershipRecord(user) {
-    if (!user?.uid) return null;
-    const email = String(user.email || '').trim().toLowerCase();
+    if (!user?.uid || !user?.email) return null;
+    const email = String(user.email).trim().toLowerCase();
     try {
-      const snapshot = await getDocs(collection(db, 'members'));
-      const candidates = snapshot.docs.map(item => ({ id: item.id, ...(item.data() || {}) }))
-        .filter(item => item.role !== ADMIN_PROFILE_ROLE && !String(item.role || '').startsWith('__'));
-      const matched = candidates.map(item => {
-        const authUidMatch = String(item.auth_uid || item.member_auth_uid || '').trim() === user.uid;
-        const authEmailMatch = email && String(item.auth_email || '').trim().toLowerCase() === email;
-        const memberEmailMatch = email && String(item.email || '').trim().toLowerCase() === email;
-        const score = authUidMatch ? 300 : authEmailMatch ? 200 : memberEmailMatch ? 100 : 0;
-        return { item, score };
+      const [byMemberEmail, byAuthEmail] = await Promise.all([
+        getDocs(query(collection(db, 'members'), where('email', '==', email))),
+        getDocs(query(collection(db, 'members'), where('auth_email', '==', email)))
+      ]);
+      const candidates = new Map();
+      [...byMemberEmail.docs, ...byAuthEmail.docs].forEach(item => {
+        const data = item.data() || {};
+        if (data.role === ADMIN_PROFILE_ROLE || String(data.role || '').startsWith('__')) return;
+        candidates.set(item.id, { id: item.id, ...data });
+      });
+      const matched = [...candidates.values()].map(item => {
+        const memberEmailMatch = String(item.email || '').trim().toLowerCase() === email;
+        const authEmailMatch = String(item.auth_email || '').trim().toLowerCase() === email;
+        return { item, score: authEmailMatch ? 200 : memberEmailMatch ? 100 : 0 };
       }).filter(entry => entry.score > 0)
         .sort((a, b) => b.score - a.score || Number(String(b.item.status || '').toLowerCase() === 'approved') - Number(String(a.item.status || '').toLowerCase() === 'approved'));
       return matched[0]?.item || null;
     } catch (error) {
-      console.warn('Could not locate the administrator membership record:', error?.code || error);
+      console.warn('Could not locate the administrator membership record by its Gmail:', error?.code || error);
       return null;
     }
   }
@@ -4229,9 +4273,25 @@ receipt_no: buildReceiptNumber(member)
     auth,
     async (user) => {
 
-      const authorizedAdmin = typeof window.__bubtdcAdminStateSync === 'function'
-        ? await window.__bubtdcAdminStateSync(user)
-        : false;
+      let authorizedAdmin = false;
+      try {
+        authorizedAdmin = typeof window.__bubtdcAdminStateSync === 'function'
+          ? await window.__bubtdcAdminStateSync(user)
+          : false;
+      } catch (authzError) {
+        console.error('Administrator database authorization could not be completed:', authzError?.code || authzError);
+        const status = $('admin-auth-status');
+        if (status) {
+          status.textContent = authzError?.message || 'Could not verify administrator access in Firestore. Check the BUBTDC Admin Rules setup.';
+          status.style.display = 'block';
+          status.style.borderColor = 'rgba(239,68,68,.22)';
+          status.style.background = 'rgba(239,68,68,.08)';
+          status.style.color = '#fca5a5';
+        }
+        $('admin-login')?.classList.remove('hidden-section');
+        $('admin-dashboard')?.classList.add('hidden-section');
+        return;
+      }
 
       if (user && !authorizedAdmin) {
         // Fail closed: do not initialize or render private administrator data.
@@ -5018,6 +5078,9 @@ password_enabled:
             break;
           case "auth/network-request-failed":
             message = "Network error. Check your internet connection and try again.";
+            break;
+          case "app/admin-registry-permission-denied":
+            message = error.message || "Firestore Rules do not allow the administrator Gmail to be checked. Apply the BUBTDC Admin Rules addendum.";
             break;
           default:
             message = error?.message || "Admin login failed.";

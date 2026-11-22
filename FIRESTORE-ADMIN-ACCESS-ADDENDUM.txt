@@ -1,0 +1,83 @@
+BUBTDC — DATABASE-DRIVEN ADMIN ACCESS (FIRESTORE RULES ADDENDUM)
+
+IMPORTANT SECURITY DESIGN
+- Firebase Authentication verifies the administrator's Gmail and password.
+- Firestore stores only the administrator role and active status.
+- NEVER save a plaintext password, password hash, or reusable secret in Firestore.
+- The Admin dashboard is granted only when the signed-in Firebase Auth UID has
+  a matching active document in the `admins` collection (or an existing trusted
+  Firebase custom claim for backward compatibility).
+
+1) ADD THIS FUNCTION inside:
+   service cloud.firestore { match /databases/{database}/documents { ... } }
+
+   function isBubtdcAdmin() {
+     return request.auth != null && (
+       request.auth.token.admin == true ||
+       (
+         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['admin', 'administrator'] &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email
+       )
+     );
+   }
+
+2) ADD THIS MATCH BLOCK at the same level as your other collection matches:
+
+   match /admins/{adminUid} {
+     // A signed-in user may check only their own Admin record.
+     allow get: if request.auth != null && request.auth.uid == adminUid;
+     allow list: if false;
+     // Create/update Admin access manually in Firebase Console, not from the browser.
+     allow create, update, delete: if false;
+   }
+
+3) INSIDE YOUR EXISTING match /members/{memberId} BLOCK, add:
+
+     allow read, write: if isBubtdcAdmin();
+
+   If your rules do not yet contain a members match, add:
+
+   match /members/{memberId} {
+     allow read, write: if isBubtdcAdmin();
+   }
+
+   Do NOT delete your existing public/member registration rules. Firestore allow
+   statements are additive (OR); keep the current registration, member portal,
+   gallery, website settings and other rules, then add the Admin allowance above.
+
+4) PUBLISH the updated rules in Firebase Console:
+   Firebase Console → Firestore Database → Rules → Publish.
+
+ADMIN REGISTRY DOCUMENT
+- Open Firebase Console → Authentication → Users.
+- Find the exact Admin Gmail account and copy its Firebase UID.
+- Open Firestore Database → Data.
+- Create collection: admins
+- Create document ID: paste that Firebase Auth UID exactly.
+- Add these fields:
+
+  email   (string)  = the same Gmail used by the Firebase Auth account
+  role    (string)  = admin
+  active  (boolean) = true
+
+- Save the document.
+- The password remains in Firebase Authentication → Users. Use the Auth user's
+  password/reset-password flow there. Do not add a password field to Firestore.
+
+HOW ACCESS WORKS
+1. User enters Gmail and password in the website Login page.
+2. Firebase Authentication verifies the password.
+3. The website checks admins/{Firebase UID} for matching email, role=admin and
+   active=true.
+4. Only that account opens Admin Dashboard. A normal member with no active Admin
+   record is routed through the member login and cannot open Admin Dashboard.
+5. If the same Gmail also exists in members, the Admin Profile loads that real
+   member record by the same registered email. If no matching member record
+   exists, membership-specific fields remain blank rather than fabricated.
+
+The website ZIP cannot publish your live Firebase rules or create the Admin
+registry document. Those two Firebase Console steps are required before the
+new database-based Admin login can work. Live Firebase permissions could not
+be tested from this offline project build.
