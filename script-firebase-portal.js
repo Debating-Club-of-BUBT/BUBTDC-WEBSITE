@@ -2187,9 +2187,13 @@ receipt_no: buildReceiptNumber(member)
 
   function updateHeaderProfile() {
     const profile = $("header-profile");
-    const loginBtn = $("student-header-login-btn");
-    const committeeLoginBtn = $("committee-header-login-btn");
+    const loginBtn = null;
+    const committeeLoginBtn = null;
     const portalLoginBtn = $("portal-login-btn");
+    const setPortalLoginVisible = visible => {
+      if (!portalLoginBtn) return;
+      portalLoginBtn.style.setProperty("display", visible ? "inline-flex" : "none", "important");
+    };
     if (!profile) return;
     closeHeaderProfileMenu();
 
@@ -2202,7 +2206,7 @@ receipt_no: buildReceiptNumber(member)
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "none";
-      if (portalLoginBtn) portalLoginBtn.style.display = "none";
+      setPortalLoginVisible(false);
       $("header-profile-name").textContent = displayName;
       $("header-profile-role").textContent = displayRole;
       $("header-profile-menu-name").textContent = displayName;
@@ -2219,7 +2223,7 @@ receipt_no: buildReceiptNumber(member)
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "none";
-      if (portalLoginBtn) portalLoginBtn.style.display = "none";
+      setPortalLoginVisible(false);
       $("header-profile-name").textContent = name;
       $("header-profile-role").textContent = position;
       $("header-profile-menu-name").textContent = name;
@@ -2234,7 +2238,7 @@ receipt_no: buildReceiptNumber(member)
       profile.classList.add("visible");
       if (loginBtn) loginBtn.style.display = "none";
       if (committeeLoginBtn) committeeLoginBtn.style.display = "";
-      if (portalLoginBtn) portalLoginBtn.style.display = "none";
+      setPortalLoginVisible(false);
       $("header-profile-name").textContent = name;
       $("header-profile-role").textContent = "Member";
       $("header-profile-menu-name").textContent = name;
@@ -2246,7 +2250,7 @@ receipt_no: buildReceiptNumber(member)
     profile.classList.remove("visible");
     if (loginBtn) loginBtn.style.display = "";
     if (committeeLoginBtn) committeeLoginBtn.style.display = "";
-    if (portalLoginBtn) portalLoginBtn.style.display = "";
+    setPortalLoginVisible(true);
     setHeaderAvatar("");
   }
 
@@ -2344,12 +2348,10 @@ receipt_no: buildReceiptNumber(member)
           auth.currentUser
         ) {
 
-          signOut(auth)
-            .then(() =>
-              showToast(
-                "Logged out successfully"
-              )
-            );
+          signOut(auth).then(() => {
+            navigate("student");
+            showToast("Logged out successfully");
+          });
 
           return;
 
@@ -2361,9 +2363,9 @@ receipt_no: buildReceiptNumber(member)
           committeeMember = null;
           try { await signOut(memberAuth); } catch (_) {}
           showCommitteeLogin();
-          navigate("committee-portal");
+          navigate("student");
           updateHeaderProfile();
-          showToast("Committee account logged out.");
+          showToast("Logged out. You can sign in with another account.");
           return;
         }
 
@@ -2482,22 +2484,18 @@ receipt_no: buildReceiptNumber(member)
   function getMemberAuthEmail(memberOrId, role = "student") {
     const member = memberOrId && typeof memberOrId === "object" ? memberOrId : null;
 
-    // New member accounts use a private Firebase-auth email derived from the
-    // permanent Student ID. This keeps login independent from the member's
-    // contact email and avoids duplicate/invalid email problems.
+    // Existing accounts keep their stored Firebase email so older passwords
+    // continue working. New accounts use the Gmail supplied during registration.
     const savedAuth = String(member?.auth_email || "").trim().toLowerCase();
     if (savedAuth) return savedAuth;
 
-    const rawId = String(
-      member?.student_id ||
-      member?.id ||
-      memberOrId ||
-      "account"
-    ).trim();
+    const registeredEmail = String(member?.email || "").trim().toLowerCase();
+    if (registeredEmail) return registeredEmail;
+
+    // Legacy fallback for records created before registered-email login.
+    const rawId = String(member?.student_id || member?.id || memberOrId || "account").trim();
     const clean = rawId.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 60) || "account";
-    const roleKey = String(role || member?.role || "student").toLowerCase() === "committee"
-      ? "committee"
-      : "student";
+    const roleKey = String(member?.role || role || "student").toLowerCase() === "committee" ? "committee" : "student";
     return `member.${roleKey}.${clean}@bubtdc-member.firebaseapp.com`;
   }
 
@@ -2536,9 +2534,7 @@ receipt_no: buildReceiptNumber(member)
     const modal = $("member-password-modal");
     if (!modal) return;
     $("member-password-role").value = role;
-    $("member-password-modal-title").textContent = role === "committee"
-      ? "Activate Committee Account"
-      : "Activate Student Account";
+    $("member-password-modal-title").textContent = "Set Up Your Member Account";
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
     setTimeout(() => {
@@ -2574,8 +2570,10 @@ receipt_no: buildReceiptNumber(member)
       );
       const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const candidates = role === "committee"
-        ? records.filter(m => m.role === "Committee")
-        : records.filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE && m.role !== GALLERY_ROLE);
+        ? records.filter(m => m.role === "Committee" && !m.committee_archive && !m.committee_term_placeholder)
+        : role === "all"
+          ? records.filter(m => ![HERO_SLIDE_ROLE, ADMIN_PROFILE_ROLE, GALLERY_ROLE, SITE_EDITOR_ROLE, EVENT_ROLE].includes(String(m.role || "")) && !String(m.role || "").startsWith("__") && !m.committee_archive && !m.committee_term_placeholder)
+          : records.filter(m => m.role !== "Committee" && m.role !== HERO_SLIDE_ROLE && m.role !== ADMIN_PROFILE_ROLE && m.role !== GALLERY_ROLE && m.role !== SITE_EDITOR_ROLE && m.role !== EVENT_ROLE && !String(m.role || "").startsWith("__"));
       const member = candidates.find(m => normalizePhone(m.phone) === cleanPhone);
 
       if (!member) {
@@ -2597,7 +2595,7 @@ receipt_no: buildReceiptNumber(member)
           console.warn("Member auth created but Firestore auth metadata could not be updated:", dbError);
         }
         await signOut(memberAuth);
-        showToast("Password created successfully. You can now sign in with Student ID and password.");
+        showToast("Password created successfully. You can now sign in with your registered email address.");
         closeMemberPasswordModal();
         return true;
       } catch (createError) {
@@ -2614,7 +2612,7 @@ receipt_no: buildReceiptNumber(member)
               password_updated_at: Date.now()
             });
             await signOut(memberAuth);
-            showToast("Password activated successfully. You can now sign in.");
+            showToast("Password activated successfully. You can now sign in with your registered email address.");
             closeMemberPasswordModal();
             return true;
           } catch (existingAuthError) {
@@ -2642,13 +2640,10 @@ receipt_no: buildReceiptNumber(member)
     return false;
   }
 
-  async function createOrAttachMemberAuth(memberDocId, password, role = "student", studentId = "") {
-    const loginEmail = getMemberAuthEmail({ id: memberDocId, student_id: studentId, role }, role);
-    const credential = await createUserWithEmailAndPassword(
-      memberAuth,
-      loginEmail,
-      password
-    );
+  async function createOrAttachMemberAuth(memberDocId, password, role = "student", studentId = "", registeredEmail = "") {
+    const loginEmail = String(registeredEmail || "").trim().toLowerCase() ||
+      getMemberAuthEmail({ id: memberDocId, student_id: studentId, role }, role);
+    const credential = await createUserWithEmailAndPassword(memberAuth, loginEmail, password);
     return { user: credential.user, email: loginEmail };
   }
 
@@ -2884,9 +2879,13 @@ receipt_no: buildReceiptNumber(member)
   function showCommitteeLogin() {
     committeeMember = null;
     updateHeaderProfile();
-    $("committee-login-panel")?.classList.remove("hidden-section");
+    $("committee-login-panel")?.classList.add("hidden-section");
     $("committee-registration-panel")?.classList.add("hidden-section");
     $("committee-dashboard-panel")?.classList.add("hidden-section");
+    // Committee accounts also use the one shared Gmail/password login screen.
+    if (document.getElementById("view-committee-portal")?.classList.contains("active-view")) {
+      window.navigate("student");
+    }
   }
 
   function showCommitteeRegistration() {
@@ -3079,7 +3078,7 @@ receipt_no: buildReceiptNumber(member)
         dob: escapeHTML($("committee-reg-dob").value),
         gender: escapeHTML($("committee-reg-gender").value),
         phone: escapeHTML(phone),
-        email: escapeHTML($("committee-reg-email").value.trim()),
+        email: escapeHTML($("committee-reg-email").value.trim().toLowerCase()),
         bio: escapeHTML($("committee-reg-bio").value.trim()),
         linkedin: escapeHTML($("committee-reg-linkedin").value.trim()),
         facebook: escapeHTML($("committee-reg-facebook").value.trim()),
@@ -3099,7 +3098,7 @@ receipt_no: buildReceiptNumber(member)
       memberRef = await addDoc(collection(db, "members"), data);
 
       try {
-        const authResult = await createOrAttachMemberAuth(memberRef.id, password, "committee", data.student_id);
+        const authResult = await createOrAttachMemberAuth(memberRef.id, password, "committee", data.student_id, data.email);
         authCreated = true;
         await updateDoc(memberRef, { auth_uid: authResult.user.uid, auth_email: authResult.email, password_enabled: true, password_updated_at: Date.now() });
         await signOut(memberAuth);
@@ -3135,8 +3134,8 @@ receipt_no: buildReceiptNumber(member)
     try { await signOut(memberAuth); } catch (_) {}
     showCommitteeLogin();
     updateHeaderProfile();
-    navigate("committee-portal");
-    showToast("Committee account logged out.");
+    navigate("student");
+    showToast("Committee account logged out. Sign in using your registered Gmail address.");
   };
 
   // ==========================================
@@ -3449,72 +3448,191 @@ receipt_no: buildReceiptNumber(member)
 
 
   // ==========================================
-  // STUDENT LOGIN
+  // UNIFIED LOGIN: administrators and members
   // ==========================================
-  async function loginStudent(studentId, password) {
-    const cleanId = String(studentId || "").trim();
-    const cleanPassword = String(password || "");
-    if (!cleanId || !cleanPassword) {
-      showToast("Please enter Student ID and password.", "error");
-      return;
-    }
-    if (cleanPassword.length < 8) {
-      showToast("Password must be at least 8 characters long.", "error");
-      return;
-    }
-
+  async function findMemberRecordByEmail(email) {
+    const normalized = String(email || "").trim().toLowerCase();
+    if (!normalized) return null;
+    let records = [];
     try {
-      const matchedMember = await findMemberRecord(cleanId, "student");
-      if (!matchedMember) {
-        showToast("Student ID not found.", "error");
-        return;
-      }
-      if (matchedMember.status !== "Approved") {
-        showToast("Your membership is still pending approval.", "error");
-        return;
-      }
-      let credential = null;
-      const emailsToTry = Array.from(new Set([
-        getMemberAuthEmail(matchedMember, "student"),
-        matchedMember.auth_email ? String(matchedMember.auth_email).trim().toLowerCase() : "",
-        matchedMember.email ? String(matchedMember.email).trim().toLowerCase() : "",
-        getLegacyMemberAuthEmail(matchedMember, "student")
-      ].filter(Boolean)));
+      const exact = await getDocs(query(collection(db, "members"), where("email", "==", normalized)));
+      records = exact.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (error) {
+      console.warn("Exact member-email lookup was not available; using case-insensitive fallback.", error?.code || error);
+    }
+    if (!records.some(record => String(record.email || "").trim().toLowerCase() === normalized)) {
+      const all = await getDocs(collection(db, "members"));
+      records = all.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
 
-      let lastAuthError = null;
-      for (const email of emailsToTry) {
+    const hiddenRoles = new Set([
+      HERO_SLIDE_ROLE, ADMIN_PROFILE_ROLE, GALLERY_ROLE, SITE_EDITOR_ROLE, EVENT_ROLE,
+      "__existing_member_claim__", "__existing_member_claim_rejected__",
+      "__committee_archive_settings__", "__system_member_serial_counter__", "__bubtdc_member_serial_counter__"
+    ]);
+    const matches = records.filter(member => {
+      const role = String(member.role || "").trim();
+      const roleLower = role.toLowerCase();
+      if (String(member.email || "").trim().toLowerCase() !== normalized) return false;
+      if (hiddenRoles.has(role) || role.startsWith("__")) return false;
+      if (member.committee_archive === true || member.committee_term_placeholder === true) return false;
+      return !role || ["member", "general member", "existing member", "committee"].includes(roleLower);
+    });
+    matches.sort((a, b) => {
+      const approvedA = String(a.status || "").toLowerCase() === "approved" ? 1 : 0;
+      const approvedB = String(b.status || "").toLowerCase() === "approved" ? 1 : 0;
+      return approvedB - approvedA || (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0);
+    });
+    return matches[0] || null;
+  }
+
+  async function loginStudent(email, password) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+    if (!cleanEmail || !cleanPassword) {
+      showToast("Please enter your registered Gmail address and password.", "error");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showToast("Enter a valid Gmail/email address.", "error");
+      return;
+    }
+
+    let adminAuthError = null;
+    try {
+      if (memberAuth.currentUser) await signOut(memberAuth);
+      if (auth.currentUser) await signOut(auth);
+
+      // First check the primary Auth session. Only a server-issued admin claim
+      // grants access to the administrator dashboard.
+      try {
+        const adminCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
+        const authorizedAdmin = typeof window.__bubtdcAdminStateSync === "function"
+          ? await window.__bubtdcAdminStateSync(adminCredential.user)
+          : false;
+        if (authorizedAdmin) {
+          localStorage.removeItem(STUDENT_SESSION_KEY);
+          localStorage.removeItem(COMMITTEE_SESSION_KEY);
+          studentMember = null;
+          committeeMember = null;
+          window.navigate("admin");
+          showToast("Administrator login successful!");
+          return;
+        }
+        await signOut(auth);
+      } catch (error) {
+        adminAuthError = error;
+        if (auth.currentUser) {
+          try { await signOut(auth); } catch (_) {}
+        }
+        const retryable = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(error?.code);
+        if (!retryable && error?.code !== "app/not-admin") throw error;
+      }
+
+      const member = await findMemberRecordByEmail(cleanEmail);
+      if (!member) {
+        if (adminAuthError?.code === "app/not-admin") {
+          throw new Error("This account is not assigned as an administrator or linked to an approved member profile.");
+        }
+        const invalid = new Error("Incorrect email or password. Please check your registered Gmail and try again.");
+        invalid.code = "auth/invalid-credential";
+        throw invalid;
+      }
+
+      const role = String(member.role || "").trim().toLowerCase() === "committee" ? "committee" : "student";
+      const authEmails = [...new Set([
+        String(member.auth_email || "").trim().toLowerCase(),
+        getMemberAuthEmail(member, role),
+        cleanEmail,
+        getLegacyMemberAuthEmail(member, role)
+      ].filter(Boolean))];
+      let credential = null;
+      let lastMemberAuthError = null;
+      for (const authEmail of authEmails) {
         try {
-          credential = await signInWithEmailAndPassword(memberAuth, email, cleanPassword);
-          break;
-        } catch (authError) {
-          lastAuthError = authError;
-          if (authError?.code !== "auth/invalid-credential" && authError?.code !== "auth/wrong-password" && authError?.code !== "auth/user-not-found") {
-            throw authError;
+          credential = await signInWithEmailAndPassword(memberAuth, authEmail, cleanPassword);
+          if (member.auth_uid && credential.user.uid !== member.auth_uid) {
+            await signOut(memberAuth);
+            credential = null;
+            lastMemberAuthError = new Error("This password does not belong to the registered member profile.");
+            continue;
           }
+          break;
+        } catch (error) {
+          lastMemberAuthError = error;
+          if (!["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(error?.code)) throw error;
         }
       }
-      if (!credential) throw lastAuthError || new Error("Authentication failed");
-      if (matchedMember.auth_uid && credential.user.uid !== matchedMember.auth_uid && matchedMember.auth_email) {
-        await signOut(memberAuth);
-        showToast("This password does not belong to this student account.", "error");
-        return;
+
+      if (!credential) {
+        if (!member.auth_uid && !member.auth_email && member.password_enabled === false) {
+          throw new Error("Your account has not been activated yet. Use First-time password setup below to create your password.");
+        }
+        const invalid = new Error("Incorrect email or password. Please try again.");
+        invalid.code = lastMemberAuthError?.code || "auth/invalid-credential";
+        throw invalid;
       }
 
+      // Validate approval only after the password has been authenticated so
+      // an incorrect password never reveals a member's registration status.
+      const status = String(member.status || "").trim().toLowerCase();
+      if (status !== "approved") {
+        await signOut(memberAuth);
+        throw new Error(status === "rejected"
+          ? "This membership application was not approved. Please contact the club administration."
+          : "Your membership is awaiting administrator approval. You can sign in after it is approved.");
+      }
+
+      // Backfill auth metadata for older accounts whose first Auth creation was
+      // completed but whose member document did not record the credentials.
+      try {
+        const internalAuthEmail = String(credential.user.email || "").trim().toLowerCase();
+        if (internalAuthEmail && (!member.auth_email || !member.auth_uid || member.password_enabled !== true)) {
+          await updateDoc(doc(db, "members", member.id), {
+            auth_uid: credential.user.uid,
+            auth_email: internalAuthEmail,
+            password_enabled: true,
+            password_updated_at: Number(member.password_updated_at || Date.now())
+          });
+          member.auth_uid = credential.user.uid;
+          member.auth_email = internalAuthEmail;
+          member.password_enabled = true;
+        }
+      } catch (metadataError) {
+        console.warn("Member sign-in succeeded; legacy authentication metadata backfill was skipped.", metadataError?.code || metadataError);
+      }
+
+      localStorage.removeItem(STUDENT_SESSION_KEY);
       localStorage.removeItem(COMMITTEE_SESSION_KEY);
-      committeeMember = null;
-      localStorage.setItem(STUDENT_SESSION_KEY, matchedMember.id);
-      showStudentDashboard(matchedMember);
-      showToast("Student login successful!");
+      if (role === "committee") {
+        committeeMember = member;
+        studentMember = null;
+        localStorage.setItem(COMMITTEE_SESSION_KEY, member.id);
+        showCommitteeDashboard(member);
+        window.navigate("committee-portal");
+      } else {
+        committeeMember = null;
+        localStorage.setItem(STUDENT_SESSION_KEY, member.id);
+        showStudentDashboard(member);
+      }
+      showToast("Login successful!");
     } catch (error) {
-      console.error("Student Login Error:", error);
-      const message = (error?.code === "auth/invalid-credential" || error?.code === "auth/wrong-password" || error?.code === "auth/user-not-found")
-        ? "Incorrect Student ID or password."
-        : error?.code === "auth/operation-not-allowed"
-          ? "Firebase Email/Password sign-in is disabled. Enable Email/Password in Firebase Authentication."
-          : error?.code === "auth/network-request-failed"
-            ? "Network error. Please check your internet connection."
-            : (error?.message || "Unable to login. Please try again.");
+      console.error("Unified login error:", error);
+      const code = String(error?.code || "");
+      const message = code === "auth/invalid-email"
+        ? "Enter a valid Gmail/email address."
+        : code === "auth/operation-not-allowed"
+          ? "Email/password sign-in is not enabled in Firebase Authentication."
+          : code === "auth/unauthorized-domain"
+            ? "This website domain is not authorized in Firebase Authentication settings."
+            : code === "auth/too-many-requests"
+              ? "Too many login attempts. Please wait a moment and try again."
+              : code === "auth/network-request-failed"
+                ? "Network error. Check your internet connection and try again."
+                : (error?.message || "Unable to sign in. Please check your details and try again.");
       showToast(message, "error");
+      if (memberAuth.currentUser) { try { await signOut(memberAuth); } catch (_) {} }
+      if (auth.currentUser && !isAdmin) { try { await signOut(auth); } catch (_) {} }
     }
   }
 
@@ -3522,6 +3640,13 @@ receipt_no: buildReceiptNumber(member)
   // RESTORE STUDENT SESSION
   // ==========================================
   async function restoreStudentSession() {
+    if (localStorage.getItem(COMMITTEE_SESSION_KEY)) {
+      await restoreCommitteeSession();
+      if (committeeMember) {
+        window.navigate("committee-portal");
+        return;
+      }
+    }
     const savedDocId = localStorage.getItem(STUDENT_SESSION_KEY);
     if (!savedDocId) { showStudentLogin(); return; }
     try {
@@ -3555,14 +3680,14 @@ receipt_no: buildReceiptNumber(member)
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="margin-right:8px;"></i> Verifying...';
     try {
-      await loginStudent($("student-login-id").value, $("student-login-password").value);
+      await loginStudent($("student-login-email").value, $("student-login-password").value);
     } finally {
       btn.disabled = false;
       btn.innerHTML = originalText;
     }
   };
 
-  $("student-setup-password").onclick = () => openMemberPasswordModal("student");
+  $("student-setup-password").onclick = () => openMemberPasswordModal("all");
 
   // ==========================================
   // STUDENT PHOTO UPDATE
@@ -3993,8 +4118,8 @@ receipt_no: buildReceiptNumber(member)
   function renderCommitteeApplications(){
     const approved=committeeList.filter(m=>m.status==="Approved").length;
     const pending=committeeList.filter(m=>m.status==="Pending").length;
-    $("committee-approved-count").textContent=approved;
-    $("committee-pending-count").textContent=pending;
+    if ($("committee-approved-count")) $("committee-approved-count").textContent=approved;
+    if ($("committee-pending-count")) $("committee-pending-count").textContent=pending;
     const body=$("committee-table-body"); if(!body)return;
     if(!committeeList.length){body.innerHTML='<tr><td colspan="6" style="padding:2rem;text-align:center;color:var(--text-muted);">No committee registrations yet.</td></tr>';return;}
     body.innerHTML=[...committeeList].sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0)).map(m=>{
@@ -4501,6 +4626,7 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
               $("reg-email")
                 .value
                 .trim()
+                .toLowerCase()
             ),
 
           skills:
@@ -4569,7 +4695,7 @@ password_enabled:
           );
 
         try {
-          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, "student", studentData.student_id);
+          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, "student", studentData.student_id, studentData.email);
           await updateDoc(memberRef, {
             auth_uid: memberAuthResult.user.uid,
             auth_email: memberAuthResult.email,
@@ -6754,7 +6880,7 @@ password_enabled:
       const generalSnap = await getDoc(generalRef);
       const resetComplete = generalSnap.exists() && generalSnap.data()?.committee_archive_reset_v1 === true;
       if (!resetComplete) {
-        // Clear the previous public committee roster once, as requested. Committee applications are untouched.
+        // Clear the previous public committee roster once, as requested. Existing member records are untouched.
         const oldArchive = await getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true)));
         await Promise.all(oldArchive.docs.map(item => deleteDoc(doc(db, "members", item.id))));
         committeeArchiveMembers = [];
@@ -9032,7 +9158,7 @@ password_enabled:
     const realMember = records.find(m => ![LEGACY_MEMBER_CLAIM_ROLE, LEGACY_MEMBER_REJECTED_ROLE, HERO_SLIDE_ROLE, ADMIN_PROFILE_ROLE, GALLERY_ROLE, SITE_EDITOR_ROLE, EVENT_ROLE].includes(String(m.role || "")) && (m.role === "General Member" || m.role === "Member" || !m.role));
     if (realMember) {
       if (realMember.status === "Approved") {
-        const err = new Error("An approved member profile already exists for this Student ID. Use Student Login → First-time password setup with the registered phone number.");
+        const err = new Error("An approved member profile already exists for this Student ID. Use Login → First-time password setup with the registered phone number.");
         err.code = "already-approved-member";
         throw err;
       }

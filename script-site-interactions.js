@@ -581,10 +581,9 @@
   // ==========================================
   window.navigate = function navigate(page) {
 
-    // The administrator profile is a private website view, not a public member route.
-    if (page === 'admin-profile' && !window.__bubtdcAdminAuthenticated) {
-      page = 'admin';
-    }
+    // There is one shared sign-in page for members and administrators.
+    // Never expose the Admin view or Admin Profile unless the Firebase admin claim is verified.
+    if ((page === 'admin' || page === 'admin-profile') && !window.__bubtdcAdminAuthenticated) page = 'student';
     document.body.classList.toggle('admin-member-profile-active', page === 'admin-profile');
 
     if (document.body.classList.contains('event-details-open') && typeof window.closeEventDetails === 'function') {

@@ -23,7 +23,6 @@
     const memberTable = dashboard.querySelector('#members-table-body')?.closest('.form-card');
     const existingMemberTable = direct.find(el => el.id === 'existing-member-admin-panel');
     const committeeManager = direct.find(el => el.id === 'committee-admin-manager');
-    const committeeApplications = pickHeading('Committee Applications');
 
     const sessionPanel = document.createElement('section');
     sessionPanel.className = 'form-card admin-session-management';
@@ -80,7 +79,7 @@
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Galleries" data-description="Manage homepage slider images and the public club photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Manage elected committee terms, member profiles and committee applications."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Create committee terms and manually upload, edit and publish executive member profiles."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Notice & Announcement Center" data-description="Schedule announcements, publish priority notices and manage expiry dates."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Notices</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="profile" data-title="Profile" data-kicker="ACCOUNT & SECURITY" data-description="View administrator information, review active sessions and manage account security."><span class="admin-nav-icon"><i class="fa-solid fa-user-shield"></i></span><span>Profile</span></button>
@@ -117,7 +116,7 @@
       { id: 'existing', title: 'Old Members', items: [existingMemberTable] },
       { id: 'events', title: 'Event Management', items: [events] },
       { id: 'media', title: 'Media Management', items: [hero, gallery] },
-      { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager, committeeApplications] },
+      { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager] },
       { id: 'notices', title: 'Notice & Announcement Center', items: [notices] },
       { id: 'website', title: 'Website Settings', items: [website] },
       { id: 'profile', title: 'Profile', items: [profile, sessionPanel] }

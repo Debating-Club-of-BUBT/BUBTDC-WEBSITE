@@ -82,28 +82,7 @@
 
   <div class="nav-right">
 
-    <!-- Dedicated Student Login Button -->
-    <button
-      id="student-header-login-btn"
-      class="btn-solid student-login-header-btn"
-      onclick="navigate('student')"
-      title="Student Login"
-    >
-      <i class="fa-solid fa-user-graduate"></i>
-      Student Login
-    </button>
-
-    <!-- Committee Login -->
-    <button
-      id="committee-header-login-btn"
-      class="btn-solid committee-login-header-btn"
-      onclick="navigate('committee-portal')"
-      title="Committee Login / Registration"
-    >
-      <i class="fa-solid fa-user-tie"></i>
-      Committee
-    </button>
-
+    <!-- One shared sign-in entry for administrators and members -->
     <!-- Logged-in Member/Admin Profile -->
     <div
       id="header-profile"
@@ -167,21 +146,14 @@
       <i class="fa-solid fa-moon" id="theme-icon"></i>
     </button>
 
-    <!-- Admin Button -->
-    <button
-      class="btn-icon hide-on-mobile"
-      onclick="navigate('admin')"
-      title="Admin Dashboard"
-    >
-      <i class="fa-solid fa-user-shield"></i>
-    </button>
+    
 
     <button
       type="button"
       id="portal-login-btn"
       class="btn-solid portal-login-cta"
       onclick="navigate('student')"
-      title="Member sign in"
+      title="Sign in to your BUBTDC account"
     >
       <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
       Login
@@ -246,33 +218,7 @@
       Contact
     </a>
 
-    <!-- NEW STUDENT LOGIN -->
-    <a
-      onclick="navigate('student')"
-      id="mob-nav-student"
-      class="mobile-link"
-    >
-      <i class="fa-solid fa-user-graduate" style="margin-right:8px;"></i>
-      Student Login
-    </a>
-
-    <a
-      onclick="navigate('committee-portal')"
-      id="mob-nav-committee-portal"
-      class="mobile-link"
-    >
-      <i class="fa-solid fa-user-tie" style="margin-right:8px;"></i>
-      Committee Access
-    </a>
-
-    <a
-      onclick="navigate('admin')"
-      id="mob-nav-admin"
-      class="mobile-link"
-    >
-      <i class="fa-solid fa-user-shield" style="margin-right:8px;"></i>
-      Admin Login
-    </a>
+  
 
   </div>
 
@@ -1628,15 +1574,15 @@
       <!-- ======================================= -->
       <!-- STUDENT LOGIN PANEL -->
       <!-- ======================================= -->
-      <div id="student-login-panel" class="member-signin-shell" role="region" aria-label="Member sign in">
+      <div id="student-login-panel" class="member-signin-shell" role="region" aria-label="Secure account login">
   <section class="member-signin-brand">
     <a class="member-signin-logo" href="#home" onclick="navigate('home'); return false;" aria-label="Debating Club of BUBT home">
       <img src="./assets/Logo/logo.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
     </a>
     <div class="member-signin-brand-copy">
-      <span class="member-signin-kicker"><i class="fa-solid fa-users" aria-hidden="true"></i> Member portal</span>
-      <h2>Welcome back to your community.</h2>
-      <p>Pick up where you left off — your membership profile, club activities, and member dashboard are all here.</p>
+      <span class="member-signin-kicker"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure account access</span>
+      <h2>One login. Your BUBTDC account.</h2>
+      <p>Sign in with the Gmail address you provided during registration. Administrators and approved members use the same secure login.</p>
     </div>
     <div class="member-signin-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Secure member access</span></div>
     <div class="member-signin-orbit" aria-hidden="true"></div>
@@ -1644,20 +1590,20 @@
 
   <section class="member-signin-content">
     <div class="member-signin-form-wrap">
-      <span class="member-signin-overline">Member sign in</span>
-      <h2>Good to see you</h2>
-      <p class="member-signin-intro">Use your Student ID and password to continue.</p>
+      <span class="member-signin-overline">Unified login</span>
+      <h2>Welcome back</h2>
+      <p class="member-signin-intro">Enter your registered Gmail address and password.</p>
 
       <form id="student-login-form" class="member-signin-form">
         <div class="form-group">
-          <label class="form-label required-dot" for="student-login-id">Student ID</label>
-          <input type="text" id="student-login-id" required class="form-input" placeholder="Enter your Student ID" autocomplete="username">
+          <label class="form-label required-dot" for="student-login-email">Registered Gmail Address</label>
+          <input type="email" id="student-login-email" required class="form-input" placeholder="name@gmail.com" autocomplete="username">
         </div>
 
         <div class="form-group">
           <label class="form-label required-dot" for="student-login-password">Password</label>
           <div class="password-field-wrap">
-            <input type="password" id="student-login-password" required minlength="8" class="form-input" placeholder="Enter your password" autocomplete="current-password">
+            <input type="password" id="student-login-password" required class="form-input" placeholder="Enter your password" autocomplete="current-password">
             <button type="button" class="password-toggle" data-password-target="student-login-password" aria-label="Show password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
           </div>
         </div>
@@ -1670,11 +1616,11 @@
           <button type="button" class="member-auth-link" id="student-setup-password"><i class="fa-solid fa-key" aria-hidden="true"></i> First-time password setup</button>
           <span class="member-signin-minimum">Minimum 8 characters</span>
         </div>
-        <p class="member-auth-hint member-signin-hint">Only approved members can access the student dashboard. If you cannot sign in or need help setting up your account, contact the club administration.</p>
+        <p class="member-auth-hint member-signin-hint">Your access is determined automatically. Administrators go to the Admin Dashboard; approved members go to their member profile. Incorrect credentials will not grant access.</p>
       </form>
 
       <div class="member-signin-divider"></div>
-      <p class="member-signin-join">Not a member yet? <button type="button" onclick="navigate('portal')">Join the club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></p>
+      <p class="member-signin-join">New to the club? <button type="button" onclick="navigate('portal')">Join the Club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></p>
     </div>
   </section>
 </div>
@@ -2510,11 +2456,14 @@
           margin-bottom:1.5rem;
         "
       >
-        Admin Login
+        Secure Account Access
       </h2>
 
 
-      <form id="login-form">
+      <p style="color:var(--text-muted);font-size:.84rem;line-height:1.65;margin:-.5rem 0 1rem;">Administrators and members use the same secure Login page. Your account type is detected automatically after authentication.</p>
+      <button type="button" class="btn-primary" style="width:100%;border-radius:.75rem;" onclick="navigate('student')"><i class="fa-solid fa-right-to-bracket"></i> Go to Login</button>
+
+      <form id="login-form" hidden>
 
         <div
           class="form-group"
@@ -3140,21 +3089,14 @@
       <!-- EXECUTIVE COMMITTEE ADMIN DASHBOARD -->
       <div class="committee-admin-manager" id="committee-admin-manager">
         <div class="committee-manager-topline">
-          <div><span class="committee-manager-section-kicker"><i class="fa-solid fa-shield-halved"></i> Executive Leadership Manager</span><p>Changes saved here are published to the public Committee page.</p></div>
+          <div><span class="committee-manager-section-kicker"><i class="fa-solid fa-shield-halved"></i> Executive Leadership Manager</span><p>Add and publish committee members manually. Create a committee term, then use Add Executive to upload each profile.</p></div>
           <button type="button" id="committee-refresh-btn" class="committee-admin-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
         </div>
         <div id="committee-manager-status" class="committee-manager-status"><i class="fa-solid fa-circle-info"></i><span>Loading committee archive…</span></div>
         <div id="committee-term-manager"></div>
       </div>
 
-      <!-- COMMITTEE APPLICATIONS -->
-      <div class="form-card" style="margin-top:1.5rem;padding:1rem;">
-        <div class="admin-section-head">
-          <div><h3>Committee Applications</h3><p style="font-size:.72rem;color:var(--text-muted);margin-top:.2rem;">Review committee registrations and approve official leadership profiles.</p></div>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;"><span class="admin-badge"><i class="fa-solid fa-user-tie"></i> <span id="committee-approved-count">0</span> Approved</span><span class="admin-badge" style="background:rgba(245,158,11,.1);color:#f59e0b;"><i class="fa-solid fa-hourglass-half"></i> <span id="committee-pending-count">0</span> Pending</span></div>
-        </div>
-        <div class="table-responsive"><table><thead><tr><th>Applicant</th><th>Position</th><th>Academic</th><th>Contact</th><th>Membership Status</th><th style="text-align:center;">Actions</th></tr></thead><tbody id="committee-table-body"></tbody></table></div>
-      </div>
+
 
     </div>
 
@@ -3511,41 +3453,14 @@
     </div>
 
 
-    <div class="footer-col">
-
-      <h4>
-        Community
-      </h4>
-
-
+        <div class="footer-col">
+      <h4>Community</h4>
       <ul class="footer-links">
-
-        <li>
-          <a onclick="navigate('portal')">
-            Join The Club
-          </a>
-        </li>
-
-        <li>
-          <a onclick="navigate('student')">
-            Student Login
-          </a>
-        </li>
-
-        <li>
-          <a onclick="navigate('admin')">
-            Admin Login
-          </a>
-        </li>
-
-        <li>
-          <a href="mailto:debatingclub@bubt.edu.bd">
-            Support & Contact
-          </a>
-        </li>
-
+        <li><a href="https://www.bubtitclub.com/join" target="_blank" rel="noopener noreferrer">Join The Club</a></li>
+        <li><a href="https://www.bubtitclub.com/events" target="_blank" rel="noopener noreferrer">Upcoming Events</a></li>
+        <li><a href="https://www.bubtitclub.com/gallary" target="_blank" rel="noopener noreferrer">Activities</a></li>
+        <li><a href="https://www.bubtitclub.com/contact" target="_blank" rel="noopener noreferrer">Support</a></li>
       </ul>
-
     </div>
 
 
@@ -4094,7 +4009,7 @@
     <div style="text-align:center;margin-bottom:1.25rem;">
       <div style="width:58px;height:58px;border-radius:18px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;background:rgba(37,99,235,.1);color:var(--primary);font-size:1.35rem;"><i class="fa-solid fa-key"></i></div>
       <h3 id="member-password-modal-title" style="font-size:1.15rem;font-weight:800;color:var(--text-main);">Activate your account</h3>
-      <p style="font-size:.75rem;color:var(--text-muted);line-height:1.55;margin-top:.4rem;">Use your Student ID and registered phone number once to create your personal password. Your phone number will not be required for normal login afterwards.</p>
+      <p style="font-size:.75rem;color:var(--text-muted);line-height:1.55;margin-top:.4rem;">Use your Student ID and registered phone number once to create your password. After setup, sign in with the email address you used during registration.</p>
     </div>
     <form id="member-password-form">
       <input type="hidden" id="member-password-role" value="student">

@@ -70,7 +70,7 @@
               <label><span>Preferred format *</span><select name="format" id="legacy-activation-format" required><option value="" selected disabled>Select format</option><option value="Asian Parliamentary (AP)">Asian Parliamentary (AP)</option><option value="British Parliamentary (BP)">British Parliamentary (BP)</option><option value="Bangla Traditional">Bangla Traditional</option><option value="Not Sure / Open to All">Not Sure / Open to All</option></select></label>
               <label class="legacy-activation-wide"><span>Previous club involvement (optional)</span><textarea name="membership_details" id="legacy-activation-details" maxlength="500" rows="2" placeholder="Committee role/term, debate competition, volunteer work or approximate joining year"></textarea></label>
             </div>
-            <div class="legacy-activation-security"><i class="fa-solid fa-circle-info"></i><span>Fill in the same personal, academic and debating information required by the membership form. Since you are already a club member, no new membership payment or receipt is required. Your request will be reviewed by an administrator. After approval, use <strong>Student Login → First-time password setup</strong> to create your password. Do not enter your password in this form.</span></div>
+            <div class="legacy-activation-security"><i class="fa-solid fa-circle-info"></i><span>Fill in the same personal, academic and debating information required by the membership form. Since you are already a club member, no new membership payment or receipt is required. Your request will be reviewed by an administrator. After approval, use <strong>Login → First-time password setup</strong> to create your password. Do not enter your password in this form.</span></div>
             <div id="legacy-activation-result" class="legacy-activation-result" role="status" hidden></div>
             <div class="legacy-activation-footer"><button type="button" id="legacy-activation-cancel" class="legacy-activation-secondary">Cancel</button><button type="submit" id="legacy-activation-submit" class="legacy-activation-primary"><i class="fa-solid fa-paper-plane"></i> Submit for Verification</button></div>
           </form>
@@ -309,7 +309,7 @@
       const response = await window.bubtdcSubmitLegacyMemberClaim(payload);
       if (result) {
         result.hidden = false; result.className = 'legacy-activation-result is-success';
-        result.textContent = 'Request submitted successfully. The club administrator will verify your details. After approval, use Student Login → First-time password setup.';
+        result.textContent = 'Request submitted successfully. The club administrator will verify your details. After approval, use Login → First-time password setup.';
       }
       form.reset();
       const savedPhotoPreview = el('legacy-activation-photo-preview-img');
@@ -361,7 +361,7 @@
     const original = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
     try {
       await window.bubtdcReviewLegacyMemberClaim(id, decision);
-      showAdminFeedback(decision === 'approve' ? `${who} approved as an existing club member. They can now set their Student Login password.` : `${who}'s request has been rejected.` , true);
+      showAdminFeedback(decision === 'approve' ? `${who} approved as an existing club member. They can now set their Login password.` : `${who}'s request has been rejected.` , true);
       await loadClaimList();
     } catch (error) { showAdminFeedback(error?.message || 'Could not review this request.'); btn.disabled = false; btn.innerHTML = original; }
   });
