@@ -72,6 +72,9 @@
   const memberAuthApp = initializeApp(firebaseConfig, "bubt-dc-member-auth");
 
   const db = getFirestore(app);
+  // Member-side Firestore uses the separate member Auth app so a member can
+  // read only their own record without granting public read access to members.
+  const memberDb = getFirestore(memberAuthApp);
   const storage = getStorage(app);
   const auth = getAuth(app);
   const memberAuth = getAuth(memberAuthApp);
@@ -465,6 +468,37 @@
 
 
   let isAdmin = false;
+
+  // One-time backfill of non-sensitive Student ID index entries for existing
+  // member records. This runs only while an authorized administrator is signed in.
+  async function seedStudentIdRegistryFromExistingMembers() {
+    if (!isAdmin || !auth.currentUser) return;
+    try {
+      const [membersSnap, registrySnap] = await Promise.all([
+        getDocs(collection(db, "members")),
+        getDocs(collection(db, "studentIdRegistry"))
+      ]);
+      const existingIds = new Set(registrySnap.docs.map(d => d.id));
+      const hiddenRoles = new Set([HERO_SLIDE_ROLE, ADMIN_PROFILE_ROLE, GALLERY_ROLE, SITE_EDITOR_ROLE, EVENT_ROLE]);
+      const toSeed = new Map();
+      membersSnap.docs.forEach(d => {
+        const data = d.data() || {};
+        const studentId = String(data.student_id || "").trim();
+        if (!/^[A-Za-z0-9._-]{3,32}$/.test(studentId)) return;
+        const role = String(data.role || "").trim();
+        if (hiddenRoles.has(role) || role.startsWith("__")) return;
+        if (!toSeed.has(studentId)) toSeed.set(studentId, { student_id: studentId, member_id: d.id, migrated: true, created_at: Number(data.timestamp || Date.now()) });
+      });
+      const missing = [...toSeed.entries()].filter(([id]) => !existingIds.has(id));
+      for (let offset = 0; offset < missing.length; offset += 450) {
+        const batch = writeBatch(db);
+        missing.slice(offset, offset + 450).forEach(([id, data]) => batch.set(doc(db, "studentIdRegistry", id), data));
+        await batch.commit();
+      }
+    } catch (error) {
+      console.warn("Student ID registry backfill skipped:", error?.code || error);
+    }
+  }
 
   // Database-driven administrator authorization.
   // Password verification is handled by Firebase Authentication; Firestore
@@ -2687,8 +2721,25 @@ receipt_no: buildReceiptNumber(member)
   async function createOrAttachMemberAuth(memberDocId, password, role = "student", studentId = "", registeredEmail = "") {
     const loginEmail = String(registeredEmail || "").trim().toLowerCase() ||
       getMemberAuthEmail({ id: memberDocId, student_id: studentId, role }, role);
-    const credential = await createUserWithEmailAndPassword(memberAuth, loginEmail, password);
-    return { user: credential.user, email: loginEmail };
+    if (memberAuth.currentUser) await signOut(memberAuth);
+    try {
+      const credential = await createUserWithEmailAndPassword(memberAuth, loginEmail, password);
+      return { user: credential.user, email: loginEmail, created: true };
+    } catch (createError) {
+      if (createError?.code !== "auth/email-already-in-use") throw createError;
+      // Firebase Auth accounts are shared by both app instances. If this Gmail
+      // already belongs to the administrator or an existing member, attach the
+      // membership record only when the supplied password verifies that account.
+      try {
+        const credential = await signInWithEmailAndPassword(memberAuth, loginEmail, password);
+        return { user: credential.user, email: loginEmail, created: false };
+      } catch (signInError) {
+        if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(signInError?.code)) {
+          throw new Error("This Gmail already has a BUBTDC account. Use the existing account password for this registration.");
+        }
+        throw signInError;
+      }
+    }
   }
 
   function bindPasswordToggles() {
@@ -3053,7 +3104,7 @@ receipt_no: buildReceiptNumber(member)
     const savedId = localStorage.getItem(COMMITTEE_SESSION_KEY);
     if (!savedId) { showCommitteeLogin(); return; }
     try {
-      const snap = await getDoc(doc(db, "members", savedId));
+      const snap = await getDoc(doc(memberDb, "members", savedId));
       if (!snap.exists()) {
         localStorage.removeItem(COMMITTEE_SESSION_KEY);
         showCommitteeLogin();
@@ -3494,30 +3545,19 @@ receipt_no: buildReceiptNumber(member)
   // ==========================================
   // UNIFIED LOGIN: administrators and members
   // ==========================================
-  async function findMemberRecordByEmail(email) {
-    const normalized = String(email || "").trim().toLowerCase();
-    if (!normalized) return null;
-    let records = [];
-    try {
-      const exact = await getDocs(query(collection(db, "members"), where("email", "==", normalized)));
-      records = exact.docs.map(d => ({ id: d.id, ...d.data() }));
-    } catch (error) {
-      console.warn("Exact member-email lookup was not available; using case-insensitive fallback.", error?.code || error);
-    }
-    if (!records.some(record => String(record.email || "").trim().toLowerCase() === normalized)) {
-      const all = await getDocs(collection(db, "members"));
-      records = all.docs.map(d => ({ id: d.id, ...d.data() }));
-    }
-
+  async function findMemberRecordByAuthUid(uid) {
+    const cleanUid = String(uid || "").trim();
+    if (!cleanUid) return null;
+    const snap = await getDocs(query(collection(memberDb, "members"), where("auth_uid", "==", cleanUid)));
     const hiddenRoles = new Set([
       HERO_SLIDE_ROLE, ADMIN_PROFILE_ROLE, GALLERY_ROLE, SITE_EDITOR_ROLE, EVENT_ROLE,
       "__existing_member_claim__", "__existing_member_claim_rejected__",
       "__committee_archive_settings__", "__system_member_serial_counter__", "__bubtdc_member_serial_counter__"
     ]);
-    const matches = records.filter(member => {
+    const matches = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(member => {
       const role = String(member.role || "").trim();
       const roleLower = role.toLowerCase();
-      if (String(member.email || "").trim().toLowerCase() !== normalized) return false;
+      if (member.auth_uid !== cleanUid) return false;
       if (hiddenRoles.has(role) || role.startsWith("__")) return false;
       if (member.committee_archive === true || member.committee_term_placeholder === true) return false;
       return !role || ["member", "general member", "existing member", "committee"].includes(roleLower);
@@ -3542,13 +3582,13 @@ receipt_no: buildReceiptNumber(member)
       return;
     }
 
-    let adminAuthError = null;
     try {
       if (memberAuth.currentUser) await signOut(memberAuth);
       if (auth.currentUser) await signOut(auth);
 
-      // First check the primary Auth session. Only a server-issued admin claim
-      // grants access to the administrator dashboard.
+      // Admin accounts authenticate against the primary Auth app and must pass
+      // the Firestore admins/{uid} allowlist before the dashboard can open.
+      let adminAuthError = null;
       try {
         const adminCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
         const authorizedAdmin = typeof window.__bubtdcAdminStateSync === "function"
@@ -3564,86 +3604,38 @@ receipt_no: buildReceiptNumber(member)
           return;
         }
         await signOut(auth);
+        adminAuthError = Object.assign(new Error("This account is not an administrator."), { code: "app/not-admin" });
       } catch (error) {
         adminAuthError = error;
-        if (auth.currentUser) {
-          try { await signOut(auth); } catch (_) {}
-        }
+        if (auth.currentUser) { try { await signOut(auth); } catch (_) {} }
         const retryable = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(error?.code);
         if (!retryable && error?.code !== "app/not-admin") throw error;
       }
 
-      const member = await findMemberRecordByEmail(cleanEmail);
+      // Member authentication uses its own Firebase app + Firestore instance.
+      // The lookup is by the authenticated UID, never by publicly listing emails.
+      const credential = await signInWithEmailAndPassword(memberAuth, cleanEmail, cleanPassword);
+      const member = await findMemberRecordByAuthUid(credential.user.uid);
       if (!member) {
+        await signOut(memberAuth);
         if (adminAuthError?.code === "app/not-admin") {
-          throw new Error("This account is not assigned as an administrator or linked to an approved member profile.");
+          throw new Error("This Gmail is an administrator account but its Admin registry could not be verified. Check admins/{UID} and the Firestore Rules.");
         }
-        const invalid = new Error("Incorrect email or password. Please check your registered Gmail and try again.");
-        invalid.code = "auth/invalid-credential";
-        throw invalid;
+        throw new Error("No membership profile is linked to this Gmail. Use the registered Gmail or contact the club administration.");
       }
 
       const role = String(member.role || "").trim().toLowerCase() === "committee" ? "committee" : "student";
-      const authEmails = [...new Set([
-        String(member.auth_email || "").trim().toLowerCase(),
-        getMemberAuthEmail(member, role),
-        cleanEmail,
-        getLegacyMemberAuthEmail(member, role)
-      ].filter(Boolean))];
-      let credential = null;
-      let lastMemberAuthError = null;
-      for (const authEmail of authEmails) {
-        try {
-          credential = await signInWithEmailAndPassword(memberAuth, authEmail, cleanPassword);
-          if (member.auth_uid && credential.user.uid !== member.auth_uid) {
-            await signOut(memberAuth);
-            credential = null;
-            lastMemberAuthError = new Error("This password does not belong to the registered member profile.");
-            continue;
-          }
-          break;
-        } catch (error) {
-          lastMemberAuthError = error;
-          if (!["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(error?.code)) throw error;
-        }
+      if (member.auth_uid !== credential.user.uid) {
+        await signOut(memberAuth);
+        throw new Error("This account is not linked to the selected membership profile. Please contact the club administration.");
       }
 
-      if (!credential) {
-        if (!member.auth_uid && !member.auth_email && member.password_enabled === false) {
-          throw new Error("Your account has not been activated yet. Use First-time password setup below to create your password.");
-        }
-        const invalid = new Error("Incorrect email or password. Please try again.");
-        invalid.code = lastMemberAuthError?.code || "auth/invalid-credential";
-        throw invalid;
-      }
-
-      // Validate approval only after the password has been authenticated so
-      // an incorrect password never reveals a member's registration status.
       const status = String(member.status || "").trim().toLowerCase();
       if (status !== "approved") {
         await signOut(memberAuth);
         throw new Error(status === "rejected"
           ? "This membership application was not approved. Please contact the club administration."
           : "Your membership is awaiting administrator approval. You can sign in after it is approved.");
-      }
-
-      // Backfill auth metadata for older accounts whose first Auth creation was
-      // completed but whose member document did not record the credentials.
-      try {
-        const internalAuthEmail = String(credential.user.email || "").trim().toLowerCase();
-        if (internalAuthEmail && (!member.auth_email || !member.auth_uid || member.password_enabled !== true)) {
-          await updateDoc(doc(db, "members", member.id), {
-            auth_uid: credential.user.uid,
-            auth_email: internalAuthEmail,
-            password_enabled: true,
-            password_updated_at: Number(member.password_updated_at || Date.now())
-          });
-          member.auth_uid = credential.user.uid;
-          member.auth_email = internalAuthEmail;
-          member.password_enabled = true;
-        }
-      } catch (metadataError) {
-        console.warn("Member sign-in succeeded; legacy authentication metadata backfill was skipped.", metadataError?.code || metadataError);
       }
 
       localStorage.removeItem(STUDENT_SESSION_KEY);
@@ -3668,12 +3660,14 @@ receipt_no: buildReceiptNumber(member)
         : code === "auth/operation-not-allowed"
           ? "Email/password sign-in is not enabled in Firebase Authentication."
           : code === "auth/unauthorized-domain"
-            ? "This website domain is not authorized in Firebase Authentication settings."
+            ? "This Vercel domain is not authorized in Firebase Authentication settings."
             : code === "auth/too-many-requests"
               ? "Too many login attempts. Please wait a moment and try again."
               : code === "auth/network-request-failed"
                 ? "Network error. Check your internet connection and try again."
-                : (error?.message || "Unable to sign in. Please check your details and try again.");
+                : code.includes("permission-denied")
+                  ? "Firebase blocked access to this member profile. Check the member-owner Firestore Rules."
+                  : (error?.message || "Unable to sign in. Please check your details and try again.");
       showToast(message, "error");
       if (memberAuth.currentUser) { try { await signOut(memberAuth); } catch (_) {} }
       if (auth.currentUser && !isAdmin) { try { await signOut(auth); } catch (_) {} }
@@ -3694,7 +3688,7 @@ receipt_no: buildReceiptNumber(member)
     const savedDocId = localStorage.getItem(STUDENT_SESSION_KEY);
     if (!savedDocId) { showStudentLogin(); return; }
     try {
-      const memberSnap = await getDoc(doc(db, "members", savedDocId));
+      const memberSnap = await getDoc(doc(memberDb, "members", savedDocId));
       if (!memberSnap.exists()) {
         localStorage.removeItem(STUDENT_SESSION_KEY);
         showStudentLogin();
@@ -3794,7 +3788,7 @@ receipt_no: buildReceiptNumber(member)
         // Try the smallest possible Firestore updates first. This works with
         // field-level security rules that allow members to change only their
         // own photo field. A timeout prevents the button from staying stuck.
-        const memberRef = doc(db, "members", studentMember.id);
+        const memberRef = doc(memberDb, "members", studentMember.id);
         const photoFields = ["photo_url", "profile_photo", "member_photo_url"];
         for (const field of photoFields) {
           if (documentSaved) break;
@@ -4301,8 +4295,9 @@ receipt_no: buildReceiptNumber(member)
       }
 
       if (user && authorizedAdmin) {
+        void seedStudentIdRegistryFromExistingMembers();
 
-        // Only a server-claimed administrator may open the dashboard.
+        // Only an authorized database-registered administrator may open the dashboard.
         $("admin-login")?.classList.add("hidden-section");
         $("admin-dashboard")?.classList.remove("hidden-section");
 
@@ -4571,39 +4566,21 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
 
       try {
 
-        const qSnap =
-          await getDocs(
-            query(
-              collection(
-                db,
-                "members"
-              ),
-              where(
-                "student_id",
-                "==",
-                $("reg-studentid")
-                  .value
-                  .trim()
-              )
-            )
-          );
-
-
-        if (!qSnap.empty) {
-
-          showToast(
-            "Student ID already registered!",
-            "error"
-          );
-
-
+        const rawStudentId = $("reg-studentid").value.trim();
+        if (!/^[A-Za-z0-9._-]{3,32}$/.test(rawStudentId)) {
+          showToast("Student ID may contain only letters, numbers, dots, underscores or hyphens.", "error");
           btn.disabled = false;
-
-          btn.innerHTML =
-            origText;
-
+          btn.innerHTML = origText;
           return;
-
+        }
+        // Only the non-sensitive student-ID registry is publicly readable.
+        // The private members collection is never queried by public visitors.
+        const existingIndex = await getDoc(doc(memberDb, "studentIdRegistry", rawStudentId));
+        if (existingIndex.exists()) {
+          showToast("Student ID already registered!", "error");
+          btn.disabled = false;
+          btn.innerHTML = origText;
+          return;
         }
 
 
@@ -4745,29 +4722,31 @@ password_enabled:
         };
 
 
-        const memberRef =
-          await addDoc(
-            collection(
-              db,
-              "members"
-            ),
-            studentData
-          );
+        // Authenticate first, then atomically create the private member record
+        // and its non-sensitive Student ID registry entry.
+        const memberRef = doc(collection(memberDb, "members"));
+        const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, "student", studentData.student_id, studentData.email);
+        studentData.auth_uid = memberAuthResult.user.uid;
+        studentData.auth_email = memberAuthResult.email;
+        studentData.password_enabled = true;
+        studentData.password_updated_at = Date.now();
 
-        try {
-          const memberAuthResult = await createOrAttachMemberAuth(memberRef.id, accountPassword, "student", studentData.student_id, studentData.email);
-          await updateDoc(memberRef, {
-            auth_uid: memberAuthResult.user.uid,
-            auth_email: memberAuthResult.email,
-            password_enabled: true,
-            password_updated_at: Date.now()
+        const studentRegistryRef = doc(memberDb, "studentIdRegistry", rawStudentId);
+        await runTransaction(memberDb, async transaction => {
+          const registrySnap = await transaction.get(studentRegistryRef);
+          if (registrySnap.exists()) {
+            const duplicate = new Error("Student ID already registered!");
+            duplicate.code = "app/student-id-already-registered";
+            throw duplicate;
+          }
+          transaction.set(memberRef, studentData);
+          transaction.set(studentRegistryRef, {
+            student_id: rawStudentId,
+            member_id: memberRef.id,
+            created_at: Date.now()
           });
-          await signOut(memberAuth);
-        } catch (authError) {
-          console.error("Student member auth setup error:", authError);
-          showToast("Registration was saved, but the password account could not be created. Use First-time password setup after approval.", "error");
-          try { if (memberAuth.currentUser) await signOut(memberAuth); } catch (_) {}
-        }
+        });
+        await signOut(memberAuth);
 
 
         // Registration photo is already included in studentData/memberRef.
@@ -4886,10 +4865,22 @@ password_enabled:
         );
 
 
-        showToast(
-          "Failed to submit. Check internet.",
-          "error"
-        );
+        const code = String(err?.code || "");
+        const message = code === "app/student-id-already-registered"
+          ? "Student ID already registered!"
+          : code.includes("permission-denied")
+            ? "Firebase Security Rules blocked the registration. Publish the BUBTDC membership-registration Rules included with this update."
+            : code === "auth/email-already-in-use"
+              ? "This Gmail already has an account. Use its existing password to complete registration."
+              : code === "auth/invalid-credential" || code === "auth/wrong-password"
+                ? "This Gmail already exists. Please use the password already connected to that Gmail."
+                : code === "auth/operation-not-allowed"
+                  ? "Enable Email/Password sign-in in Firebase Authentication."
+                  : code === "auth/network-request-failed" || code.includes("unavailable") || code.includes("deadline-exceeded")
+                    ? "Firebase could not be reached. Check your internet connection and retry."
+                    : (err?.message || "Registration could not be submitted. Please try again.");
+        showToast(message, "error");
+        try { if (memberAuth.currentUser) await signOut(memberAuth); } catch (_) {}
 
       }
 

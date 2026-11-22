@@ -74,3 +74,8 @@ DATABASE-DRIVEN ADMIN ACCESS UPDATE
 - A member registration with the same Gmail is looked up separately so the Admin Profile can show that real membership record.
 - Passwords are never stored in Firestore.
 - IMPORTANT: see ADMIN-ACCESS-SETUP.md and FIRESTORE-ADMIN-ACCESS-ADDENDUM.txt. Create the Admin registry document in Firebase Console and merge/publish the Rules addendum into your existing Firestore Rules. The ZIP cannot modify your live Firebase project.
+
+MEMBERSHIP REGISTRATION / FIREBASE RULES FIX
+See `REGISTRATION-FIX-README.txt` for the reason the old form displayed a false internet error.
+The complete code-only Firestore Rules file is `firestore.rules`.
+Copy the contents of `firestore.rules` into Firebase Console → Firestore Database → Rules, Publish, then deploy this project. Do not make the `members` collection publicly readable.

@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['admin', 'administrator'] &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email
+        )
+      );
+    }
+
+    function validMemberRegistration(memberId) {
+      return request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'name', 'student_id', 'department', 'intake', 'dob', 'gender', 'phone',
+          'email', 'skills', 'experience', 'format', 'payment_method', 'payment_ref',
+          'status', 'membership_cycle', 'tracking_id', 'password_enabled', 'auth_email',
+          'auth_uid', 'photo_url', 'profile_photo', 'member_photo_url',
+          'photo_updated_at', 'timestamp', 'password_updated_at'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'student_id', 'department', 'intake', 'dob', 'gender', 'phone',
+          'email', 'skills', 'experience', 'format', 'payment_method', 'payment_ref',
+          'status', 'tracking_id', 'password_enabled', 'auth_email', 'auth_uid', 'timestamp'
+        ])
+        && request.resource.data.auth_uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.auth_email == request.auth.token.email
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.password_enabled == true
+        && request.resource.data.student_id is string
+        && request.resource.data.student_id.matches('^[A-Za-z0-9._-]{3,32}$')
+        && request.resource.data.name is string
+        && request.resource.data.department is string
+        && request.resource.data.intake is string
+        && request.resource.data.dob is string
+        && request.resource.data.gender is string
+        && request.resource.data.phone is string
+        && request.resource.data.email is string
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() > 0
+        && request.resource.data.skills.size() <= 10
+        && request.resource.data.experience is string
+        && request.resource.data.format is string
+        && request.resource.data.payment_method in ['Cash', 'bKash', 'Nagad']
+        && request.resource.data.payment_ref is string
+        && request.resource.data.membership_cycle is string
+        && request.resource.data.tracking_id is int
+        && request.resource.data.timestamp is int
+        && getAfter(/databases/$(database)/documents/studentIdRegistry/$(request.resource.data.student_id)).data.member_id == memberId
+        && getAfter(/databases/$(database)/documents/studentIdRegistry/$(request.resource.data.student_id)).data.student_id == request.resource.data.student_id;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if request.auth != null && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /studentIdRegistry/{studentId} {
+      // Only a Student ID existence check is public; no personal details are stored here.
+      allow get: if true;
+      allow list: if isAdmin();
+
+      // The registry entry and member record must be created atomically together.
+      allow create: if isAdmin() || (
+        request.auth != null
+        && request.resource.data.keys().hasOnly(['student_id', 'member_id', 'created_at'])
+        && request.resource.data.student_id == studentId
+        && request.resource.data.member_id is string
+        && getAfter(/databases/$(database)/documents/members/$(request.resource.data.member_id)).data.student_id == studentId
+        && getAfter(/databases/$(database)/documents/members/$(request.resource.data.member_id)).data.auth_uid == request.auth.uid
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /members/{memberId} {
+      // Admin can manage all records; a member can access only their own UID-linked record.
+      allow get: if isAdmin() || (request.auth != null && resource.data.auth_uid == request.auth.uid);
+      allow list: if isAdmin() || (request.auth != null && resource.data.auth_uid == request.auth.uid);
+
+      allow create: if isAdmin() || validMemberRegistration(memberId);
+
+      // Members may update only their own profile photo fields. Other changes remain Admin-only.
+      allow update: if isAdmin() || (
+        request.auth != null
+        && resource.data.auth_uid == request.auth.uid
+        && request.resource.data.auth_uid == resource.data.auth_uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.student_id == resource.data.student_id
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'photo_url', 'profile_photo', 'member_photo_url', 'photo_updated_at', 'photo_storage_path'
+        ])
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /siteSettings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
