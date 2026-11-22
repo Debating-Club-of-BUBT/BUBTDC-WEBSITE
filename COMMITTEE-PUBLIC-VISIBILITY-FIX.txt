@@ -1,0 +1,15 @@
+BUBTDC COMMITTEE PUBLIC VISIBILITY FIX
+
+This update fixes the anonymous Committee page loader.
+
+Cause:
+The Admin-side Committee loader derived committee terms from public-safe committee member records when the settings document had no terms array. The anonymous/public loader did not have the same fallback, so it could show an empty Committee page even when published committee member records existed in publicCommittee.
+
+Fix:
+- Public Committee loading now derives term groups from the existing publicCommittee member projection when the terms settings document is missing or has an empty terms array.
+- It uses only publicCommittee projection fields; it does not grant anonymous access to the private members collection.
+- It preserves current term selection and the existing admin-only edit flow.
+- Public Committee read failures now produce a clearer console diagnostic.
+
+Deployment:
+Replace the project files in GitHub with this ZIP and deploy. The Firestore Rules already contain anonymous get/list access for publicCommittee and do not need to be broadened for this code fix. Keep the private members collection protected.

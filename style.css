@@ -10701,3 +10701,7 @@ body.admin-dashboard-active {
 /* Unified account entry: one visible Login button for members and administrators. */
 .nav-right .portal-login-cta { display:inline-flex !important; align-items:center; justify-content:center; gap:.45rem; white-space:nowrap; }
 @media (max-width: 390px) { .nav-right .portal-login-cta { display:inline-flex !important; padding:.42rem .7rem !important; font-size:.72rem !important; } }
+
+
+/* Community footer anchor target: keep the Activities heading clear of the sticky navbar. */
+#core-activities { scroll-margin-top: 6.5rem; }

@@ -749,6 +749,16 @@
 
   }
 
+  // Community footer links stay inside the BUBTDC website.
+  // The Activities link opens Home and scrolls to the Core Activities section.
+  window.navigateToHomeSection = function navigateToHomeSection(sectionId) {
+    window.navigate('home');
+    window.setTimeout(() => {
+      const target = document.getElementById(sectionId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 220);
+  };
+
 
   // ==========================================
   // HTML ESCAPE

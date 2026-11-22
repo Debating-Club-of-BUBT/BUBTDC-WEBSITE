@@ -6794,18 +6794,55 @@ password_enabled:
         committeeArchiveMembers = archiveDocs
           .filter(member => member.committee_term_placeholder !== true)
           .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
-        committeeArchiveTerms = Array.isArray(settingsData.terms) ? settingsData.terms.map((term, index) => ({
-          id: String(term.id || `term-${index + 1}`),
-          title: String(term.title || `Committee ${index + 1}`),
-          description: String(term.description || ''),
-          order: Number(term.order) || index + 1,
-          is_current: term.is_current === true
-        })) : [];
-        committeeCurrentTermId = String(settingsData.current_term_id || committeeArchiveTerms.find(term => term.is_current)?.id || committeeArchiveTerms.slice(-1)[0]?.id || '');
+
+        // Public projection compatibility: older publishing runs may have copied
+        // the approved committee profiles before the term-settings document was
+        // written (or may contain an empty terms array). The Admin loader already
+        // derives terms from the same safe committee records in this situation;
+        // mirror that behavior here so anonymous visitors can see the published
+        // roster without ever reading the private members collection.
+        const configuredPublicTerms = Array.isArray(settingsData.terms)
+          ? settingsData.terms.map((term, index) => ({
+              id: String(term.id || `term-${index + 1}`),
+              title: String(term.title || `Committee ${index + 1}`),
+              description: String(term.description || ''),
+              order: Number(term.order) || index + 1,
+              is_current: term.is_current === true
+            }))
+          : [];
+
+        if (configuredPublicTerms.length) {
+          committeeArchiveTerms = configuredPublicTerms;
+        } else if (committeeArchiveMembers.length) {
+          const derivedTerms = new Map();
+          committeeArchiveMembers.forEach(member => {
+            const termId = String(member.committee_term_id || member.term_id || `term-${String(member.term || 'committee').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+            const title = String(member.term_title || member.term || 'Executive Committee').trim();
+            if (!derivedTerms.has(termId)) {
+              derivedTerms.set(termId, {
+                id: termId,
+                title,
+                description: String(member.term_description || 'Meet the elected leadership team of Debating Club of BUBT.'),
+                order: derivedTerms.size + 1,
+                is_current: member.is_current_term === true
+              });
+            }
+          });
+          committeeArchiveTerms = [...derivedTerms.values()];
+        } else {
+          committeeArchiveTerms = [];
+        }
+
+        // Preserve the saved current term when it exists; otherwise use the
+        // explicitly marked term, falling back to the latest published term.
+        const requestedPublicCurrentId = String(settingsData.current_term_id || '');
+        committeeCurrentTermId = committeeArchiveTerms.some(term => String(term.id) === requestedPublicCurrentId)
+          ? requestedPublicCurrentId
+          : String(committeeArchiveTerms.find(term => term.is_current === true)?.id || committeeArchiveTerms.slice(-1)[0]?.id || '');
         committeeArchiveTerms = committeeArchiveTerms.map(term => ({ ...term, is_current: String(term.id) === committeeCurrentTermId }));
         committeeAdminSelectedTermId = committeeCurrentTermId || committeeArchiveTerms[0]?.id || '';
       } catch (error) {
-        console.warn('Public committee projection load failed:', error?.code || error);
+        console.error('Public Committee could not be loaded from publicCommittee. Check anonymous get/list permission for this exact collection:', error?.code || error);
         committeeArchiveTerms = [];
         committeeArchiveMembers = [];
         committeeCurrentTermId = '';
