@@ -27,3 +27,6 @@ Registration email is sent only after the Firestore registration transaction suc
 ## Validation
 
 JavaScript syntax and archive integrity were checked in the build environment. Live Firebase rules publication and live Gmail delivery must be tested in the project's Firebase/EmailJS dashboards.
+
+
+Committee public visibility patch: Admin-side projection refresh now includes approved legacy role="Committee" records as well as committee_archive records. Anonymous visitors still read only publicCommittee, never private members. See COMMITTEE-PUBLIC-VISIBILITY-FIX.txt.

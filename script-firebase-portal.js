@@ -6864,10 +6864,35 @@ password_enabled:
     }
 
     try {
-      const memberSnap = await getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true)));
-      archiveDocs = memberSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Older Committee profiles were stored with role="Committee" before the
+      // archive flag was introduced. Read both Admin-only source shapes, then
+      // normalize approved legacy profiles in memory so the public projection
+      // can publish them without ever exposing the private members collection.
+      const [archiveSnap, legacyCommitteeSnap] = await Promise.all([
+        getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true))),
+        getDocs(query(collection(db, "members"), where("role", "==", "Committee")))
+      ]);
+      const merged = new Map();
+      archiveSnap.docs.forEach(d => merged.set(d.id, { id: d.id, ...d.data() }));
+      legacyCommitteeSnap.docs.forEach(d => {
+        const data = d.data() || {};
+        const status = String(data.status || "Approved").trim().toLowerCase();
+        if (data.committee_term_placeholder === true || ["pending", "rejected", "hidden", "draft"].includes(status)) return;
+        if (!merged.has(d.id)) {
+          const defaultTerm = String(data.term_title || data.term || data.committee_term || "Current Executive Committee").trim();
+          merged.set(d.id, {
+            id: d.id,
+            ...data,
+            committee_archive: true,
+            term: defaultTerm,
+            term_title: String(data.term_title || defaultTerm),
+            status: data.status || "Approved"
+          });
+        }
+      });
+      archiveDocs = [...merged.values()];
     } catch (e) {
-      console.warn("Committee archive member load failed:", e?.code || e);
+      console.warn("Committee archive/legacy member load failed:", e?.code || e);
       archiveDocs = [];
     }
 
