@@ -1,3 +1,5 @@
+ARCHIVED NOTE — DO NOT PASTE THIS ENTIRE INSTRUCTION FILE INTO FIRESTORE RULES. For this complete project, the authoritative, code-only Rules file is firestore.rules. It already includes the Admin registry, private member data, membership registration, and read-only public content projections.
+
 BUBTDC — DATABASE-DRIVEN ADMIN ACCESS (FIRESTORE RULES ADDENDUM)
 
 IMPORTANT SECURITY DESIGN

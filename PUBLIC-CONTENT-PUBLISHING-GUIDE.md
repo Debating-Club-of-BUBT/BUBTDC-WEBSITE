@@ -1,36 +1,37 @@
-# BUBTDC Public Website Content Publishing
+# BUBTDC Public Website Access & Publishing
 
-## What is public after this update
+## Public access (no login required)
 
-The website now publishes a carefully limited public projection of content that was previously stored in private Firestore collections. Anonymous visitors can read:
+Visitors do not need an Admin or Member account to view the public website. The Home page, homepage photos, announcement ticker, approved-member aggregate count, published Events, public Committee profiles, and Gallery read from the following Firestore public projection documents/collections:
 
-- Approved member count (a number only; no member names, emails, phones, IDs, or payment details).
-- Homepage settings and announcement ticker content.
-- Homepage hero/slider photos.
-- Public Gallery albums and photos.
-- Published Events.
-- Published committee terms and executive profiles (name, position, department/intake, photo, public bio, and public social links only).
+- `publicSiteData/home` — approved public homepage settings and announcement content
+- `publicSiteData/stats` — approved-member count only (no member records)
+- `publicHeroSlides/{slideId}` — homepage slide photos and display order
+- `publicEvents/{eventId}` — published event details
+- `publicCommittee/{recordId}` — public committee terms and approved public profile fields
+- `publicGallery/{imageId}` — public gallery image and album metadata
 
-Private `members` records remain protected. Do not add public read access to `members`.
+These are live Firestore database records, not static HTML. Public visitors have read-only access. The website subscribes to the public member-count document so the Home counter updates when the Admin-side member listener publishes a new aggregate.
 
-## Public projection collections
+## Admin-only data stays private
 
-- `publicSiteData/home`
-- `publicSiteData/stats`
-- `publicHeroSlides/{slideId}`
-- `publicGallery/{imageId}`
-- `publicEvents/{eventId}`
-- `publicCommittee/{recordId}`
+The source `members` collection and canonical `siteSettings` documents are not publicly readable. They can contain email, phone, student ID, date of birth, gender, payment details, Admin profile/session data, and private operational settings. Do not add anonymous read permission to either collection. Admin Dashboard access remains controlled by the Firebase Auth identity plus the trusted Admin registry/custom claim and Admin session checks.
 
-Anonymous visitors have read-only access. Only an authenticated administrator can create, update, or delete these projection documents.
+The public collections contain only allowlisted website-facing fields. Committee projections intentionally omit member email, phone, student ID, date of birth, and gender. The member-count projection stores only an aggregate number.
 
-## Required deployment steps
+## How public content stays current
 
-1. Replace the website source files in GitHub with this ZIP and push the changes to the connected Vercel project.
-2. In Firebase Console → Firestore Database → Rules, publish the `firestore.rules` included in this project. If you have custom rules beyond this project's current rules, merge carefully; do not delete unrelated rules.
-3. After deployment and Rules publish, sign in once using the authorized Admin account. This first Admin visit publishes the current safe projections from the existing private records and refreshes the approved-member count.
-4. Open the website in a private/incognito browser window or sign out. Home, Events, Committee, Gallery, homepage photos, and the member count should now be visible without login.
-5. When an Admin edits homepage settings/photos, events, gallery, or committee data, the public projections are refreshed by the corresponding save/load flow.
+After this deployment, one authorized Admin sign-in automatically initializes the public projections from the existing database records. No visitor needs to sign in. Afterwards, the existing Admin save flows refresh the corresponding public projection when homepage settings/photos, Events, Committee, or Gallery content is changed. The Admin member-data listener refreshes the approved-member count.
+
+If there is no authorized Admin sign-in after first deployment, the public projection documents cannot be initialized from private source data by an anonymous visitor. This is intentional: visitors must not receive read access to private source collections. No manual per-item publishing is required; the initial sync is automatic on the first authorized Admin session.
+
+## Deployment steps
+
+1. Replace the website source files in GitHub with this ZIP and push to the connected Vercel project.
+2. Publish/merge the included `firestore.rules` in Firebase Console → Firestore Database → Rules. Preserve any unrelated project-specific rules that are not represented in this file.
+3. Sign in once with the authorized Admin account after deployment. The existing load/save flows automatically generate the public projections.
+4. Open the public site in an incognito/private window without signing in. Home photos, live member count, Events, Committee, and Gallery should be visible.
+5. Confirm that Admin Dashboard, member directory, payment data, and private settings remain unavailable to anonymous visitors.
 
 ## EmailJS identifiers
 
@@ -38,16 +39,10 @@ Anonymous visitors have read-only access. Only an authenticated administrator ca
 - Registration submitted template: `template_cq4eysk`
 - Membership approved template: `template_5x2lrfh`
 
-Both email flows use the same configured EmailJS service ID. Registration confirmation is attempted only after the Firestore registration transaction succeeds. Membership approval email remains tied to the Admin approval action.
-
 ## Privacy and security
 
-- Do not make the `members` collection publicly readable.
-- Do not store passwords in Firestore.
-- `admins` documents remain readable only by the matching signed-in UID; creation and changes remain manual/controlled.
-- The `publicCommittee` projection intentionally omits phone, email, student ID, date of birth, and gender.
-- The `publicSiteData/stats` document contains only an aggregate approved-member count and update metadata.
-
-## First publish note
-
-The first public projection sync occurs when an authorized Admin signs in after the new code and Firestore Rules are deployed. If a public section is still empty, check the browser Console and Firestore for write errors in the matching `public*` collection. Existing public data will be shown from the last successful projection until the next Admin save/sync.
+- Never make `members` publicly readable.
+- Never store passwords in Firestore.
+- `admins` documents are readable only by the matching signed-in UID; browser-side create/update/delete is denied.
+- `public*` collections allow anonymous read only; write/delete still requires `isAdmin()`.
+- `siteSettings` canonical documents are Admin-only. Public content is served from the allowlisted `publicSiteData` and `public*` collections.

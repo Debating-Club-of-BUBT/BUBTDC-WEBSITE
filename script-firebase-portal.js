@@ -876,6 +876,8 @@ receipt_no: buildReceiptNumber(member)
     const allowedKeys = [
       'hero_title', 'hero_subtitle', 'hero_desc', 'ticker_message', 'ticker_items',
       'ticker_updated_at', 'registration_enabled', 'active_membership_cycle',
+      'legacy_member_activation_enabled', 'legacy_member_activation_start_ms',
+      'legacy_member_activation_end_ms',
       'hero_moment_title', 'hero_moment_desc', 'hero_moment_meta', 'hero_images'
     ];
     const payload = {};
@@ -2227,17 +2229,39 @@ receipt_no: buildReceiptNumber(member)
     });
   });
 
+  let publicMemberCountUnsubscribe = null;
+
+  function watchPublicMemberCount() {
+    if (publicMemberCountUnsubscribe) return;
+    publicMemberCountUnsubscribe = onSnapshot(
+      doc(db, PUBLIC_SITE_DATA_COLLECTION, 'stats'),
+      snapshot => {
+        if (!snapshot.exists()) return;
+        const count = Number(snapshot.data()?.approved_member_count);
+        if (!Number.isFinite(count) || count < 0) return;
+        siteSettings.public_active_member_count = count;
+        const counter = $('achievement-member-count');
+        if (counter) counter.textContent = count.toLocaleString('en-US');
+      },
+      error => console.warn('Live public member-count listener failed:', error?.code || error)
+    );
+  }
+
   async function loadSiteSettings() {
     let generalData = null;
     let memberEditorData = null;
-    let publicStatsData = null;
 
-    try {
-      const snap = await getDoc(doc(db, 'siteSettings', 'general'));
-      if (snap.exists()) generalData = snap.data() || {};
-    } catch (e) {
-      console.warn('Site settings load failed; using public defaults/projection:', e?.code || e);
+    // Keep the canonical settings document private. Anonymous visitors read only
+    // the explicit, allowlisted publicSiteData/home projection below.
+    if (isAdmin && auth?.currentUser) {
+      try {
+        const snap = await getDoc(doc(db, 'siteSettings', 'general'));
+        if (snap.exists()) generalData = snap.data() || {};
+      } catch (e) {
+        console.warn('Private site settings load failed:', e?.code || e);
+      }
     }
+    watchPublicMemberCount();
 
     if (isAdmin && auth?.currentUser) {
       try {
@@ -2269,13 +2293,6 @@ receipt_no: buildReceiptNumber(member)
       } catch (e) {
         console.warn('Public homepage settings projection is unavailable:', e?.code || e);
       }
-    }
-
-    try {
-      const statsSnap = await getDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'stats'));
-      if (statsSnap.exists()) publicStatsData = statsSnap.data() || null;
-    } catch (e) {
-      console.warn('Public member count could not be loaded:', e?.code || e);
     }
 
     siteSettings = { ...SITE_DEFAULTS, ...(memberEditorData || {}), ...(generalData || {}) };
@@ -2312,9 +2329,6 @@ receipt_no: buildReceiptNumber(member)
         }
       });
     }
-
-    const publicCount = Number(publicStatsData?.approved_member_count);
-    if (Number.isFinite(publicCount) && publicCount >= 0) siteSettings.public_active_member_count = publicCount;
 
     if (!Array.isArray(siteSettings.hero_images) || !siteSettings.hero_images.length) {
       siteSettings.hero_images = [...SITE_DEFAULTS.hero_images];
@@ -9506,16 +9520,23 @@ password_enabled:
 
   async function readLegacyActivationConfigFresh() {
     let cfg = { ...SITE_DEFAULTS, ...siteSettings };
-    // Read the members-based fallback first, then let the canonical settings doc win.
-    // This allows activation controls to work even when Firestore rules deny one path.
-    try {
-      const legacySnap = await getDoc(doc(db, "members", SITE_EDITOR_DOC_ID));
-      if (legacySnap.exists()) cfg = { ...cfg, ...legacySnap.data() };
-    } catch (_) {}
-    try {
-      const settingsSnap = await getDoc(doc(db, "siteSettings", "general"));
-      if (settingsSnap.exists()) cfg = { ...cfg, ...settingsSnap.data() };
-    } catch (_) {}
+    if (isAdmin && auth?.currentUser) {
+      // Administrators can read the private source settings.
+      try {
+        const legacySnap = await getDoc(doc(db, "members", SITE_EDITOR_DOC_ID));
+        if (legacySnap.exists()) cfg = { ...cfg, ...legacySnap.data() };
+      } catch (_) {}
+      try {
+        const settingsSnap = await getDoc(doc(db, "siteSettings", "general"));
+        if (settingsSnap.exists()) cfg = { ...cfg, ...settingsSnap.data() };
+      } catch (_) {}
+    } else {
+      // Visitors and applicants only read the public allowlisted projection.
+      try {
+        const publicHomeSnap = await getDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'home'));
+        if (publicHomeSnap.exists()) cfg = { ...cfg, ...publicHomeSnap.data() };
+      } catch (_) {}
+    }
     return {
       enabled: cfg.legacy_member_activation_enabled === true,
       startMs: Number(cfg.legacy_member_activation_start_ms) || 0,
@@ -9553,6 +9574,8 @@ password_enabled:
     if (!saved) throw new Error(firstError?.message || "Could not save the activation schedule. Check Firestore permissions.");
     siteSettings = { ...siteSettings, ...patch };
     try { applySiteSettings(); } catch (_) {}
+    try { await syncPublicHomeSettings(); }
+    catch (publishError) { console.warn("Public registration-window settings sync failed:", publishError?.code || publishError); }
     return await readLegacyActivationConfigFresh();
   };
 

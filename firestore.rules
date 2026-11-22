@@ -104,10 +104,9 @@ service cloud.firestore {
     }
 
     match /siteSettings/{docId} {
-      // Only the public general settings document is readable without login.
-      // Other settings documents remain restricted to administrators.
-      allow get: if docId == 'general' || isAdmin();
-      allow list: if isAdmin();
+      // Canonical site settings can contain private operational configuration.
+      // Public pages read only the allowlisted publicSiteData projection.
+      allow get, list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 

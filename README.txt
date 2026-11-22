@@ -79,3 +79,11 @@ MEMBERSHIP REGISTRATION / FIREBASE RULES FIX
 See `REGISTRATION-FIX-README.txt` for the reason the old form displayed a false internet error.
 The complete code-only Firestore Rules file is `firestore.rules`.
 Copy the contents of `firestore.rules` into Firebase Console → Firestore Database → Rules, Publish, then deploy this project. Do not make the `members` collection publicly readable.
+
+
+PUBLIC CONTENT / ADMIN SECURITY UPDATE
+- Anonymous visitors can view Home photos, the approved-member aggregate count, published Events, Committee profiles, and Gallery from read-only public Firestore projection collections. No Admin or Member login is required to view these public pages.
+- Private source documents in members and canonical siteSettings remain restricted. Do not make the members collection public.
+- The complete code-only Firestore Rules file is firestore.rules. Do not paste the explanatory FIRESTORE-ADMIN-ACCESS-ADDENDUM.txt into Firebase Rules.
+- After a fresh deployment, the authorized Admin signs in once to automatically initialize the safe public projections. Visitors do not sign in. Later Admin saves refresh the public projections automatically.
+- See PUBLIC-CONTENT-PUBLISHING-GUIDE.md for details.
