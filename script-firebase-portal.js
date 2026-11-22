@@ -96,7 +96,7 @@
   let activeAdminSessionHeartbeat = null;
   let adminSessionShutdownInProgress = false;
 
-  document.getElementById('login-form')?.addEventListener('submit', () => {
+  document.getElementById('student-login-form')?.addEventListener('submit', () => {
     try { sessionStorage.setItem(ADMIN_FRESH_LOGIN_KEY, '1'); } catch (_) {}
   }, true);
 
@@ -568,7 +568,14 @@
     try {
       const tokenResult = await user.getIdTokenResult(true);
       if (tokenResult?.claims?.admin === true) {
-        const claimDiagnostic = { ...diagnostic, authorized: true, reason: 'authorized-by-custom-claim' };
+        const claimDiagnostic = {
+          ...diagnostic,
+          authorized: true,
+          reason: 'authorized-by-custom-claim',
+          registryReason: diagnostic.reason,
+          registryErrorCode: diagnostic.errorCode || '',
+          registryDocumentExists: diagnostic.documentExists === true
+        };
         window.__bubtdcAdminLastCheck = claimDiagnostic;
         return { authorized: true, source: 'firebase-custom-claim', diagnostic: claimDiagnostic };
       }
@@ -609,6 +616,12 @@
     if (authorized) {
       const sessionAllowed = await startAdminDeviceSession(user);
       if (!sessionAllowed) {
+        window.__bubtdcAdminLastCheck = {
+          ...(window.__bubtdcAdminLastCheck || {}),
+          authorized: false,
+          reason: 'admin-session-epoch-mismatch',
+          sessionAllowed: false
+        };
         loginBox?.classList.remove('hidden-section');
         dashboard?.classList.add('hidden-section');
         if (status) {
@@ -3633,6 +3646,7 @@ receipt_no: buildReceiptNumber(member)
       // the Firestore admins/{uid} allowlist before the dashboard can open.
       let adminAuthError = null;
       try {
+        try { sessionStorage.setItem(ADMIN_FRESH_LOGIN_KEY, '1'); } catch (_) {}
         const adminCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
         const authorizedAdmin = typeof window.__bubtdcAdminStateSync === "function"
           ? await window.__bubtdcAdminStateSync(adminCredential.user)
@@ -3646,9 +3660,11 @@ receipt_no: buildReceiptNumber(member)
           showToast("Administrator login successful!");
           return;
         }
+        try { sessionStorage.removeItem(ADMIN_FRESH_LOGIN_KEY); } catch (_) {}
         await signOut(auth);
         adminAuthError = Object.assign(new Error("This account is not an administrator."), { code: "app/not-admin" });
       } catch (error) {
+        try { sessionStorage.removeItem(ADMIN_FRESH_LOGIN_KEY); } catch (_) {}
         adminAuthError = error;
         if (auth.currentUser) { try { await signOut(auth); } catch (_) {} }
         const retryable = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(error?.code);
@@ -3679,6 +3695,9 @@ receipt_no: buildReceiptNumber(member)
           }
           if (check.reason === "registry-read-permission-denied") {
             throw new Error(`Firestore denied reading ${path} in project ${project}. Publish the rule allowing a signed-in user to get only admins/{their own UID}.`);
+          }
+          if (check.reason === "admin-session-epoch-mismatch") {
+            throw new Error("Firebase verified your administrator access, but an old Logout from All Devices session marker blocked this browser. The updated build fixes fresh-login handling. Deploy it, then sign in again.");
           }
           throw new Error(`Firebase accepted your Gmail and password, but Admin verification failed (${check.reason || "unknown reason"}) for ${path} in project ${project}. Check the document ID, email, role and Boolean active field.`);
         }

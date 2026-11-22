@@ -27,3 +27,16 @@ After deployment, sign in again. The page will distinguish:
 Do not open public read access to the `admins` or `members` collections. The rules should let a signed-in user `get` only `admins/{their own UID}`.
 
 This build cannot inspect or change the user's live Firebase project; use the exact error shown after deploying this diagnostic build to identify the failing condition.
+
+
+## Fresh device-login fix
+
+The previous code attached its fresh-login marker to a hidden legacy form
+(id=login-form), while visitors submit the unified form (id=student-login-form).
+After a prior Logout from All Devices, this could make a legitimate new Admin
+sign-in fail with a stale session epoch even though Firebase had verified the
+Admin custom claim. The updated build marks the actual unified login attempt
+before Firebase Authentication and reports a session-epoch failure separately
+from the Admin Registry status.
+
+No Firestore Rules change is required for this client-side session-marker fix.
