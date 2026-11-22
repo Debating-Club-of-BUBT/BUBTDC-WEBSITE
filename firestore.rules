@@ -104,7 +104,38 @@ service cloud.firestore {
     }
 
     match /siteSettings/{docId} {
-      allow read: if true;
+      // Only the public general settings document is readable without login.
+      // Other settings documents remain restricted to administrators.
+      allow get: if docId == 'general' || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public-safe projections are published by an authenticated administrator.
+    // Anonymous visitors may read these limited documents, but cannot write them.
+    // These collections contain only website-facing content (no member PII).
+    match /publicSiteData/{docId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /publicHeroSlides/{slideId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /publicGallery/{imageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /publicEvents/{eventId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /publicCommittee/{recordId} {
+      allow get, list: if true;
       allow create, update, delete: if isAdmin();
     }
 

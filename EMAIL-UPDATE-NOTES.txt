@@ -1,8 +1,10 @@
-BUBTDC TWO-STAGE MEMBERSHIP EMAIL UPDATE
+BUBTDC TWO-STAGE MEMBERSHIP EMAIL CONFIGURATION
 
-- Registration Submitted acknowledgement added after Firestore registration transaction succeeds.
-- Existing Admin Approval Confirmation email remains in place and now reads the same centralized EmailJS config.
-- Registration and approval use separate templates so a pending applicant is never told they are approved.
-- Registration email failure does not cancel the saved registration; the user sees the actual EmailJS/configuration error.
-- Registration EmailJS Template ID configured: template_cq4eysk. Existing approval template remains template_5x2lrfh.
-- No Firestore Rules changes are needed for this client-side email send because the registration email status is not written into the member document.
+- EmailJS Service ID: service_ozjdhuk (the BUBT DC Official Mail Gmail service).
+- Registration Submitted Template ID: template_cq4eysk.
+- Membership Approved Template ID: template_5x2lrfh.
+- Both email flows use the same EmailJS service ID from script-emailjs-init.js.
+- Registration acknowledgement is sent only after the member record and Student ID registry transaction commits successfully.
+- Registration email failure does not cancel the saved registration; a specific EmailJS/configuration error is shown.
+- Admin approval confirmation remains in the existing approval handler and uses the approval template.
+- EmailJS browser public key is configured in script-emailjs-init.js. Do not expose private EmailJS credentials (if any); the browser key is intended for public client-side use.

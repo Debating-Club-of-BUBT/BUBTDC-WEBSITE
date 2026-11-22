@@ -823,6 +823,194 @@ receipt_no: buildReceiptNumber(member)
   let adminProfileCache = {};
   let galleryItems = [];
 
+  // Public website content is published into dedicated, allowlisted Firestore
+  // projection collections. Private member records are NEVER made public.
+  const PUBLIC_SITE_DATA_COLLECTION = 'publicSiteData';
+  const PUBLIC_HERO_COLLECTION = 'publicHeroSlides';
+  const PUBLIC_GALLERY_COLLECTION = 'publicGallery';
+  const PUBLIC_EVENT_COLLECTION = 'publicEvents';
+  const PUBLIC_COMMITTEE_COLLECTION = 'publicCommittee';
+
+  function publicProjectionId(value) {
+    const raw = String(value || '').trim();
+    const safe = raw.replace(/\//g, '_').replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 180);
+    return safe || `item_${Date.now()}`;
+  }
+
+  function firestoreSafeObject(value) {
+    return Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined));
+  }
+
+  async function replaceAdminPublicProjection(collectionName, rows) {
+    if (!isAdmin || !auth?.currentUser) return false;
+    const collectionRef = collection(db, collectionName);
+    const existingSnap = await getDocs(collectionRef);
+    const desired = new Map();
+
+    (Array.isArray(rows) ? rows : []).forEach(row => {
+      const id = publicProjectionId(row?.id);
+      if (!id || !row?.data || typeof row.data !== 'object') return;
+      desired.set(id, firestoreSafeObject(row.data));
+    });
+
+    const operations = [];
+    desired.forEach((data, id) => operations.push({ type: 'set', id, data }));
+    existingSnap.docs.forEach(snapshot => {
+      if (!desired.has(snapshot.id)) operations.push({ type: 'delete', id: snapshot.id });
+    });
+
+    for (let offset = 0; offset < operations.length; offset += 400) {
+      const batch = writeBatch(db);
+      operations.slice(offset, offset + 400).forEach(operation => {
+        const ref = doc(db, collectionName, operation.id);
+        if (operation.type === 'delete') batch.delete(ref);
+        else batch.set(ref, operation.data);
+      });
+      await batch.commit();
+    }
+    return true;
+  }
+
+  async function syncPublicHomeSettings() {
+    if (!isAdmin || !auth?.currentUser) return false;
+    const allowedKeys = [
+      'hero_title', 'hero_subtitle', 'hero_desc', 'ticker_message', 'ticker_items',
+      'ticker_updated_at', 'registration_enabled', 'active_membership_cycle',
+      'hero_moment_title', 'hero_moment_desc', 'hero_moment_meta', 'hero_images'
+    ];
+    const payload = {};
+    allowedKeys.forEach(key => {
+      if (siteSettings[key] !== undefined) payload[key] = siteSettings[key];
+    });
+    if (Array.isArray(payload.hero_images)) {
+      payload.hero_images = payload.hero_images.map(item => ({
+        url: String(item?.url || ''),
+        name: String(item?.name || 'Homepage image'),
+        storage_path: item?.storage_path || null
+      })).filter(item => item.url);
+    }
+    payload.published_at = Date.now();
+    await setDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'home'), firestoreSafeObject(payload), { merge: true });
+    return true;
+  }
+
+  async function syncPublicHeroSlides(sourceRows) {
+    const rows = (sourceRows || [])
+      .filter(item => item?.photo_url && !item.hero_hidden)
+      .map((item, index) => ({
+        id: item.id,
+        data: {
+          source_id: String(item.id),
+          photo_url: String(item.photo_url),
+          name: String(item.name || `Hero Slide ${index + 1}`),
+          hero_order: Number.isFinite(Number(item.hero_order)) ? Number(item.hero_order) : index,
+          hero_default: item.hero_default === true,
+          hero_source_key: item.hero_source_key || null,
+          published: true
+        }
+      }));
+    return replaceAdminPublicProjection(PUBLIC_HERO_COLLECTION, rows);
+  }
+
+  async function syncPublicGallery(sourceRows) {
+    const rows = (sourceRows || [])
+      .filter(item => item?.photo_url && !item.gallery_hidden)
+      .map(item => ({
+        id: item.id,
+        data: {
+          source_id: String(item.id),
+          role: GALLERY_ROLE,
+          title: String(item.title || item.gallery_album_title || 'BUBTDC Gallery'),
+          description: String(item.description || item.gallery_album_description || ''),
+          photo_url: String(item.photo_url),
+          gallery_album_id: String(item.gallery_album_id || item.id),
+          gallery_album_title: String(item.gallery_album_title || item.title || 'BUBTDC Gallery'),
+          gallery_album_description: String(item.gallery_album_description || item.description || ''),
+          gallery_album_date: String(item.gallery_album_date || ''),
+          gallery_image_order: Number(item.gallery_image_order) || 0,
+          gallery_order: Number(item.gallery_order) || 0,
+          timestamp: Number(item.timestamp) || 0,
+          gallery_hidden: false,
+          published: true
+        }
+      }));
+    return replaceAdminPublicProjection(PUBLIC_GALLERY_COLLECTION, rows);
+  }
+
+  async function syncPublicEventsProjection(items) {
+    const allowed = [
+      'title', 'slug', 'event_date', 'event_time', 'start_time', 'end_time', 'venue',
+      'organizer', 'category', 'short_description', 'description', 'description_paragraphs',
+      'timeline', 'requirements', 'prizes', 'event_status', 'certificate_available',
+      'featured_event', 'registration_url', 'registration_label', 'registration_open',
+      'photo_url', 'event_order', 'timestamp', 'updated_at', 'status'
+    ];
+    const rows = (items || [])
+      .filter(item => !['hidden', 'draft', 'system'].includes(String(item.status || 'Published').toLowerCase()))
+      .map(item => {
+        const data = {};
+        allowed.forEach(key => { if (item[key] !== undefined) data[key] = item[key]; });
+        data.source_id = String(item.id || '');
+        data.published = true;
+        return { id: item.id, data };
+      });
+    return replaceAdminPublicProjection(PUBLIC_EVENT_COLLECTION, rows);
+  }
+
+  async function syncPublicCommitteeArchive() {
+    if (!isAdmin || !auth?.currentUser) return false;
+    const rows = [{
+      id: '__settings__',
+      data: {
+        record_type: 'settings',
+        terms: (committeeArchiveTerms || []).map((term, index) => ({
+          id: String(term.id || `term-${index + 1}`),
+          title: String(term.title || `Committee ${index + 1}`),
+          description: String(term.description || ''),
+          order: Number(term.order) || index + 1,
+          is_current: String(term.id) === String(committeeCurrentTermId)
+        })),
+        current_term_id: String(committeeCurrentTermId || ''),
+        reset_complete: true,
+        published_at: Date.now()
+      }
+    }];
+    (committeeArchiveMembers || [])
+      .filter(member => {
+        if (!member || member[COMMITTEE_ARCHIVE_FLAG] !== true || member.committee_term_placeholder === true) return false;
+        return !['rejected', 'hidden', 'draft', 'pending'].includes(String(member.status || 'Approved').trim().toLowerCase());
+      })
+      .forEach(member => {
+        const sourceId = String(member.id || '');
+        if (!sourceId) return;
+        rows.push({
+          id: `member_${sourceId}`,
+          data: {
+            record_type: 'member',
+            source_id: sourceId,
+            committee_archive: true,
+            committee_term_placeholder: false,
+            committee_term_id: String(member.committee_term_id || member.term_id || ''),
+            term: String(member.term || member.term_title || ''),
+            term_title: String(member.term_title || member.term || ''),
+            term_description: String(member.term_description || ''),
+            name: String(member.name || ''),
+            position: String(member.position || 'Executive Member'),
+            department: String(member.department || ''),
+            intake: String(member.intake || ''),
+            photo_url: String(member.photo_url || member.committee_photo_url || member.profile_photo || ''),
+            bio: String(member.bio || ''),
+            facebook: String(member.facebook || ''),
+            linkedin: String(member.linkedin || ''),
+            committee_order: Number(member.committee_order) || 9999,
+            status: String(member.status || 'Approved'),
+            published: true
+          }
+        });
+      });
+    return replaceAdminPublicProjection(PUBLIC_COMMITTEE_COLLECTION, rows);
+  }
+
   function renderLiveTickerMessages(messages) {
     const host = $('live-ticker-text');
     if (!host) return;
@@ -1123,13 +1311,15 @@ receipt_no: buildReceiptNumber(member)
 
   async function loadHeroSlidesFromMembers() {
     try {
-      const snap = await getDocs(collection(db, 'members'));
+      const adminSource = !!(isAdmin && auth?.currentUser);
+      const sourceCollection = adminSource ? 'members' : PUBLIC_HERO_COLLECTION;
+      const snap = await getDocs(collection(db, sourceCollection));
       const raw = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
-        .filter(m => m.role === HERO_SLIDE_ROLE && m.photo_url && !m.hero_hidden);
+        .filter(m => adminSource
+          ? m.role === HERO_SLIDE_ROLE && m.photo_url && !m.hero_hidden
+          : m.photo_url && m.published !== false);
 
-      // Older versions could create the same editable default slide more than once.
-      // Keep exactly one record per built-in source image so the homepage never repeats it.
       const seenDefaults = new Set();
       const unique = raw.filter(m => {
         if (!m.hero_default) return true;
@@ -1138,6 +1328,11 @@ receipt_no: buildReceiptNumber(member)
         seenDefaults.add(key);
         return true;
       });
+
+      if (adminSource) {
+        try { await syncPublicHeroSlides(unique); }
+        catch (publishError) { console.warn('Public homepage photo publishing failed:', publishError?.code || publishError); }
+      }
 
       heroMemberSlides = unique
         .sort((a, b) => {
@@ -1150,8 +1345,8 @@ receipt_no: buildReceiptNumber(member)
           url: m.photo_url,
           name: m.name || `Hero Slide ${index + 1}`,
           storage_path: null,
-          member_id: m.id,
-          source: 'members',
+          member_id: m.source_id || m.id,
+          source: adminSource ? 'members' : 'public',
           hero_default: !!m.hero_default,
           hero_source_key: m.hero_source_key || null,
           hero_order: Number.isFinite(Number(m.hero_order)) ? Number(m.hero_order) : index
@@ -1159,11 +1354,12 @@ receipt_no: buildReceiptNumber(member)
 
       applySiteSettings();
     } catch (error) {
-      console.warn('Hero slide library load skipped:', error);
+      console.warn('Homepage photo load failed:', error?.code || error);
       heroMemberSlides = [];
       applySiteSettings();
     }
   }
+
 
 
   // Convert the three built-in homepage slides into normal editable admin
@@ -1639,10 +1835,14 @@ receipt_no: buildReceiptNumber(member)
 
   async function loadGalleryItems() {
     try {
-      const snap = await getDocs(collection(db, 'members'));
+      const adminSource = !!(isAdmin && auth?.currentUser);
+      const sourceCollection = adminSource ? 'members' : PUBLIC_GALLERY_COLLECTION;
+      const snap = await getDocs(collection(db, sourceCollection));
       galleryItems = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(item => item.role === GALLERY_ROLE && item.photo_url && !item.gallery_hidden)
+        .map(d => ({ id: d.data()?.source_id || d.id, ...d.data() }))
+        .filter(item => adminSource
+          ? item.role === GALLERY_ROLE && item.photo_url && !item.gallery_hidden
+          : item.photo_url && item.published !== false)
         .sort((a, b) => {
           const ao = Number.isFinite(Number(a.gallery_order)) ? Number(a.gallery_order) : Number.MAX_SAFE_INTEGER;
           const bo = Number.isFinite(Number(b.gallery_order)) ? Number(b.gallery_order) : Number.MAX_SAFE_INTEGER;
@@ -1653,6 +1853,10 @@ receipt_no: buildReceiptNumber(member)
         ...item,
         gallery_order: Number.isFinite(Number(item.gallery_order)) ? Number(item.gallery_order) : index
       }));
+      if (adminSource) {
+        try { await syncPublicGallery(galleryItems); }
+        catch (publishError) { console.warn('Public gallery publishing failed:', publishError?.code || publishError); }
+      }
       renderPublicGallery();
       renderAdminGallery();
     } catch (error) {
@@ -1662,6 +1866,7 @@ receipt_no: buildReceiptNumber(member)
       renderAdminGallery();
     }
   }
+
 
   function renderPublicGallery() {
     const list = $('public-gallery-list');
@@ -2025,42 +2230,55 @@ receipt_no: buildReceiptNumber(member)
   async function loadSiteSettings() {
     let generalData = null;
     let memberEditorData = null;
+    let publicStatsData = null;
 
     try {
       const snap = await getDoc(doc(db, 'siteSettings', 'general'));
       if (snap.exists()) generalData = snap.data() || {};
     } catch (e) {
-      console.warn('Site settings load failed; using member-based settings fallback:', e);
+      console.warn('Site settings load failed; using public defaults/projection:', e?.code || e);
     }
 
-    // Live Radar also has a members-collection copy for projects whose rules
-    // do not allow writes to siteSettings/general. Prefer the newest ticker copy.
-    try {
-      const tickerSnap = await getDocs(
-        query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE))
-      );
-      if (!tickerSnap.empty) {
-        const docs = [...tickerSnap.docs];
-        const selected = docs.sort((a, b) => {
-          const aData = a.data() || {};
-          const bData = b.data() || {};
-          const aTickerTime = Number(aData.ticker_updated_at || 0);
-          const bTickerTime = Number(bData.ticker_updated_at || 0);
-          if (bTickerTime !== aTickerTime) return bTickerTime - aTickerTime;
-          const aTime = Number(aData.updated_at || aData.timestamp || 0);
-          const bTime = Number(bData.updated_at || bData.timestamp || 0);
-          if (bTime !== aTime) return bTime - aTime;
-          if (a.id === SITE_EDITOR_DOC_ID) return -1;
-          if (b.id === SITE_EDITOR_DOC_ID) return 1;
-          return 0;
-        })[0];
-        memberEditorData = selected?.data() || null;
+    if (isAdmin && auth?.currentUser) {
+      try {
+        const tickerSnap = await getDocs(query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE)));
+        if (!tickerSnap.empty) {
+          const docs = [...tickerSnap.docs];
+          const selected = docs.sort((a, b) => {
+            const aData = a.data() || {};
+            const bData = b.data() || {};
+            const aTickerTime = Number(aData.ticker_updated_at || 0);
+            const bTickerTime = Number(bData.ticker_updated_at || 0);
+            if (bTickerTime !== aTickerTime) return bTickerTime - aTickerTime;
+            const aTime = Number(aData.updated_at || aData.timestamp || 0);
+            const bTime = Number(bData.updated_at || bData.timestamp || 0);
+            if (bTime !== aTime) return bTime - aTime;
+            if (a.id === SITE_EDITOR_DOC_ID) return -1;
+            if (b.id === SITE_EDITOR_DOC_ID) return 1;
+            return 0;
+          })[0];
+          memberEditorData = selected?.data() || null;
+        }
+      } catch (e) {
+        console.warn('Admin Live Radar settings source could not be read:', e?.code || e);
       }
-    } catch (e) {
-      console.warn('Member-based Live Radar settings load failed:', e);
+    } else {
+      try {
+        const publicHomeSnap = await getDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'home'));
+        if (publicHomeSnap.exists()) memberEditorData = publicHomeSnap.data() || null;
+      } catch (e) {
+        console.warn('Public homepage settings projection is unavailable:', e?.code || e);
+      }
     }
 
-    siteSettings = { ...SITE_DEFAULTS, ...(generalData || {}) };
+    try {
+      const statsSnap = await getDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'stats'));
+      if (statsSnap.exists()) publicStatsData = statsSnap.data() || null;
+    } catch (e) {
+      console.warn('Public member count could not be loaded:', e?.code || e);
+    }
+
+    siteSettings = { ...SITE_DEFAULTS, ...(memberEditorData || {}), ...(generalData || {}) };
 
     const hasTickerFields = data => !!data && (
       Object.prototype.hasOwnProperty.call(data, 'ticker_items') ||
@@ -2075,36 +2293,28 @@ receipt_no: buildReceiptNumber(member)
       : (generalHasTicker ? generalData : (memberHasTicker ? memberEditorData : null));
 
     if (tickerSource) {
-      if (typeof tickerSource.ticker_message === 'string') {
-        siteSettings.ticker_message = tickerSource.ticker_message;
-      }
-      // Do not test .length here: [] means the administrator intentionally
-      // deleted every announcement and must remain an empty list after reload.
+      if (typeof tickerSource.ticker_message === 'string') siteSettings.ticker_message = tickerSource.ticker_message;
       if (Array.isArray(tickerSource.ticker_items)) {
-        siteSettings.ticker_items = tickerSource.ticker_items
-          .map(value => String(value ?? '').trim())
-          .filter(Boolean);
+        siteSettings.ticker_items = tickerSource.ticker_items.map(value => String(value ?? '').trim()).filter(Boolean);
       } else if (typeof tickerSource.ticker_message === 'string') {
-        siteSettings.ticker_items = tickerSource.ticker_message
-          .split('|').map(value => value.trim()).filter(Boolean);
+        siteSettings.ticker_items = tickerSource.ticker_message.split('|').map(value => value.trim()).filter(Boolean);
       }
     }
 
-    // Keep the members-based settings fallback for the non-ticker site fields.
     if (memberEditorData) {
       const fallbackKeys = [
-        'hero_title','hero_subtitle','hero_desc',
-        'hero_moment_title','hero_moment_desc','hero_moment_meta',
-        'registration_enabled','hero_images','public_active_member_count',
-        'legacy_member_activation_enabled','legacy_member_activation_start_ms','legacy_member_activation_end_ms',
-        'active_membership_cycle'
+        'hero_title','hero_subtitle','hero_desc','hero_moment_title','hero_moment_desc','hero_moment_meta',
+        'registration_enabled','hero_images','active_membership_cycle'
       ];
       fallbackKeys.forEach(key => {
-        if (memberEditorData[key] !== undefined && memberEditorData[key] !== null) {
+        if (memberEditorData[key] !== undefined && memberEditorData[key] !== null && (generalData?.[key] === undefined || generalData?.[key] === null)) {
           siteSettings[key] = memberEditorData[key];
         }
       });
     }
+
+    const publicCount = Number(publicStatsData?.approved_member_count);
+    if (Number.isFinite(publicCount) && publicCount >= 0) siteSettings.public_active_member_count = publicCount;
 
     if (!Array.isArray(siteSettings.hero_images) || !siteSettings.hero_images.length) {
       siteSettings.hero_images = [...SITE_DEFAULTS.hero_images];
@@ -2113,7 +2323,13 @@ receipt_no: buildReceiptNumber(member)
     applySiteSettings();
     await loadHeroSlidesFromMembers();
     await loadGalleryItems();
+
+    if (isAdmin && auth?.currentUser) {
+      try { await syncPublicHomeSettings(); }
+      catch (publishError) { console.warn('Public homepage settings publishing failed:', publishError?.code || publishError); }
+    }
   }
+
 
   async function saveLiveRadarMessage(message) {
     const cleanMessage = String(message || '').trim();
@@ -2154,19 +2370,12 @@ receipt_no: buildReceiptNumber(member)
         const countToSave = queuedPublicMemberCount;
         queuedPublicMemberCount = null;
         try {
-          const settingsSnap = await getDocs(query(collection(db, 'members'), where('role', '==', SITE_EDITOR_ROLE)));
-          const target = settingsSnap.docs.find(d => d.id === SITE_EDITOR_DOC_ID) || settingsSnap.docs[0] || null;
-          if (target) {
-            const current = Number(target.data()?.public_active_member_count);
-            if (!Number.isFinite(current) || current !== countToSave) {
-              await updateDoc(target.ref, { public_active_member_count: countToSave, public_active_member_count_updated_at: Date.now() });
-            }
-          } else {
-            await setDoc(doc(db, 'members', SITE_EDITOR_DOC_ID), {
-              role: SITE_EDITOR_ROLE, public_active_member_count: countToSave,
-              public_active_member_count_updated_at: Date.now(), timestamp: Date.now()
-            }, { merge: true });
-          }
+          await setDoc(doc(db, PUBLIC_SITE_DATA_COLLECTION, 'stats'), {
+            approved_member_count: countToSave,
+            updated_at: Date.now(),
+            published_by: 'BUBTDC Admin'
+          }, { merge: true });
+          siteSettings.public_active_member_count = countToSave;
           lastPublishedPublicMemberCount = countToSave;
         } catch (error) {
           console.warn('Public member count cache update failed:', error?.code || error);
@@ -2180,6 +2389,7 @@ receipt_no: buildReceiptNumber(member)
     });
     return publicMemberCountPublishPromise;
   }
+
 
   function publishPublicMemberCountFromAnalytics(approvedCount) {
     const safeCount = Math.max(0, Number(approvedCount) || 0);
@@ -4417,6 +4627,21 @@ receipt_no: buildReceiptNumber(member)
 
       if (user && authorizedAdmin) {
         void seedStudentIdRegistryFromExistingMembers();
+        // One authorized administrator session publishes safe public projections
+        // from existing private source records. Anonymous visitors read only these
+        // allowlisted projections, never the private members collection.
+        void Promise.allSettled([
+          loadSiteSettings(),
+          loadEvents(),
+          (async () => {
+            await ensureCommitteeArchiveSeeded();
+            await loadCommitteeArchiveData();
+          })()
+        ]).then(results => {
+          results.forEach((result, index) => {
+            if (result.status === 'rejected') console.warn('Public content refresh task failed:', index, result.reason?.code || result.reason);
+          });
+        });
 
         // Only an authorized database-registered administrator may open the dashboard.
         $("admin-login")?.classList.add("hidden-section");
@@ -6543,26 +6768,42 @@ password_enabled:
     let settingsData = null;
     let archiveDocs = [];
 
-    // A one-time administrator cleanup clears the previous hard-coded/cloud committee roster.
-    // Until it runs, never display stale legacy committee data after this customized release.
-    let resetComplete = false;
-    try {
-      const siteSettingsSnap = await getDoc(doc(db, "siteSettings", "general"));
-      resetComplete = siteSettingsSnap.exists() && siteSettingsSnap.data()?.committee_archive_reset_v1 === true;
-    } catch (e) {
-      console.warn("Committee reset marker could not be read:", e?.code || e);
-    }
-    if (!resetComplete) {
-      committeeArchiveTerms = [];
-      committeeArchiveMembers = [];
-      committeeCurrentTermId = "";
-      committeeAdminSelectedTermId = "";
+    if (!isAdmin || !auth?.currentUser) {
+      try {
+        const publicSnap = await getDocs(collection(db, PUBLIC_COMMITTEE_COLLECTION));
+        const publicDocs = publicSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const publicSettings = publicDocs.find(item => item.id === '__settings__' && item.record_type === 'settings') || null;
+        settingsData = publicSettings || {};
+        archiveDocs = publicDocs
+          .filter(item => item.record_type === 'member' && item.published !== false)
+          .map(item => ({ ...item, id: item.source_id || item.id, [COMMITTEE_ARCHIVE_FLAG]: true }));
+        committeeArchiveMembers = archiveDocs
+          .filter(member => member.committee_term_placeholder !== true)
+          .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
+        committeeArchiveTerms = Array.isArray(settingsData.terms) ? settingsData.terms.map((term, index) => ({
+          id: String(term.id || `term-${index + 1}`),
+          title: String(term.title || `Committee ${index + 1}`),
+          description: String(term.description || ''),
+          order: Number(term.order) || index + 1,
+          is_current: term.is_current === true
+        })) : [];
+        committeeCurrentTermId = String(settingsData.current_term_id || committeeArchiveTerms.find(term => term.is_current)?.id || committeeArchiveTerms.slice(-1)[0]?.id || '');
+        committeeArchiveTerms = committeeArchiveTerms.map(term => ({ ...term, is_current: String(term.id) === committeeCurrentTermId }));
+        committeeAdminSelectedTermId = committeeCurrentTermId || committeeArchiveTerms[0]?.id || '';
+      } catch (error) {
+        console.warn('Public committee projection load failed:', error?.code || error);
+        committeeArchiveTerms = [];
+        committeeArchiveMembers = [];
+        committeeCurrentTermId = '';
+        committeeAdminSelectedTermId = '';
+      }
       committeeArchiveLoaded = true;
       renderPublicCommitteeArchive();
-      renderCommitteeArchiveManager();
       return true;
     }
 
+    // The public publishing migration is non-destructive: existing committee
+    // records are retained and projected with public-safe fields.
     // Read settings and archived executives independently so a rules/index issue can be diagnosed.
     try {
       const settingsSnap = await getDoc(doc(db, "members", COMMITTEE_ARCHIVE_SETTINGS_ID));
@@ -6632,6 +6873,8 @@ password_enabled:
     committeeArchiveLoaded = true;
     renderPublicCommitteeArchive();
     renderCommitteeArchiveManager();
+    try { await syncPublicCommitteeArchive(); }
+    catch (publishError) { console.warn('Public committee publishing failed:', publishError?.code || publishError); }
     return true;
   }
 
@@ -7060,6 +7303,8 @@ password_enabled:
     }
     renderPublicCommitteeArchive();
     renderCommitteeArchiveManager();
+    try { await syncPublicCommitteeArchive(); }
+    catch (publishError) { console.warn('Public committee save mirror failed:', publishError?.code || publishError); }
   }
 
     async function ensureCommitteeArchiveSeeded() {
@@ -7070,27 +7315,18 @@ password_enabled:
       const generalSnap = await getDoc(generalRef);
       const resetComplete = generalSnap.exists() && generalSnap.data()?.committee_archive_reset_v1 === true;
       if (!resetComplete) {
-        // Clear the previous public committee roster once, as requested. Existing member records are untouched.
-        const oldArchive = await getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true)));
-        await Promise.all(oldArchive.docs.map(item => deleteDoc(doc(db, "members", item.id))));
-        committeeArchiveMembers = [];
-        committeeArchiveTerms = [];
-        committeeCurrentTermId = "";
-        committeeAdminSelectedTermId = "";
+        // Mark the migration as checked without deleting any existing committee data.
         await setDoc(generalRef, {
           committee_archive_reset_v1: true,
-          committee_archive_reset_at: Date.now(),
-          committee_archive_reset_by: auth.currentUser?.email || auth.currentUser?.uid || "Admin"
+          committee_archive_migrated_at: Date.now(),
+          committee_archive_migrated_by: auth.currentUser?.email || auth.currentUser?.uid || "Admin"
         }, { merge: true });
-        await saveCommitteeTerms();
-        await loadCommitteeArchiveData();
-        setEnhancedStatus("Previous committee profiles cleared. Create a committee and add executives to publish the new roster.", "success");
-        return;
       }
 
-      // No static HTML committee data is seeded by this release. Only dashboard-entered records are published.
+      // Load and publish the existing saved committee roster. If the collection is
+      // empty, the Admin can add the roster manually from the Committee Manager.
       await loadCommitteeArchiveData();
-      setEnhancedStatus("Executive Committee Manager is ready. Dashboard updates publish to the public Committee page.", "success");
+      setEnhancedStatus("Executive Committee Manager is ready. Existing records are preserved and public-safe profiles are published.", "success");
     } catch (e) {
       console.error("Committee archive initialization failed:", e);
       committeeArchiveLoaded = true;
@@ -7650,6 +7886,8 @@ password_enabled:
     try {
       await saveLiveRadarMessage(items, nextSettings);
       siteSettings = nextSettings;
+      try { await syncPublicHomeSettings(); }
+      catch (publishError) { console.warn('Public homepage settings mirror failed:', publishError?.code || publishError); }
       radarDraftItems = [...items];
       radarDraftDirty = false;
       applySiteSettings();
@@ -8548,52 +8786,65 @@ password_enabled:
   }
 
   async function loadEvents() {
+    const adminSource = !!(isAdmin && auth?.currentUser);
     const memberEvents = [];
     const settingsEvents = [];
 
-    try {
-      const snap = await getDocs(query(collection(db,'members'), where('role','==',EVENT_ROLE)));
-      snap.docs.forEach((d,i) => {
-        const item = normalizeEvent({ id:d.id, ...d.data() }, i);
-        if (item.status !== 'System') memberEvents.push({ ...item, storage_source:'members' });
-      });
-    } catch(e) {
-      console.warn('Legacy member-based event load skipped:',e);
+    if (adminSource) {
+      try {
+        const snap = await getDocs(query(collection(db, 'members'), where('role', '==', EVENT_ROLE)));
+        snap.docs.forEach((d, index) => {
+          const item = normalizeEvent({ id: d.id, ...d.data() }, index);
+          if (item.status !== 'System') memberEvents.push({ ...item, storage_source: 'members' });
+        });
+      } catch (error) {
+        console.warn('Admin event records could not be loaded:', error?.code || error);
+      }
+      try {
+        const stored = await readStoredEvents();
+        stored.forEach((item, index) => {
+          const normalized = normalizeEvent(item, index);
+          if (normalized.status !== 'System') settingsEvents.push({ ...normalized, storage_source: 'settings' });
+        });
+      } catch (error) {
+        console.warn('Site-settings event load skipped:', error?.code || error);
+      }
+    } else {
+      try {
+        const snap = await getDocs(collection(db, PUBLIC_EVENT_COLLECTION));
+        snap.docs.forEach((d, index) => {
+          const data = d.data() || {};
+          if (data.published === false) return;
+          const item = normalizeEvent({ id: data.source_id || d.id, ...data }, index);
+          if (item.status !== 'System') settingsEvents.push(item);
+        });
+      } catch (error) {
+        console.warn('Public events could not be loaded:', error?.code || error);
+      }
     }
 
-    try {
-      const stored = await readStoredEvents();
-      stored.forEach((item,i) => {
-        const normalized = normalizeEvent(item, i);
-        if (normalized.status !== 'System') settingsEvents.push({ ...normalized, storage_source:'settings' });
-      });
-    } catch(e) {
-      console.warn('Site-settings event load skipped:',e);
-    }
-
-    // Merge duplicate records by ID and keep the most recently updated copy.
-    // This is important for old events that may still exist in members while a
-    // newer copy exists in siteSettings (or vice versa).
     const byId = new Map();
     [...settingsEvents, ...memberEvents].forEach(item => {
       const id = String(item.id || '');
       if (!id) return;
       const current = byId.get(id);
-      if (!current || Number(item.updated_at || item.timestamp || 0) >= Number(current.updated_at || current.timestamp || 0)) {
-        byId.set(id, item);
-      }
+      if (!current || Number(item.updated_at || item.timestamp || 0) >= Number(current.updated_at || current.timestamp || 0)) byId.set(id, item);
     });
-    const merged = Array.from(byId.values());
-
-    eventItems = merged.sort((a,b)=>{
-      const ao=Number(a.event_order), bo=Number(b.event_order);
-      if (ao!==bo) return ao-bo;
+    eventItems = Array.from(byId.values()).sort((a, b) => {
+      const ao = Number(a.event_order), bo = Number(b.event_order);
+      if (ao !== bo) return ao - bo;
       return String(a.event_date).localeCompare(String(b.event_date));
     });
 
+    if (adminSource) {
+      try { await syncPublicEventsProjection(eventItems); }
+      catch (publishError) { console.warn('Public events publishing failed:', publishError?.code || publishError); }
+    }
+
     renderPublicEvents();
-    if(isAdmin) renderAdminEvents();
+    if (isAdmin) renderAdminEvents();
   }
+
 
   function createEventEditorRow(type, value = {}) {
     const containerId = {
