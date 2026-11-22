@@ -505,24 +505,62 @@
   // stores only the administrator role/allowlist, never a plaintext password.
   // The primary registry document ID is the Firebase Auth UID.
   async function readBubtdcAdminAccess(user) {
-    if (!user?.uid || !user?.email) return { authorized: false, source: 'none' };
+    if (!user?.uid || !user?.email) {
+      const diagnostic = { authorized: false, reason: 'missing-auth-user', projectId: firebaseConfig.projectId || '', uid: user?.uid || '', email: user?.email || '' };
+      window.__bubtdcAdminLastCheck = diagnostic;
+      return { ...diagnostic, source: 'none' };
+    }
+
     const email = String(user.email).trim().toLowerCase();
+    const uid = String(user.uid).trim();
     let registryError = null;
+    let diagnostic = {
+      authorized: false,
+      projectId: firebaseConfig.projectId || '',
+      uid,
+      email,
+      documentPath: `admins/${uid}`,
+      documentExists: false,
+      emailMatch: false,
+      role: '',
+      active: false,
+      reason: 'registry-document-not-found'
+    };
 
     try {
-      const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+      const adminSnap = await getDoc(doc(db, 'admins', uid));
+      diagnostic.documentExists = adminSnap.exists();
       if (adminSnap.exists()) {
         const data = adminSnap.data() || {};
         const savedEmail = String(data.email || '').trim().toLowerCase();
         const role = String(data.role || '').trim().toLowerCase();
         const active = data.active === true || String(data.status || '').trim().toLowerCase() === 'active';
-        if (savedEmail === email && active && ['admin', 'administrator'].includes(role)) {
-          return { authorized: true, source: 'firestore-admin-registry', record: data };
+        const emailMatch = savedEmail === email;
+        const roleMatch = ['admin', 'administrator'].includes(role);
+
+        diagnostic = {
+          ...diagnostic,
+          emailMatch,
+          role,
+          active,
+          reason: !emailMatch ? 'email-mismatch' : !roleMatch ? 'role-mismatch' : !active ? 'inactive-admin-record' : 'authorized',
+          savedEmail
+        };
+
+        if (emailMatch && active && roleMatch) {
+          diagnostic.authorized = true;
+          window.__bubtdcAdminLastCheck = diagnostic;
+          return { authorized: true, source: 'firestore-admin-registry', record: data, diagnostic };
         }
-        return { authorized: false, source: 'firestore-admin-registry', record: data };
       }
+      window.__bubtdcAdminLastCheck = diagnostic;
     } catch (error) {
       registryError = error;
+      diagnostic.reason = error?.code === 'permission-denied' || error?.code === 'firestore/permission-denied'
+        ? 'registry-read-permission-denied'
+        : 'registry-read-failed';
+      diagnostic.errorCode = String(error?.code || 'unknown');
+      window.__bubtdcAdminLastCheck = diagnostic;
       console.error('Could not read the administrator registry:', error?.code || error);
     }
 
@@ -530,20 +568,25 @@
     try {
       const tokenResult = await user.getIdTokenResult(true);
       if (tokenResult?.claims?.admin === true) {
-        return { authorized: true, source: 'firebase-custom-claim' };
+        const claimDiagnostic = { ...diagnostic, authorized: true, reason: 'authorized-by-custom-claim' };
+        window.__bubtdcAdminLastCheck = claimDiagnostic;
+        return { authorized: true, source: 'firebase-custom-claim', diagnostic: claimDiagnostic };
       }
     } catch (error) {
       console.error('Unable to verify the legacy Firebase administrator claim:', error);
     }
 
     if (registryError?.code === 'permission-denied' || registryError?.code === 'firestore/permission-denied') {
-      const error = new Error('Firebase blocked the administrator database check. Add the BUBTDC Admin Firestore Rules and create an active admins document using this Firebase Auth UID, then try again.');
+      const error = new Error(`Firestore denied reading ${diagnostic.documentPath} in Firebase project ${diagnostic.projectId}. The signed-in UID is ${uid}. Check the /admins/{adminUid} get rule and ensure it is published in this same project.`);
       error.code = 'app/admin-registry-permission-denied';
       error.cause = registryError;
+      error.diagnostic = diagnostic;
       throw error;
     }
-    return { authorized: false, source: 'none' };
+
+    return { ...diagnostic, authorized: false, source: 'none', diagnostic };
   }
+
 
   window.__bubtdcAdminStateSync = async (user) => {
     const loginBox = document.getElementById('admin-login');
@@ -3619,7 +3662,25 @@ receipt_no: buildReceiptNumber(member)
       if (!member) {
         await signOut(memberAuth);
         if (adminAuthError?.code === "app/not-admin") {
-          throw new Error("This Gmail is an administrator account but its Admin registry could not be verified. Check admins/{UID} and the Firestore Rules.");
+          const check = window.__bubtdcAdminLastCheck || {};
+          const project = check.projectId || "the configured Firebase project";
+          const path = check.documentPath || `admins/${credential.user.uid}`;
+          if (check.reason === "registry-document-not-found") {
+            throw new Error(`Firebase accepted your Gmail and password, but ${path} was not found in project ${project}. Create the document using this exact Firebase Auth UID as its Document ID.`);
+          }
+          if (check.reason === "email-mismatch") {
+            throw new Error(`The Admin document ${path} exists, but its email field does not match the signed-in Firebase Authentication email (${credential.user.email}). Update the email field to the exact Auth email.`);
+          }
+          if (check.reason === "role-mismatch") {
+            throw new Error(`The Admin document ${path} exists, but role is "${check.role || "missing"}". Set role to the string admin.`);
+          }
+          if (check.reason === "inactive-admin-record") {
+            throw new Error(`The Admin document ${path} exists, but active is not Boolean true. Set active to true using the Boolean type.`);
+          }
+          if (check.reason === "registry-read-permission-denied") {
+            throw new Error(`Firestore denied reading ${path} in project ${project}. Publish the rule allowing a signed-in user to get only admins/{their own UID}.`);
+          }
+          throw new Error(`Firebase accepted your Gmail and password, but Admin verification failed (${check.reason || "unknown reason"}) for ${path} in project ${project}. Check the document ID, email, role and Boolean active field.`);
         }
         throw new Error("No membership profile is linked to this Gmail. Use the registered Gmail or contact the club administration.");
       }
