@@ -706,6 +706,44 @@
   // Membership totals are derived from real member records; no serial counter is used.
   const approvalInFlightIds = new Set();
 
+  // Send a receipt-style acknowledgement immediately after a new member
+  // registration has been committed to Firestore. This is deliberately a
+  // separate template from the approval email: pending applications must not
+  // receive an email that sounds like membership has already been approved.
+  async function sendRegistrationConfirmationEmail(member) {
+    const email = String(member?.email || '').trim();
+    if (!email) throw new Error('No registered email address was provided.');
+
+    const emailConfig = window.BUBTDC_EMAIL_CONFIG || {};
+    const serviceId = String(emailConfig.serviceId || 'service_ozjdhuk');
+    const templateId = String(emailConfig.registrationTemplateId || '').trim();
+    if (!templateId) {
+      throw new Error('Registration email template is not configured. Create the BUBTDC Registration Submitted template in EmailJS and add its Template ID to script-emailjs-init.js.');
+    }
+    if (typeof emailjs === 'undefined' || typeof emailjs.send !== 'function') {
+      throw new Error('EmailJS SDK is not available on this page.');
+    }
+
+    const submittedAt = Number(member?.timestamp || Date.now());
+    const amount = /bkash|nagad/i.test(String(member?.payment_method || '')) ? '155 BDT' : '150 BDT';
+    const params = {
+      to_email: email,
+      to_name: String(member?.name || 'BUBTDC Member'),
+      student_id: String(member?.student_id || ''),
+      department: String(member?.department || ''),
+      intake: String(member?.intake || ''),
+      membership_cycle: String(member?.membership_cycle || ''),
+      tracking_id: String(member?.tracking_id || ''),
+      submitted_at: new Date(submittedAt).toLocaleString('en-BD', { dateStyle: 'medium', timeStyle: 'short' }),
+      application_status: 'Pending Review',
+      membership_fee: amount,
+      club_name: 'Debating Club of BUBT'
+    };
+
+    await emailjs.send(serviceId, templateId, params);
+    return true;
+  }
+
   async function sendApprovalConfirmationOnce(memberRef, member) {
     const email = String(member?.email || '').trim();
     if (!email) {
@@ -715,7 +753,10 @@
     }
     try {
       if (typeof emailjs === 'undefined' || typeof emailjs.send !== 'function') throw new Error('EmailJS is not available on this page.');
-      await emailjs.send('service_ozjdhuk', 'template_5x2lrfh', {
+      await emailjs.send(
+        String(window.BUBTDC_EMAIL_CONFIG?.serviceId || 'service_ozjdhuk'),
+        String(window.BUBTDC_EMAIL_CONFIG?.approvalTemplateId || 'template_5x2lrfh'),
+        {
         to_email: email,
         to_name: member.name || 'BUBTDC Member',
         student_id: member.student_id || '',
@@ -4826,15 +4867,30 @@ password_enabled:
             created_at: Date.now()
           });
         });
-        await signOut(memberAuth);
 
+        // Fire the registration acknowledgement only after the member record
+        // and Student ID registry have both committed successfully. Email failure
+        // must never roll back or misreport a successful membership registration.
+        let registrationEmailSent = false;
+        let registrationEmailError = '';
+        try {
+          await sendRegistrationConfirmationEmail(studentData);
+          registrationEmailSent = true;
+        } catch (emailError) {
+          registrationEmailError = String(emailError?.text || emailError?.message || 'EmailJS could not send the registration acknowledgement.').slice(0, 260);
+          console.error('BUBTDC registration acknowledgement email failed:', emailError);
+        }
+
+        try { await signOut(memberAuth); }
+        catch (signOutError) { console.warn('Registration succeeded, but the temporary member-auth session could not be signed out:', signOutError); }
 
         // Registration photo is already included in studentData/memberRef.
 
-
-        showToast(
-          "Registration Submitted Successfully!"
-        );
+        if (registrationEmailSent) {
+          showToast('Registration submitted successfully. A confirmation email was sent to your Gmail.');
+        } else {
+          showToast(`Registration was saved successfully, but the confirmation email was not sent. ${registrationEmailError}`, 'error');
+        }
 
 
         const amount =
