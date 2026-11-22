@@ -960,57 +960,129 @@ receipt_no: buildReceiptNumber(member)
   }
 
   async function syncPublicCommitteeArchive() {
-    if (!isAdmin || !auth?.currentUser) return false;
+    if (!isAdmin || !auth?.currentUser) {
+      return { ok: false, reason: 'admin-auth-required', publishedCount: 0 };
+    }
+
+    // Only already-approved committee profiles are exposed. These fields are
+    // deliberately allowlisted; contact, identity, payment and auth fields are
+    // never copied from the private members collection.
+    const approvedStatuses = new Set(['approved', 'active', 'published']);
+    const safeMembers = (committeeArchiveMembers || [])
+      .filter(member => {
+        if (!member || member.committee_term_placeholder === true) return false;
+        if (member[COMMITTEE_ARCHIVE_FLAG] !== true) return false;
+        const status = String(member.status || 'Approved').trim().toLowerCase();
+        return approvedStatuses.has(status);
+      })
+      .map(member => {
+        const termTitle = String(member.term_title || member.term || 'Executive Committee').trim();
+        const termId = String(member.committee_term_id || member.term_id || `term-${publicProjectionId(termTitle)}`);
+        return { ...member, __publicTermId: termId, __publicTermTitle: termTitle };
+      });
+
+    // If the settings document is empty or older, derive only the public term
+    // labels from the approved profiles rather than publishing an empty archive.
+    const termMap = new Map();
+    (committeeArchiveTerms || []).forEach((term, index) => {
+      const id = String(term.id || `term-${index + 1}`);
+      termMap.set(id, {
+        id,
+        title: String(term.title || `Committee ${index + 1}`),
+        description: String(term.description || ''),
+        order: Number(term.order) || index + 1,
+        is_current: String(id) === String(committeeCurrentTermId)
+      });
+    });
+    safeMembers.forEach(member => {
+      if (!termMap.has(member.__publicTermId)) {
+        termMap.set(member.__publicTermId, {
+          id: member.__publicTermId,
+          title: member.__publicTermTitle,
+          description: String(member.term_description || 'Meet the elected leadership team of Debating Club of BUBT.'),
+          order: termMap.size + 1,
+          is_current: member.is_current_term === true
+        });
+      }
+    });
+    const terms = [...termMap.values()].sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    if (!safeMembers.length && !terms.length) {
+      const result = { ok: false, reason: 'no-approved-committee-source-records', publishedCount: 0, termCount: 0 };
+      window.__bubtdcCommitteePublishState = {
+        ...result,
+        collection: PUBLIC_COMMITTEE_COLLECTION,
+        sourceDocuments: Number(window.__bubtdcCommitteeAdminSourceState?.committeeSourceDocuments || 0),
+        loadedAt: Date.now()
+      };
+      console.warn('No approved Committee source records were found. Existing publicCommittee documents were preserved.');
+      return result;
+    }
+    let currentTermId = String(committeeCurrentTermId || '');
+    if (!terms.some(term => String(term.id) === currentTermId)) {
+      currentTermId = String(terms.find(term => term.is_current)?.id || terms[terms.length - 1]?.id || '');
+    }
+
     const rows = [{
       id: '__settings__',
       data: {
         record_type: 'settings',
-        terms: (committeeArchiveTerms || []).map((term, index) => ({
+        terms: terms.map((term, index) => ({
           id: String(term.id || `term-${index + 1}`),
           title: String(term.title || `Committee ${index + 1}`),
           description: String(term.description || ''),
           order: Number(term.order) || index + 1,
-          is_current: String(term.id) === String(committeeCurrentTermId)
+          is_current: String(term.id) === currentTermId
         })),
-        current_term_id: String(committeeCurrentTermId || ''),
+        current_term_id: currentTermId,
+        published_count: safeMembers.length,
         reset_complete: true,
         published_at: Date.now()
       }
     }];
-    (committeeArchiveMembers || [])
-      .filter(member => {
-        if (!member || member[COMMITTEE_ARCHIVE_FLAG] !== true || member.committee_term_placeholder === true) return false;
-        return !['rejected', 'hidden', 'draft', 'pending'].includes(String(member.status || 'Approved').trim().toLowerCase());
-      })
-      .forEach(member => {
-        const sourceId = String(member.id || '');
-        if (!sourceId) return;
-        rows.push({
-          id: `member_${sourceId}`,
-          data: {
-            record_type: 'member',
-            source_id: sourceId,
-            committee_archive: true,
-            committee_term_placeholder: false,
-            committee_term_id: String(member.committee_term_id || member.term_id || ''),
-            term: String(member.term || member.term_title || ''),
-            term_title: String(member.term_title || member.term || ''),
-            term_description: String(member.term_description || ''),
-            name: String(member.name || ''),
-            position: String(member.position || 'Executive Member'),
-            department: String(member.department || ''),
-            intake: String(member.intake || ''),
-            photo_url: String(member.photo_url || member.committee_photo_url || member.profile_photo || ''),
-            bio: String(member.bio || ''),
-            facebook: String(member.facebook || ''),
-            linkedin: String(member.linkedin || ''),
-            committee_order: Number(member.committee_order) || 9999,
-            status: String(member.status || 'Approved'),
-            published: true
-          }
-        });
+
+    safeMembers.forEach(member => {
+      const sourceId = String(member.id || '');
+      if (!sourceId) return;
+      rows.push({
+        id: `member_${sourceId}`,
+        data: firestoreSafeObject({
+          record_type: 'member',
+          source_id: sourceId,
+          committee_archive: true,
+          committee_term_placeholder: false,
+          committee_term_id: member.__publicTermId,
+          term: member.__publicTermTitle,
+          term_title: member.__publicTermTitle,
+          term_description: String(member.term_description || ''),
+          name: String(member.name || ''),
+          position: String(member.position || 'Executive Member'),
+          department: String(member.department || ''),
+          intake: String(member.intake || ''),
+          photo_url: String(member.photo_url || member.committee_photo_url || member.profile_photo || ''),
+          bio: String(member.bio || ''),
+          facebook: safeUrl(member.facebook || ''),
+          linkedin: safeUrl(member.linkedin || ''),
+          committee_order: Number(member.committee_order) || 9999,
+          status: 'Approved',
+          published: true
+        })
       });
-    return replaceAdminPublicProjection(PUBLIC_COMMITTEE_COLLECTION, rows);
+    });
+
+    // Do not replace/delete the existing public roster unless the admin source
+    // has been loaded successfully by loadCommitteeArchiveData().
+    await replaceAdminPublicProjection(PUBLIC_COMMITTEE_COLLECTION, rows);
+    window.__bubtdcCommitteePublishState = {
+      ok: true,
+      collection: PUBLIC_COMMITTEE_COLLECTION,
+      publishedCount: safeMembers.length,
+      termCount: terms.length,
+      sourceDocuments: Number(window.__bubtdcCommitteeAdminSourceState?.committeeSourceDocuments || 0),
+      totalMemberDocuments: Number(window.__bubtdcCommitteeAdminSourceState?.totalMemberDocuments || 0),
+      publishedAt: Date.now()
+    };
+    console.info(`BUBTDC public committee sync complete: ${safeMembers.length} approved profile(s), ${terms.length} term(s).`);
+    return { ok: true, publishedCount: safeMembers.length, termCount: terms.length };
   }
 
   function renderLiveTickerMessages(messages) {
@@ -6786,10 +6858,30 @@ password_enabled:
       try {
         const publicSnap = await getDocs(collection(db, PUBLIC_COMMITTEE_COLLECTION));
         const publicDocs = publicSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.__bubtdcCommitteePublicState = {
+          ok: true,
+          collection: PUBLIC_COMMITTEE_COLLECTION,
+          documentCount: publicDocs.length,
+          memberCount: publicDocs.filter(item => item && item.id !== '__settings__' && item.published !== false && (item.record_type === 'member' || Boolean(item.name && item.position))).length,
+          loadedAt: Date.now()
+        };
         const publicSettings = publicDocs.find(item => item.id === '__settings__' && item.record_type === 'settings') || null;
         settingsData = publicSettings || {};
         archiveDocs = publicDocs
-          .filter(item => item.record_type === 'member' && item.published !== false)
+          .filter(item => {
+            if (!item || item.id === '__settings__' || item.record_type === 'settings' || item.published === false) return false;
+            const status = String(item.status || 'Approved').trim().toLowerCase();
+            if (['pending', 'rejected', 'hidden', 'draft'].includes(status)) return false;
+            // Backward compatibility for already-public, sanitized Committee
+            // docs created before record_type='member' was introduced.
+            const publicRole = String(item.role || '').trim().toLowerCase();
+            return item.record_type === 'member'
+              || (item.name && item.position && (
+                item.committee_archive === true
+                || publicRole.includes('committee')
+                || item.committee_term_id || item.term_id || item.term || item.term_title
+              ));
+          })
           .map(item => ({ ...item, id: item.source_id || item.id, [COMMITTEE_ARCHIVE_FLAG]: true }));
         committeeArchiveMembers = archiveDocs
           .filter(member => member.committee_term_placeholder !== true)
@@ -6842,6 +6934,12 @@ password_enabled:
         committeeArchiveTerms = committeeArchiveTerms.map(term => ({ ...term, is_current: String(term.id) === committeeCurrentTermId }));
         committeeAdminSelectedTermId = committeeCurrentTermId || committeeArchiveTerms[0]?.id || '';
       } catch (error) {
+        window.__bubtdcCommitteePublicState = {
+          ok: false,
+          collection: PUBLIC_COMMITTEE_COLLECTION,
+          errorCode: String(error?.code || 'unknown'),
+          loadedAt: Date.now()
+        };
         console.error('Public Committee could not be loaded from publicCommittee. Check anonymous get/list permission for this exact collection:', error?.code || error);
         committeeArchiveTerms = [];
         committeeArchiveMembers = [];
@@ -6864,39 +6962,61 @@ password_enabled:
     }
 
     try {
-      // Older Committee profiles were stored with role="Committee" before the
-      // archive flag was introduced. Read both Admin-only source shapes, then
-      // normalize approved legacy profiles in memory so the public projection
-      // can publish them without ever exposing the private members collection.
-      const [archiveSnap, legacyCommitteeSnap] = await Promise.all([
-        getDocs(query(collection(db, "members"), where(COMMITTEE_ARCHIVE_FLAG, "==", true))),
-        getDocs(query(collection(db, "members"), where("role", "==", "Committee")))
-      ]);
-      const merged = new Map();
-      archiveSnap.docs.forEach(d => merged.set(d.id, { id: d.id, ...d.data() }));
-      legacyCommitteeSnap.docs.forEach(d => {
-        const data = d.data() || {};
-        const status = String(data.status || "Approved").trim().toLowerCase();
-        if (data.committee_term_placeholder === true || ["pending", "rejected", "hidden", "draft"].includes(status)) return;
-        if (!merged.has(d.id)) {
-          const defaultTerm = String(data.term_title || data.term || data.committee_term || "Current Executive Committee").trim();
-          merged.set(d.id, {
-            id: d.id,
-            ...data,
+      // Read source records once under the Admin-only members rule. This avoids
+      // missing older committee rows when legacy role casing/flags differ and
+      // avoids replacing a valid public roster with an empty projection after a
+      // failed filtered query. No source read is performed for anonymous users.
+      const sourceSnap = await getDocs(collection(db, "members"));
+      const sourceRows = sourceSnap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+      window.__bubtdcCommitteeAdminSourceState = {
+        ok: true,
+        totalMemberDocuments: sourceRows.length,
+        loadedAt: Date.now()
+      };
+      const isCommitteeSource = member => {
+        const role = String(member.role || '').trim().toLowerCase();
+        if (role.startsWith('__')) return false;
+        const archiveFlag = member[COMMITTEE_ARCHIVE_FLAG] === true
+          || String(member[COMMITTEE_ARCHIVE_FLAG] || '').trim().toLowerCase() === 'true';
+        const roleMatch = role.includes('committee');
+        const hasCommitteeMetadata = Boolean(
+          (member.committee_term_id || member.term_id || member.committee_order !== undefined)
+          && member.position
+        );
+        return archiveFlag || roleMatch || hasCommitteeMetadata;
+      };
+      archiveDocs = sourceRows
+        .filter(member => isCommitteeSource(member))
+        .map(member => {
+          const defaultTerm = String(member.term_title || member.term || member.committee_term || 'Current Executive Committee').trim();
+          return {
+            ...member,
             committee_archive: true,
-            term: defaultTerm,
-            term_title: String(data.term_title || defaultTerm),
-            status: data.status || "Approved"
-          });
-        }
-      });
-      archiveDocs = [...merged.values()];
+            term: String(member.term || defaultTerm),
+            term_title: String(member.term_title || defaultTerm),
+            status: member.status || 'Approved'
+          };
+        });
     } catch (e) {
-      console.warn("Committee archive/legacy member load failed:", e?.code || e);
-      archiveDocs = [];
+      // A failed private source read must never clear the public projection.
+      console.error("Committee source records could not be read; public projection was left unchanged:", e?.code || e);
+      committeeArchiveLoaded = true;
+      renderPublicCommitteeArchive();
+      if (isAdmin) setEnhancedStatus(`Committee source read failed (${e?.code || 'unknown'}). Public Committee was not changed.`, 'error');
+      return false;
     }
 
     const placeholders = archiveDocs.filter(m => m.committee_term_placeholder === true);
+    window.__bubtdcCommitteeAdminSourceState = {
+      ...(window.__bubtdcCommitteeAdminSourceState || {}),
+      committeeSourceDocuments: archiveDocs.length,
+      publishedEligibleDocuments: archiveDocs.filter(m => {
+        if (m.committee_term_placeholder === true) return false;
+        const status = String(m.status || 'Approved').trim().toLowerCase();
+        return ['approved', 'active', 'published'].includes(status);
+      }).length,
+      loadedAt: Date.now()
+    };
     committeeArchiveMembers = archiveDocs
       .filter(m => m[COMMITTEE_ARCHIVE_FLAG] === true && m.committee_term_placeholder !== true)
       .sort((a, b) => (Number(a.committee_order) || 9999) - (Number(b.committee_order) || 9999));
@@ -6921,13 +7041,21 @@ password_enabled:
         }))
         .filter((t, i, arr) => arr.findIndex(x => String(x.id) === String(t.id)) === i);
     } else if (committeeArchiveMembers.length) {
-      const seen = new Map();
-      committeeArchiveMembers.forEach(m => {
-        const id = String(m.committee_term_id || m.term_id || `term-${String(m.term || "committee").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`);
-        const title = String(m.term_title || m.term || "Executive Committee").trim();
-        if (!seen.has(id)) seen.set(id, { id, title, description: m.term_description || "Meet the elected leadership team of Debating Club of BUBT.", order: seen.size + 1, is_current: m.is_current_term === true });
+      const derivedTerms = new Map();
+      committeeArchiveMembers.forEach(member => {
+        const id = String(member.committee_term_id || member.term_id || `term-${publicProjectionId(member.term || 'committee')}`);
+        const title = String(member.term_title || member.term || 'Executive Committee').trim();
+        if (!derivedTerms.has(id)) {
+          derivedTerms.set(id, {
+            id,
+            title,
+            description: String(member.term_description || 'Meet the elected leadership team of Debating Club of BUBT.'),
+            order: derivedTerms.size + 1,
+            is_current: member.is_current_term === true
+          });
+        }
       });
-      committeeArchiveTerms = [...seen.values()];
+      committeeArchiveTerms = [...derivedTerms.values()];
     } else {
       committeeArchiveTerms = [];
     }
@@ -6949,8 +7077,15 @@ password_enabled:
     committeeArchiveLoaded = true;
     renderPublicCommitteeArchive();
     renderCommitteeArchiveManager();
-    try { await syncPublicCommitteeArchive(); }
-    catch (publishError) { console.warn('Public committee publishing failed:', publishError?.code || publishError); }
+    try {
+      const publishResult = await syncPublicCommitteeArchive();
+      if (publishResult?.ok && isAdmin) {
+        setEnhancedStatus(`Public Committee updated: ${publishResult.publishedCount} approved profile(s) across ${publishResult.termCount} term(s).`, 'success');
+      }
+    } catch (publishError) {
+      console.error('Public committee publishing failed:', publishError?.code || publishError);
+      if (isAdmin) setEnhancedStatus(`Committee data loaded, but public publishing failed (${publishError?.code || 'unknown'}). Check the publicCommittee write rule.`, 'error');
+    }
     return true;
   }
 
@@ -7526,6 +7661,36 @@ password_enabled:
   }
 
     function setupCommitteeAdminManager() {
+    $("committee-publish-public-btn")?.addEventListener("click", async () => {
+      const button = $("committee-publish-public-btn");
+      if (!isAdmin || !auth.currentUser) {
+        setEnhancedStatus("Only an authorized administrator can publish the Committee page.", "error");
+        return;
+      }
+      const original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing…';
+      try {
+        const loaded = await loadCommitteeArchiveData();
+        if (loaded !== true) throw new Error("Could not read Committee source records. Public data was not changed; check Admin read permission on members.");
+        const result = await syncPublicCommitteeArchive();
+        if (!result?.ok) throw new Error(result?.reason === 'no-approved-committee-source-records'
+          ? 'No approved Committee profiles were found in the private members collection. Check that each executive record is marked role=Committee or committee_archive=true and status=Approved.'
+          : "Admin authorization is required to publish the public Committee.");
+        if (result.publishedCount === 0) {
+          setEnhancedStatus(`Published committee terms, but found 0 approved profiles across ${result.termCount} term(s). Check each executive record status.`, "warning");
+        } else {
+          setEnhancedStatus(`Published ${result.publishedCount} approved Committee profile(s) across ${result.termCount} term(s). Open the public site in an Incognito window to verify.`, "success");
+        }
+      } catch (error) {
+        console.error("Manual public Committee publish failed:", error);
+        setEnhancedStatus(`Public Committee publish failed: ${error?.code || error?.message || "unknown error"}`, "error");
+      } finally {
+        button.disabled = false;
+        button.innerHTML = original;
+      }
+    });
+
     $("committee-refresh-btn")?.addEventListener("click", async () => {
       try {
         if (isAdmin) committeeSeedAttempted = false;

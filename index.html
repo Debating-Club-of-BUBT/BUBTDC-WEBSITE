@@ -3090,7 +3090,10 @@
       <div class="committee-admin-manager" id="committee-admin-manager">
         <div class="committee-manager-topline">
           <div><span class="committee-manager-section-kicker"><i class="fa-solid fa-shield-halved"></i> Executive Leadership Manager</span><p>Add and publish committee members manually. Create a committee term, then use Add Executive to upload each profile.</p></div>
-          <button type="button" id="committee-refresh-btn" class="committee-admin-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+          <div class="committee-manager-actions" style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="committee-refresh-btn" class="committee-admin-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+            <button type="button" id="committee-publish-public-btn" class="committee-admin-btn primary"><i class="fa-solid fa-earth-americas"></i> Publish Public Committee</button>
+          </div>
         </div>
         <div id="committee-manager-status" class="committee-manager-status"><i class="fa-solid fa-circle-info"></i><span>Loading committee archive…</span></div>
         <div id="committee-term-manager"></div>

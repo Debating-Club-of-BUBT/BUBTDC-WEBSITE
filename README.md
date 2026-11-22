@@ -30,3 +30,6 @@ JavaScript syntax and archive integrity were checked in the build environment. L
 
 
 Committee public visibility patch: Admin-side projection refresh now includes approved legacy role="Committee" records as well as committee_archive records. Anonymous visitors still read only publicCommittee, never private members. See COMMITTEE-PUBLIC-VISIBILITY-FIX.txt.
+
+
+Committee public visibility hardening: see `COMMITTEE-PUBLIC-DEPLOYMENT-CHECKLIST.md`. Admin Dashboard now has a `Publish Public Committee` action that reports exact published profile/term counts and preserves existing public docs if Admin source loading fails.
