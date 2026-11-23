@@ -33,3 +33,8 @@ Committee public visibility patch: Admin-side projection refresh now includes ap
 
 
 Committee public visibility hardening: see `COMMITTEE-PUBLIC-DEPLOYMENT-CHECKLIST.md`. Admin Dashboard now has a `Publish Public Committee` action that reports exact published profile/term counts and preserves existing public docs if Admin source loading fails.
+
+
+## Committee invalid-argument fix
+
+The Committee publisher and reader now use valid Firestore document IDs (`committee_settings` and `committee_archive_settings`). Firestore rejects reserved document IDs matching `__.*__`; see `COMMITTEE-PUBLIC-DEPLOYMENT-CHECKLIST.md`. The private `members` collection remains Admin-only.

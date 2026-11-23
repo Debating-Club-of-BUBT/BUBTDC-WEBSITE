@@ -36,3 +36,8 @@ Do not add anonymous read access to `members`, `admins`, or `siteSettings`.
 - Incognito `Public Committee could not be loaded` with `permission-denied` means the anonymous `get/list` rule for `publicCommittee` is missing or not published in the same Firebase project.
 
 This avoids granting Public access to the private source collection.
+
+
+## Invalid-argument fix in this build
+
+Firestore reserves document IDs matching `__.*__`; the previous publisher used `__settings__` and the private committee settings document used `__committee_archive_settings__`. This build replaces them with `committee_settings` and `committee_archive_settings` respectively, and uses the same safe public settings ID in both publisher and visitor reader. This was a document-ID/code issue, not a Rules permission issue. Keep the `publicCommittee` rules block above; no additional public permission on `members` is needed.

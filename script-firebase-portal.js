@@ -830,11 +830,14 @@ receipt_no: buildReceiptNumber(member)
   const PUBLIC_GALLERY_COLLECTION = 'publicGallery';
   const PUBLIC_EVENT_COLLECTION = 'publicEvents';
   const PUBLIC_COMMITTEE_COLLECTION = 'publicCommittee';
+  // Firestore document IDs cannot match the reserved pattern __.*__.
+  const PUBLIC_COMMITTEE_SETTINGS_ID = 'committee_settings';
 
   function publicProjectionId(value) {
     const raw = String(value || '').trim();
-    const safe = raw.replace(/\//g, '_').replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 180);
-    return safe || `item_${Date.now()}`;
+    let safe = raw.replace(/\//g, '_').replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 180);
+    if (!safe || /^__.*__$/.test(safe)) safe = `item_${safe.replace(/^_+|_+$/g, '') || Date.now()}`;
+    return safe;
   }
 
   function firestoreSafeObject(value) {
@@ -866,7 +869,12 @@ receipt_no: buildReceiptNumber(member)
         if (operation.type === 'delete') batch.delete(ref);
         else batch.set(ref, operation.data);
       });
-      await batch.commit();
+      try {
+        await batch.commit();
+      } catch (error) {
+        console.error(`Public projection write failed for collection ${collectionName}, batch starting at ${offset}:`, error?.code || error, error?.message || '');
+        throw error;
+      }
     }
     return true;
   }
@@ -1023,7 +1031,7 @@ receipt_no: buildReceiptNumber(member)
     }
 
     const rows = [{
-      id: '__settings__',
+      id: PUBLIC_COMMITTEE_SETTINGS_ID,
       data: {
         record_type: 'settings',
         terms: terms.map((term, index) => ({
@@ -6704,7 +6712,7 @@ password_enabled:
   // =========================================================
   // PROFESSIONAL UPDATE LAYER
   // =========================================================
-  const COMMITTEE_ARCHIVE_SETTINGS_ID = "__committee_archive_settings__";
+  const COMMITTEE_ARCHIVE_SETTINGS_ID = "committee_archive_settings";
   const COMMITTEE_ARCHIVE_FLAG = "committee_archive";
   let committeeArchiveTerms = [];
   let committeeArchiveMembers = [];
@@ -6862,14 +6870,14 @@ password_enabled:
           ok: true,
           collection: PUBLIC_COMMITTEE_COLLECTION,
           documentCount: publicDocs.length,
-          memberCount: publicDocs.filter(item => item && item.id !== '__settings__' && item.published !== false && (item.record_type === 'member' || Boolean(item.name && item.position))).length,
+          memberCount: publicDocs.filter(item => item && item.id !== PUBLIC_COMMITTEE_SETTINGS_ID && item.published !== false && (item.record_type === 'member' || Boolean(item.name && item.position))).length,
           loadedAt: Date.now()
         };
-        const publicSettings = publicDocs.find(item => item.id === '__settings__' && item.record_type === 'settings') || null;
+        const publicSettings = publicDocs.find(item => item.id === PUBLIC_COMMITTEE_SETTINGS_ID && item.record_type === 'settings') || null;
         settingsData = publicSettings || {};
         archiveDocs = publicDocs
           .filter(item => {
-            if (!item || item.id === '__settings__' || item.record_type === 'settings' || item.published === false) return false;
+            if (!item || item.id === PUBLIC_COMMITTEE_SETTINGS_ID || item.record_type === 'settings' || item.published === false) return false;
             const status = String(item.status || 'Approved').trim().toLowerCase();
             if (['pending', 'rejected', 'hidden', 'draft'].includes(status)) return false;
             // Backward compatibility for already-public, sanitized Committee
