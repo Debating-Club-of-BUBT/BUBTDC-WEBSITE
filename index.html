@@ -995,26 +995,39 @@
 <!-- ========================================== -->
 <div id="view-portal" class="page-view">
 
-  <div class="portal-wrapper">
+  <main class="membership-portal-shell" aria-labelledby="membership-join-title">
 
-    <div class="portal-header">
+    <!-- Full-height branding panel inspired by the supplied IT Club reference. -->
+    <aside class="membership-brand-panel" aria-label="Debating Club of BUBT membership information">
+      <div class="membership-brand-top">
+        <a class="membership-brand-logo" href="#home" onclick="navigate('home');return false;" aria-label="Debating Club of BUBT home">
+          <img src="./assets/Logo/bubtdc-membership-logo.png" alt="Debating Club of BUBT logo" width="260" height="228" loading="eager" decoding="async">
+        </a>
+        <span class="membership-brand-star" aria-hidden="true"><i class="fa-regular fa-star"></i></span>
+      </div>
 
-      <span class="portal-badge">
-        Fall 2026
-      </span>
+      <div class="membership-brand-copy">
+        <span class="membership-brand-eyebrow">MEMBERSHIP <span>2026</span></span>
+        <h1>Find your voice.<br>Shape the conversation.</h1>
+        <p>Join a community of confident speakers, curious thinkers, and future leaders at BUBT.</p>
+      </div>
 
-      <h2 class="portal-title">
-        Membership Portal
-      </h2>
+      <div class="membership-brand-benefits" aria-label="Membership benefits">
+        <div class="membership-brand-benefit"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><p>Build confidence through structured debate</p></div>
+        <div class="membership-brand-benefit"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><p>Take part in workshops, competitions, and events</p></div>
+        <div class="membership-brand-benefit"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><p>Connect with a community of thinkers and speakers</p></div>
+      </div>
+    </aside>
 
-      <p class="portal-desc">
-        Join the legacy. Fill in your details below and add your profile photo for your digital member profile.
-      </p>
+    <section class="membership-form-panel" aria-label="New member registration">
+      <header class="membership-form-head">
+        <span class="membership-form-badge">New member</span>
+        <span class="membership-form-eyebrow">DEBATING CLUB OF BUBT</span>
+        <h2 id="membership-join-title">Join the club</h2>
+        <p>Tell us a little about yourself. It only takes a few minutes to start your membership.</p>
+      </header>
 
-    </div>
-
-
-    <div class="form-card">
+      <div class="form-card membership-registration-card">
 
       <form id="registration-form">
 
@@ -1537,9 +1550,10 @@
 
       </form>
 
-    </div>
+      </div>
+    </section>
 
-  </div>
+  </main>
 
 </div>
 

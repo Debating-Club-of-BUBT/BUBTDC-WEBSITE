@@ -48,3 +48,7 @@ The Committee publisher and reader now use valid Firestore document IDs (`commit
 - Event details show a Back to Events action, category, date/time/location, cover image, About This Event, optional timeline/requirements/prizes, organizer and registration information.
 - Refined the public Login button and reduced the announcement strip height while retaining the continuous per-announcement ticker.
 - Existing Admin Event Management and Firestore event publishing workflow are retained.
+
+## Membership Portal Full Branding Panel Update
+
+The membership registration page now follows the supplied split-panel reference: a full-height Debating Club of BUBT branding panel on the left and the complete registration form on the right. At tablet/mobile widths the branding panel stacks above the form. Cash, bKash, and Nagad payment choices use bundled local SVG marks in consistent responsive icon tiles. Existing registration field IDs, Firebase handlers, EmailJS flow, payment values, and payment popups are retained.
