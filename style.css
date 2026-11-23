@@ -11528,3 +11528,133 @@ body.event-details-open .event-view-club-card { display: none !important; }
   #registration-form .payment-choice-icon .payment-choice-logo--bkash,
   #registration-form .payment-choice-icon .payment-choice-logo--nagad { width: 58px; height: 34px; }
 }
+
+/* =====================================================================
+   BUBTDC PAYMENT METHOD CARDS — RESTORE THE ORIGINAL IT-CLUB-STYLE LAYOUT
+   Keep the familiar outlined selection cards and add compact local marks.
+   ===================================================================== */
+#registration-form .payment-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: .75rem !important;
+  align-items: stretch;
+  margin: .35rem 0 1.15rem;
+}
+#registration-form .pay-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem .85rem;
+  border: 2px solid var(--border-color);
+  border-radius: .75rem;
+  background: var(--input-bg);
+  box-shadow: 0 2px 8px rgba(2, 8, 23, .045);
+  text-align: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+#registration-form .pay-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 58%, var(--border-color));
+  box-shadow: 0 8px 20px rgba(2, 8, 23, .08);
+}
+#registration-form .pay-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#registration-form .pay-card .payment-choice-content {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center !important;
+  gap: .62rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: normal;
+}
+#registration-form .payment-method-symbol--cash {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #eaf8ef;
+}
+#registration-form .payment-method-symbol--cash img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+#registration-form .payment-brand-image--choice {
+  display: block;
+  width: 56px;
+  height: 28px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  flex: 0 0 auto;
+}
+#registration-form .payment-choice-label {
+  display: inline-block;
+  min-width: 0;
+  color: inherit;
+  font-size: .86rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#registration-form .payment-choice-content--cash .payment-choice-label { color: #16864a; }
+#registration-form .payment-choice-content--bkash .payment-choice-label { color: #e2136e; }
+#registration-form .payment-choice-content--nagad .payment-choice-label { color: #f26522; }
+#registration-form .pay-card:has(input:checked) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--input-bg));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 12%, transparent), 0 8px 20px rgba(2, 8, 23, .07);
+}
+#registration-form .pay-card:has(input:checked) .payment-choice-content { color: var(--primary); }
+#registration-form .pay-card:has(input:checked)::after {
+  content: "SELECTED";
+  position: absolute;
+  top: .35rem;
+  right: .42rem;
+  padding: .18rem .34rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: .48rem;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: .045em;
+}
+#registration-form .pay-card:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #registration-form .payment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  #registration-form .payment-grid { grid-template-columns: 1fr !important; gap: .58rem !important; }
+  #registration-form .pay-card { min-height: 66px; padding: .62rem .78rem; border-radius: .7rem; }
+  #registration-form .pay-card .payment-choice-content { justify-content: center !important; gap: .75rem; min-height: 36px; }
+  #registration-form .payment-brand-image--choice { width: 54px; height: 27px; }
+}
+@media (max-width: 360px) {
+  #registration-form .pay-card { min-height: 64px; padding: .58rem .68rem; }
+  #registration-form .payment-choice-label { font-size: .82rem; }
+  #registration-form .payment-method-symbol--cash { width: 28px; height: 28px; flex-basis: 28px; }
+  #registration-form .payment-method-symbol--cash img { width: 26px; height: 26px; }
+}

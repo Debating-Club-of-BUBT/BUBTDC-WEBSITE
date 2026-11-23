@@ -1433,53 +1433,37 @@
           </label>
 
 
-          <div class="payment-grid">
+          <div class="payment-grid" role="radiogroup" aria-label="Choose a membership payment method">
+  <label class="pay-card">
+    <input type="radio" name="payment_method" value="Cash" checked>
+    <div class="pay-content payment-choice-content payment-choice-content--cash">
+      <span class="payment-method-symbol payment-method-symbol--cash" aria-hidden="true">
+        <img src="assets/Payments/cash-mark.svg" alt="" width="30" height="30">
+      </span>
+      <span class="payment-choice-label">Cash (Booth)</span>
+    </div>
+  </label>
 
-            <label class="pay-card">
+  <label class="pay-card">
+    <input type="radio" name="payment_method" value="bKash">
+    <div class="pay-content payment-choice-content payment-choice-content--bkash">
+      <span class="payment-method-brand payment-method-brand--bkash" aria-hidden="true">
+        <img class="payment-brand-image payment-brand-image--choice" src="assets/Payments/bkash-mark.svg" alt="" width="56" height="28" loading="eager">
+      </span>
+      <span class="payment-choice-label">bKash</span>
+    </div>
+  </label>
 
-              <input
-                type="radio"
-                name="payment_method"
-                value="Cash"
-                checked
-              >
-
-              <div class="pay-content payment-choice-content payment-choice-content--cash">
-                <span class="payment-choice-icon payment-choice-icon--cash" aria-hidden="true"><img src="assets/Payments/cash-mark.svg" alt="" width="48" height="48"></span>
-                <span class="payment-choice-copy"><strong>Cash (Booth)</strong><small>Pay at the club booth</small></span>
-              </div>
-
-            </label>
-
-
-            <label class="pay-card">
-
-              <input
-                type="radio"
-                name="payment_method"
-                value="bKash"
-              >
-
-              <div class="pay-content payment-choice-content payment-choice-content--bkash">
-                <span class="payment-choice-icon payment-choice-icon--bkash" aria-hidden="true"><img class="payment-choice-logo payment-choice-logo--bkash" src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg" alt="bKash" width="70" height="38" loading="eager" onerror="this.onerror=null;this.src='assets/Payments/bkash-mark.svg'"></span>
-                <span class="payment-choice-copy"><strong>bKash</strong><small>Mobile payment</small></span>
-              </div>
-
-            </label>
-
-            <label class="pay-card">
-              <input
-                type="radio"
-                name="payment_method"
-                value="Nagad"
-              >
-              <div class="pay-content payment-choice-content payment-choice-content--nagad">
-                <span class="payment-choice-icon payment-choice-icon--nagad" aria-hidden="true"><img class="payment-choice-logo payment-choice-logo--nagad" src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad" width="70" height="38" loading="eager" onerror="this.onerror=null;this.src='assets/Payments/nagad-mark.svg'"></span>
-                <span class="payment-choice-copy"><strong>Nagad</strong><small>Mobile payment</small></span>
-              </div>
-            </label>
-
-          </div>
+  <label class="pay-card">
+    <input type="radio" name="payment_method" value="Nagad">
+    <div class="pay-content payment-choice-content payment-choice-content--nagad">
+      <span class="payment-method-brand payment-method-brand--nagad" aria-hidden="true">
+        <img class="payment-brand-image payment-brand-image--choice payment-brand-image--nagad" src="assets/Payments/nagad-mark.svg" alt="" width="56" height="28" loading="eager">
+      </span>
+      <span class="payment-choice-label">Nagad</span>
+    </div>
+  </label>
+</div>
 
 
           <!-- bKash Instruction Box -->
