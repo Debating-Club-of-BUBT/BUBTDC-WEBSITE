@@ -11130,3 +11130,198 @@ body.event-details-open .event-view-club-card { display: none !important; }
     grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr) !important;
   }
 }
+
+/* =========================================================
+   FINAL EVENT CARD TREATMENT — aligned with the BUBT IT Club
+   gallery-card visual language while retaining event metadata.
+   This intentionally overrides the earlier flat-card experiment.
+   ========================================================= */
+#view-events #public-events-grid .event-card,
+#view-events #public-past-events-grid .event-card,
+#view-events .event-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-color, rgba(148,163,184,.2)) !important;
+  border-radius: 1rem !important;
+  background: var(--card-bg, #0d1420) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.09) !important;
+  break-inside: avoid !important;
+  cursor: pointer !important;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease !important;
+}
+#view-events #public-events-grid .event-card:hover,
+#view-events #public-past-events-grid .event-card:hover,
+#view-events .event-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(56,189,248,.55) !important;
+  box-shadow: 0 15px 32px rgba(0,0,0,.16) !important;
+}
+#view-events .event-card .event-img-wrap {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--input-bg, #111827) !important;
+}
+#view-events .event-card .event-img-wrap > img,
+#view-events .event-card .event-img-wrap .img-cover {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transition: transform .42s ease !important;
+}
+#view-events .event-card:hover .event-img-wrap > img,
+#view-events .event-card:hover .event-img-wrap .img-cover {
+  transform: scale(1.035) !important;
+}
+#view-events .event-card .event-card-placeholder {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  background: radial-gradient(circle at 25% 20%, rgba(59,130,246,.14), transparent 55%), var(--input-bg, #111827) !important;
+}
+#view-events .event-card .event-info,
+#view-events .event-card .gallery-item-body {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  padding: 1.1rem 1.1rem 1rem !important;
+  background: transparent !important;
+}
+/* Keep the card face clean like the reference: category remains on details view. */
+#view-events .event-card .event-category-label {
+  display: none !important;
+}
+#view-events .event-card .event-title {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  margin: 0 0 .48rem !important;
+  min-height: 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(1.02rem, 1.2vw, 1.18rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.02em !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-card .event-desc {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .83rem !important;
+  line-height: 1.65 !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-card .event-meta-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: .42rem !important;
+  margin: .78rem 0 .25rem !important;
+}
+#view-events .event-card .event-meta-chip {
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  gap: .48rem !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-size: .78rem !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-card .event-meta-chip i {
+  flex: 0 0 auto !important;
+  margin-top: .17rem !important;
+  color: #38bdf8 !important;
+}
+#view-events .event-card .event-register-row {
+  display: flex !important;
+  margin-top: auto !important;
+  padding-top: .62rem !important;
+  border-top: 1px solid var(--border-color, rgba(148,163,184,.2)) !important;
+}
+#view-events .event-card .event-details-btn {
+  display: inline-flex !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: .6rem !important;
+  padding: .2rem 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--primary, #38bdf8) !important;
+  font-size: .82rem !important;
+  font-weight: 850 !important;
+  text-align: left !important;
+}
+#view-events .event-card .event-details-btn:hover {
+  transform: translateX(3px) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#view-events .event-card .event-card-status {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: .78rem !important;
+  left: .78rem !important;
+  right: auto !important;
+  max-width: calc(100% - 1.56rem) !important;
+  padding: .32rem .58rem !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  border-radius: .35rem !important;
+  background: rgba(5,10,18,.86) !important;
+  color: #fff !important;
+  font-size: .62rem !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.16) !important;
+  backdrop-filter: blur(8px) !important;
+}
+#view-events .event-card .event-card-status.open {
+  background: rgba(5,125,88,.92) !important;
+}
+@media (max-width: 760px) {
+  #view-events #public-events-grid .event-card,
+  #view-events #public-past-events-grid .event-card {
+    border-radius: .9rem !important;
+  }
+  #view-events .event-card .event-info,
+  #view-events .event-card .gallery-item-body {
+    padding: .95rem .95rem .85rem !important;
+  }
+  #view-events .event-card .event-title { font-size: 1.06rem !important; }
+  #view-events .event-card .event-desc { font-size: .82rem !important; }
+}
