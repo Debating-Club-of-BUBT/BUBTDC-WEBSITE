@@ -8827,14 +8827,14 @@ password_enabled:
     return !Number.isNaN(d.getTime()) && d >= today;
   }
 
-  // Public archive classification must not depend on the registration switch
-  // alone. Older events may still have registration_open=true from legacy data
-  // or from an admin who forgot to close registration. A past date or an
-  // explicit Completed/Cancelled status always places that event in the archive.
+  // Upcoming/Past classification follows the event date and lifecycle status,
+  // not the registration toggle. A future event remains in Upcoming Events even
+  // when registration has not opened yet or has temporarily been closed.
   function eventIsPast(item) {
     const status = String(item?.event_status || '').trim().toLowerCase();
-    if (status === 'completed' || status === 'cancelled') return true;
+    if (['completed', 'cancelled', 'past', 'archived'].includes(status)) return true;
     if (item?.event_date) return !eventIsUpcoming(item);
+    if (['upcoming', 'scheduled', 'open', 'registration open'].includes(status)) return false;
     return item?.registration_open === false;
   }
 
@@ -8881,81 +8881,94 @@ password_enabled:
   }
 
   function renderPublicEvents() {
-    const liveGrid=$('public-events-grid');
-    const pastGrid=$('public-past-events-grid');
-    if(!liveGrid || !pastGrid) return;
+    const upcomingGrid = $('public-events-grid');
+    const pastGrid = $('public-past-events-grid');
+    if (!upcomingGrid || !pastGrid) return;
 
-    const visible=[...eventItems]
-      .filter(e=>e.status!=='Hidden' && e.status!=='Draft')
-      .map((e,i)=>normalizeEvent(e,i));
+    const visible = [...eventItems]
+      .filter(event => !['Hidden', 'Draft', 'System'].includes(String(event.status || 'Published')))
+      .map((event, index) => normalizeEvent(event, index));
 
-    // Keep every published event in the correct public section:
-    // - Past date => Past Events, even if an old registration switch is still ON.
-    // - Completed/Cancelled => Past Events, regardless of the date field.
-    // - Registration OFF => Past Events (preserves the existing admin workflow).
-    // - Only non-past events with registration ON appear in Live Registration.
-    // A missing form link does not hide an otherwise upcoming event.
-    const live=visible
-      .filter(e=>!eventIsPast(e) && e.registration_open)
-      .sort((a,b)=>String(a.event_date).localeCompare(String(b.event_date)));
-    const past=visible
-      .filter(e=>eventIsPast(e) || !e.registration_open)
-      .sort((a,b)=>{
-        const d=String(b.event_date).localeCompare(String(a.event_date));
-        return d!==0?d:Number(b.timestamp)-Number(a.timestamp);
+    // Future events are upcoming regardless of their registration toggle.
+    // Completed, cancelled, archived, or past-dated events belong to the archive.
+    const upcoming = visible
+      .filter(event => !eventIsPast(event))
+      .sort((a, b) => {
+        const dateCompare = String(a.event_date || '').localeCompare(String(b.event_date || ''));
+        return dateCompare || Number(a.event_order || 0) - Number(b.event_order || 0);
+      });
+    const past = visible
+      .filter(event => eventIsPast(event))
+      .sort((a, b) => {
+        const dateCompare = String(b.event_date || '').localeCompare(String(a.event_date || ''));
+        return dateCompare || Number(b.timestamp || 0) - Number(a.timestamp || 0);
       });
 
-    const cardHTML=(e,isLive)=>{
-      const image=e.photo_url
-        ? `<img src="${escapeHTML(e.photo_url)}" alt="${escapeHTML(e.title)}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
-        : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span class="event-placeholder-category" title="${escapeHTML(e.category||'Club Event')}">${escapeHTML(e.category||'Club Event')}</span></div>`;
-      return `<article class="gallery-item event-card" data-event-open="${escapeHTML(e.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(e.title)}">
+    const cardHTML = (event, isUpcoming) => {
+      const title = escapeHTML(event.title);
+      const category = escapeHTML(event.category || 'Debate & Public Speaking');
+      const image = event.photo_url
+        ? `<img src="${escapeHTML(event.photo_url)}" alt="${title}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
+        : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span class="event-placeholder-category" title="${category}">${category}</span></div>`;
+      const stateLabel = isUpcoming
+        ? (event.registration_open ? 'Registration Open' : 'Upcoming')
+        : 'Past Event';
+      const stateClass = isUpcoming && event.registration_open ? 'open' : 'closed';
+      const dateMeta = event.event_date
+        ? `<span class="event-meta-chip"><i class="fa-regular fa-calendar"></i>${escapeHTML(formatEventDate(event.event_date))}</span>`
+        : '';
+      const timeMeta = event.event_time
+        ? `<span class="event-meta-chip"><i class="fa-regular fa-clock"></i>${escapeHTML(event.event_time)}</span>`
+        : '';
+      const venueMeta = event.venue
+        ? `<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(event.venue)}</span>`
+        : '';
+      return `<article class="gallery-item event-card" data-event-open="${escapeHTML(event.id)}" tabindex="0" role="button" aria-label="View details for ${title}">
         <div class="gallery-item-media event-img-wrap">
           ${image}
-          <div class="event-card-status ${isLive?'open':'closed'}"><i class="fa-solid ${isLive?'fa-circle-check':'fa-clock-rotate-left'}"></i>${isLive?'Registration Open':'Past Event'}</div>
-          <div class="event-badge">${escapeHTML(formatEventDate(e.event_date))}</div>
+          <div class="event-card-status ${stateClass}"><i class="fa-solid ${isUpcoming ? (event.registration_open ? 'fa-circle-check' : 'fa-calendar-day') : 'fa-clock-rotate-left'}"></i>${stateLabel}</div>
         </div>
         <div class="gallery-item-body event-info">
-          <div class="gallery-item-label event-category-label" title="${escapeHTML(e.category||'Club Event')}"><i class="fa-solid fa-tag" aria-hidden="true"></i><span class="event-category-text">${escapeHTML(e.category||'Club Event')}</span></div>
-          <h3 class="gallery-item-title event-title">${escapeHTML(e.title)}</h3>
-          <p class="gallery-item-description event-desc">${escapeHTML(e.short_description || e.description || 'Open this event to view the complete details.')}</p>
-          <div class="event-meta-row">
-            ${e.event_time?`<span class="event-meta-chip"><i class="fa-solid fa-clock"></i>${escapeHTML(e.event_time)}</span>`:''}
-            ${e.venue?`<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`:''}
-          </div>
-          <div class="event-register-row"><button type="button" class="event-details-btn" data-event-details="${escapeHTML(e.id)}"><span>View event details</span><i class="fa-solid fa-arrow-right"></i></button></div>
+          <div class="gallery-item-label event-category-label" title="${category}"><span class="event-category-text">${category}</span></div>
+          <h3 class="gallery-item-title event-title">${title}</h3>
+          <p class="gallery-item-description event-desc">${escapeHTML(event.short_description || event.description || 'Open this event to explore its full details.')}</p>
+          <div class="event-meta-row">${dateMeta}${timeMeta}${venueMeta}</div>
+          <div class="event-register-row"><button type="button" class="event-details-btn" data-event-details="${escapeHTML(event.id)}"><span>View details</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
         </div>
       </article>`;
     };
 
-    liveGrid.innerHTML=live.map(e=>cardHTML(e,true)).join('');
-    pastGrid.innerHTML=past.map(e=>cardHTML(e,false)).join('');
+    upcomingGrid.innerHTML = upcoming.map(event => cardHTML(event, true)).join('');
+    pastGrid.innerHTML = past.map(event => cardHTML(event, false)).join('');
 
-    const liveSection=$('event-registration-open-section');
-    const pastSection=$('event-past-section');
-    const liveEmpty=$('event-open-empty');
-    const pastEmpty=$('event-past-empty');
-    const liveCount=$('event-open-count');
-    const pastCount=$('event-past-count');
+    const upcomingSection = $('event-registration-open-section');
+    const pastSection = $('event-past-section');
+    const upcomingEmpty = $('event-open-empty');
+    const pastEmpty = $('event-past-empty');
+    const upcomingCount = $('event-open-count');
+    const pastCount = $('event-past-count');
 
-    if(liveCount) liveCount.textContent=String(live.length);
-    if(pastCount) pastCount.textContent=String(past.length);
-    if(liveEmpty) liveEmpty.style.display=live.length?'none':'block';
-    if(pastEmpty) pastEmpty.style.display=past.length?'none':'block';
-    if(liveSection) liveSection.style.display='block';
-    if(pastSection) pastSection.style.display='block';
+    if (upcomingCount) upcomingCount.textContent = String(upcoming.length);
+    if (pastCount) pastCount.textContent = String(past.length);
+    if (upcomingEmpty) upcomingEmpty.style.display = upcoming.length ? 'none' : 'block';
+    if (pastEmpty) pastEmpty.style.display = past.length ? 'none' : 'block';
+    if (upcomingSection) upcomingSection.style.display = 'block';
+    if (pastSection) pastSection.style.display = 'block';
 
-    document.querySelectorAll('[data-event-details]').forEach(btn=>{
-      btn.addEventListener('click',ev=>{
-        ev.preventDefault();
-        ev.stopPropagation();
-        openEventDetails(btn.dataset.eventDetails);
+    document.querySelectorAll('[data-event-details]').forEach(button => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openEventDetails(button.dataset.eventDetails);
       });
     });
-    document.querySelectorAll('[data-event-open]').forEach(card=>{
-      card.addEventListener('click',()=>openEventDetails(card.dataset.eventOpen));
-      card.addEventListener('keydown',ev=>{
-        if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openEventDetails(card.dataset.eventOpen);}
+    document.querySelectorAll('[data-event-open]').forEach(card => {
+      card.addEventListener('click', () => openEventDetails(card.dataset.eventOpen));
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openEventDetails(card.dataset.eventOpen);
+        }
       });
     });
   }
@@ -9454,14 +9467,20 @@ password_enabled:
     const modal=$('event-view-modal'); if(!modal)return;
 
     $('event-view-title').textContent=e.title;
+    const categoryNode = $('event-view-category');
+    if (categoryNode) categoryNode.textContent = e.category || 'Club Event';
     const meta=[];
     meta.push(`<span><i class="fa-solid fa-calendar-days"></i>${escapeHTML(formatEventDate(e.event_date))}</span>`);
     if(e.event_time) meta.push(`<span><i class="fa-solid fa-clock"></i>${escapeHTML(e.event_time)}</span>`);
-    meta.push(`<span><i class="fa-solid fa-tag"></i>${escapeHTML(e.category||'Club Event')}</span>`);
     if(e.venue) meta.push(`<span><i class="fa-solid fa-location-dot"></i>${escapeHTML(e.venue)}</span>`);
     $('event-view-top-meta').innerHTML=meta.join('');
 
-    $('event-view-description').textContent=e.description||e.short_description||'No additional description has been provided for this event.';
+    const descriptionNode = $('event-view-description');
+    if (descriptionNode) {
+      const paragraphs = Array.isArray(e.description_paragraphs) ? e.description_paragraphs.filter(Boolean) : [];
+      const content = paragraphs.length ? paragraphs : [e.description || e.short_description || 'No additional description has been provided for this event.'];
+      descriptionNode.innerHTML = content.map(text => `<p>${escapeHTML(text)}</p>`).join('');
+    }
 
     const image=$('event-view-image'), ph=$('event-view-image-placeholder');
     if(image&&e.photo_url){image.src=e.photo_url;image.style.display='block';if(ph)ph.style.display='none';}
@@ -9480,7 +9499,6 @@ password_enabled:
     if(e.venue) details.push(`<div class="event-view-detail"><i class="fa-solid fa-location-dot"></i><div><strong>Venue / Location</strong><span>${escapeHTML(e.venue)}</span></div></div>`);
     details.push(`<div class="event-view-detail"><i class="fa-solid fa-microphone-lines"></i><div><strong>Organizer</strong><span>${escapeHTML(e.organizer || 'Debating Club of BUBT')}</span></div></div>`);
     if(e.certificate_available) details.push(`<div class="event-view-detail"><i class="fa-solid fa-award"></i><div><strong>Certificate</strong><span>Certificate available for participants</span></div></div>`);
-    details.push(`<div class="event-view-detail"><i class="fa-solid fa-building-columns"></i><div><strong>Club Office</strong><span>Building-4 • Lift 8 • Room-1002</span></div></div>`);
     details.push(`<div class="event-view-detail"><i class="fa-solid ${e.registration_open?'fa-door-open':'fa-lock'}"></i><div><strong>Registration</strong><span>${e.registration_open?(e.registration_url?'Open via official Google Form':'Registration link not added yet'):'Closed'}</span></div></div>`);
     $('event-view-details').innerHTML=details.join('');
 

@@ -155,8 +155,7 @@
       onclick="navigate('student')"
       title="Sign in to your BUBTDC account"
     >
-      <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-      Login
+      LOGIN
     </button>
 
     <!-- Mobile Menu Hamburger Button -->
@@ -869,33 +868,32 @@
 
       <div class="club-page-hero events-page-hero">
         <div class="club-page-hero-copy">
-          <span class="club-page-eyebrow"><i class="fa-regular fa-calendar-days"></i> DEBATING CLUB OF BUBT · EVENTS</span>
-          <h1>Learn, compete, connect.</h1>
-          <p>Explore debate tournaments, workshops, training sessions, and the moments that bring our debating community together.</p>
+              <h1>Learn, compete, connect.</h1>
+          <p>Discover debate tournaments, public-speaking workshops, training sessions, and meaningful gatherings built by and for the Debating Club of BUBT community.</p>
         </div>
       </div>
 
       <div class="event-sections" id="public-event-sections">
-        <section class="event-section-block registration-open-section" id="event-registration-open-section">
+        <section class="event-section-block upcoming" id="event-registration-open-section">
           <div class="event-section-heading">
             <div class="event-section-heading-copy">
-              <div class="event-section-kicker"><i class="fa-solid fa-bolt"></i> Live Registration</div>
-              <h3 class="event-section-title">Registration Open Now</h3>
-              <p>Register for the latest Debating Club of BUBT events before the registration window closes.</p>
+              <div class="event-section-kicker"><i class="fa-regular fa-calendar-check"></i> NEXT ON THE CALENDAR</div>
+              <h3 class="event-section-title">Upcoming events.</h3>
             </div>
+            <p>Find your next opportunity to debate, learn something new, or meet fellow voices from across the university.</p>
             <span class="event-section-count" id="event-open-count">0</span>
           </div>
           <div id="public-events-grid" class="grid-cards-3"></div>
-          <div id="event-open-empty" class="event-section-empty" style="display:none;">No event is currently open for registration.</div>
+          <div id="event-open-empty" class="event-section-empty" style="display:none;">No upcoming events available right now.</div>
         </section>
 
         <section class="event-section-block past" id="event-past-section">
           <div class="event-section-heading">
             <div class="event-section-heading-copy">
-              <div class="event-section-kicker"><i class="fa-solid fa-clock-rotate-left"></i> Event Archive</div>
-              <h3 class="event-section-title">Past Events</h3>
-              <p>Explore previous club activities, programs and events. Registration is closed for archived events.</p>
+              <div class="event-section-kicker"><i class="fa-solid fa-clock-rotate-left"></i> FROM OUR ARCHIVE</div>
+              <h3 class="event-section-title">Past events.</h3>
             </div>
+            <p>A look back at the debates, workshops, competitions, and community moments we have shared.</p>
             <span class="event-section-count" id="event-past-count">0</span>
           </div>
           <div id="public-past-events-grid" class="grid-cards-3"></div>
@@ -3946,7 +3944,8 @@
     <div class="event-view-header">
       <button type="button" id="event-view-back" class="event-view-back"><i class="fa-solid fa-arrow-left"></i><span>Back to Events</span></button>
       <button type="button" id="event-view-close" class="modal-close" aria-label="Close event details"><i class="fa-solid fa-xmark"></i></button>
-      <div class="event-view-kicker"><i class="fa-solid fa-microphone-lines"></i> Debating Club of BUBT • Event Details</div>
+      <div class="event-view-kicker"><i class="fa-solid fa-microphone-lines"></i> DEBATING CLUB OF BUBT</div>
+      <div id="event-view-category" class="event-view-category">Club Event</div>
       <div id="event-view-title" class="event-view-title">Event</div>
       <div id="event-view-top-meta" class="event-view-top-meta"></div>
     </div>
@@ -3967,7 +3966,7 @@
           </section>
 
           <section class="event-view-panel">
-            <div class="event-view-section-heading"><i class="fa-solid fa-list-check"></i> Participation & Requirements</div>
+            <div class="event-view-section-heading"><i class="fa-solid fa-list-check"></i> Requirements</div>
             <ul id="event-view-requirements" class="event-view-requirements"></ul>
           </section>
 
@@ -3979,7 +3978,7 @@
 
         <aside class="event-view-side">
           <section class="event-view-panel">
-            <div class="event-view-card-label">Official event information</div>
+            <div class="event-view-card-label">Event Details</div>
             <div id="event-view-details"></div>
             <a id="event-view-register" class="event-register-btn event-view-register-cta" href="#" target="_blank" rel="noopener noreferrer">
               <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Register Now</span>
@@ -3990,12 +3989,7 @@
             <div id="event-view-note" class="event-view-note"></div>
           </section>
 
-          <section class="event-view-club-card">
-            <strong><i class="fa-solid fa-building-columns"></i> Debating Club of BUBT</strong>
-            <span>Bangladesh University of Business and Technology (BUBT), Rupnagar R/A, Mirpur 2, Dhaka - 1216, Bangladesh.</span>
-            <span style="margin-top:.3rem;">Club Office: Building-4 • Lift 8 • Room-1002</span>
-            <span style="margin-top:.3rem;">Official Email: debatingclub@bubt.edu.bd</span>
-          </section>
+
         </aside>
       </div>
       <div class="event-view-actions">

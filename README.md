@@ -38,3 +38,13 @@ Committee public visibility hardening: see `COMMITTEE-PUBLIC-DEPLOYMENT-CHECKLIS
 ## Committee invalid-argument fix
 
 The Committee publisher and reader now use valid Firestore document IDs (`committee_settings` and `committee_archive_settings`). Firestore rejects reserved document IDs matching `__.*__`; see `COMMITTEE-PUBLIC-DEPLOYMENT-CHECKLIST.md`. The private `members` collection remains Admin-only.
+
+
+## Events page refresh (23 November 2026)
+
+- Reworked the public Events landing page using the supplied reference layout, with BUBTDC-specific copy and no IT Club branding.
+- Upcoming Events now includes all future/published events even when registration is not open yet; past/completed/cancelled events stay in Past Events.
+- Event cards show photo, status, category, date, time, venue, short description and a View details action.
+- Event details show a Back to Events action, category, date/time/location, cover image, About This Event, optional timeline/requirements/prizes, organizer and registration information.
+- Refined the public Login button and reduced the announcement strip height while retaining the continuous per-announcement ticker.
+- Existing Admin Event Management and Firestore event publishing workflow are retained.

@@ -10705,3 +10705,428 @@ body.admin-dashboard-active {
 
 /* Community footer anchor target: keep the Activities heading clear of the sticky navbar. */
 #core-activities { scroll-margin-top: 6.5rem; }
+
+
+/* ================================================================
+   BUBTDC EVENTS — IT CLUB REFERENCE-INSPIRED FINAL PUBLIC REDESIGN
+   BUBTDC content and Firestore data are retained; only presentation
+   and event classification/layout are adjusted.
+   ================================================================ */
+
+/* Slim, edge-to-edge announcement strip. The moving label remains part
+   of each announcement item, with no fixed badge and no pause on hover. */
+.radar-bar {
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  background: #086b9e !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.radar-inner {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 clamp(1rem, 3.2vw, 3.25rem) !important;
+}
+.ticker-wrap {
+  display: block !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+#live-ticker-text.ticker-text {
+  display: flex !important;
+  align-items: center !important;
+  width: max-content !important;
+  max-width: none !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: clamp(.72rem, .9vw, .86rem) !important;
+  font-weight: 750 !important;
+  line-height: 1 !important;
+  animation: tickerSeamless var(--ticker-duration, 30s) linear infinite !important;
+  animation-play-state: running !important;
+}
+.ticker-group { align-items: center !important; gap: 1.65rem !important; padding-right: 1.65rem !important; }
+.ticker-item { align-items: center !important; gap: .55rem !important; }
+.ticker-stream-label { font-size: .92em !important; font-weight: 900 !important; }
+.ticker-item-marker { width: 5px !important; height: 5px !important; flex-basis: 5px !important; }
+.ticker-wrap:hover #live-ticker-text,
+.ticker-wrap:focus-within #live-ticker-text,
+#live-ticker-text:hover,
+#live-ticker-text:focus,
+#live-ticker-text:active { animation-play-state: running !important; }
+
+/* Compact reference-style Login action: clear blue rectangle, no oversized icon. */
+.nav-right .portal-login-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 96px !important;
+  min-height: 42px !important;
+  padding: .65rem 1.15rem !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: #0784c5 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-size: .82rem !important;
+  font-weight: 850 !important;
+  letter-spacing: .045em !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+}
+.nav-right .portal-login-cta i { display: none !important; }
+.nav-right .portal-login-cta:hover { background: #0875b0 !important; transform: translateY(-1px) !important; box-shadow: 0 6px 16px rgba(8,132,197,.18) !important; }
+
+/* Events landing page — open hero, generous breathing room and clear hierarchy. */
+#view-events > section.section-py {
+  padding: clamp(2.8rem, 5.3vw, 5.6rem) 0 4.5rem !important;
+}
+#view-events .container-custom {
+  width: min(calc(100% - clamp(2rem, 6.4vw, 7rem)), 1680px) !important;
+  max-width: 1680px !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+}
+#view-events .events-page-hero {
+  display: flex !important;
+  align-items: flex-start !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  margin: 0 0 clamp(3.2rem, 6vw, 5.5rem) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+#view-events .events-page-hero::after { display: none !important; }
+#view-events .events-page-hero .club-page-hero-copy { max-width: 960px !important; }
+#view-events .events-page-hero .club-page-eyebrow {
+  margin: 0 0 1rem !important;
+  color: #42baf0 !important;
+  font-size: .7rem !important;
+  font-weight: 900 !important;
+  letter-spacing: .14em !important;
+}
+#view-events .events-page-hero h1 {
+  max-width: 900px !important;
+  margin: 0 0 1.35rem !important;
+  color: var(--text-main) !important;
+  font-size: clamp(3.15rem, 6vw, 5.8rem) !important;
+  font-weight: 900 !important;
+  line-height: .98 !important;
+  letter-spacing: -.055em !important;
+  text-wrap: balance !important;
+}
+#view-events .events-page-hero p {
+  max-width: 950px !important;
+  margin: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: clamp(1.02rem, 1.45vw, 1.3rem) !important;
+  line-height: 1.8 !important;
+}
+
+/* Upcoming / Past section headers mirror the reference's left title + right intro. */
+#view-events .event-sections { display: grid !important; gap: clamp(3rem, 5vw, 4.8rem) !important; }
+#view-events .event-section-block { min-width: 0 !important; }
+#view-events .event-section-heading {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr) auto !important;
+  align-items: end !important;
+  gap: clamp(1rem, 2.5vw, 2.5rem) !important;
+  margin: 0 0 1.75rem !important;
+  padding: 0 0 1.15rem !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+#view-events .event-section-heading-copy { min-width: 0 !important; }
+#view-events .event-section-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .45rem !important;
+  margin: 0 0 .5rem !important;
+  color: #35b7ee !important;
+  font-size: .68rem !important;
+  font-weight: 900 !important;
+  letter-spacing: .13em !important;
+}
+#view-events .event-section-title {
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(2.3rem, 4.1vw, 4.2rem) !important;
+  font-weight: 900 !important;
+  line-height: .98 !important;
+  letter-spacing: -.05em !important;
+}
+#view-events .event-section-heading > p {
+  max-width: 660px !important;
+  margin: 0 0 .18rem !important;
+  color: var(--text-muted) !important;
+  font-size: clamp(.98rem, 1.25vw, 1.15rem) !important;
+  line-height: 1.75 !important;
+}
+#view-events .event-section-count {
+  align-self: center !important;
+  min-width: 38px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  font-size: .75rem !important;
+}
+
+/* Three-column event cards with clean imagery and compact event metadata. */
+#view-events #public-events-grid,
+#view-events #public-past-events-grid,
+#view-events .grid-cards-3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: clamp(1.15rem, 2.4vw, 2.35rem) !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+#view-events .event-card {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: transform .22s ease !important;
+}
+#view-events .event-card:hover {
+  transform: translateY(-3px) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#view-events .event-card .event-img-wrap {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  overflow: hidden !important;
+  border-radius: .45rem !important;
+  background: var(--input-bg) !important;
+}
+#view-events .event-card .event-img-wrap > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform .35s ease !important;
+}
+#view-events .event-card:hover .event-img-wrap > img { transform: scale(1.035) !important; }
+#view-events .event-card-status {
+  top: .7rem !important;
+  left: .7rem !important;
+  right: auto !important;
+  padding: .34rem .65rem !important;
+  border-radius: 3px !important;
+  background: rgba(4, 9, 18, .88) !important;
+  color: #fff !important;
+  font-size: .66rem !important;
+  letter-spacing: .015em !important;
+  text-transform: none !important;
+}
+#view-events .event-card-status.open { background: rgba(5, 125, 88, .94) !important; }
+#view-events .event-info,
+#view-events .event-card .gallery-item-body {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  padding: 1.05rem 0 .55rem !important;
+}
+#view-events .event-category-label {
+  align-self: flex-start !important;
+  margin: 0 0 .55rem !important;
+  padding: .25rem .5rem !important;
+  border: 1px solid rgba(56, 189, 248, .18) !important;
+  border-radius: 999px !important;
+  background: rgba(56, 189, 248, .07) !important;
+  color: #38bdf8 !important;
+  font-size: .62rem !important;
+  font-weight: 850 !important;
+  letter-spacing: .045em !important;
+}
+#view-events .event-title {
+  margin: 0 0 .55rem !important;
+  color: var(--text-main) !important;
+  font-size: clamp(1.08rem, 1.35vw, 1.32rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.38 !important;
+  letter-spacing: -.025em !important;
+  -webkit-line-clamp: 2 !important;
+}
+#view-events .event-desc {
+  margin: 0 !important;
+  min-height: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .9rem !important;
+  line-height: 1.7 !important;
+  -webkit-line-clamp: 3 !important;
+}
+#view-events .event-meta-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: .48rem !important;
+  margin: .9rem 0 .25rem !important;
+}
+#view-events .event-meta-chip {
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  gap: .48rem !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-size: .78rem !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+#view-events .event-meta-chip i { flex: 0 0 auto !important; margin-top: .18rem !important; color: #38bdf8 !important; }
+#view-events .event-register-row {
+  display: flex !important;
+  margin-top: auto !important;
+  padding-top: .75rem !important;
+  border-top: 1px solid var(--border-color) !important;
+}
+#view-events .event-details-btn {
+  display: inline-flex !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: .25rem 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #38bdf8 !important;
+  font-size: .84rem !important;
+  font-weight: 850 !important;
+}
+#view-events .event-details-btn:hover { transform: translateX(3px) !important; box-shadow: none !important; }
+#view-events .event-section-empty {
+  padding: 1.4rem 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  text-align: left !important;
+  font-size: .98rem !important;
+}
+
+/* Event detail page: back action, category chip, hero and sticky detail card. */
+body.event-details-open .event-view-back {
+  min-height: 41px !important;
+  padding: .6rem .95rem !important;
+  border-radius: .35rem !important;
+  background: rgba(148,163,184,.15) !important;
+  font-size: .83rem !important;
+}
+body.event-details-open .event-view-category {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  max-width: min(100%, 420px) !important;
+  margin: 0 0 1.1rem !important;
+  padding: .38rem .85rem !important;
+  border: 1px solid rgba(56,189,248,.26) !important;
+  border-radius: 999px !important;
+  background: rgba(8,132,197,.13) !important;
+  color: #7dd3fc !important;
+  font-size: .78rem !important;
+  font-weight: 850 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+body.event-details-open .event-view-card-label {
+  color: var(--text-main) !important;
+  font-size: 1.12rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -.02em !important;
+}
+body.event-details-open .event-view-desc p { margin: 0 0 .8rem !important; }
+body.event-details-open .event-view-desc p:last-child { margin-bottom: 0 !important; }
+
+/* Responsive event layout and top navigation. */
+@media (max-width: 900px) {
+  #view-events .event-section-heading {
+    grid-template-columns: minmax(0,1fr) auto !important;
+    gap: .7rem 1rem !important;
+  }
+  #view-events .event-section-heading > p {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    max-width: 760px !important;
+  }
+  #view-events .event-section-count { grid-column: 2; grid-row: 1; }
+  #view-events #public-events-grid,
+  #view-events #public-past-events-grid,
+  #view-events .grid-cards-3 { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .radar-bar { min-height: 34px !important; height: 34px !important; }
+  .radar-inner { padding-inline: .75rem !important; }
+  #live-ticker-text.ticker-text { font-size: .72rem !important; }
+  .ticker-group { gap: 1.05rem !important; padding-right: 1.05rem !important; }
+  .ticker-item { gap: .4rem !important; }
+  .nav-right .portal-login-cta {
+    min-width: 76px !important;
+    min-height: 37px !important;
+    padding: .52rem .72rem !important;
+    font-size: .69rem !important;
+  }
+  #view-events > section.section-py { padding-top: 2.35rem !important; }
+  #view-events .events-page-hero { margin-bottom: 2.5rem !important; }
+  #view-events .events-page-hero .club-page-eyebrow { margin-bottom: .7rem !important; font-size: .6rem !important; }
+  #view-events .events-page-hero h1 { font-size: clamp(2.45rem, 11vw, 3.65rem) !important; line-height: 1 !important; }
+  #view-events .events-page-hero p { font-size: .94rem !important; line-height: 1.7 !important; }
+  #view-events .event-section-heading { grid-template-columns: minmax(0,1fr) auto !important; padding-bottom: .9rem !important; }
+  #view-events .event-section-title { font-size: clamp(2rem, 8vw, 2.8rem) !important; }
+  #view-events .event-section-heading > p { font-size: .9rem !important; }
+  #view-events #public-events-grid,
+  #view-events #public-past-events-grid,
+  #view-events .grid-cards-3 { grid-template-columns: minmax(0,1fr) !important; gap: 1.45rem !important; }
+  #view-events .event-info,
+  #view-events .event-card .gallery-item-body { padding-top: .85rem !important; }
+  #view-events .event-title { font-size: 1.12rem !important; }
+  #view-events .event-desc { font-size: .86rem !important; }
+  body.event-details-open .event-view-header { padding: 1rem 1rem 1.35rem !important; }
+  body.event-details-open .event-view-back { margin-bottom: 1rem !important; }
+  body.event-details-open .event-view-category { margin-bottom: .8rem !important; }
+  body.event-details-open .event-view-title { font-size: clamp(1.8rem, 8vw, 2.4rem) !important; }
+  body.event-details-open .event-view-top-meta { gap: .45rem !important; }
+  body.event-details-open .event-view-top-meta span { font-size: .72rem !important; }
+  body.event-details-open .event-view-body { width: calc(100% - 1.4rem) !important; }
+}
+
+/* Final alignment with the supplied Events reference: no hero eyebrow or count chips. */
+#view-events .events-page-hero .club-page-eyebrow { display: none !important; }
+#view-events .event-section-count { display: none !important; }
+body.event-details-open .event-view-club-card { display: none !important; }
+@media (min-width: 901px) {
+  #view-events .event-section-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr) !important;
+  }
+}
