@@ -1173,7 +1173,7 @@ receipt_no: buildReceiptNumber(member)
       registrationButton.style.opacity = siteSettings.registration_enabled ? '1' : '.55';
       registrationButton.style.cursor = siteSettings.registration_enabled ? 'pointer' : 'not-allowed';
       registrationButton.innerHTML = siteSettings.registration_enabled
-        ? '<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i> Confirm & Submit Entry'
+        ? 'Register <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'
         : '<i class="fa-solid fa-lock" style="margin-right:8px;"></i> Registration Closed';
     }
 
