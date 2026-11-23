@@ -52,3 +52,11 @@ The Committee publisher and reader now use valid Firestore document IDs (`commit
 ## Membership Portal Full Branding Panel Update
 
 The membership registration page now follows the supplied split-panel reference: a full-height Debating Club of BUBT branding panel on the left and the complete registration form on the right. At tablet/mobile widths the branding panel stacks above the form. Cash, bKash, and Nagad payment choices use bundled local SVG marks in consistent responsive icon tiles. Existing registration field IDs, Firebase handlers, EmailJS flow, payment values, and payment popups are retained.
+
+
+## Original Payment Brand Logos
+- Replaced the hand-drawn look-alike bKash/Nagad marks with full brand wordmark PNGs.
+- Fixed desktop/mobile display sizing to keep the original wide aspect ratio.
+- Updated payment selector, instructions modal, and member/admin payment labels.
+- If a remote logo cannot load, the text label remains visible.
+See `ORIGINAL-PAYMENT-BRAND-ASSETS.md` for image URLs and source details.

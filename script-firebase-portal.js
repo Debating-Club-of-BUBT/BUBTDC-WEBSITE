@@ -6149,10 +6149,10 @@ password_enabled:
       return '<span class="payment-method-brand payment-method-brand--cash"><img class="payment-brand-image payment-brand-image--inline" src="assets/Payments/cash-mark.svg" alt="" loading="lazy"><span>Cash</span></span>';
     }
     if (normalized === "bkash" || normalized === "b-kash") {
-      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="assets/Payments/bkash-mark.svg" alt="" loading="lazy"><span class="payment-brand-fallback">bKash</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png" alt="Original bKash logo" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><span class="payment-brand-fallback">bKash</span></span>';
     }
     if (normalized === "nagad") {
-      return '<span class="payment-method-brand payment-method-brand--nagad"><img class="payment-brand-image payment-brand-image--inline payment-brand-image--nagad" src="assets/Payments/nagad-mark.svg" alt="" loading="lazy"><span class="payment-brand-fallback payment-brand-fallback--nagad">Nagad</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--nagad"><img class="payment-brand-image payment-brand-image--inline payment-brand-image--nagad" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/nagad.png" alt="Original Nagad logo" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><span class="payment-brand-fallback payment-brand-fallback--nagad">Nagad</span></span>';
     }
     return `<span class="payment-method-brand payment-method-brand--other"><span class="payment-method-symbol payment-method-symbol--other" aria-hidden="true"><i class="fa-regular fa-circle-minus"></i></span><span>${escapeHTML(label)}</span></span>`;
   }
