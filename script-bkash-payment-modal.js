@@ -27,7 +27,17 @@
     if (brandImage) {
       brandImage.hidden = false;
       brandImage.alt = isNagad ? 'Nagad logo' : 'bKash logo';
+      const localFallback = isNagad ? 'assets/Payments/nagad-mark.svg' : 'assets/Payments/bkash-mark.svg';
+      const remoteLogo = isNagad
+        ? 'https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png'
+        : 'https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg';
+      brandImage.dataset.fallbackApplied = 'false';
       brandImage.onerror = function () {
+        if (brandImage.dataset.fallbackApplied !== 'true') {
+          brandImage.dataset.fallbackApplied = 'true';
+          brandImage.src = localFallback;
+          return;
+        }
         brandImage.hidden = true;
         if (brandText) {
           brandText.textContent = activePaymentMethod;
@@ -37,7 +47,7 @@
       brandImage.onload = function () {
         if (brandText) brandText.hidden = true;
       };
-      brandImage.src = isNagad ? 'https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png' : 'https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg';
+      brandImage.src = remoteLogo;
     }
     if (title) title.textContent = isNagad ? 'Pay with Nagad' : 'Pay with bKash';
     if (appName) appName.textContent = activePaymentMethod;

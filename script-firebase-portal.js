@@ -1173,7 +1173,7 @@ receipt_no: buildReceiptNumber(member)
       registrationButton.style.opacity = siteSettings.registration_enabled ? '1' : '.55';
       registrationButton.style.cursor = siteSettings.registration_enabled ? 'pointer' : 'not-allowed';
       registrationButton.innerHTML = siteSettings.registration_enabled
-        ? 'Register <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'
+        ? '<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i> Confirm & Submit Entry'
         : '<i class="fa-solid fa-lock" style="margin-right:8px;"></i> Registration Closed';
     }
 
@@ -6146,13 +6146,13 @@ password_enabled:
     const label = String(method || "Not Recorded").trim();
     const normalized = label.toLowerCase();
     if (normalized === "cash") {
-      return '<span class="payment-method-brand payment-method-brand--cash"><span class="payment-method-symbol payment-method-symbol--cash" aria-hidden="true"><i class="fa-solid fa-money-bill-1-wave"></i></span><span>Cash</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--cash"><img class="payment-brand-image payment-brand-image--inline" src="assets/Payments/cash-mark.svg" alt="" loading="lazy"><span>Cash</span></span>';
     }
     if (normalized === "bkash" || normalized === "b-kash") {
-      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg" alt="bKash logo" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="payment-brand-fallback" hidden>bKash</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--bkash"><img class="payment-brand-image payment-brand-image--inline" src="assets/Payments/bkash-mark.svg" alt="" loading="lazy"><span class="payment-brand-fallback">bKash</span></span>';
     }
     if (normalized === "nagad") {
-      return '<span class="payment-method-brand payment-method-brand--nagad"><img class="payment-brand-image payment-brand-image--inline payment-brand-image--nagad" src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad logo" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="payment-brand-fallback payment-brand-fallback--nagad" hidden>Nagad</span></span>';
+      return '<span class="payment-method-brand payment-method-brand--nagad"><img class="payment-brand-image payment-brand-image--inline payment-brand-image--nagad" src="assets/Payments/nagad-mark.svg" alt="" loading="lazy"><span class="payment-brand-fallback payment-brand-fallback--nagad">Nagad</span></span>';
     }
     return `<span class="payment-method-brand payment-method-brand--other"><span class="payment-method-symbol payment-method-symbol--other" aria-hidden="true"><i class="fa-regular fa-circle-minus"></i></span><span>${escapeHTML(label)}</span></span>`;
   }

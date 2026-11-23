@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Cash payment</title>
+  <desc id="desc">Green banknote and BDT cash mark</desc>
+  <rect x="4" y="4" width="88" height="88" rx="23" fill="#EAF8EF"/>
+  <rect x="16" y="25" width="64" height="46" rx="9" fill="#159B52"/>
+  <rect x="20" y="29" width="56" height="38" rx="6" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity=".94"/>
+  <path d="M23 39c6 0 9-3 9-7M73 57c-6 0-9 3-9 7" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <circle cx="48" cy="48" r="13.5" fill="#FFFFFF"/>
+  <text x="48" y="51.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" letter-spacing=".35" fill="#138746">BDT</text>
+  <path d="M16 19h20M60 77h20" stroke="#159B52" stroke-width="3" stroke-linecap="round" opacity=".36"/>
+</svg>

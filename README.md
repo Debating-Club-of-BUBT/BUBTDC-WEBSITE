@@ -48,7 +48,3 @@ The Committee publisher and reader now use valid Firestore document IDs (`commit
 - Event details show a Back to Events action, category, date/time/location, cover image, About This Event, optional timeline/requirements/prizes, organizer and registration information.
 - Refined the public Login button and reduced the announcement strip height while retaining the continuous per-announcement ticker.
 - Existing Admin Event Management and Firestore event publishing workflow are retained.
-
-
-## Latest update: Membership Join Page
-The membership registration page now uses a BUBTDC-branded split layout inspired by the supplied IT Club reference screenshots. Existing form fields, Firebase registration flow, email notifications, and bKash/Nagad payment modal behaviour are preserved. See `MEMBERSHIP-PORTAL-ITCLUB-STYLE-UPDATE.md`.

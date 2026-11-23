@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Nagad</title>
+  <desc id="desc">Orange Nagad-inspired geometric N mark with red accent</desc>
+  <rect x="4" y="4" width="88" height="88" rx="23" fill="#FFF3EB"/>
+  <circle cx="48" cy="48" r="30" fill="#F26522"/>
+  <path d="M27 65V34.5c0-5.1 5.9-7.6 9.5-4L48 43.8l11.5-13.3c3.6-3.6 9.5-1.1 9.5 4V65H56V49.5l-8 9.2-8-9.2V65H27Z" fill="#FFFFFF"/>
+  <path d="M66.5 30.5 73 23" stroke="#D94826" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="74" cy="21" r="5.8" fill="#E23D26"/>
+</svg>
