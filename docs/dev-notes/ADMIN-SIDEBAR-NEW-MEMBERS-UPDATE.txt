@@ -1,0 +1,6 @@
+Admin Dashboard Update
+
+- Removed the previous sidebar group labels and external shortcut.
+- Added a dedicated Profile area for administrator account details and security.
+- Added live Mobile Session and Desktop Session sections with device, browser, platform, IP address, last activity and expiry details.
+- Added Logout from All Devices using the shared administrator session epoch.

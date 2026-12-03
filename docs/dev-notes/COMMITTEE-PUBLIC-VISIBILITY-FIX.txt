@@ -1,0 +1,23 @@
+BUBTDC COMMITTEE PUBLIC VISIBILITY FIX — LEGACY SOURCE SUPPORT
+
+This patch fixes Committee visibility for visitors who are not signed in.
+
+Cause addressed:
+Older Committee profiles may be saved in the private `members` collection with `role = "Committee"` but without the newer `committee_archive = true` flag. The previous public projection publisher only read the flagged archive records, so older approved Committee members were omitted from `publicCommittee`.
+
+Fix:
+- The Admin-only loader now reads both `committee_archive == true` records and legacy `role == "Committee"` records.
+- Pending, rejected, hidden, draft, and term-placeholder records are excluded from the public roster.
+- Legacy approved records are normalized in memory and merged by document ID; the private source documents are not made public or modified by this normalization.
+- The existing public projection publisher writes only approved public fields to `publicCommittee`. It omits email, phone, Student ID, date of birth, gender, payment data, auth UID, and password metadata.
+- Anonymous visitors continue to read only `publicCommittee`; no anonymous access is added to `members`.
+- Admin Committee Management remains the only way to change source records and republish the roster.
+
+Deployment:
+1. Replace project files in GitHub with this ZIP and push to Vercel.
+2. The existing Firestore rule for `publicCommittee` must include anonymous `get/list` read and Admin-only writes. The included firestore.rules already has this rule.
+3. Sign in once with an authorized Admin account after deployment. This refreshes `publicCommittee` from both current archive and legacy approved Committee records.
+4. Check the Committee page in an Incognito window.
+
+Privacy:
+Do not grant anonymous read permission to the source `members` collection.

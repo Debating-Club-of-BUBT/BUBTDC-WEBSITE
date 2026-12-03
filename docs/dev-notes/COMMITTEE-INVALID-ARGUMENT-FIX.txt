@@ -1,0 +1,7 @@
+BUBTDC COMMITTEE PUBLISH — INVALID ARGUMENT FIX
+
+Root cause: The publisher used Firestore document ID `__settings__`, and the private archive settings path used `__committee_archive_settings__`. Firestore reserves document IDs matching __.*__, which causes invalid-argument.
+
+This build uses `committee_settings` in the publicCommittee collection and `committee_archive_settings` in the private members collection. The Public Committee reader and writer use the same safe public settings ID.
+
+Deployment: replace the website files and deploy. Keep the existing Firestore Rules block that allows public get/list on publicCommittee and Admin-only writes. Do not make members public. After deployment, log in as Admin and click Publish Public Committee once.

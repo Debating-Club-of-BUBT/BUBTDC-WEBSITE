@@ -1,0 +1,16 @@
+BUBTDC PAST EVENTS DISPLAY FIX
+
+What this changes:
+- Events dated before today appear in Past Events even if the old Registration Open switch was left ON.
+- Events marked Completed or Cancelled appear in Past Events.
+- Events with Registration Closed continue to appear in Past Events.
+- Only upcoming/non-past events with Registration Open appear in Live Registration.
+- Draft and Hidden events remain hidden from the public website.
+
+Apply:
+1. Back up your current script-firebase-portal.js.
+2. Replace it with the script-firebase-portal.js in this package.
+3. Commit and push the updated file to GitHub.
+4. Hard refresh the site (Ctrl + Shift + R).
+
+Firebase event records are not deleted or rewritten by this change; it only corrects public display classification.

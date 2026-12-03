@@ -1,0 +1,38 @@
+/* BUBTDC polish layer: loaded last. Ticker fix, consistent surfaces, accessibility. */
+
+/* 1. Announcement ticker: full-bleed, text travels edge to edge */
+html body .radar-inner { padding: 0 !important; }
+html body .ticker-wrap {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+@keyframes tickerLoop { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--ticker-shift, 50%))); } }
+html body #live-ticker-text.ticker-text { animation: tickerLoop var(--ticker-duration, 30s) linear infinite !important; will-change: transform; }
+html body .ticker-group { padding-right: 3.5rem !important; }
+
+/* 2. Typography and base */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { font-family: 'Manrope', 'Inter', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+img { max-width: 100%; height: auto; }
+::selection { background: rgba(37, 99, 235, .28); }
+
+/* 3. One consistent surface language for cards and buttons */
+.elegant-card, .skill-card, .form-card, .club-contact-card {
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px -12px rgba(15, 23, 42, .18);
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.elegant-card:hover, .skill-card:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color)); box-shadow: 0 2px 4px rgba(15, 23, 42, .08), 0 14px 32px -14px rgba(37, 99, 235, .28); }
+.btn-primary, .btn-solid { border-radius: 10px; font-weight: 700; letter-spacing: .005em; transition: background-color .18s ease, box-shadow .18s ease; }
+.btn-primary:hover, .btn-solid:hover { box-shadow: 0 6px 16px -6px rgba(37, 99, 235, .55); }
+
+/* 4. Accessibility */
+:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+  html body #live-ticker-text.ticker-text { animation: none !important; }
+}

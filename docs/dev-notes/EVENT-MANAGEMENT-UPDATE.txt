@@ -1,0 +1,21 @@
+BUBTDC WEBSITE — EVENT MANAGEMENT DASHBOARD UPDATE
+
+Updated files:
+- index.html
+- style.css
+- script-firebase-portal.js
+- script-admin-pro-layout.js
+
+What's included:
+- Professional Events overview with event summary cards, search, status filter and a responsive table.
+- Add Event button that opens a dedicated full-page editor.
+- Pencil action that opens the same editor pre-filled with the selected event.
+- Full editor sections for Basic Information, Schedule & Location, Description Paragraphs, Timeline, Requirements, Prizes, and Status & Options.
+- Dynamic add/remove controls for paragraphs, timeline entries, requirements and prizes.
+- Event image preview and optimized image upload using the existing upload logic.
+- Existing Firebase event loading, saving, registration toggle, edit and delete paths retained.
+- Additional event fields are stored with event records. Older events remain editable; older records receive sensible defaults for fields they do not have.
+- Public event details now display saved timeline, requirements, prizes and organizer information when provided.
+- Dashboard dark/light appearance support and mobile responsive layout.
+
+No Firebase configuration, authentication logic, membership manager or other public page layout was intentionally changed.

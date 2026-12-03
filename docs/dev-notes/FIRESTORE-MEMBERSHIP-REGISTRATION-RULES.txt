@@ -1,0 +1,30 @@
+BUBTDC — FIRESTORE MEMBERSHIP REGISTRATION RULES
+
+IMPORTANT:
+1. Open Firebase Console → Firestore Database → Rules.
+2. Replace the rules with the code in the separate file named `firestore.rules`.
+3. Copy ONLY the code from that file. Do not copy this instruction file.
+4. Click Publish.
+5. Deploy this updated website ZIP to GitHub/Vercel.
+6. Sign into the Admin Dashboard once after deployment. The site will create a private-safe Student ID registry for existing member records so new registrations can be checked against old IDs.
+
+WHY THE OLD FORM FAILED:
+The previous form queried the whole private `members` collection to check Student ID duplication, then wrote to `members`. The Rules allowed only Admin access. Therefore a public visitor was blocked before the form could submit, and the catch block incorrectly called every error an internet error.
+
+WHAT THE UPDATED FLOW DOES:
+- Authenticates the applicant with Firebase Email/Password first.
+- Uses the member-specific Firebase Auth + Firestore app.
+- Atomically creates the member record and a minimal Student ID registry document.
+- Does not make names, email addresses, phone numbers, dates of birth, payment data or member records publicly readable.
+- Lets a signed-in member query only their own record using their Auth UID.
+- Lets Admin read and manage the full member collection through the Admin allowlist.
+- Shows actual Firebase permission/auth/network errors rather than labelling every failure as an internet issue.
+
+SPECIAL CASE — SAME GMAIL AS ADMIN:
+Firebase Auth allows only one account per email in a project. If an Admin Gmail is also used in the membership form, the applicant must enter the existing Firebase account password. The website will verify that existing account and attach the member record to the same Auth UID. It will not create a second password/account for the same Gmail.
+
+LEGACY RECORDS:
+After deployment, an authorized Admin must sign into the Admin Dashboard once. The website will seed the Student ID registry from existing member records. Old member accounts that do not have `auth_uid` linked may still need a separate first-time-password migration.
+
+SECURITY:
+Do not add public read access to the whole `members` collection. It contains personal and payment information. The public Student ID registry exposes only whether an ID exists and a document pointer; it contains no personal profile fields.

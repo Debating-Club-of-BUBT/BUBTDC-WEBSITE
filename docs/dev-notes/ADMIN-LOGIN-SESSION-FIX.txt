@@ -1,0 +1,17 @@
+BUBTDC ADMIN LOGIN SESSION FIX
+
+Cause addressed:
+The previous code attached its fresh-login marker to a hidden legacy form
+(id=login-form), while visitors submit the unified form (id=student-login-form).
+After a prior Logout from All Devices, this could make a legitimate new Admin
+sign-in fail with a stale session epoch even though Firebase had verified the
+Admin custom claim.
+
+Fix:
+- Mark the real unified login form as a fresh sign-in.
+- Also mark the fresh-login attempt directly before Firebase Authentication.
+- Clear the marker when the Admin auth attempt does not proceed as Admin.
+- Report a blocked session epoch separately from the Admin Registry status.
+
+Deploy this website ZIP to GitHub/Vercel. No Firestore Rules change is required
+for this specific session-marker fix. Keep the existing security rules.
