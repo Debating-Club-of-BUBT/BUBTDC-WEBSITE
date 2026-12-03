@@ -124,13 +124,15 @@
           </div>
         </div>
 
+        <button type="button" id="header-profile-profile-btn" class="header-profile-menu-item"><i class="fa-regular fa-circle-user"></i><span>Profile</span></button>
+        <button type="button" id="header-profile-card-btn" class="header-profile-menu-item"><i class="fa-regular fa-id-card"></i><span>Membership Card</span></button>
         <button
           type="button"
           id="header-profile-dashboard-btn"
           class="header-profile-menu-item"
         >
-          <i class="fa-solid fa-gauge-high"></i>
-          <span>Open Dashboard</span>
+          <i class="fa-solid fa-table-cells-large"></i>
+          <span>Dashboard</span>
         </button>
 
         <button
@@ -236,10 +238,10 @@
     <div class="ticker-wrap" aria-label="Club announcement ticker">
       <div class="ticker-text" id="live-ticker-text" aria-label="Latest announcements">
         <div class="ticker-group">
-          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
         <div class="ticker-group" aria-hidden="true">
-          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
       </div>
     </div>
@@ -266,6 +268,8 @@
 
     <div class="hero-content-layer hero-premium-content">
       <div class="hero-copy">
+        <p class="hero-est">Est. 2011</p>
+        <span class="hero-est-line" aria-hidden="true"></span>
 <h1 class="hero-title" id="hero-title">
           <span id="hero-title-main">The Art of Eloquence.</span><br>
           <span class="hero-subtitle" id="hero-subtitle-text">The Power of Logic.</span>
@@ -287,6 +291,12 @@
 
     </div>
 
+    <aside class="hero-moments" aria-label="Club moments">
+      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-moments-count" aria-live="polite">1 / 1</span></div>
+      <h2>Debates, workshops and events</h2>
+      <p>Photos from the Debating Club of BUBT. See what our members have been up to.</p>
+      <div class="hero-moments-foot"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><span><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
+    </aside>
     <div class="hero-controls" aria-label="Homepage photo controls">
       <div class="hero-progress" id="hero-dots" aria-label="Select homepage photo"></div>
       <div class="hero-control-actions">
@@ -798,24 +808,14 @@
   </section>
 
   <!-- Membership process: placed between Student Advisor and FAQs, matching the reference club layout. -->
-  <section id="home-membership-process" class="home-membership-process" aria-labelledby="membership-process-title">
+  <section id="home-membership-process" class="home-membership-process mp2" aria-labelledby="membership-process-title">
     <div class="container-custom">
-      <header class="membership-process-heading">
-        <span class="membership-process-eyebrow">Membership Process</span>
-        <h2 id="membership-process-title">Your Path to Membership</h2>
-        <p>Follow these simple steps to become an official member of the Debating Club of BUBT and take part in workshops, practice sessions, competitions, and club activities.</p>
+      <header class="mp2-head">
+        <h2 id="membership-process-title">Your path to membership.</h2>
+        <div><p>Follow these steps to become an official member of the Debating Club of BUBT and take part in workshops, practice sessions, competitions and club activities.</p>
+        <button type="button" class="mp2-cta" onclick="navigate('portal')">Start registration</button></div>
       </header>
-      <div class="membership-process-card">
-        <ol class="membership-process-list">
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 1</span><h3>Fill Up the Membership Form</h3></div><p>Complete the membership form with your personal and academic information, debating interests, and contact details.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 2</span><h3>Verify Your Email</h3></div><p>Verify the email address you registered with and follow the instructions to activate your account.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 3</span><h3>Log In to Your Account</h3></div><p>Sign in using your registered credentials to access your member dashboard.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-image" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 4</span><h3>Complete Your Profile</h3></div><p>Upload a clear profile photo and review your academic and personal details.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 5</span><h3>Complete the Membership Payment</h3></div><p>Pay using the method shown on the portal—Cash (Booth), bKash, or Nagad—and enter the transaction ID for digital payments.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 6</span><h3>Become an Official Member</h3></div><p>Once your details and payment are reviewed and approved, your membership will be activated. Welcome to the Debating Club of BUBT!</p></div></li>
-        </ol>
-        <div class="membership-process-footer"><button type="button" class="membership-process-cta" onclick="navigate('portal')">Join the Club <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
-      </div>
+      <ol class="mp2-grid"><li class="mp2-item"><h3>Fill Up the Membership Form</h3><p>Complete the membership form with your personal and academic information, debating interests, and contact details.</p></li><li class="mp2-item"><h3>Verify Your Email</h3><p>Verify the email address you registered with and follow the instructions to activate your account.</p></li><li class="mp2-item"><h3>Log In to Your Account</h3><p>Sign in using your registered credentials to access your member dashboard.</p></li><li class="mp2-item"><h3>Complete Your Profile</h3><p>Upload a clear profile photo and review your academic and personal details.</p></li><li class="mp2-item"><h3>Complete the Membership Payment</h3><p>Pay using the method shown on the portal—Cash (Booth), bKash, or Nagad—and enter the transaction ID for digital payments.</p></li><li class="mp2-item"><h3>Become an Official Member</h3><p>Once your details and payment are reviewed and approved, your membership will be activated. Welcome to the Debating Club of BUBT!</p></li></ol>
     </div>
   </section>
 
@@ -3880,6 +3880,7 @@
 <!-- ========================================== -->
 <script src="script-site-interactions.js"></script>
 <script src="script-ticker-fix.js"></script>
+<script src="script-ux-polish.js"></script>
 
 
 <!-- ========================================== -->

@@ -1113,7 +1113,7 @@ receipt_no: buildReceiptNumber(member)
     // Each announcement is a self-contained moving unit: its own label,
     // separator marker and message travel together through the continuous ticker.
     // The duplicated group keeps the animation seamless without any fixed label.
-    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
+    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
     host.innerHTML = renderGroup(false) + renderGroup(true);
     const charCount = items.reduce((total, item) => total + 'ANNOUNCEMENT'.length + item.length, 0);
     host.style.setProperty('--ticker-duration', `${Math.min(48, Math.max(16, charCount / 7.2))}s`);
