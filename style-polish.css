@@ -136,3 +136,46 @@ html:not(.dark) .hero-cta-secondary { border-color: rgba(255,255,255,.55) !impor
 
 /* ================= 14. Small screens: keep the headline clear ================= */
 @media (max-width: 900px) { html body .hero-moments { display: none !important; } }
+
+/* ================= 15. Slimmer notice bar ================= */
+html body .radar-bar { height: 42px !important; min-height: 42px !important; }
+html body #live-ticker-text.ticker-text { font-size: .95rem !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+html body .ticker-stream-label { font-size: .74rem !important; font-weight: 700 !important; letter-spacing: .08em !important; }
+html body .ticker-group { padding-right: 3rem !important; }
+
+/* ================= 16. Hero "Club moments" card ================= */
+.hero-moments h2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-moments p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 1.6em; }
+.hero-moments p:empty { display: none; }
+.hero-moments-foot { gap: 1rem; }
+.hero-moment-date { color: #9aa1ab; font-size: .92rem; letter-spacing: .02em; }
+.hero-moments-actions { display: inline-flex; align-items: center; gap: .4rem; }
+.hero-moments-actions a { margin-right: .7rem; color: #fff; font-weight: 700; font-size: .9rem; cursor: pointer; border-bottom: 1px solid #0a7ab8; padding-bottom: 2px; }
+.hero-moments-foot button { margin-left: 0; }
+
+/* ================= 17. Admin: old hero photo manager is replaced by the Gallery ================= */
+#legacy-hero-manager { display: none !important; }
+
+/* ================= 18. Member page modes ================= */
+#student-dashboard-panel[data-portal-mode="dashboard"] .student-profile-only,
+#student-dashboard-panel[data-portal-mode="dashboard"] .sd-detail { display: none !important; }
+#student-dashboard-panel[data-portal-mode="profile"] .sd-header,
+#student-dashboard-panel[data-portal-mode="profile"] .sd-card { display: none !important; }
+.student-profile-only { margin-bottom: 1.5rem; }
+.sp-eyebrow { color: #1b9be0; font-weight: 800; letter-spacing: .02em; font-size: 1.05rem; }
+.sp-head h2 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -.03em; margin: .3rem 0 .6rem; }
+.sp-head p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--border-color); }
+.sp-card { display: flex; gap: 2rem; align-items: center; padding: 2rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; }
+.sp-avatar { position: relative; flex: 0 0 auto; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #0b0d10; border: 1px solid var(--border-color); color: #5b6573; font-size: 3rem; }
+.sp-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.sp-info h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.02em; }
+.sp-role { color: #9aa1ab; font-weight: 700; font-size: 1.1rem; margin-top: .4rem; }
+.sp-id { color: var(--text-muted); margin-top: .35rem; }
+.sp-chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.sp-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .95rem; border-radius: 999px; border: 1px solid rgba(16,185,129,.45); background: rgba(16,185,129,.1); color: #34d399; font-weight: 600; font-size: .9rem; }
+.sp-summary-title { margin: 2rem 0 1rem; font-size: 1.35rem; font-weight: 700; }
+.sp-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.sp-cell { padding: 1.2rem 1.3rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; }
+.sp-cell span { display: block; color: var(--text-muted); font-size: .9rem; margin-bottom: .45rem; }
+.sp-cell strong { font-size: 1.1rem; font-weight: 700; word-break: break-word; }
+@media (max-width: 800px) { .sp-card { flex-direction: column; align-items: flex-start; } .sp-summary { grid-template-columns: 1fr 1fr; } }

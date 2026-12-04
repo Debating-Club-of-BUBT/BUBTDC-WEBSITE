@@ -226,7 +226,7 @@
     if (momentTitle) momentTitle.textContent = customTitle || item?.name || preset.title;
     if (momentDesc) momentDesc.textContent = customDesc || preset.desc;
     if (momentDate) momentDate.textContent = customMeta || formatHeroMomentDate(item, index);
-    if (counter) counter.textContent = `${String(index + 1).padStart(2,'0')} / ${String(Math.max(total,1)).padStart(2,'0')}`;
+    if (counter) counter.textContent = `${index + 1} / ${Math.max(total,1)}`;
 
     // Subtle content refresh to match the incoming photo.
     [badge, momentTitle, momentDesc, momentDate, counter].forEach((el, i) => {

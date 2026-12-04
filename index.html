@@ -149,7 +149,6 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
 
         <button type="button" id="header-profile-profile-btn" class="header-profile-menu-item"><i class="fa-regular fa-circle-user"></i><span>Profile</span></button>
-        <button type="button" id="header-profile-card-btn" class="header-profile-menu-item"><i class="fa-regular fa-id-card"></i><span>Membership Card</span></button>
         <button
           type="button"
           id="header-profile-dashboard-btn"
@@ -316,10 +315,10 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </div>
 
     <aside class="hero-moments" aria-label="Club moments">
-      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-moments-count" aria-live="polite">1 / 1</span></div>
-      <h2>Debates, workshops and events</h2>
-      <p>Photos from the Debating Club of BUBT. See what our members have been up to.</p>
-      <div class="hero-moments-foot"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><span><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
+      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-slide-counter" aria-live="polite">1 / 1</span></div>
+      <h2 id="hero-moment-title">Debating Club of BUBT</h2>
+      <p id="hero-moment-desc"></p>
+      <div class="hero-moments-foot"><span class="hero-moment-date" id="hero-moment-date"></span><span class="hero-moments-actions"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
     </aside>
     <div class="hero-controls" aria-label="Homepage photo controls">
       <div class="hero-progress" id="hero-dots" aria-label="Select homepage photo"></div>
@@ -1660,6 +1659,15 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         id="student-dashboard-panel"
         class="hidden-section"
       >
+        <div class="student-profile-only">
+          <div class="sp-head"><span class="sp-eyebrow">MEMBER PROFILE</span><h2>Manage Your Account</h2><p>View your membership, academic, and payment details in one place.</p></div>
+          <div class="sp-card">
+            <div class="sp-avatar"><i class="fa-solid fa-user"></i><img id="sp-photo" alt="Profile photo"></div>
+            <div class="sp-info"><h3 id="sp-name">-</h3><p class="sp-role" id="sp-role"></p><p class="sp-id" id="sp-id"></p><div class="sp-chips" id="sp-chips"></div></div>
+          </div>
+          <div class="sp-summary-title">Quick Summary</div>
+          <div class="sp-summary" id="sp-summary"></div>
+        </div>
 
         <div class="admin-header">
 
@@ -2958,6 +2966,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
       </section>
 
+      <div id="legacy-hero-manager" hidden aria-hidden="true">
       <div class="form-card" style="margin-bottom:1.5rem;">
         <div class="admin-section-head">
           <div>
@@ -3020,12 +3029,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       </div>
 
 
+</div>
       <section class="form-card gallery-admin-manager" style="margin-bottom:1.5rem;">
         <div class="gallery-admin-heading">
           <div>
             <span class="gallery-admin-eyebrow">GALLERY MANAGEMENT</span>
             <h3>Manage BUBTDC Gallery</h3>
-            <p>Create albums, preview all photos, and update or remove gallery collections.</p>
+            <p>Create albums, preview all photos, and update or remove gallery collections. Every photo added here also appears on the Home page with its title, description and date.</p>
           </div>
           <button type="button" id="admin-gallery-add" class="btn-solid gallery-admin-add"><i class="fa-solid fa-plus"></i> Add Gallery</button>
         </div>

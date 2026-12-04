@@ -1365,7 +1365,33 @@ receipt_no: buildReceiptNumber(member)
   }
 
 
+  // Home hero = every gallery photo, newest album first. Each slide carries the
+  // album title, description and date shown in the "Club moments" card.
+  function getGalleryHeroSlides() {
+    try {
+      return getGalleryAlbums().flatMap(album => album.images.map(img => ({
+        url: img.photo_url,
+        name: album.title,
+        member_id: img.id,
+        hero_source_key: 'gallery:' + img.id,
+        hero_moment_title: album.title,
+        hero_moment_desc: album.description || '',
+        hero_moment_meta: album.date || '',
+        source: 'gallery'
+      })));
+    } catch (_) { return []; }
+  }
+
   function getHeroImages() {
+    const gallerySlides = getGalleryHeroSlides();
+    if (gallerySlides.length) {
+      const seenGallery = new Set();
+      return gallerySlides.filter(item => item.url && !seenGallery.has(item.url) && seenGallery.add(item.url));
+    }
+    return getLegacyHeroImages();
+  }
+
+  function getLegacyHeroImages() {
     // Always keep a reliable built-in photo fallback. Uploaded/admin-managed
     // slides are shown first, while the default club photos remain available
     // whenever a saved Firestore image is missing or temporarily unreachable.
@@ -1941,6 +1967,7 @@ receipt_no: buildReceiptNumber(member)
       }
       renderPublicGallery();
       renderAdminGallery();
+      try { applySiteSettings(); } catch (_) {}
     } catch (error) {
       console.warn('Gallery load failed:', error);
       galleryItems = [];
