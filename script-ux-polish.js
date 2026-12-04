@@ -36,3 +36,12 @@
   const init = () => { wireMenu(); wireMoments(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();
+
+/* Theme button: icon shows the mode you will switch to (sun in dark mode, moon in light mode). */
+(function () {
+  const icon = document.getElementById('theme-icon'); if (!icon) return;
+  const root = document.documentElement;
+  const sync = () => { icon.className = root.classList.contains('dark') ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; };
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();

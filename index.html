@@ -20,7 +20,7 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Roboto+Slab:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -50,14 +50,38 @@
 
 
 
+<script>try{if(localStorage.getItem('color-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}</script>
+<style id="site-loader-css">
+#site-loader{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:#050608;transition:opacity .5s ease,visibility .5s ease}
+html:not(.dark) #site-loader{background:#fff}
+#site-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#site-loader .sl-logo{position:relative;width:92px;height:92px;display:grid;place-items:center}
+#site-loader .sl-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(10,122,184,.18);border-top-color:#0a8fd6;animation:slSpin 1s linear infinite}
+#site-loader .sl-logo img{width:58px;height:auto;max-height:58px;object-fit:contain;animation:slPulse 1.8s ease-in-out infinite}
+#site-loader .sl-name{font:600 .78rem/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#8b929c;text-align:center;padding-left:.32em}
+#site-loader .sl-bar{width:170px;height:2px;background:rgba(128,138,150,.25);overflow:hidden;border-radius:2px}
+#site-loader .sl-bar::after{content:"";display:block;width:40%;height:100%;background:#0a8fd6;animation:slBar 1.1s ease-in-out infinite}
+@keyframes slSpin{to{transform:rotate(360deg)}}
+@keyframes slPulse{50%{opacity:.65;transform:scale(.94)}}
+@keyframes slBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#site-loader *,#site-loader *::before,#site-loader *::after{animation:none!important}}
+</style>
+<noscript><style>#site-loader{display:none!important}</style></noscript>
 </head>
 
 <body>
 
 <!-- Preloader -->
-<div id="preloader">
-  <div class="loader-spinner"></div>
+<div id="site-loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="sl-logo"><img src="./assets/Logo/logo.png" alt="" onerror="this.style.display='none'"></div>
+  <div class="sl-name">Debating Club of BUBT</div>
+  <div class="sl-bar" aria-hidden="true"></div>
 </div>
+<script>
+/* Failsafe: the loader can never get stuck, even if a later script fails. */
+(function(){var t=Date.now();window.__hideSiteLoader=function(){var l=document.getElementById('site-loader');if(!l||l.__h)return;l.__h=1;setTimeout(function(){l.classList.add('is-done');setTimeout(function(){l.parentNode&&l.parentNode.removeChild(l)},650)},Math.max(0,700-(Date.now()-t)))};
+window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hideSiteLoader,7000)})();
+</script>
 
 <!-- Flat Navigation with Mobile Menu -->
 <header class="flat-header print-hidden">
@@ -124,13 +148,15 @@
           </div>
         </div>
 
+        <button type="button" id="header-profile-profile-btn" class="header-profile-menu-item"><i class="fa-regular fa-circle-user"></i><span>Profile</span></button>
+        <button type="button" id="header-profile-card-btn" class="header-profile-menu-item"><i class="fa-regular fa-id-card"></i><span>Membership Card</span></button>
         <button
           type="button"
           id="header-profile-dashboard-btn"
           class="header-profile-menu-item"
         >
-          <i class="fa-solid fa-gauge-high"></i>
-          <span>Open Dashboard</span>
+          <i class="fa-solid fa-table-cells-large"></i>
+          <span>Dashboard</span>
         </button>
 
         <button
@@ -236,10 +262,10 @@
     <div class="ticker-wrap" aria-label="Club announcement ticker">
       <div class="ticker-text" id="live-ticker-text" aria-label="Latest announcements">
         <div class="ticker-group">
-          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
         <div class="ticker-group" aria-hidden="true">
-          <span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
+          <span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">Welcome to the Debating Club of BUBT.</span></span>
         </div>
       </div>
     </div>
@@ -266,6 +292,8 @@
 
     <div class="hero-content-layer hero-premium-content">
       <div class="hero-copy">
+        <p class="hero-est">Est. 2011</p>
+        <span class="hero-est-line" aria-hidden="true"></span>
 <h1 class="hero-title" id="hero-title">
           <span id="hero-title-main">The Art of Eloquence.</span><br>
           <span class="hero-subtitle" id="hero-subtitle-text">The Power of Logic.</span>
@@ -287,6 +315,12 @@
 
     </div>
 
+    <aside class="hero-moments" aria-label="Club moments">
+      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-moments-count" aria-live="polite">1 / 1</span></div>
+      <h2>Debates, workshops and events</h2>
+      <p>Photos from the Debating Club of BUBT. See what our members have been up to.</p>
+      <div class="hero-moments-foot"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><span><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
+    </aside>
     <div class="hero-controls" aria-label="Homepage photo controls">
       <div class="hero-progress" id="hero-dots" aria-label="Select homepage photo"></div>
       <div class="hero-control-actions">
@@ -457,7 +491,7 @@
 
           <h4
             style="
-              font-family:'Manrope',serif;
+              font-family:'Space Grotesk',serif;
               font-size:1.35rem;
               font-weight:700;
               color:var(--text-main);
@@ -737,9 +771,9 @@
                 display:flex;
                 align-items:center;
                 justify-content:center;
-                background:rgba(37,99,235,0.10);
+                background:rgba(10,122,184,0.10);
                 color:var(--primary);
-                border:1px solid rgba(37,99,235,0.25);
+                border:1px solid rgba(10,122,184,0.25);
                 font-size:1.35rem;
               "
             >
@@ -798,24 +832,14 @@
   </section>
 
   <!-- Membership process: placed between Student Advisor and FAQs, matching the reference club layout. -->
-  <section id="home-membership-process" class="home-membership-process" aria-labelledby="membership-process-title">
+  <section id="home-membership-process" class="home-membership-process mp2" aria-labelledby="membership-process-title">
     <div class="container-custom">
-      <header class="membership-process-heading">
-        <span class="membership-process-eyebrow">Membership Process</span>
-        <h2 id="membership-process-title">Your Path to Membership</h2>
-        <p>Follow these simple steps to become an official member of the Debating Club of BUBT and take part in workshops, practice sessions, competitions, and club activities.</p>
+      <header class="mp2-head">
+        <h2 id="membership-process-title">Your path to membership.</h2>
+        <div><p>Follow these steps to become an official member of the Debating Club of BUBT and take part in workshops, practice sessions, competitions and club activities.</p>
+        <button type="button" class="mp2-cta" onclick="navigate('portal')">Start registration</button></div>
       </header>
-      <div class="membership-process-card">
-        <ol class="membership-process-list">
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 1</span><h3>Fill Up the Membership Form</h3></div><p>Complete the membership form with your personal and academic information, debating interests, and contact details.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 2</span><h3>Verify Your Email</h3></div><p>Verify the email address you registered with and follow the instructions to activate your account.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 3</span><h3>Log In to Your Account</h3></div><p>Sign in using your registered credentials to access your member dashboard.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-regular fa-image" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 4</span><h3>Complete Your Profile</h3></div><p>Upload a clear profile photo and review your academic and personal details.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 5</span><h3>Complete the Membership Payment</h3></div><p>Pay using the method shown on the portal—Cash (Booth), bKash, or Nagad—and enter the transaction ID for digital payments.</p></div></li>
-          <li class="membership-process-step"><span class="membership-step-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><div class="membership-step-content"><div class="membership-step-title"><span class="membership-step-number">Step 6</span><h3>Become an Official Member</h3></div><p>Once your details and payment are reviewed and approved, your membership will be activated. Welcome to the Debating Club of BUBT!</p></div></li>
-        </ol>
-        <div class="membership-process-footer"><button type="button" class="membership-process-cta" onclick="navigate('portal')">Join the Club <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
-      </div>
+      <ol class="mp2-grid"><li class="mp2-item"><h3>Fill Up the Membership Form</h3><p>Complete the membership form with your personal and academic information, debating interests, and contact details.</p></li><li class="mp2-item"><h3>Verify Your Email</h3><p>Verify the email address you registered with and follow the instructions to activate your account.</p></li><li class="mp2-item"><h3>Log In to Your Account</h3><p>Sign in using your registered credentials to access your member dashboard.</p></li><li class="mp2-item"><h3>Complete Your Profile</h3><p>Upload a clear profile photo and review your academic and personal details.</p></li><li class="mp2-item"><h3>Complete the Membership Payment</h3><p>Pay using the method shown on the portal—Cash (Booth), bKash, or Nagad—and enter the transaction ID for digital payments.</p></li><li class="mp2-item"><h3>Become an Official Member</h3><p>Once your details and payment are reviewed and approved, your membership will be activated. Welcome to the Debating Club of BUBT!</p></li></ol>
     </div>
   </section>
 
@@ -1700,12 +1724,12 @@
           style="
             max-width:850px;
             margin:0 auto 2rem;
-            border:2px solid rgba(37,99,235,0.35);
+            border:2px solid rgba(10,122,184,0.35);
             background:
               linear-gradient(
                 135deg,
                 var(--card-bg),
-                rgba(37,99,235,0.03)
+                rgba(10,122,184,0.03)
               );
           "
         >
@@ -1751,7 +1775,7 @@
 
                 <h3
                   style="
-                    font-family:'Manrope',serif;
+                    font-family:'Space Grotesk',serif;
                     font-size:1.15rem;
                     font-weight:700;
                     color:var(--text-main);
@@ -3880,6 +3904,7 @@
 <!-- ========================================== -->
 <script src="script-site-interactions.js"></script>
 <script src="script-ticker-fix.js"></script>
+<script src="script-ux-polish.js"></script>
 
 
 <!-- ========================================== -->
@@ -4010,7 +4035,7 @@
   <div class="modal-content" style="max-width:470px;">
     <button type="button" id="close-member-password-modal" class="modal-close" aria-label="Close" style="position:absolute;right:1rem;top:1rem;border:none;background:transparent;color:var(--text-muted);font-size:1.1rem;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
     <div style="text-align:center;margin-bottom:1.25rem;">
-      <div style="width:58px;height:58px;border-radius:18px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;background:rgba(37,99,235,.1);color:var(--primary);font-size:1.35rem;"><i class="fa-solid fa-key"></i></div>
+      <div style="width:58px;height:58px;border-radius:18px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;background:rgba(10,122,184,.1);color:var(--primary);font-size:1.35rem;"><i class="fa-solid fa-key"></i></div>
       <h3 id="member-password-modal-title" style="font-size:1.15rem;font-weight:800;color:var(--text-main);">Activate your account</h3>
       <p style="font-size:.75rem;color:var(--text-muted);line-height:1.55;margin-top:.4rem;">Use your Student ID and registered phone number once to create your password. After setup, sign in with the email address you used during registration.</p>
     </div>

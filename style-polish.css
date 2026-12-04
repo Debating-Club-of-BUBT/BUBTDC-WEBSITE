@@ -12,8 +12,8 @@ html body .ticker-group { padding-right: 3.5rem !important; }
 
 /* 2. Typography and base */
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-h1, h2, h3, h4 { font-family: 'Manrope', 'Inter', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
+body { font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
 p, li { text-wrap: pretty; }
 img { max-width: 100%; height: auto; }
 ::selection { background: rgba(37, 99, 235, .28); }
@@ -36,3 +36,103 @@ img { max-width: 100%; height: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
   html body #live-ticker-text.ticker-text { animation: none !important; }
 }
+
+/* ================= 5. True-black theme ================= */
+:root { --primary: #0a7ab8; --primary-hover: #086899; }
+html.dark {
+  --bg-main: #050608; --card-bg: #0b0d10; --border-color: #1b1f24; --input-bg: #07080a;
+  --text-main: #f5f6f7; --text-muted: #9aa1ab; --overlay: rgba(5, 6, 8, .96);
+}
+html.dark body { background: #050608; color: var(--text-main); }
+html.dark .flat-header { background: #050608 !important; border-bottom: 1px solid #14171b !important; box-shadow: none !important; }
+html.dark .footer-custom, html.dark footer { background: #030405 !important; border-top: 1px solid #14171b !important; }
+html.dark .home-membership-process, html.dark .achievement-stats-section, html.dark .home-faq-section { background: transparent !important; }
+html.dark .elegant-card, html.dark .skill-card, html.dark .form-card, html.dark .club-contact-card { background: #0b0d10; border-color: #1b1f24; }
+html body .btn-primary, html body .btn-solid, html body .hero-cta-primary, html body .hero-cta-secondary, html body .mp2-cta { border-radius: 3px !important; }
+.elegant-card, .skill-card, .form-card, .club-contact-card { border-radius: 6px; }
+
+/* ================= 6. Notice bar ================= */
+html body .radar-bar { height: 52px !important; min-height: 52px !important; background: #0a74ad !important; border-bottom: 1px solid rgba(0,0,0,.35) !important; }
+html body #live-ticker-text.ticker-text { font-size: 1.02rem !important; font-weight: 700 !important; color: #fff; }
+html body .ticker-stream-label { display: inline-flex; align-items: center; gap: .5rem; color: #bde4ff !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; font-size: .88em !important; }
+html body .ticker-stream-label::before { content: "\f05a"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .95em; }
+html body .ticker-item-marker { display: none !important; }
+html body .ticker-item { gap: .8rem !important; }
+
+/* ================= 7. Account menu (avatar only, details in the menu) ================= */
+html body .header-profile-copy, html body .header-profile-chevron { display: none !important; }
+html body .header-profile { padding: 0 !important; background: transparent !important; border: 0 !important; }
+html body .header-profile-avatar { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #23272d; overflow: hidden; }
+html body .header-profile-menu { background: #0b0d10 !important; border: 1px solid #1b1f24 !important; border-radius: 22px !important; box-shadow: 0 24px 60px -12px rgba(0,0,0,.85) !important; padding: .5rem !important; min-width: 280px; }
+html body .header-profile-menu-head { padding: .85rem 1rem; border-bottom: 1px solid #1b1f24; margin-bottom: .35rem; }
+html body .header-profile-menu-item { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; font-size: 1.05rem; font-weight: 500; color: var(--text-main); border-radius: 12px; background: transparent; }
+html body .header-profile-menu-item i { color: #1b9be0; width: 1.3rem; font-size: 1.1rem; text-align: center; }
+html body .header-profile-menu-item:hover { background: #12151a; }
+html body .header-profile-menu-item.logout, html body .header-profile-menu-item.logout i { color: #f43f5e; }
+
+/* ================= 8. Hero ================= */
+html body .hero-premium { min-height: min(880px, calc(100svh - 90px)); background: #000; }
+html body .hero-premium .hero-overlay, html.dark body .hero-overlay { background: linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.62) 52%, rgba(0,0,0,.3) 100%), linear-gradient(0deg, rgba(0,0,0,.8) 0%, transparent 45%) !important; }
+html body .hero-premium .hero-premium-content { align-items: center !important; justify-content: flex-start !important; padding-left: clamp(1.25rem, 4vw, 4rem) !important; padding-bottom: 4rem !important; }
+html body .hero-copy { max-width: 860px !important; margin-top: 0 !important; text-align: left; }
+.hero-est { font-size: 1.05rem; font-weight: 600; letter-spacing: .06em; color: #aab1bb; }
+.hero-est-line { display: block; width: 64px; height: 4px; background: #0a7ab8; margin: 1.4rem 0 2rem; }
+html body .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(3rem, 8.2vw, 7rem) !important; font-weight: 800 !important; line-height: .98 !important; letter-spacing: -.045em !important; color: #fff; }
+html body .hero-title .hero-subtitle { color: #0a8fd6 !important; -webkit-text-fill-color: #0a8fd6 !important; background: none !important; }
+html body .hero-desc { font-size: clamp(1.05rem, 1.7vw, 1.35rem) !important; line-height: 1.7 !important; color: #c3c8cf !important; max-width: 40rem; }
+html body .hero-cta-primary { background: #0a7ab8 !important; text-transform: uppercase; letter-spacing: .03em; font-weight: 800; padding: 1.15rem 2.2rem; }
+html body .hero-cta-secondary { background: transparent !important; border: 1px solid #3a3f47 !important; color: #fff !important; text-transform: uppercase; letter-spacing: .03em; font-weight: 800; padding: 1.15rem 2.2rem; }
+html body .hero-cta-secondary i { display: none; }
+html body .hero-controls { display: none !important; }
+.hero-moments { position: absolute; right: clamp(1.25rem, 4vw, 4rem); bottom: clamp(1.5rem, 4vw, 3rem); z-index: 9; width: min(440px, calc(100% - 2.5rem)); padding: 1.8rem 2rem; background: rgba(6, 8, 10, .82); border: 1px solid #23272d; backdrop-filter: blur(10px); }
+.hero-moments-top { display: flex; justify-content: space-between; color: #1b9be0; font-weight: 700; }
+.hero-moments h2 { margin: 1.1rem 0 .5rem; font-size: 1.35rem; font-weight: 800; color: #fff; }
+.hero-moments p { color: #aab1bb; line-height: 1.6; }
+.hero-moments-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1.4rem; }
+.hero-moments-foot a { color: #fff; font-weight: 700; cursor: pointer; border-bottom: 1px solid #0a7ab8; padding-bottom: 2px; }
+.hero-moments-foot button { width: 38px; height: 38px; margin-left: .4rem; border: 1px solid #2c3036; background: transparent; color: #fff; cursor: pointer; }
+.hero-moments-foot button:hover { background: #0a7ab8; border-color: #0a7ab8; }
+@media (max-width: 900px) { .hero-moments { position: relative; right: auto; bottom: auto; margin: 0 1.25rem 1.5rem; width: auto; } html body .hero-premium { display: flex; flex-direction: column; } }
+
+/* ================= 9. Membership path ================= */
+html body .mp2 { padding: clamp(4rem, 9vw, 7rem) 0; }
+.mp2-head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.mp2-head h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 800; line-height: .96; letter-spacing: -.045em; max-width: 9ch; }
+.mp2-head p { font-size: clamp(1.05rem, 1.6vw, 1.45rem); line-height: 1.7; color: var(--text-muted); max-width: 44rem; }
+.mp2-cta { margin-top: 2rem; padding: 1.1rem 2.4rem; background: #0a7ab8; color: #fff; border: 0; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
+.mp2-cta:hover { background: #0a8fd6; }
+.mp2-grid { list-style: none; margin: 4.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.mp2-item { padding: 3.2rem 3rem 3rem; border-top: 1px solid var(--border-color); border-left: 1px solid var(--border-color); }
+.mp2-item:nth-child(3n+1) { border-left: 0; padding-left: 3rem; }
+.mp2-item h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 1rem; color: var(--text-main); }
+.mp2-item p { font-size: 1.05rem; line-height: 1.75; color: var(--text-muted); }
+@media (max-width: 900px) { .mp2-head { grid-template-columns: 1fr; gap: 1.5rem; } .mp2-grid { grid-template-columns: 1fr 1fr; } .mp2-item:nth-child(3n+1) { border-left: 1px solid var(--border-color); } .mp2-item:nth-child(2n+1) { border-left: 0; } }
+@media (max-width: 600px) { .mp2-grid { grid-template-columns: 1fr; } .mp2-item, .mp2-item:nth-child(n) { border-left: 0; padding: 2rem 0; } }
+
+/* ================= 10. Theme button (square, like the reference) ================= */
+html body #theme-toggle { width: 46px; height: 46px; display: inline-grid; place-items: center; padding: 0; border-radius: 3px; background: #07080a; border: 1px solid #23272d; color: #fbbf24; font-size: 1.05rem; cursor: pointer; transition: border-color .2s, background .2s; }
+html body #theme-toggle:hover { border-color: #3a3f47; background: #0d0f12; }
+html:not(.dark) body #theme-toggle { background: #fff; border-color: #d5dae1; color: #334155; }
+
+/* ================= 11. Notice bar, matched to the reference ================= */
+html body .radar-bar { height: 60px !important; min-height: 60px !important; display: flex; align-items: center; padding: 0 !important; }
+html body .radar-inner { width: 100%; max-width: none !important; }
+html body #live-ticker-text.ticker-text { font-size: 1.2rem !important; font-weight: 600 !important; letter-spacing: -.01em; align-items: center; }
+html body .ticker-stream-label { font-size: .98rem !important; letter-spacing: .06em !important; }
+html body .ticker-item-copy { color: #fff; }
+
+/* ================= 12. Nav links (muted, regular weight) ================= */
+html body .nav-link { font-size: 1.12rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: #6b7a96 !important; background: transparent !important; }
+html body .nav-link:hover, html body .nav-link.active-link { color: #fff !important; }
+html:not(.dark) body .nav-link { color: #64748b !important; }
+html:not(.dark) body .nav-link:hover, html:not(.dark) body .nav-link.active-link { color: #0f172a !important; }
+html body .header-profile-avatar img, html body .header-profile-menu .header-profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* ================= 13. Hero button contrast ================= */
+html body .hero-cta-primary { color: #fff !important; border-color: #0a7ab8 !important; }
+html body .hero-cta-primary:hover { background: #0a8fd6 !important; border-color: #0a8fd6 !important; }
+html body .hero-cta-secondary:hover { border-color: #fff !important; }
+html:not(.dark) .hero-cta-secondary { border-color: rgba(255,255,255,.55) !important; }
+
+/* ================= 14. Small screens: keep the headline clear ================= */
+@media (max-width: 900px) { html body .hero-moments { display: none !important; } }

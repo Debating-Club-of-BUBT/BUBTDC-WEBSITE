@@ -1113,7 +1113,7 @@ receipt_no: buildReceiptNumber(member)
     // Each announcement is a self-contained moving unit: its own label,
     // separator marker and message travel together through the continuous ticker.
     // The duplicated group keeps the animation seamless without any fixed label.
-    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-stream-label">ANNOUNCEMENT</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
+    const renderGroup = (ariaHidden = false) => `<div class="ticker-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${items.map(item => `<span class="ticker-item"><span class="ticker-stream-label">NOTICE:</span><span class="ticker-item-marker" aria-hidden="true"></span><span class="ticker-item-copy">${escapeHTML(item)}</span></span>`).join('')}</div>`;
     host.innerHTML = renderGroup(false) + renderGroup(true);
     const charCount = items.reduce((total, item) => total + 'ANNOUNCEMENT'.length + item.length, 0);
     host.style.setProperty('--ticker-duration', `${Math.min(48, Math.max(16, charCount / 7.2))}s`);
@@ -2561,8 +2561,8 @@ receipt_no: buildReceiptNumber(member)
     const maleDeg = genderTotal ? genders.Male/genderTotal*360 : 0;
     const femaleDeg = genderTotal ? genders.Female/genderTotal*360 : 0;
     const otherDeg = genderTotal ? genders.Other/genderTotal*360 : 0;
-    $('gender-donut').style.background = `conic-gradient(#2563eb 0deg ${maleDeg}deg,#ec4899 ${maleDeg}deg ${maleDeg+femaleDeg}deg,#6366f1 ${maleDeg+femaleDeg}deg ${maleDeg+femaleDeg+otherDeg}deg,#64748b ${maleDeg+femaleDeg+otherDeg}deg 360deg)`;
-    $('gender-legend').innerHTML = [['Male',genders.Male,'#2563eb'],['Female',genders.Female,'#ec4899'],['Other',genders.Other,'#6366f1'],['Unknown',genders.Unknown,'#64748b']].map(([n,c,col])=>`<div class="legend-row"><span class="legend-dot" style="background:${col};"></span><span>${n}</span><strong style="margin-left:auto;color:var(--text-main);">${c}</strong></div>`).join('');
+    $('gender-donut').style.background = `conic-gradient(#0a7ab8 0deg ${maleDeg}deg,#ec4899 ${maleDeg}deg ${maleDeg+femaleDeg}deg,#6366f1 ${maleDeg+femaleDeg}deg ${maleDeg+femaleDeg+otherDeg}deg,#64748b ${maleDeg+femaleDeg+otherDeg}deg 360deg)`;
+    $('gender-legend').innerHTML = [['Male',genders.Male,'#0a7ab8'],['Female',genders.Female,'#ec4899'],['Other',genders.Other,'#6366f1'],['Unknown',genders.Unknown,'#64748b']].map(([n,c,col])=>`<div class="legend-row"><span class="legend-dot" style="background:${col};"></span><span>${n}</span><strong style="margin-left:auto;color:var(--text-main);">${c}</strong></div>`).join('');
 
     const recent = [...allMembers].sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0)).slice(0,5);
     $('recent-registrations').innerHTML = recent.length ? recent.map(m=>`<div class="recent-item"><div><div class="recent-name">${escapeHTML(m.name||'Unnamed')}</div><div class="recent-meta">${escapeHTML(m.department||'—')} • ${escapeHTML(m.status||'—')} • ${isExistingMemberRecord(m) ? 'Old Member' : 'New Member'}</div></div><div style="text-align:right;"><div style="font-size:.7rem;font-weight:700;color:var(--text-muted);">${fmtDate(m.timestamp)}</div><div style="font-size:.65rem;color:var(--text-muted);">${fmtTime(m.timestamp)}</div></div></div>`).join('') : '<div style="font-size:.75rem;color:var(--text-muted);">No registrations yet.</div>';
@@ -3881,9 +3881,9 @@ receipt_no: buildReceiptNumber(member)
 
           <span
             style="
-              background:rgba(37,99,235,0.08);
+              background:rgba(10,122,184,0.08);
               color:var(--primary);
-              border:1px solid rgba(37,99,235,0.25);
+              border:1px solid rgba(10,122,184,0.25);
               padding:0.35rem 0.65rem;
               border-radius:999px;
               font-size:0.72rem;
@@ -5761,7 +5761,7 @@ password_enabled:
       ${row(m.payment_method === "Cash" ? "Received By" : "Transaction ID", m.payment_ref)}
       ${row("Registration Status", m.status)}
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(37,99,235,.02));border:1px solid rgba(37,99,235,.18);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,rgba(10,122,184,.08),rgba(10,122,184,.02));border:1px solid rgba(10,122,184,.18);">
         <div>
           <div style="font-size:.66rem;color:var(--text-muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em;">Total Amount</div>
           <div style="font-size:.7rem;color:var(--text-muted);margin-top:.2rem;">Membership Registration Fee</div>
@@ -6442,7 +6442,7 @@ password_enabled:
                   )}
                 </span>
 
-                <span style="background:rgba(37,99,235,.09);border:1px solid rgba(59,130,246,.22);padding:2px 6px;border-radius:999px;color:#60a5fa;font-size:.64rem;font-weight:800;">${escapeHTML(getMembershipCycle(m))}</span>
+                <span style="background:rgba(10,122,184,.09);border:1px solid rgba(10,143,214,.22);padding:2px 6px;border-radius:999px;color:#38b6ef;font-size:.64rem;font-weight:800;">${escapeHTML(getMembershipCycle(m))}</span>
 
               </div>
 
@@ -6620,7 +6620,7 @@ password_enabled:
                   class="action-btn btn-edit"
                   title="Edit"
                   style="
-                    background:rgba(59,130,246,0.1);
+                    background:rgba(10,143,214,0.1);
                     width:28px;
                     height:28px;
                     border-radius:5px;
@@ -7260,7 +7260,7 @@ password_enabled:
       const isActive = String(term.id) === selectedTermId;
       return `<div data-committee-term-panel="${escapeHTML(term.id)}" class="committee-term-panel ${isActive ? "active" : ""}">
         <div class="section-header committee-term-section-heading" style="margin-bottom:1.25rem;">
-          <h3 style="font-family:'Manrope',serif;font-size:clamp(1.35rem,2.4vw,1.75rem);color:var(--text-main);">${escapeHTML(shortTermTitle(term.title))}</h3>
+          <h3 style="font-family:'Space Grotesk',serif;font-size:clamp(1.35rem,2.4vw,1.75rem);color:var(--text-main);">${escapeHTML(shortTermTitle(term.title))}</h3>
           <p>${escapeHTML(term.description || "Meet the elected leadership team of Debating Club of BUBT.")}</p>
         </div>
         ${members.length ? `<div class="grid-cards">${members.map(m => committeePublicCard(m)).join("")}</div>` : `<div class="committee-empty-card"><i class="fa-solid fa-people-group"></i><strong style="display:block;color:var(--text-main);font-size:1rem;margin-bottom:.3rem;">No committee members published yet</strong><span>Administrators can add members for this term from the Committee Archive Manager.</span></div>`}
@@ -7311,7 +7311,7 @@ password_enabled:
     const photo = safeUrl(m.photo_url) || String(m.photo_url || "");
     const photoHtml = photo
       ? `<img src="${escapeHTML(photo)}" class="img-cover" alt="${escapeHTML(m.name || "Committee member")}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x500?text=Committee';">`
-      : `<div class="img-cover" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(37,99,235,.02));color:var(--primary);font-size:2.2rem;"><i class="fa-solid fa-user-tie"></i></div>`;
+      : `<div class="img-cover" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(10,122,184,.12),rgba(10,122,184,.02));color:var(--primary);font-size:2.2rem;"><i class="fa-solid fa-user-tie"></i></div>`;
     const fb = safeUrl(m.facebook), li = safeUrl(m.linkedin);
     const social = `${fb ? `<a href="${escapeHTML(fb)}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>` : ""}${li ? `<a href="${escapeHTML(li)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>` : ""}`;
     const deptLine = [m.department, m.intake ? `Intake ${m.intake}` : ""].filter(Boolean).join(" • ");
@@ -8261,8 +8261,8 @@ password_enabled:
   function receiptPhotoMarkup(url) {
     const clean = safeUrl(url) || String(url || "");
     return clean
-      ? `<img class="receipt-member-photo" src="${escapeHTML(clean)}" alt="Member photo" loading="eager" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="receipt-member-photo" style="display:none;align-items:center;justify-content:center;color:#2563eb;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`
-      : `<div class="receipt-member-photo" style="display:flex;align-items:center;justify-content:center;color:#2563eb;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`;
+      ? `<img class="receipt-member-photo" src="${escapeHTML(clean)}" alt="Member photo" loading="eager" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="receipt-member-photo" style="display:none;align-items:center;justify-content:center;color:#0a7ab8;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`
+      : `<div class="receipt-member-photo" style="display:flex;align-items:center;justify-content:center;color:#0a7ab8;background:#f8fafc;"><i class="fa-solid fa-user"></i></div>`;
   }
   function buildReceiptNumber(data, fallback = '') {
     const raw = String(data?.student_id || fallback || data?.tracking_id || data?.id || 'MEMBER').trim();
