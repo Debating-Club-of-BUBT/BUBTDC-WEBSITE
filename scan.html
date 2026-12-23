@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check-in Scanner · Debating Club of BUBT</title>
+<meta name="description" content="Check-in scanner for Debating Club of BUBT events. For approved volunteers only.">
+<meta name="theme-color" content="#05080c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BUBTDC Scan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest-scan.webmanifest">
+<link rel="icon" href="assets/Logo/logo-96.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/Logo/logo-192.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style-standalone.css?v=20261208">
+<link rel="stylesheet" href="style-scan.css?v=20261207">
+<link rel="modulepreload" href="scan-app.js">
+<link rel="modulepreload" href="script-tickets-shared.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js">
+</head>
+<body class="scan">
+<div id="root" aria-live="polite">
+  <div class="sc-boot"><img src="assets/Logo/logo-96.png" width="64" height="64" alt=""><span class="sk" style="width:140px;height:12px"></span></div>
+</div>
+<noscript><p style="padding:24px;text-align:center">Please enable JavaScript to use the scanner.</p></noscript>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="scan-app.js"></script>
+</body>
+</html>

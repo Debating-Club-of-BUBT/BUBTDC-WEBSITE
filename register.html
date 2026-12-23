@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event Registration · Debating Club of BUBT</title>
+<meta name="description" content="Register for Debating Club of BUBT events and get your personal QR ticket.">
+<meta name="theme-color" content="#0a7ab8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/Logo/logo-96.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/Logo/logo-192.png">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style-standalone.css?v=20261208">
+<link rel="modulepreload" href="register-app.js">
+<link rel="modulepreload" href="script-tickets-shared.js">
+<script>
+/* 1) theme before first paint (same preference key as the main website)  2) start loading the event data NOW,
+      in parallel with the page's own scripts, so the roles appear as soon as the page does. */
+(function () {
+  try {
+    var t = localStorage.getItem('color-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  } catch (e) {}
+  try {
+    if (!window.fetch) return;
+    var K = 'AIzaSyBiAFV0_5-aIe6sISALA7S2X0H1i1ChRM0';
+    var R = 'projects/bubt-dc-portal/databases/(default)/documents';
+    var U = 'https://firestore.googleapis.com/v1/';
+    var tk = (location.hash.match(/^#ticket=([A-Z2-7]{24})$/) || [])[1];
+    var ev = new URLSearchParams(location.search).get('event');
+    var p = null;
+    if (tk) {
+      window.__bdcPre = { kind: 'ticket', id: tk, p: fetch(U + R + '/eventTickets/' + tk + '?key=' + K).then(function (r) { return r.status === 404 ? { missing: 1 } : r.ok ? r.json() : Promise.reject(); }) };
+      p = window.__bdcPre.p;
+    } else if (ev) {
+      var roles = ['participant', 'core_adjudicator', 'invited_adjudicator', 'independent_adjudicator', 'volunteer', 'guest'];
+      var docs = [R + '/eventRegConfig/' + ev].concat(roles.map(function (r) { return R + '/eventRegCounters/' + ev + '_' + r; }));
+      window.__bdcPre = { kind: 'event', id: ev, p: fetch(U + R + ':batchGet?key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documents: docs }) }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }) };
+      p = window.__bdcPre.p;
+    }
+    if (p) p.catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./" aria-label="Debating Club of BUBT home">
+    <img src="assets/Logo/logo-96.png" width="38" height="38" alt="">
+    <span><b>Debating Club of BUBT</b><small>Event registration</small></span>
+  </a>
+  <div class="bar-actions">
+    <button type="button" class="icon-btn" id="theme" aria-label="Switch light / dark theme">
+      <svg class="i ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="i ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <a class="link-btn" href="./">Website</a>
+  </div>
+</header>
+
+<main id="app" class="page" aria-live="polite">
+  <section class="hero" id="hero" aria-label="Event">
+    <span class="sk" style="width:130px;height:22px;border-radius:999px"></span>
+    <span class="sk" style="width:85%;height:28px;margin:14px 0 18px"></span>
+    <span class="sk" style="width:60%;height:14px;margin-bottom:10px"></span>
+    <span class="sk" style="width:48%;height:14px;margin-bottom:10px"></span>
+    <span class="sk" style="width:70%;height:14px"></span>
+  </section>
+  <section class="card" id="panel" aria-label="Registration">
+    <div class="body">
+      <span class="sk" style="width:55%;height:22px;margin-bottom:8px"></span>
+      <span class="sk" style="width:75%;height:14px;margin-bottom:18px"></span>
+      <div class="roles"><span class="sk sk-role"></span><span class="sk sk-role"></span><span class="sk sk-role"></span><span class="sk sk-role"></span></div>
+    </div>
+  </section>
+</main>
+<noscript><p style="padding:24px;text-align:center">Please enable JavaScript to register for events.</p></noscript>
+
+<p class="foot">© Debating Club of BUBT · Need help? Contact the organisers through the club’s official pages.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="register-app.js"></script>
+</body>
+</html>
