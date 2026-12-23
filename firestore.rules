@@ -15,6 +15,116 @@ service cloud.firestore {
       );
     }
 
+    // ---- Event registration & QR check-in ---------------------------------
+    // A scanner device is allowed while its scannerAccess document is active and not past expires_ms
+    // (0 or missing = no expiry). Devices are enrolled with a one-time code, see enrollCodes below.
+    function scannerDocOk(sa) {
+      return sa.active == true
+        && (!('expires_ms' in sa) || sa.expires_ms == 0 || request.time.toMillis() < sa.expires_ms);
+    }
+
+    function isScanner() {
+      return isAdmin() || (
+        request.auth != null &&
+        exists(/databases/$(database)/documents/scannerAccess/$(request.auth.uid)) &&
+        scannerDocOk(get(/databases/$(database)/documents/scannerAccess/$(request.auth.uid)).data)
+      );
+    }
+
+    // ---- Scanner enrollment by code ---------------------------------------
+    // The admin creates enrollCodes/{sha256(code)} (label, max_uses, expires_ms). A volunteer's phone signs in
+    // (anonymously) and, in ONE batch, creates scannerAccess/{its uid} and bumps the code's use counter.
+    // Both writes only pass together, and only while the code is active, unexpired and not used up.
+    function validEnrollment(uid) {
+      let d = request.resource.data;
+      let c = get(/databases/$(database)/documents/enrollCodes/$(d.code_hash)).data;
+      let after = getAfter(/databases/$(database)/documents/enrollCodes/$(d.code_hash)).data;
+      return request.auth != null
+        && request.auth.uid == uid
+        && d.keys().hasOnly(['active', 'name', 'device', 'code_hash', 'code_label', 'enrolled_via', 'granted_at', 'expires_ms'])
+        && d.keys().hasAll(['active', 'name', 'code_hash', 'code_label', 'enrolled_via', 'granted_at', 'expires_ms'])
+        && d.active == true
+        && d.enrolled_via == 'code'
+        && d.code_hash is string && d.code_hash.matches('^[a-f0-9]{64}$')
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+        && (!('device' in d) || (d.device is string && d.device.size() <= 80))
+        && d.code_label is string && d.code_label == c.label
+        && d.granted_at is int
+        && d.expires_ms is int && d.expires_ms == c.expires_ms
+        && c.active == true
+        && c.used < c.max_uses
+        && (c.expires_ms == 0 || request.time.toMillis() < c.expires_ms)
+        && after.used == c.used + 1;
+    }
+
+    function validCodeRedeem(codeId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return request.auth != null
+        && before.active == true
+        && before.used < before.max_uses
+        && (before.expires_ms == 0 || request.time.toMillis() < before.expires_ms)
+        && after.diff(before).affectedKeys().hasOnly(['used', 'last_used_at'])
+        && after.used == before.used + 1
+        && after.last_used_at is int
+        && !exists(/databases/$(database)/documents/scannerAccess/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/scannerAccess/$(request.auth.uid)).data.code_hash == codeId;
+    }
+
+    function validTicketCreate(tid) {
+      let d = request.resource.data;
+      let cfg = get(/databases/$(database)/documents/eventRegConfig/$(d.event_id)).data;
+      let cnt = getAfter(/databases/$(database)/documents/eventRegCounters/$(d.event_id + '_' + d.role)).data;
+      let dd = getAfter(/databases/$(database)/documents/eventRegDedupe/$(d.dedupe_key)).data;
+      return d.keys().hasOnly([
+          'event_id', 'event_title', 'event_date', 'event_time', 'venue', 'role', 'status', 'name', 'email',
+          'phone', 'institution', 'student_id', 'extra', 'note', 'short_code', 'dedupe_key', 'checked_in', 'created_at'
+        ])
+        && d.keys().hasAll([
+          'event_id', 'event_title', 'event_date', 'event_time', 'venue', 'role', 'status', 'name', 'email',
+          'phone', 'institution', 'student_id', 'extra', 'note', 'short_code', 'dedupe_key', 'checked_in', 'created_at'
+        ])
+        && tid.matches('^[A-Z2-7]{24}$')
+        && d.role in ['participant', 'core_adjudicator', 'invited_adjudicator', 'independent_adjudicator', 'volunteer', 'guest']
+        && cfg.enabled != false
+        && cfg.open == true
+        && (!('deadline_ms' in cfg) || cfg.deadline_ms == 0 || request.time.toMillis() <= cfg.deadline_ms)
+        && cfg.roles[d.role].enabled == true
+        && d.status == (cfg.roles[d.role].approval == 'manual' ? 'pending' : 'confirmed')
+        && d.checked_in == false
+        && d.created_at is int
+        && d.event_id is string && d.event_id.size() > 0 && d.event_id.size() <= 120
+        && d.event_title is string && d.event_title.size() <= 200
+        && d.event_date is string && d.event_date.size() <= 40
+        && d.event_time is string && d.event_time.size() <= 60
+        && d.venue is string && d.venue.size() <= 200
+        && d.name is string && d.name.size() >= 3 && d.name.size() <= 80
+        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$') && d.email.size() <= 100
+        && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 20
+        && d.institution is string && d.institution.size() >= 2 && d.institution.size() <= 100
+        && d.student_id is string && d.student_id.size() <= 32
+        && d.note is string && d.note.size() <= 300
+        && d.extra is map && d.extra.size() <= 8
+        && d.short_code.matches('^BDC-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && d.dedupe_key.matches('^[a-f0-9]{40}$')
+        && cnt.last_ticket == tid
+        && (cfg.roles[d.role].capacity == 0 || cnt.count <= cfg.roles[d.role].capacity)
+        && dd.ticket_id == tid;
+    }
+
+    function validCounterBump(cid, previous) {
+      let d = request.resource.data;
+      let t = getAfter(/databases/$(database)/documents/eventTickets/$(d.last_ticket)).data;
+      return d.keys().hasOnly(['count', 'event_id', 'role', 'last_ticket', 'updated_at'])
+        && d.keys().hasAll(['count', 'event_id', 'role', 'last_ticket', 'updated_at'])
+        && d.count is int && d.count == previous + 1
+        && d.last_ticket is string && d.last_ticket.matches('^[A-Z2-7]{24}$')
+        && cid == d.event_id + '_' + d.role
+        && !exists(/databases/$(database)/documents/eventTickets/$(d.last_ticket))
+        && t.event_id == d.event_id
+        && t.role == d.role;
+    }
+
     function validMemberRegistration(memberId) {
       return request.auth != null
         && request.resource.data.keys().hasOnly([
@@ -136,6 +246,71 @@ service cloud.firestore {
     match /publicCommittee/{recordId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    // ---- Event registration & QR check-in: collections ---------------------
+    // Event registration settings are public (the form needs them); only admins change them.
+    match /eventRegConfig/{eventId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // The ticket ID is a secret 24-character random code (120 bits). Anyone holding the
+    // ticket link can read that single ticket; nobody can list or guess tickets.
+    match /eventTickets/{ticketId} {
+      allow get: if true;
+      allow list: if isScanner();
+      allow create: if validTicketCreate(ticketId);
+      allow update: if isAdmin() || (
+        isScanner()
+        && resource.data.checked_in == false
+        && resource.data.status == 'confirmed'
+        && request.resource.data.checked_in == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'checked_in', 'checked_in_at', 'checked_in_by', 'checked_in_by_name', 'checked_in_method'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Seat counters (one document per event + role) - only bumped together with a new ticket.
+    match /eventRegCounters/{counterId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() || validCounterBump(counterId, 0);
+      allow update: if isAdmin() || validCounterBump(counterId, resource.data.count);
+      allow delete: if isAdmin();
+    }
+
+    // One document per event + e-mail hash. Creating it twice fails, which blocks duplicate registrations.
+    match /eventRegDedupe/{dedupeId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['ticket_id', 'event_id', 'created_at'])
+        && !exists(/databases/$(database)/documents/eventTickets/$(request.resource.data.ticket_id))
+        && getAfter(/databases/$(database)/documents/eventTickets/$(request.resource.data.ticket_id)).data.dedupe_key == dedupeId
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Devices / people allowed to use the check-in scanner (scan.html).
+    //  - each device can read only its own document
+    //  - the admin creates, revokes or deletes entries
+    //  - a device can create ITS OWN entry only by redeeming a valid enrollment code (see validEnrollment)
+    match /scannerAccess/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || validEnrollment(uid);
+    }
+
+    // Scanner enrollment codes. The document ID is the SHA-256 of the secret code, so only someone who
+    // already holds the code can `get` it (same idea as the secret ticket ID). Nobody but the admin can
+    // list or create codes, and a device can only add 1 to `used` in the batch that creates its own
+    // scannerAccess entry.
+    match /enrollCodes/{codeId} {
+      allow get: if true;
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || validCodeRedeem(codeId);
     }
 
     match /{document=**} {

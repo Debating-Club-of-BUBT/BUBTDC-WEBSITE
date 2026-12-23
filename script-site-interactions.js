@@ -223,20 +223,20 @@
     const customMeta = item?.hero_moment_meta || momentDefaults.meta || '';
 
     if (badge) badge.textContent = String(item?.hero_badge || '').trim();
-    if (momentTitle) momentTitle.textContent = customTitle || item?.name || preset.title;
-    if (momentDesc) momentDesc.textContent = customDesc || preset.desc;
-    if (momentDate) momentDate.textContent = customMeta || formatHeroMomentDate(item, index);
-    if (counter) counter.textContent = `${index + 1} / ${Math.max(total,1)}`;
-
-    // Subtle content refresh to match the incoming photo.
-    [badge, momentTitle, momentDesc, momentDate, counter].forEach((el, i) => {
-      if (!el) return;
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = `heroCopyIn .65s cubic-bezier(.22,1,.36,1) ${i * 45}ms both`;
-    });
+    const nextDesc = customDesc || (item?.source === 'gallery' ? '' : preset.desc);
+    const write = () => {
+      if (momentTitle) momentTitle.textContent = customTitle || item?.name || preset.title;
+      if (momentDesc) momentDesc.textContent = nextDesc;
+      if (momentDate) momentDate.textContent = customMeta || formatHeroMomentDate(item, index);
+      if (counter) counter.textContent = `${index + 1} / ${Math.max(total,1)}`;
+    };
+    // The card itself never moves. Only its text cross-fades, in step with the photo.
+    const card = document.querySelector('.hero-moments');
+    if (!card || !card.dataset.ready) { write(); if (card) { card.dataset.ready = '1'; card.classList.add('is-ready'); } return; }
+    card.classList.add('is-swapping');
+    clearTimeout(card._swapTimer);
+    card._swapTimer = setTimeout(() => { write(); requestAnimationFrame(() => card.classList.remove('is-swapping')); }, 260);
   }
-
   window.setHeroSliderImages = function(images) {
     const slider = document.getElementById('hero-slider');
     const wrapper = slider?.querySelector('.swiper-wrapper');

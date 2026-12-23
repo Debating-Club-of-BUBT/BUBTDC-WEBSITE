@@ -4,7 +4,11 @@
   const config = Object.freeze({
     serviceId: "service_ozjdhuk",
     approvalTemplateId: "template_5x2lrfh",
-    registrationTemplateId: "template_cq4eysk"
+    registrationTemplateId: "template_cq4eysk",
+    // Optional: EmailJS template used to e-mail event tickets. Leave empty to skip e-mails
+    // (tickets are still shown on screen). Variables: to_email, to_name, event_title, event_date,
+    // event_time, venue, role, status, short_code, ticket_link
+    ticketTemplateId: ""
   });
 
   window.BUBTDC_EMAIL_CONFIG = config;

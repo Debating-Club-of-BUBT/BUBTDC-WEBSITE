@@ -10,7 +10,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebas
 import { getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import {
   db, auth, FIREBASE_CONFIG, COL, ROLES, ROLE_MAP, roleLabel, STATUS_LABEL, esc, toast, sleep,
-  ticketLink, registerLink, scannerLink, enrollLink, newEnrollCode, sha256Hex, qrCanvas, brandedQrCanvas, teamInfo, formatDate, formatDateTime,
+  ticketLink, registerLink, scannerLink, enrollLink, newEnrollCode, sha256Hex, qrCanvas, loadQrGenerator, loadLogo, extraEntries, formatDate, formatDateTime,
   getEmailConfig, emailReady, notifyTicket, sendTestEmail
 } from "./script-tickets-core.js";
 
@@ -33,7 +33,6 @@ function init() {
   let loaded = false;
   let scanners = [];
   let codes = [];
-  let freshCode = null;   // the code card that is open right now (survives list refreshes)
   let members = null;
   let emailCfg = {};
   const filters = { q: "", role: "all", status: "all", checkin: "all" };
@@ -182,7 +181,7 @@ function init() {
       if (filters.checkin === "in" && !t.checked_in) return false;
       if (filters.checkin === "out" && t.checked_in) return false;
       if (!q) return true;
-      return [t.name, t.email, t.phone, t.institution, t.student_id, t.short_code, t.extra?.team_name, t.extra?.debater_1_name, t.extra?.debater_2_name, t.extra?.rep_name].some(v => String(v || "").toLowerCase().includes(q));
+      return [t.name, t.email, t.phone, t.institution, t.student_id, t.short_code].some(v => String(v || "").toLowerCase().includes(q));
     }).sort((a, b) => (b[1].created_at || 0) - (a[1].created_at || 0));
   }
 
@@ -222,7 +221,7 @@ function init() {
     const btn = (act, icon, label, cls = "") => `<button type="button" class="bdt-a-icon ${cls}" data-act="${act}" data-id="${esc(id)}" title="${label}" aria-label="${label}"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`;
     return `<tr>
       <td><code>${esc(t.short_code || "")}</code></td>
-      <td><strong>${esc(teamInfo(t)?.name || t.name)}</strong><small>${teamInfo(t) ? "Leader: " + esc(t.name) + " \u00b7 " : ""}${esc(t.email)} \u00b7 ${esc(t.phone)}</small></td>
+      <td><strong>${esc(t.name)}</strong><small>${esc(t.email)} \u00b7 ${esc(t.phone)}</small></td>
       <td><span class="bdt-a-role" style="--bdt-c:${r.color}"><i class="fa-solid ${r.icon}" aria-hidden="true"></i>${esc(r.label)}</span></td>
       <td>${status}</td><td>${check}</td>
       <td><small class="bdt-a-nowrap">${esc(formatDateTime(t.created_at))}</small></td>
@@ -503,18 +502,15 @@ function init() {
     const modal = document.createElement("div");
     modal.className = "bdt-modal";
     modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
-    const team = teamInfo(t);
-    const TEAM_KEYS = /^(team_name|debater_[12]_.+|rep_.+)$/;
-    const extra = Object.entries(t.extra || {}).filter(([k]) => !team || !TEAM_KEYS.test(k)).map(([k, v]) => [k.replace(/_/g, " "), v]);
-    const teamRows = team ? [["Team", team.name], ...team.members.map(m => [m.role, [m.name, m.student_id && "ID " + m.student_id, m.phone, m.email, m.note].filter(Boolean).join(" \u00b7 ")])] : [];
+    const extra = extraEntries(t);
     const rows = [
       ["Ticket code", t.short_code], ["Role", roleLabel(t.role)], ["Status", STATUS_LABEL[t.status] || t.status],
-      ...(team ? [] : [["Email", t.email], ["Phone", t.phone], ["Student ID", t.student_id]]), ["Institution", t.institution],
-      ...teamRows, ...extra, ["Note", t.note], ["Registered", formatDateTime(t.created_at)],
+      ["Email", t.email], ["Phone", t.phone], ["Institution", t.institution], ["Student ID", t.student_id],
+      ...extra, ["Note", t.note], ["Registered", formatDateTime(t.created_at)],
       ["Last email", t.last_email_at ? t.last_email_kind + " \u00b7 " + formatDateTime(t.last_email_at) : ""],
       ["Checked in", t.checked_in ? formatDateTime(t.checked_in_at) + (t.checked_in_by_name ? " by " + t.checked_in_by_name : "") : "No"]
     ].filter(r => r[1]);
-    modal.innerHTML = `<div class="bdt-sheet bdt-sheet-sm"><header class="bdt-sheet-head"><div><span class="bdt-eyebrow">REGISTRATION</span><h2>${esc(team ? team.name : t.name)}</h2></div><button type="button" class="bdt-x" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+    modal.innerHTML = `<div class="bdt-sheet bdt-sheet-sm"><header class="bdt-sheet-head"><div><span class="bdt-eyebrow">REGISTRATION</span><h2>${esc(t.name)}</h2></div><button type="button" class="bdt-x" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
       <dl class="bdt-a-dl">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>`;
     const closeIt = () => { modal.remove(); document.removeEventListener("keydown", onKey, true); };
     const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); closeIt(); } };
@@ -527,10 +523,10 @@ function init() {
 
   /* --------------------------------------------------------------- export */
   function exportRows() {
-    const header = ["Ticket code", "Team", "Name", "Role", "Status", "Email", "Phone", "Institution", "Student ID", "Details", "Note", "Registered at", "Checked in", "Checked in at", "Checked in by"];
+    const header = ["Ticket code", "Name", "Role", "Status", "Email", "Phone", "Institution", "Student ID", "Details", "Note", "Registered at", "Checked in", "Checked in at", "Checked in by"];
     const rows = filtered().map(([, t]) => [
-      t.short_code, t.extra?.team_name || "", t.name, roleLabel(t.role), STATUS_LABEL[t.status] || t.status, t.email, t.phone, t.institution, t.student_id,
-      Object.entries(t.extra || {}).map(([k, v]) => k.replace(/_/g, " ") + ": " + v).join(" | "), t.note,
+      t.short_code, t.name, roleLabel(t.role), STATUS_LABEL[t.status] || t.status, t.email, t.phone, t.institution, t.student_id,
+      extraEntries(t).map(([k, v]) => k + ": " + v).join(" | "), t.note,
       t.created_at ? new Date(t.created_at).toISOString() : "", t.checked_in ? "Yes" : "No",
       t.checked_in_at ? new Date(t.checked_in_at).toISOString() : "", t.checked_in_by_name || ""
     ]);
@@ -563,24 +559,12 @@ function init() {
   }
   const maskCode = code => String(code || "").replace(/^(BDS)-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/, "$1-\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022-$6");
 
-  /** fetch = true reads the lists from Firestore (tab opened); false repaints from memory (instant, no network). */
-  async function renderScanners(fetch = true) {
-    let loadError = "";
-    if (fetch) {
-    view.innerHTML = '<div class="bdt-a-panel"><p class="bdt-a-hint"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Loading\u2026</p></div>';
-    try {
-      const [snap, codeSnap] = await Promise.all([getDocs(collection(db, COL.scanners)), getDocs(collection(db, COL.enroll))]);
-      scanners = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
-      codes = codeSnap.docs.map(d => ({ hash: d.id, ...d.data() })).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
-    } catch (error) {
-      console.warn(error); scanners = []; codes = [];
-      loadError = error?.code === "permission-denied" ? "Permission denied. Publish the updated firestore.rules in the Firebase console, then reload." : "Could not load the list (" + (error?.code || "error") + ").";
-    }
-    }
-    if (tab !== "scanners") return;
-    const phonesOf = hash => scanners.filter(x => x.code_hash === hash);
+  let scLoaded = false;
+
+  /* The page shell is drawn instantly; the lists fill in from what is already known and refresh quietly. */
+  function renderScanners() {
     view.innerHTML = `
-      ${loadError ? `<div class="bdt-a-alert">${esc(loadError)}</div>` : ""}
+      <div class="bdt-a-alert" id="bdt-sc-error" hidden></div>
       <div class="bdt-a-panel">
         <h4>Generate an enrollment code <span class="bdt-a-tag">recommended</span></h4>
         <p class="bdt-a-hint">Make a code, give it to a volunteer (copy, WhatsApp, or let them scan the QR). They open the scanner on their phone, enter the code and their name once \u2014 and that phone can scan tickets. No email or password needed.</p>
@@ -593,17 +577,17 @@ function init() {
           <div class="bdt-a-field"><label>&nbsp;</label><button type="button" class="bdt-a-btn primary" data-act="code-gen" style="height:100%;min-height:2.6rem"><i class="fa-solid fa-key" aria-hidden="true"></i> Generate code</button></div>
         </div>
         <p class="bdt-a-hint" style="margin-top:.6rem">Scanner link for volunteers: <code>${esc(scannerLink())}</code>. Scanner phones can see the guest list of the event, so hand codes only to people you trust.</p>
-        <div id="bdt-code-fresh"></div>
+        <div id="bdt-code-fresh" aria-live="polite"></div>
       </div>
       <div class="bdt-a-panel">
         <h4>Enrollment codes</h4>
-        <ul class="bdt-a-list">${codes.length ? codes.map(c => { const st = codeStatus(c); const who = phonesOf(c.hash); return `<li><div><strong>${esc(c.label || "Unnamed code")}</strong><small><code>${esc(maskCode(c.code))}</code> \u00b7 ${c.used || 0}/${c.max_uses || 1} phone${(c.max_uses || 1) === 1 ? "" : "s"}${c.expires_ms ? " \u00b7 until " + esc(formatDateTime(c.expires_ms)) : ""}${who.length ? " \u00b7 " + esc(who.map(x => x.name).join(", ")) : ""}</small></div><span class="bdt-a-status ${st.cls}">${st.label}</span><span class="bdt-a-inline"><button type="button" class="bdt-a-btn" data-act="code-show" data-hash="${esc(c.hash)}">Show</button><button type="button" class="bdt-a-btn" data-act="code-toggle" data-hash="${esc(c.hash)}" data-active="${c.active === true ? "1" : "0"}">${c.active === true ? "Cancel" : "Restore"}</button><button type="button" class="bdt-a-btn" data-act="code-del" data-hash="${esc(c.hash)}" aria-label="Delete code"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></li>`; }).join("") : '<li class="bdt-a-none">No codes yet. Generate one above.</li>'}</ul>
+        <ul class="bdt-a-list" id="bdt-codes-list"></ul>
         <p class="bdt-a-hint">Cancelling a code stops new phones from using it. Phones that already enrolled keep access until you revoke them below or their time runs out.</p>
       </div>
       <div class="bdt-a-panel">
         <h4>Scanner phones &amp; people</h4>
         <p class="bdt-a-hint">Administrators can always scan. Revoke a phone and it stops working immediately.</p>
-        <ul class="bdt-a-list">${scanners.length ? scanners.map(s2 => { const expired = s2.expires_ms && Date.now() > s2.expires_ms; const on = s2.active === true && !expired; return `<li><div><strong>${esc(s2.name || s2.email || s2.uid)}</strong><small>${s2.enrolled_via === "code" ? "Enrolled with code" + (s2.code_label ? " \u201c" + esc(s2.code_label) + "\u201d" : "") + (s2.device ? " \u00b7 " + esc(s2.device) : "") : esc(s2.email || "")}${s2.student_id ? " \u00b7 " + esc(s2.student_id) : ""}${s2.expires_ms ? " \u00b7 until " + esc(formatDateTime(s2.expires_ms)) : ""}</small></div><span class="bdt-a-status ${on ? "is-confirmed" : "is-rejected"}">${s2.active !== true ? "Revoked" : expired ? "Expired" : "Active"}</span><span class="bdt-a-inline"><button type="button" class="bdt-a-btn" data-act="sc-toggle" data-uid="${esc(s2.uid)}" data-active="${s2.active === true ? "1" : "0"}">${s2.active === true ? "Revoke" : "Re-enable"}</button><button type="button" class="bdt-a-btn" data-act="sc-del" data-uid="${esc(s2.uid)}" aria-label="Remove"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></li>`; }).join("") : '<li class="bdt-a-none">No scanner phones yet.</li>'}</ul>
+        <ul class="bdt-a-list" id="bdt-scanners-list"></ul>
       </div>
       <details class="bdt-a-panel bdt-a-more">
         <summary>Other ways to give access (email login or existing member)</summary>
@@ -624,7 +608,43 @@ function init() {
           <div id="bdt-sc-results" class="bdt-a-matches"></div>
         </div>
       </details>`;
-    if (freshCode) showCodeCard(freshCode);
+    loadQrGenerator(); loadLogo();           // warm up so the QR draws instantly
+    paintScannerLists(!scLoaded);
+    refreshScannerData();
+  }
+
+  function paintScannerLists(loading = false) {
+    const codesUl = view.querySelector("#bdt-codes-list"), scUl = view.querySelector("#bdt-scanners-list");
+    if (!codesUl || !scUl) return;
+    if (loading) { codesUl.innerHTML = scUl.innerHTML = '<li class="bdt-a-none">Loading\u2026</li>'; return; }
+    const phonesOf = hash => scanners.filter(x => x.code_hash === hash);
+    codesUl.innerHTML = codes.length ? codes.map(c => {
+      const st = codeStatus(c), who = phonesOf(c.hash);
+      return `<li><div><strong>${esc(c.label || "Unnamed code")}</strong><small><code>${esc(maskCode(c.code))}</code> \u00b7 ${c.used || 0}/${c.max_uses || 1} phone${(c.max_uses || 1) === 1 ? "" : "s"}${c.expires_ms ? " \u00b7 until " + esc(formatDateTime(c.expires_ms)) : ""}${who.length ? " \u00b7 " + esc(who.map(x => x.name).join(", ")) : ""}</small></div><span class="bdt-a-status ${st.cls}">${st.label}</span><span class="bdt-a-inline"><button type="button" class="bdt-a-btn" data-act="code-show" data-hash="${esc(c.hash)}">Show</button><button type="button" class="bdt-a-btn" data-act="code-toggle" data-hash="${esc(c.hash)}" data-active="${c.active === true ? "1" : "0"}">${c.active === true ? "Cancel" : "Restore"}</button><button type="button" class="bdt-a-btn" data-act="code-del" data-hash="${esc(c.hash)}" aria-label="Delete code"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></li>`;
+    }).join("") : '<li class="bdt-a-none">No codes yet. Generate one above.</li>';
+    scUl.innerHTML = scanners.length ? scanners.map(s2 => {
+      const expired = s2.expires_ms && Date.now() > s2.expires_ms, on = s2.active === true && !expired;
+      return `<li><div><strong>${esc(s2.name || s2.email || s2.uid)}</strong><small>${s2.enrolled_via === "code" ? "Enrolled with code" + (s2.code_label ? " \u201c" + esc(s2.code_label) + "\u201d" : "") + (s2.device ? " \u00b7 " + esc(s2.device) : "") : esc(s2.email || "")}${s2.student_id ? " \u00b7 " + esc(s2.student_id) : ""}${s2.expires_ms ? " \u00b7 until " + esc(formatDateTime(s2.expires_ms)) : ""}</small></div><span class="bdt-a-status ${on ? "is-confirmed" : "is-rejected"}">${s2.active !== true ? "Revoked" : expired ? "Expired" : "Active"}</span><span class="bdt-a-inline"><button type="button" class="bdt-a-btn" data-act="sc-toggle" data-uid="${esc(s2.uid)}" data-active="${s2.active === true ? "1" : "0"}">${s2.active === true ? "Revoke" : "Re-enable"}</button><button type="button" class="bdt-a-btn" data-act="sc-del" data-uid="${esc(s2.uid)}" aria-label="Remove"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span></li>`;
+    }).join("") : '<li class="bdt-a-none">No scanner phones yet.</li>';
+  }
+
+  async function refreshScannerData() {
+    const box = view.querySelector("#bdt-sc-error");
+    try {
+      const [snap, codeSnap] = await Promise.all([getDocs(collection(db, COL.scanners)), getDocs(collection(db, COL.enroll))]);
+      scanners = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      const fresh = codeSnap.docs.map(d => ({ hash: d.id, ...d.data() }));
+      // keep a code that is still being saved
+      codes = [...codes.filter(c => c._saving && !fresh.some(f => f.hash === c.hash)), ...fresh].sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      scLoaded = true;
+      const errBox = view.querySelector("#bdt-sc-error"); if (errBox) errBox.hidden = true;
+    } catch (error) {
+      console.warn(error);
+      const el2 = view.querySelector("#bdt-sc-error") || box;
+      if (el2) { el2.hidden = false; el2.textContent = error?.code === "permission-denied" ? "Permission denied. Publish the updated firestore.rules in the Firebase console, then reload." : "Could not load the list (" + (error?.code || "error") + ")."; }
+      scLoaded = true;
+    }
+    if (tab === "scanners") paintScannerLists();
   }
 
   async function generateCode() {
@@ -633,70 +653,73 @@ function init() {
     const maxUses = Number(view.querySelector("#bdt-cg-max").value) || 1;
     const hours = Number(view.querySelector("#bdt-cg-hours").value) || 24;
     const btn = view.querySelector('[data-act="code-gen"]');
-    if (btn.disabled) return;                           // ignore double taps
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Generating\u2026';
+    const code = newEnrollCode();
+    const hash = await sha256Hex(code);
+    const data = { code, label, active: true, max_uses: maxUses, used: 0, expires_ms: Date.now() + hours * 3600000, created_at: Date.now(), created_by: auth.currentUser?.email || "" };
+    // 1) show it immediately (copy buttons unlock the moment it is saved)
+    const entry = { hash, ...data, _saving: true };
+    codes.unshift(entry);
+    paintScannerLists();
+    showCodeCard(entry, true);
+    // 2) save in the background
     try {
-      const code = newEnrollCode();
-      const hash = await sha256Hex(code);
-      const data = { code, label, active: true, max_uses: maxUses, used: 0, expires_ms: Date.now() + hours * 3600000, created_at: Date.now(), created_by: auth.currentUser?.email || "" };
       await setDoc(doc(db, COL.enroll, hash), data);
-      const fresh = { hash, ...data };
-      codes.unshift(fresh); freshCode = fresh;           // update the lists from memory: no extra reads, no flicker
-      toast("Code generated.");
-      await renderScanners(false);
+      delete entry._saving;
+      unlockCodeCard(hash);
+      paintScannerLists();
+      toast("Code ready \u2014 you can share it now.");
     } catch (error) {
       console.error(error);
-      toast(error?.code === "permission-denied" ? "Permission denied. Publish the updated firestore.rules in the Firebase console first." : "Could not create the code (" + (error?.code || "error") + ").", "error");
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-key" aria-hidden="true"></i> Generate code';
-    }
+      codes = codes.filter(c => c.hash !== hash);
+      paintScannerLists();
+      const fresh = view.querySelector("#bdt-code-fresh"); if (fresh) fresh.innerHTML = "";
+      toast(error?.code === "permission-denied" ? "Permission denied. Publish the updated firestore.rules in the Firebase console first." : "Could not save the code (" + (error?.code || "error") + "). Please try again.", "error");
+    } finally { btn.disabled = false; }
   }
 
-  function showCodeCard(c) {
+  function showCodeCard(c, saving = false) {
     const box = view.querySelector("#bdt-code-fresh");
     if (!box) return;
     const link = enrollLink(c.code);
-    box.innerHTML = `<div class="bdt-code-card">
-      <div class="bdt-code-qr" id="bdt-code-qr" aria-label="Enrollment QR code"></div>
+    const lock = saving ? " disabled" : "";
+    box.innerHTML = `<div class="bdt-code-card" data-hash="${esc(c.hash)}">
+      <div class="bdt-code-qr" id="bdt-code-qr" aria-label="Enrollment QR code"><span class="bdt-code-qr-ph" aria-hidden="true"></span></div>
       <div class="bdt-code-info">
-        <small>${esc(c.label || "Enrollment code")} \u00b7 ${c.max_uses || 1} phone${(c.max_uses || 1) === 1 ? "" : "s"}${c.expires_ms ? " \u00b7 valid until " + esc(formatDateTime(c.expires_ms)) : ""}</small>
+        <small>${esc(c.label || "Enrollment code")} \u00b7 ${c.max_uses || 1} phone${(c.max_uses || 1) === 1 ? "" : "s"}${c.expires_ms ? " \u00b7 valid until " + esc(formatDateTime(c.expires_ms)) : ""} <span class="bdt-code-state" id="bdt-code-state">${saving ? "\u00b7 saving\u2026" : "\u00b7 ready"}</span></small>
         <strong class="bdt-code-text" id="bdt-code-text">${esc(c.code)}</strong>
         <p class="bdt-a-hint">The volunteer can scan this QR with the phone camera (it opens the scanner with the code filled in) or type the code.</p>
         <div class="bdt-a-inline">
-          <button type="button" class="bdt-a-btn primary" data-act="code-copy" data-code="${esc(c.code)}"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy code</button>
-          <button type="button" class="bdt-a-btn" data-act="code-copylink" data-code="${esc(c.code)}"><i class="fa-solid fa-link" aria-hidden="true"></i> Copy link</button>
-          <a class="bdt-a-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Debating Club of BUBT \u2013 scanner enrollment\nCode: " + c.code + "\nOpen on your phone: " + link)}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          <button type="button" class="bdt-a-btn primary" data-act="code-copy" data-lock data-code="${esc(c.code)}"${lock}><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy code</button>
+          <button type="button" class="bdt-a-btn" data-act="code-copylink" data-lock data-code="${esc(c.code)}"${lock}><i class="fa-solid fa-link" aria-hidden="true"></i> Copy link</button>
+          <a class="bdt-a-btn" data-lock${saving ? ' aria-disabled="true" style="pointer-events:none;opacity:.5"' : ""} target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Debating Club of BUBT \u2013 scanner enrollment\nCode: " + c.code + "\nOpen on your phone: " + link)}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
           <button type="button" class="bdt-a-btn" data-act="code-hide">Close</button>
         </div>
       </div></div>`;
-    brandedQrCanvas(link, 360).then(canvas => { const q = box.querySelector("#bdt-code-qr"); if (q && canvas) q.appendChild(canvas); });
+    qrCanvas(link, 360).then(canvas => { const q = box.querySelector("#bdt-code-qr"); if (q && canvas) { q.textContent = ""; q.appendChild(canvas); } });
     box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
+  function unlockCodeCard(hash) {
+    const card = view.querySelector(`.bdt-code-card[data-hash="${hash}"]`);
+    if (!card) return;
+    card.querySelectorAll("[data-lock]").forEach(n => { n.disabled = false; n.removeAttribute("aria-disabled"); if (n.tagName === "A") { n.style.pointerEvents = ""; n.style.opacity = ""; } });
+    const st = card.querySelector("#bdt-code-state"); if (st) st.textContent = "\u00b7 ready";
+  }
+
   async function toggleCode(hash, active) {
-    try {
-      await updateDoc(doc(db, COL.enroll, hash), { active: !active });
-      const c = codes.find(x => x.hash === hash); if (c) c.active = !active;
-      if (freshCode && freshCode.hash === hash) freshCode.active = !active;
-      toast(active ? "Code cancelled." : "Code restored."); renderScanners(false);
-    }
+    try { await updateDoc(doc(db, COL.enroll, hash), { active: !active }); const c = codes.find(x => x.hash === hash); if (c) c.active = !active; paintScannerLists(); toast(active ? "Code cancelled." : "Code restored."); }
     catch (error) { console.error(error); toast("Could not update the code.", "error"); }
   }
   async function deleteCode(hash) {
     if (!window.confirm("Delete this code? Phones that already enrolled with it keep their access until you revoke them.")) return;
-    try {
-      await deleteDoc(doc(db, COL.enroll, hash));
-      codes = codes.filter(x => x.hash !== hash);
-      if (freshCode && freshCode.hash === hash) freshCode = null;
-      toast("Code deleted."); renderScanners(false);
-    }
+    try { await deleteDoc(doc(db, COL.enroll, hash)); codes = codes.filter(c => c.hash !== hash); paintScannerLists(); toast("Code deleted."); }
     catch (error) { console.error(error); toast("Could not delete the code.", "error"); }
   }
   async function deleteScanner(uid) {
     const who = scanners.find(x => x.uid === uid);
     if (!window.confirm(`Remove ${who?.name || "this scanner"}? They will need a new code to scan again.`)) return;
-    try { await deleteDoc(doc(db, COL.scanners, uid)); scanners = scanners.filter(x => x.uid !== uid); toast("Removed."); renderScanners(false); }
+    try { await deleteDoc(doc(db, COL.scanners, uid)); scanners = scanners.filter(x => x.uid !== uid); paintScannerLists(); toast("Removed."); }
     catch (error) { console.error(error); toast("Could not remove.", "error"); }
   }
 
@@ -726,11 +749,9 @@ function init() {
     const m = (members || []).find(x => x.uid === uid);
     if (!m) return;
     try {
-      const rec = { active: true, name: m.name, email: m.email, student_id: m.student_id, granted_at: Date.now(), granted_by: auth.currentUser?.email || "" };
-      await setDoc(doc(db, COL.scanners, uid), rec);
-      scanners = [{ uid, ...rec }, ...scanners.filter(x => x.uid !== uid)];
+      await setDoc(doc(db, COL.scanners, uid), { active: true, name: m.name, email: m.email, student_id: m.student_id, granted_at: Date.now(), granted_by: auth.currentUser?.email || "" });
       toast(m.name + " can now scan tickets. They sign in at the scanner link.");
-      renderScanners(false);
+      renderScanners();
     } catch (error) {
       console.error(error);
       toast(error?.code === "permission-denied" ? "Permission denied. Publish the updated firestore.rules in the Firebase console first." : "Could not grant access (" + (error?.code || "error") + ").", "error");
@@ -775,18 +796,13 @@ function init() {
     try { await sendPasswordResetEmail(tmpAuth, email); } catch (_) { mailed = false; }
     try { await signOut(tmpAuth); } catch (_) {}
     toast(name + " can now scan." + (mailed ? " Setup email sent." : ""));
-    scanners = [{ uid, active: true, name, email, granted_at: Date.now(), granted_by: auth.currentUser?.email || "", created_by_admin: true }, ...scanners.filter(x => x.uid !== uid)];
-    await renderScanners(false);
+    await renderScanners();
     const again = view.querySelector("#bdt-sc-msg");
     if (again) again.textContent = mailed ? `Done. ${email} will receive an email from Firebase to choose a password (check spam).` : `Access created, but the setup email could not be sent. Ask ${email} to use \u201cForgot password\u201d on the member login page.`;
   }
 
   async function toggleScanner(uid, active) {
-    try {
-      await updateDoc(doc(db, COL.scanners, uid), { active: !active });
-      const sc = scanners.find(x => x.uid === uid); if (sc) sc.active = !active;
-      toast(active ? "Access revoked." : "Access restored."); renderScanners(false);
-    }
+    try { await updateDoc(doc(db, COL.scanners, uid), { active: !active }); const sc = scanners.find(x => x.uid === uid); if (sc) sc.active = !active; paintScannerLists(); toast(active ? "Access revoked." : "Access restored."); }
     catch (error) { console.error(error); toast("Could not update access.", "error"); }
   }
 
@@ -808,7 +824,7 @@ function init() {
     else if (a === "sc-create") createScannerLogin();
     else if (a === "code-gen") generateCode();
     else if (a === "code-show") { const c = codes.find(x => x.hash === button.dataset.hash); if (c) showCodeCard(c); }
-    else if (a === "code-hide") { freshCode = null; const b = view.querySelector("#bdt-code-fresh"); if (b) b.innerHTML = ""; }
+    else if (a === "code-hide") { const b = view.querySelector("#bdt-code-fresh"); if (b) b.innerHTML = ""; }
     else if (a === "code-copy") navigator.clipboard?.writeText(button.dataset.code).then(() => toast("Code copied."));
     else if (a === "code-copylink") navigator.clipboard?.writeText(enrollLink(button.dataset.code)).then(() => toast("Link copied."));
     else if (a === "code-toggle") toggleCode(button.dataset.hash, button.dataset.active === "1");

@@ -60,3 +60,25 @@ The membership registration page now follows the supplied split-panel reference:
 - Updated payment selector, instructions modal, and member/admin payment labels.
 - If a remote logo cannot load, the text label remains visible.
 See `ORIGINAL-PAYMENT-BRAND-ASSETS.md` for image URLs and source details.
+
+
+## Maintenance Mode (December 2026)
+
+Admin Dashboard -> **Maintenance** tab: ON/OFF switch, editable message, expected return time with
+live countdown, member note, contact link, live preview and activity log. No redeploy needed.
+Admins can still sign in while it is ON. Details: `docs/dev-notes/MAINTENANCE-MODE.md`.
+No Firestore rules change required.
+
+
+## Event Registration + QR Check-in (December 2026)
+
+Role-based registration (Participant, Core / Invited / Independent Adjudicator, Volunteer, Guest),
+personal QR tickets and a phone scanner for the event day. Admin Dashboard -> **Registrations**.
+Read `docs/dev-notes/EVENT-TICKETS.md` first, and publish the updated `firestore.rules`.
+
+
+## Standalone registration page + scanner enrollment codes (7 December 2026)
+
+Event registration and tickets now live on `register.html`, and check-in on `scan.html` (separate light pages, same Firebase project). Volunteers enrol their phone with a code generated in Admin Dashboard -> Registrations -> Scanner access. Read `docs/dev-notes/SCANNER-ENROLLMENT-AND-STANDALONE-PAGES.md` and publish the updated `firestore.rules`.
+
+Update 2 (7 Dec 2026): participant team registration, club-branded QR, instant enrollment codes, faster loading screen, pre-compiled Tailwind and a phone pass. Details: `docs/dev-notes/SCANNER-ENROLLMENT-AND-STANDALONE-PAGES.md` (bottom) and `docs/dev-notes/TAILWIND-BUILD.md`.

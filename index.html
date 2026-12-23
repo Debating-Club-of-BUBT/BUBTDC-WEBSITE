@@ -15,28 +15,46 @@
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
 <!-- ========================================== -->
-<link rel="icon" href="assets/Logo/logofavicon.png" type="image/png">
+<script>
+/* Old links (#register=, #ticket=, #scan) now live on their own light pages: jump there before the site loads. */
+(function(){var h=location.hash,m;if(!h)return;
+if(m=h.match(/^#ticket=([A-Z2-7]{24})$/)){location.replace('register.html#ticket='+m[1]);}
+else if(m=h.match(/^#register=([^&]+)(?:&role=([a-z_]+))?/)){location.replace('register.html?event='+m[1]+(m[2]?'&role='+m[2]:''));}
+else if(h==='#scan'){location.replace('scan.html');}})();
+</script>
+<script>try{if(localStorage.getItem('color-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}</script>
+<style id="site-loader-css">
+html{background:#050608}html:not(.dark){background:#fff}
+#site-loader{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:24px;background:radial-gradient(60% 45% at 50% 42%,rgba(10,143,214,.16),rgba(5,6,8,0) 70%),#050608;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;transition:opacity .55s ease,visibility .55s ease}
+html:not(.dark) #site-loader{background:radial-gradient(60% 45% at 50% 42%,rgba(10,143,214,.10),rgba(255,255,255,0) 70%),#fff}
+#site-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#site-loader>*{animation:slIn .45s ease both}
+#site-loader .sl-stage{position:relative;width:112px;height:112px;display:grid;place-items:center;}
+#site-loader .sl-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(10,143,214,0) 0 55%,#0a8fd6 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:slSpin 1.05s linear infinite}
+#site-loader .sl-track{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(10,143,214,.14)}
+#site-loader .sl-logo{width:84px;height:84px;border-radius:50%;display:block;box-shadow:0 10px 30px -8px rgba(10,143,214,.55),0 0 0 1px rgba(255,255,255,.08);animation:slPulse 2.2s ease-in-out infinite}
+#site-loader .sl-name{font-weight:700;font-size:.82rem;line-height:1.2;letter-spacing:.3em;text-transform:uppercase;color:#e7edf4;text-align:center;padding-left:.3em}
+#site-loader .sl-tag{font-weight:500;font-size:.72rem;letter-spacing:.06em;color:#7f8996;text-align:center;margin-top:-.55rem}
+html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader .sl-tag{color:#64748b}
+#site-loader .sl-bar{width:148px;height:3px;background:rgba(128,138,150,.22);overflow:hidden;border-radius:3px;margin-top:.35rem}
+#site-loader .sl-bar::after{content:"";display:block;width:42%;height:100%;border-radius:3px;background:linear-gradient(90deg,#0a7ab8,#38a9e0);animation:slBar 1.15s ease-in-out infinite}
+@keyframes slIn{from{opacity:0}to{opacity:1}}
+@keyframes slSpin{to{transform:rotate(360deg)}}
+@keyframes slPulse{50%{transform:scale(.965)}}
+@keyframes slBar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#site-loader *{animation:none!important}}
+</style>
+<noscript><style>#site-loader{display:none!important}</style></noscript>
+<link rel="icon" href="assets/Logo/logo-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/Logo/logo-192.png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-<!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-<!-- EmailJS SDK -->
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-<script type="text/javascript" src="script-emailjs-init.js"></script>
-
-<!-- Tailwind Config for Dark Mode -->
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="script-tailwind-config.js"></script>
-
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style-polish.css">
+<script>try{var __mt=JSON.parse(localStorage.getItem('bubtdc_maintenance_cache_v1')||'null');if(__mt&&__mt.state&&__mt.state.enabled&&Date.now()-__mt.at<600000){document.documentElement.classList.add('bdc-mt-boot');setTimeout(function(){document.documentElement.classList.remove('bdc-mt-boot')},6000)}}catch(e){}</script>
+<script src="script-maintenance-view.js?v=20261206" defer></script>
 
 
 
@@ -50,38 +68,42 @@
 
 
 
-<script>try{if(localStorage.getItem('color-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}</script>
-<style id="site-loader-css">
-#site-loader{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:#050608;transition:opacity .5s ease,visibility .5s ease}
-html:not(.dark) #site-loader{background:#fff}
-#site-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
-#site-loader .sl-logo{position:relative;width:92px;height:92px;display:grid;place-items:center}
-#site-loader .sl-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(10,122,184,.18);border-top-color:#0a8fd6;animation:slSpin 1s linear infinite}
-#site-loader .sl-logo img{width:58px;height:auto;max-height:58px;object-fit:contain;animation:slPulse 1.8s ease-in-out infinite}
-#site-loader .sl-name{font:600 .78rem/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#8b929c;text-align:center;padding-left:.32em}
-#site-loader .sl-bar{width:170px;height:2px;background:rgba(128,138,150,.25);overflow:hidden;border-radius:2px}
-#site-loader .sl-bar::after{content:"";display:block;width:40%;height:100%;background:#0a8fd6;animation:slBar 1.1s ease-in-out infinite}
-@keyframes slSpin{to{transform:rotate(360deg)}}
-@keyframes slPulse{50%{opacity:.65;transform:scale(.94)}}
-@keyframes slBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-@media (prefers-reduced-motion:reduce){#site-loader *,#site-loader *::before,#site-loader *::after{animation:none!important}}
-</style>
-<noscript><style>#site-loader{display:none!important}</style></noscript>
 </head>
 
 <body>
 
-<!-- Preloader -->
-<div id="site-loader" role="status" aria-live="polite" aria-label="Loading">
-  <div class="sl-logo"><img src="./assets/Logo/logo.png" alt="" onerror="this.style.display='none'"></div>
+<!-- Preloader: fully inline (logo included) so the very first paint is the finished loading screen -->
+<div id="site-loader" role="status" aria-live="polite" aria-label="Loading Debating Club of BUBT">
+  <div class="sl-stage"><span class="sl-track" aria-hidden="true"></span><span class="sl-ring" aria-hidden="true"></span><img class="sl-logo" width="84" height="84" alt="" src="data:image/webp;base64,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"></div>
   <div class="sl-name">Debating Club of BUBT</div>
+  <div class="sl-tag">Learn to Debate, Debate to Learn</div>
   <div class="sl-bar" aria-hidden="true"></div>
 </div>
 <script>
 /* Failsafe: the loader can never get stuck, even if a later script fails. */
-(function(){var t=Date.now();window.__hideSiteLoader=function(){var l=document.getElementById('site-loader');if(!l||l.__h)return;l.__h=1;setTimeout(function(){l.classList.add('is-done');setTimeout(function(){l.parentNode&&l.parentNode.removeChild(l)},650)},Math.max(0,700-(Date.now()-t)))};
-window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hideSiteLoader,7000)})();
+(function(){var t=Date.now();window.__hideSiteLoader=function(){var l=document.getElementById('site-loader');if(!l||l.__h)return;l.__h=1;setTimeout(function(){l.classList.add('is-done');setTimeout(function(){l.parentNode&&l.parentNode.removeChild(l)},700)},Math.max(0,900-(Date.now()-t)))};
+window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hideSiteLoader,8000)})();
 </script>
+
+<!-- Heavy resources live here (after the loader) so the loading screen can paint before they download -->
+<!-- Reliable CDN for Icons, Slider & HTML2Canvas -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<!-- EmailJS SDK -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
+<script type="text/javascript" src="script-emailjs-init.js" defer></script>
+
+<!-- Tailwind utilities, pre-compiled (see docs/dev-notes/TAILWIND-BUILD.md). No runtime compiler = faster on phones. -->
+<link rel="stylesheet" href="style-tailwind.css?v=20261207">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style-polish.css">
+<link rel="stylesheet" href="style-maintenance.css?v=20261206">
+<link rel="stylesheet" href="style-tickets.css?v=20261207">
+<link rel="stylesheet" href="style-mobile.css?v=20261207">
+
 
 <!-- Flat Navigation with Mobile Menu -->
 <header class="flat-header print-hidden">
@@ -90,7 +112,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
     <div class="nav-logo-box">
       <img
-        src="./assets/Logo/logo.png"
+        src="./assets/Logo/logo-192.png"
         alt="DC Logo"
         onerror="handleLogoError(this)"
       >
@@ -315,10 +337,10 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </div>
 
     <aside class="hero-moments" aria-label="Club moments">
-      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-slide-counter" aria-live="polite">1 / 1</span></div>
-      <h2 id="hero-moment-title">Debating Club of BUBT</h2>
-      <p id="hero-moment-desc"></p>
-      <div class="hero-moments-foot"><span class="hero-moment-date" id="hero-moment-date"></span><span class="hero-moments-actions"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
+      <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-slide-counter" class="swap" aria-live="polite">1 / 1</span></div>
+      <h2 id="hero-moment-title" class="swap"></h2>
+      <p id="hero-moment-desc" class="swap"></p>
+      <div class="hero-moments-foot"><span class="hero-moment-date swap" id="hero-moment-date"></span><span class="hero-moments-actions"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
     </aside>
     <div class="hero-controls" aria-label="Homepage photo controls">
       <div class="hero-progress" id="hero-dots" aria-label="Select homepage photo"></div>
@@ -479,7 +501,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
       <div class="vc-card">
 
-        <img
+        <img loading="lazy" decoding="async"
           src="assets/Home/vc%20bubt.jpg"
           alt="VC"
           class="vc-avatar"
@@ -490,7 +512,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
           <h4
             style="
-              font-family:'Space Grotesk',serif;
+              font-family:'Inter',serif;
               font-size:1.35rem;
               font-weight:700;
               color:var(--text-main);
@@ -549,7 +571,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
             "
           >
 
-            <img
+            <img loading="lazy" decoding="async"
               src="assets/Home/chief%20moderator%20bubtdc.jpg"
               style="
                 width:60px;
@@ -619,7 +641,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
             "
           >
 
-            <img
+            <img loading="lazy" decoding="async"
               src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg"
               style="
                 width:60px;
@@ -660,7 +682,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
                   color:var(--text-muted);
                 "
               >
-                Assistant Professor and Chairman - Department of Law & Justice
+                Assistant Professor - Department of Law & Justice
               </p>
 
             </div>
@@ -690,7 +712,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
             "
           >
 
-            <img
+            <img loading="lazy" decoding="async"
               src="assets/Home/moderator%20bubtdc.jpg"
               style="
                 width:60px;
@@ -852,7 +874,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       </header>
 
       <div class="home-faq-list" role="list">
-        <details class="home-faq-item" name="bubtdc-home-faq" open>
+        <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>Do I need previous debating experience to join?</summary>
           <div class="home-faq-answer"><p>No. You can start as a beginner. Our regular practice sessions and club activities are opportunities to build confidence, research, argumentation, and public-speaking skills.</p></div>
         </details>
@@ -995,10 +1017,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       </div>
 
       <div id="public-gallery-list" class="gallery-album-grid">
-        <div class="gallery-empty-state">
-          <i class="fa-solid fa-spinner fa-spin" style="font-size:1.35rem;color:var(--primary);margin-bottom:.6rem;"></i>
-          <div>Loading gallery...</div>
-        </div>
+        <div class="bub-skel-wrap" role="status" aria-label="Loading gallery"><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div><div class="bub-skel-card"><span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span></div></div>
       </div>
 
       <section id="public-gallery-detail" class="public-gallery-detail" hidden aria-live="polite">
@@ -1029,6 +1048,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
     <!-- Full-height branding panel inspired by the supplied IT Club reference. -->
     <aside class="membership-brand-panel" aria-label="Debating Club of BUBT membership information">
+      <div class="membership-brand-sticky">
       <div class="membership-brand-top">
         <a class="membership-brand-logo" href="#home" onclick="navigate('home');return false;" aria-label="Debating Club of BUBT home">
           <img src="./assets/Logo/bubtdc-membership-logo.png" alt="Debating Club of BUBT logo" width="260" height="228" loading="eager" decoding="async">
@@ -1047,6 +1067,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         <div class="membership-brand-benefit"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><p>Take part in workshops, competitions, and events</p></div>
         <div class="membership-brand-benefit"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><p>Connect with a community of thinkers and speakers</p></div>
       </div>
+    </div>
     </aside>
 
     <section class="membership-form-panel" aria-label="New member registration">
@@ -1481,7 +1502,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <input type="radio" name="payment_method" value="Cash" checked>
     <div class="pay-content payment-choice-content payment-choice-content--cash">
       <span class="payment-method-symbol payment-method-symbol--cash" aria-hidden="true">
-        <img src="assets/Payments/cash-mark.svg" alt="" width="30" height="30">
+        <img loading="lazy" decoding="async" src="assets/Payments/cash-mark.svg" alt="" width="30" height="30">
       </span>
       <span class="payment-choice-label">Cash (Booth)</span>
     </div>
@@ -1603,7 +1624,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <div id="student-login-panel" class="member-signin-shell" role="region" aria-label="Secure account login">
   <section class="member-signin-brand">
     <a class="member-signin-logo" href="#home" onclick="navigate('home'); return false;" aria-label="Debating Club of BUBT home">
-      <img src="./assets/Logo/logo.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
+      <img loading="lazy" decoding="async" src="./assets/Logo/logo-512.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
     </a>
     <div class="member-signin-brand-copy">
       <span class="member-signin-kicker"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure account access</span>
@@ -1662,7 +1683,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         <div class="student-profile-only">
           <div class="sp-head"><span class="sp-eyebrow">MEMBER PROFILE</span><h2>Manage Your Account</h2><p>View your membership, academic, and payment details in one place.</p></div>
           <div class="sp-card">
-            <div class="sp-avatar"><i class="fa-solid fa-user"></i><img id="sp-photo" alt="Profile photo"></div>
+            <div class="sp-avatar"><i class="fa-solid fa-user"></i><img loading="lazy" decoding="async" id="sp-photo" alt="Profile photo"></div>
             <div class="sp-info"><h3 id="sp-name">-</h3><p class="sp-role" id="sp-role"></p><p class="sp-id" id="sp-id"></p><div class="sp-chips" id="sp-chips"></div></div>
           </div>
           <div class="sp-summary-title">Quick Summary</div>
@@ -1770,8 +1791,8 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
                 "
               >
 
-                <img
-                  src="./assets/Logo/logo.png"
+                <img loading="lazy" decoding="async"
+                  src="./assets/Logo/logo-512.png"
                   alt="Debating Club of BUBT"
                   onerror="handleLogoError(this)"
                 >
@@ -1783,7 +1804,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
                 <h3
                   style="
-                    font-family:'Space Grotesk',serif;
+                    font-family:'Inter',serif;
                     font-size:1.15rem;
                     font-weight:700;
                     color:var(--text-main);
@@ -2381,7 +2402,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
           <div class="committee-hero-card">
             <div class="committee-avatar-wrap">
-              <div class="nav-logo-box" style="width:72px;height:72px;border-radius:50%;padding:5px;"><img src="./assets/Logo/logo.png" alt="Club logo" onerror="handleLogoError(this)"></div>
+              <div class="nav-logo-box" style="width:72px;height:72px;border-radius:50%;padding:5px;"><img loading="lazy" decoding="async" src="./assets/Logo/logo-512.png" alt="Club logo" onerror="handleLogoError(this)"></div>
               <div>
                 <span class="committee-badge"><i class="fa-solid fa-shield-halved"></i> Verified Committee</span>
                 <h3 style="font-size:1.35rem;color:var(--text-main);margin-top:.55rem;">Leadership Portal</h3>
@@ -2791,6 +2812,10 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
       </div>
 
+      <section id="admin-event-tickets-manager" aria-label="Event registrations and check-in"></section>
+
+      <section id="admin-maintenance-manager" aria-label="Maintenance mode"></section>
+
       <div class="form-card" style="margin-bottom:1.5rem;">
         <div class="admin-section-head">
           <div><h3 style="margin-bottom:.25rem;">Website Control Center</h3><p style="font-size:.72rem;color:var(--text-muted);">Edit the live homepage/portal settings without touching the HTML.</p></div>
@@ -2798,7 +2823,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
         <div class="admin-settings-grid">
           <div>
-            <div class="form-group radar-admin-manager">
+            <div class="form-group radar-admin-manager" id="legacy-notice-manager" hidden aria-hidden="true">
   <div class="radar-admin-manager-heading">
     <div>
       <label class="form-label" style="margin-bottom:.2rem;">Announcement Manager</label>
@@ -2910,7 +2935,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
                 <div class="event-editor-field"><label for="event-editor-title">Event Title <span>*</span></label><input id="event-editor-title" type="text" required maxlength="150" placeholder="e.g. BUBT Inter Department Debate Competition 2026"></div>
                 <div class="event-editor-field"><label for="event-editor-slug">Event Slug</label><input id="event-editor-slug" type="text" placeholder="event-title-url-slug"><small>Used as a readable identifier for this event.</small></div>
                 <div class="event-editor-field"><label for="event-editor-category">Category</label><input id="event-editor-category" type="text" list="event-category-options" placeholder="e.g. Debate Competition"><datalist id="event-category-options"><option value="Debate Competition"><option value="Workshop"><option value="Seminar"><option value="Membership"><option value="Tour"><option value="Competition"><option value="Club Event"></datalist></div>
-                <div class="event-editor-field"><label for="event-editor-photo">Event Image</label><label class="event-image-upload" for="event-editor-photo"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose event image</strong><small>JPG, PNG or WEBP · Maximum 30 MB</small></span><em>Browse</em></label><input id="event-editor-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden><div id="event-editor-photo-status" class="event-image-status">No new image selected. Existing image will be kept when editing.</div><div id="event-editor-photo-preview" class="event-editor-preview"><div class="placeholder"><i class="fa-regular fa-image"></i><span>Event image preview</span></div><img id="event-editor-photo-preview-img" alt="Event image preview"></div></div>
+                <div class="event-editor-field"><label for="event-editor-photo">Event Image</label><label class="event-image-upload" for="event-editor-photo"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose event image</strong><small>JPG, PNG or WEBP · Maximum 30 MB</small></span><em>Browse</em></label><input id="event-editor-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden><div id="event-editor-photo-status" class="event-image-status">No new image selected. Existing image will be kept when editing.</div><div id="event-editor-photo-preview" class="event-editor-preview"><div class="placeholder"><i class="fa-regular fa-image"></i><span>Event image preview</span></div><img loading="lazy" decoding="async" id="event-editor-photo-preview-img" alt="Event image preview"></div></div>
                 <div class="event-editor-field full"><label for="event-editor-short-description">Short Description</label><textarea id="event-editor-short-description" rows="3" maxlength="500" placeholder="Write a short introduction that summarizes this event..."></textarea><small>This short summary can be used in event cards and previews.</small></div>
               </div>
             </section>
@@ -3176,7 +3201,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       </div>
       <div class="form-group"><label class="form-label">Short Bio / Responsibility</label><textarea id="committee-edit-bio" class="form-input" rows="4" style="resize:vertical;" placeholder="Short leadership bio / responsibility summary"></textarea></div>
       <div class="committee-photo-editor">
-        <div id="committee-edit-photo-preview-wrap" class="committee-photo-editor-preview"><i class="fa-solid fa-user-tie"></i><img id="committee-edit-photo-preview" alt="Committee member preview"></div>
+        <div id="committee-edit-photo-preview-wrap" class="committee-photo-editor-preview"><i class="fa-solid fa-user-tie"></i><img loading="lazy" decoding="async" id="committee-edit-photo-preview" alt="Committee member preview"></div>
         <div class="committee-photo-editor-copy">
           <strong>Profile Photo</strong>
           <span>Choose a JPG, PNG or WEBP photo up to 5 MB. The same optimized photo will appear on the public Committee page.</span>
@@ -3229,7 +3254,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <article class="admin-public-identity-card">
         <div class="admin-public-identity-avatar">
           <i id="public-admin-profile-avatar-icon" class="fa-solid fa-user" aria-hidden="true"></i>
-          <img id="public-admin-profile-avatar" alt="Member profile photo" hidden>
+          <img loading="lazy" decoding="async" id="public-admin-profile-avatar" alt="Member profile photo" hidden>
         </div>
         <div class="admin-public-identity-copy">
           <span class="admin-public-identity-kicker">DEBATING CLUB OF BUBT</span>
@@ -3428,8 +3453,8 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
       <div class="footer-brand">
         <div class="footer-brand-logo">
-          <img
-            src="./assets/Logo/logo.png"
+          <img loading="lazy" decoding="async"
+            src="./assets/Logo/logo-512.png"
             alt="Debating Club of BUBT logo"
             onerror="handleLogoError(this)"
           >
@@ -3670,7 +3695,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <input type="hidden" id="edit-id">
 
       <div class="member-editor-photo">
-        <div id="member-editor-photo-preview" class="member-editor-photo-preview"><i class="fa-solid fa-user"></i><img id="edit-photo-preview-img" alt="Member photo preview"></div>
+        <div id="member-editor-photo-preview" class="member-editor-photo-preview"><i class="fa-solid fa-user"></i><img loading="lazy" decoding="async" id="edit-photo-preview-img" alt="Member photo preview"></div>
         <div>
           <div style="font-size:.82rem;font-weight:900;color:var(--text-main);">Profile Photo</div>
           <div style="font-size:.68rem;color:var(--text-muted);margin-top:.18rem;line-height:1.5;">Replace the member photo without changing the member account. JPG, PNG or WEBP up to 5 MB.</div>
@@ -3920,7 +3945,10 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js"></script>
+<script type="module" src="script-firebase-portal.js?v=20261206"></script>
+<script type="module" src="script-maintenance.js?v=20261206"></script>
+<script type="module" src="script-tickets-public.js?v=20261207"></script>
+<script type="module" src="script-tickets-admin.js?v=20261207"></script>
 
 
 
@@ -3993,7 +4021,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <div class="event-view-body">
       <div class="event-view-layout">
         <main class="event-view-main">
-          <img id="event-view-image" class="event-view-hero" alt="Event image" style="display:none;">
+          <img loading="lazy" decoding="async" id="event-view-image" class="event-view-hero" alt="Event image" style="display:none;">
           <div id="event-view-image-placeholder" class="event-editor-preview event-view-image-placeholder"><div class="placeholder"><i class="fa-solid fa-calendar-day"></i><span>Event image</span></div></div>
 
           <section class="event-view-panel">
@@ -4084,7 +4112,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261206"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4120,7 +4148,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <button type="button" class="bkash-payment-close" id="bkash-payment-close" aria-label="Close bKash payment instructions"><i class="fa-solid fa-xmark"></i></button>
     <div class="bkash-payment-brand-row">
       <div class="bkash-payment-logo-wrap" id="payment-modal-brand">
-        <img id="payment-modal-brand-image" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png" alt="Original bKash logo" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;document.getElementById('payment-modal-brand-text').hidden=false">
+        <img loading="lazy" decoding="async" id="payment-modal-brand-image" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png" alt="Original bKash logo" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;document.getElementById('payment-modal-brand-text').hidden=false">
         <span id="payment-modal-brand-text" class="payment-modal-brand-text" hidden>bKash</span>
       </div>
       <span class="bkash-payment-secure"><i class="fa-solid fa-shield-halved"></i> Secure payment instructions</span>
