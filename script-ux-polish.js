@@ -39,13 +39,23 @@
   function wireMenu() {
     const prof = $('header-profile-profile-btn'), dash = $('header-profile-dashboard-btn');
     if (!prof || !dash) return;
-    const isAdmin = () => /admin/i.test(text('header-profile-role'));
+    const isAdmin = () => window.__bubtdcAdminAuthenticated === true;
     prof.addEventListener('click', e => {
       e.stopPropagation();
-      if (isAdmin()) return dash.click();
-      setMode('profile');
-      if (typeof navigate === 'function') navigate('student');
       document.body.click(); // closes the menu
+      if (isAdmin()) {
+        if (typeof navigate === 'function') navigate('admin-profile');
+        try {
+          if (window.__bubtdcAdminWebsiteProfileData) window.bubtdcAdminWebsiteProfile?.renderProfile(window.__bubtdcAdminWebsiteProfileData);
+          window.bubtdcAdminWebsiteProfile?.renderSessions(window.__bubtdcAdminSessionState || {});
+        } catch (_) {}
+      } else {
+        setMode('profile');
+        if (typeof navigate === 'function') navigate('student');
+        const p = panel();
+        // Committee members without a student record: fall back to their portal instead of a login form.
+        if (p && p.classList.contains('hidden-section') && typeof navigate === 'function') navigate('committee-portal');
+      }
       window.scrollTo({ top: 0 });
     });
     // Dashboard keeps its original behaviour; we only make sure the member page opens in dashboard mode.
@@ -69,6 +79,35 @@
     sync();
   }
 
-  function init() { tagPanelChildren(); setMode('dashboard'); watchProfileSources(); wireMenu(); wireMoments(); wireTheme(); }
+  /* ---------- Loading UI: skeleton cards for empty lists, shimmer for "Loading..." text ---------- */
+  function skeletonize(el, count) {
+    if (!el || el.children.length) return;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div'); c.className = 'bub-skel-card'; c.setAttribute('data-skel', '');
+      c.innerHTML = '<span class="bub-skel-img"></span><span class="bub-skel-line w60"></span><span class="bub-skel-line w40"></span>';
+      frag.appendChild(c);
+    }
+    el.appendChild(frag);
+    const clear = () => el.querySelectorAll('[data-skel]').forEach(n => n.remove());
+    const mo = new MutationObserver(() => { if (Array.from(el.children).some(n => !n.hasAttribute('data-skel'))) { clear(); mo.disconnect(); } });
+    mo.observe(el, { childList: true });
+    setTimeout(() => { clear(); mo.disconnect(); }, 8000);
+  }
+  function markLoadingText() {
+    document.querySelectorAll('[id^="admin-account-"], #public-admin-profile-name, #public-admin-profile-role, #committee-manager-status span').forEach(el => {
+      el.classList.toggle('bub-skel-text', /^\s*Loading/i.test(el.textContent || ''));
+    });
+  }
+  function wireLoading() {
+    skeletonize($('public-events-grid'), 3);
+    skeletonize($('public-past-events-grid'), 3);
+    let raf = 0;
+    new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(markLoadingText); })
+      .observe(document.body, { childList: true, characterData: true, subtree: true });
+    markLoadingText();
+  }
+
+  function init() { wireLoading(); tagPanelChildren(); setMode('dashboard'); watchProfileSources(); wireMenu(); wireMoments(); wireTheme(); }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();
