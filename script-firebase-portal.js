@@ -4113,6 +4113,8 @@ receipt_no: buildReceiptNumber(member)
           ? "Email/password sign-in is not enabled in Firebase Authentication."
           : code === "auth/unauthorized-domain"
             ? "This Vercel domain is not authorized in Firebase Authentication settings."
+            : ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(code)
+              ? "Incorrect email or password. Check both and try again, or ask the club administration to reset your password."
             : code === "auth/too-many-requests"
               ? "Too many login attempts. Please wait a moment and try again."
               : code === "auth/network-request-failed"

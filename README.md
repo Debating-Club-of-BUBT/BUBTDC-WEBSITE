@@ -81,4 +81,6 @@ Read `docs/dev-notes/EVENT-TICKETS.md` first, and publish the updated `firestore
 
 Event registration and tickets now live on `register.html`, and check-in on `scan.html` (separate light pages, same Firebase project). Volunteers enrol their phone with a code generated in Admin Dashboard -> Registrations -> Scanner access. Read `docs/dev-notes/SCANNER-ENROLLMENT-AND-STANDALONE-PAGES.md` and publish the updated `firestore.rules`.
 
-Update 2 (7 Dec 2026): participant team registration, club-branded QR, instant enrollment codes, faster loading screen, pre-compiled Tailwind and a phone pass. Details: `docs/dev-notes/SCANNER-ENROLLMENT-AND-STANDALONE-PAGES.md` (bottom) and `docs/dev-notes/TAILWIND-BUILD.md`.
+## Team registration, branded QR, faster opening (8 December 2026)
+
+Participants register as a team (Team Leader, 2 Debaters, Team Representative) with one QR ticket; the QR now carries the club logo; scanner enrollment codes generate instantly; the website opens with a complete logo loader from the first frame. Read `docs/dev-notes/TEAM-REGISTRATION-AND-BRANDED-QR.md` and publish the updated `firestore.rules`.

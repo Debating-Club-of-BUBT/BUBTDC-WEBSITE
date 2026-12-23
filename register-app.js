@@ -9,7 +9,8 @@
    ========================================================================== */
 import {
   FIREBASE_CONFIG, FIREBASE_SDK, COL, ROLES, ROLE_MAP, esc, el, newTicketId, newShortCode, dedupeKey,
-  ticketLink, formatDate, formatDateTime, getSavedTickets, saveTicketLocally, drawBrandQr, qrCanvas, teamMembers, loadLogo,
+  ticketLink, formatDate, formatDateTime, getSavedTickets, saveTicketLocally, teamInfo,
+  drawBrandedQr, brandedQrCanvas, loadImageCached, BRAND_FULL_LOGO_SRC, roundedPath,
   restGetDoc, restBatchGet, parseBatchGet, decodeFields
 } from "./script-tickets-shared.js";
 import { createMailer, emailEnabledFor } from "./script-tickets-email.js";
@@ -40,6 +41,7 @@ const P = {
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/>'
 };
 const ic = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ""}</svg>`;
+const MEMBER_COLORS = { "Team Leader": "#38a9e0", "Debater 1": "#8b5cf6", "Debater 2": "#14b8a6", "Team Representative": "#f59e0b" };
 const ROLE_ICON = { participant: "mic", core_adjudicator: "gavel", invited_adjudicator: "mail", independent_adjudicator: "scale", volunteer: "heart", guest: "user" };
 const roleIc = key => ic(ROLE_ICON[key] || "user");
 
@@ -54,7 +56,7 @@ const ADJ_FIELDS = [
   { k: "tournaments", label: "Tournaments adjudicated (optional)", type: "textarea", max: 200 }
 ];
 const EXTRA_FIELDS = {
-  participant: [], // participants register as a team, see TEAM_* below
+  participant: [],   // participants register as a TEAM: see TEAM_CARDS / renderTeamForm below
   core_adjudicator: ADJ_FIELDS, invited_adjudicator: ADJ_FIELDS, independent_adjudicator: ADJ_FIELDS,
   volunteer: [
     { k: "team", label: "Preferred team", type: "select", options: VOLUNTEER_TEAMS, req: true },
@@ -67,6 +69,48 @@ const EXTRA_FIELDS = {
 };
 const PHONE_RE = /^\+?[0-9][0-9\s-]{8,18}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/* ------------------------------------------------------------ team (participants) */
+/*
+ * One Participant registration = one team = ONE ticket and ONE QR code:
+ *   Team Leader (main contact, owns the ticket) + Debater 1 + Debater 2 + Team Representative.
+ * The Team Leader's details are the ticket's own name / email / phone / student_id fields; everybody else
+ * is stored in `extra` (keys below), so the existing Firestore structure, admin tools and e-mails keep working.
+ */
+const REP_RELATIONS = ["Coach / Trainer", "Faculty advisor", "Club representative", "Team member", "Other"];
+const TEAM_CARDS = [
+  { id: "leader", title: "Team Leader", color: "#38a9e0", badge: "Main contact",
+    hint: "Your ticket and every email go to the Team Leader.",
+    fields: [
+      { k: "leader_name", label: "Full name", type: "text", max: 80, req: true, auto: "name" },
+      { k: "leader_student_id", label: "Student ID (optional)", type: "text", max: 32, auto: "off" },
+      { k: "leader_phone", label: "Mobile number", type: "tel", max: 20, req: true, auto: "tel", inputmode: "tel" },
+      { k: "leader_email", label: "Email address", type: "email", max: 100, req: true, auto: "email", inputmode: "email" }
+    ] },
+  { id: "d1", title: "Debater 1", color: "#8b5cf6", hint: "First speaker of the team.",
+    fields: [
+      { k: "debater_1_name", label: "Full name", type: "text", max: 80, req: true },
+      { k: "debater_1_student_id", label: "Student ID (optional)", type: "text", max: 32 },
+      { k: "debater_1_phone", label: "Mobile number (optional)", type: "tel", max: 20, inputmode: "tel" },
+      { k: "debater_1_email", label: "Email address (optional)", type: "email", max: 100, inputmode: "email" }
+    ] },
+  { id: "d2", title: "Debater 2", color: "#14b8a6", hint: "Second speaker of the team.",
+    fields: [
+      { k: "debater_2_name", label: "Full name", type: "text", max: 80, req: true },
+      { k: "debater_2_student_id", label: "Student ID (optional)", type: "text", max: 32 },
+      { k: "debater_2_phone", label: "Mobile number (optional)", type: "tel", max: 20, inputmode: "tel" },
+      { k: "debater_2_email", label: "Email address (optional)", type: "email", max: 100, inputmode: "email" }
+    ] },
+  { id: "rep", title: "Team Representative", color: "#f59e0b", badge: "Contact for organisers",
+    hint: "The person the organisers contact about the team (coach, advisor, or a team member).",
+    fields: [
+      { k: "rep_name", label: "Full name", type: "text", max: 80, req: true },
+      { k: "rep_role", label: "Relation to the team", type: "select", options: REP_RELATIONS, req: true },
+      { k: "rep_phone", label: "Mobile number", type: "tel", max: 20, req: true, inputmode: "tel" },
+      { k: "rep_email", label: "Email address (optional)", type: "email", max: 100, inputmode: "email" }
+    ] }
+];
+const TEAM_EXPERIENCE = { k: "experience", label: "Team debating experience", type: "select", options: EXPERIENCE_DEBATE, req: true };
 
 /* ------------------------------------------------------------------ basics */
 const $ = id => document.getElementById(id);
@@ -230,7 +274,7 @@ function renderRoles() {
     return `<button type="button" class="role" data-role="${r.key}" style="--c:${r.color}"${full ? " disabled" : ""}>
       <span class="role-ic">${roleIc(r.key)}</span>
       <span><strong>${esc(r.label)}</strong><small>${esc(r.desc)}</small>
-        <span class="tag ${rc.approval === "manual" ? "" : "ok"}">${rc.approval === "manual" ? "Needs approval" : "Instant ticket"}</span>${rc.capacity > 0 ? `<span class="tag ${full ? "bad" : ""}">${full ? "Full" : left + (r.key === "participant" ? " team slot" : " seat") + (left === 1 ? "" : "s") + " left"}</span>` : ""}</span>
+        <span class="tag ${rc.approval === "manual" ? "" : "ok"}">${rc.approval === "manual" ? "Needs approval" : "Instant ticket"}</span>${rc.capacity > 0 ? `<span class="tag ${full ? "bad" : ""}">${full ? "Full" : left + " seat" + (left === 1 ? "" : "s") + " left"}</span>` : ""}</span>
       <span class="chev">${ic("chev")}</span></button>`;
   }).join("");
   panel.innerHTML = `${stepper(1)}<div class="body">
@@ -255,44 +299,11 @@ function fieldHtml(f) {
   return `<div class="field${wide}"><label for="${id}">${esc(f.label)}${star}</label>${control}<div class="err" id="err-${f.k}"></div></div>`;
 }
 
-/* ----------------------------------------------------- team (participant) form */
-const TEAM_MEMBERS = [
-  { key: "l", title: "Team Leader", note: "Leads the team. Full contact details are needed.", fields: [["name", "Full name", "text", 80, "name"], ["sid", "Student ID", "text", 32, "off"], ["phone", "Mobile number", "tel", 20, "tel"], ["email", "Email address", "email", 100, "email"]] },
-  { key: "d2", title: "Debater 2", note: "", fields: [["name", "Full name", "text", 80, "name"], ["sid", "Student ID", "text", 32, "off"], ["phone", "Mobile number", "tel", 20, "tel"]] },
-  { key: "d3", title: "Debater 3", note: "", fields: [["name", "Full name", "text", 80, "name"], ["sid", "Student ID", "text", 32, "off"], ["phone", "Mobile number", "tel", 20, "tel"]] }
-];
-const memberField = (prefix, [k, label, type, max, auto]) =>
-  fieldHtml({ k: prefix + "_" + k, label, type, max, req: true, auto: auto === "off" ? "off" : auto, inputmode: type === "tel" ? "tel" : type === "email" ? "email" : undefined });
-
-function teamFormHtml() {
-  const num = n => `<span class="mnum">${n}</span>`;
-  return `
-    <div class="sep">Team</div>
-    <div class="grid2">
-      ${fieldHtml({ k: "team_name", label: "Team name", type: "text", max: 80, req: true })}
-      ${fieldHtml({ k: "institution", label: "University / Organisation", type: "text", max: 100, req: true, auto: "organization" })}
-      ${fieldHtml({ k: "experience", label: "Team experience", type: "select", options: EXPERIENCE_DEBATE, req: true })}
-    </div>
-    ${TEAM_MEMBERS.map((m, i) => `
-      <div class="sep">${num(i + 1)} ${esc(m.title)}</div>
-      ${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ""}
-      <div class="grid2">${m.fields.map(f => memberField(m.key, f)).join("")}</div>`).join("")}
-    <div class="sep">${num(4)} Team Representative</div>
-    <p class="mnote">Our contact person for the team. The ticket and all updates are sent to this email.</p>
-    <label class="consent rep-same"><input type="checkbox" id="rep-same"><span>The team leader is also the team representative</span></label>
-    <div id="rep-fields" class="grid2">
-      ${fieldHtml({ k: "r_name", label: "Full name", type: "text", max: 80, req: true, auto: "off" })}
-      ${fieldHtml({ k: "r_phone", label: "Mobile number", type: "tel", max: 20, req: true, auto: "off", inputmode: "tel" })}
-      ${fieldHtml({ k: "r_email", label: "Email address", type: "email", max: 100, req: true, auto: "off", inputmode: "email" })}
-      ${fieldHtml({ k: "r_role", label: "Role (optional)", type: "text", max: 60, auto: "off" })}
-    </div>`;
-}
-
 function renderForm(roleKey) {
+  if (roleKey === "participant") { renderTeamForm(); return; }
   const { cfg } = current;
   const role = ROLE_MAP[roleKey];
   const rc = cfg.roles[roleKey];
-  const isTeam = roleKey === "participant";
   const common = [
     { k: "name", label: "Full name", type: "text", max: 80, req: true, auto: "name" },
     { k: "email", label: "Email address", type: "email", max: 100, req: true, auto: "email", inputmode: "email" },
@@ -301,22 +312,19 @@ function renderForm(roleKey) {
   ];
   if (roleKey !== "guest") common.push({ k: "student_id", label: "Student ID (if applicable)", type: "text", max: 32 });
   const extras = EXTRA_FIELDS[roleKey] || [];
-  const pickedNote = isTeam
-    ? "One team = 1 team leader, 2 debaters and a team representative. You get one QR ticket for the whole team."
-    : rc.approval === "manual" ? "The organisers will review your registration before your ticket is confirmed." : "Your ticket is confirmed instantly after you submit.";
 
   panel.innerHTML = `${stepper(2)}<div class="body">
     <button type="button" class="back" id="back">${ic("back")} Change role</button>
     <div class="picked" style="--c:${role.color}"><span class="role-ic" style="--c:${role.color}">${roleIc(roleKey)}</span>
-      <div><strong>${esc(isTeam ? "Participant \u2014 team registration" : role.label)}</strong><small>${esc(pickedNote)}</small></div></div>
+      <div><strong>${esc(role.label)}</strong><small>${rc.approval === "manual" ? "The organisers will review your registration before your ticket is confirmed." : "Your ticket is confirmed instantly after you submit."}</small></div></div>
     <form id="form" novalidate>
-      ${isTeam ? teamFormHtml() : `<div class="grid2">${common.map(fieldHtml).join("")}</div>`}
+      <div class="grid2">${common.map(fieldHtml).join("")}</div>
       ${extras.length ? `<div class="sep">${esc(role.label)} details</div><div class="grid2">${extras.map(fieldHtml).join("")}</div>` : ""}
       <div class="field" style="margin-top:14px"><label for="f-note">Anything else we should know? (optional)</label><textarea id="f-note" name="note" rows="2" maxlength="300"></textarea></div>
       <label class="consent"><input type="checkbox" id="f-consent"><span>I confirm the information above is correct and agree to be contacted about this event.</span></label>
       <div class="err" id="err-consent" style="margin-left:28px"></div>
       <div class="alert" id="form-error" role="alert" hidden>${ic("alert")}<span></span></div>
-      <div class="submit-row"><button type="submit" class="btn primary block" id="submit">${ic("ticket")} ${rc.approval === "manual" ? "Submit registration" : isTeam ? "Register team & get ticket" : "Get my ticket"}</button></div>
+      <div class="submit-row"><button type="submit" class="btn primary block" id="submit">${ic("ticket")} ${rc.approval === "manual" ? "Submit registration" : "Get my ticket"}</button></div>
     </form></div>`;
 
   $("back").addEventListener("click", () => { history.replaceState(null, "", location.pathname + "?event=" + encodeURIComponent(eventId)); renderRoles(); });
@@ -326,66 +334,142 @@ function renderForm(roleKey) {
     const t = e.target;
     if (t.getAttribute?.("aria-invalid")) { t.removeAttribute("aria-invalid"); const er = $("err-" + t.name); if (er) er.textContent = ""; }
   });
-  $("rep-same")?.addEventListener("change", e => { $("rep-fields").hidden = e.target.checked; });
-  (form.elements.name || form.elements.team_name)?.focus({ preventScroll: true });
+  form.elements.name?.focus({ preventScroll: true });
 }
 
-const val = (form, n) => (form.elements[n]?.value || "").trim();
+
+/* ---------------------------------------------------------------- team form */
+function teamCardHtml(card, index) {
+  const sameRep = card.id === "rep"
+    ? `<label class="same-rep"><input type="checkbox" id="rep-same"><span>The Team Leader is also the Team Representative</span></label>` : "";
+  return `<section class="team-card" id="card-${card.id}" style="--c:${card.color}" role="group" aria-labelledby="th-${card.id}">
+    <div class="team-head"><span class="team-num">${index + 1}</span>
+      <div><strong id="th-${card.id}">${esc(card.title)}</strong><small>${esc(card.hint)}</small></div>
+      ${card.badge ? `<span class="team-tag">${esc(card.badge)}</span>` : ""}</div>
+    ${sameRep}
+    <div class="grid2" id="fields-${card.id}">${card.fields.map(fieldHtml).join("")}</div>
+  </section>`;
+}
+
+function renderTeamForm() {
+  const { cfg } = current;
+  const role = ROLE_MAP.participant;
+  const rc = cfg.roles.participant;
+  panel.innerHTML = `${stepper(2)}<div class="body">
+    <button type="button" class="back" id="back">${ic("back")} Change role</button>
+    <div class="picked" style="--c:${role.color}"><span class="role-ic" style="--c:${role.color}">${roleIc("participant")}</span>
+      <div><strong>Participant \u00b7 Team registration</strong><small>${rc.approval === "manual" ? "The organisers will review your team before the ticket is confirmed." : "Your team ticket is confirmed instantly after you submit."} One team gets one QR ticket.</small></div></div>
+    <form id="form" novalidate>
+      <div class="sep">Your team</div>
+      <div class="team-legend" aria-hidden="true">${TEAM_CARDS.map((c, i) => `<span class="team-chip" style="--c:${c.color}"><b>${i + 1}</b>${esc(c.title)}</span>`).join("")}</div>
+      <div class="grid2" style="margin-top:12px">
+        ${fieldHtml({ k: "team_name", label: "Team name", type: "text", max: 60, req: true })}
+        ${fieldHtml({ k: "institution", label: "University / Institution", type: "text", max: 100, req: true, auto: "organization" })}
+        ${fieldHtml(TEAM_EXPERIENCE)}
+      </div>
+      ${TEAM_CARDS.map(teamCardHtml).join("")}
+      <div class="field" style="margin-top:16px"><label for="f-note">Anything else we should know? (optional)</label><textarea id="f-note" name="note" rows="2" maxlength="300"></textarea></div>
+      <label class="consent"><input type="checkbox" id="f-consent"><span>I confirm that the information above is correct, that every member of the team agrees to take part, and that we agree to be contacted about this event.</span></label>
+      <div class="err" id="err-consent" style="margin-left:28px"></div>
+      <div class="alert" id="form-error" role="alert" hidden>${ic("alert")}<span></span></div>
+      <div class="submit-row"><button type="submit" class="btn primary block" id="submit">${ic("ticket")} ${rc.approval === "manual" ? "Submit team registration" : "Get my team ticket"}</button></div>
+    </form></div>`;
+
+  $("back").addEventListener("click", () => { history.replaceState(null, "", location.pathname + "?event=" + encodeURIComponent(eventId)); renderRoles(); });
+  const form = $("form");
+  form.addEventListener("submit", e => { e.preventDefault(); submitForm("participant", form); });
+  form.addEventListener("input", e => {
+    const t = e.target;
+    if (t.getAttribute?.("aria-invalid")) { t.removeAttribute("aria-invalid"); const er = $("err-" + t.name); if (er) er.textContent = ""; }
+  });
+  const same = $("rep-same");
+  same.addEventListener("change", () => {
+    $("fields-rep").hidden = same.checked;
+    $("card-rep").classList.toggle("is-same", same.checked);
+  });
+  form.elements.team_name?.focus({ preventScroll: true });
+}
+
+/** Reads the team form into the same {name,email,phone,institution,student_id,note,extra} shape as every other role. */
+function collectTeamForm(form) {
+  const val = n => (form.elements[n]?.value || "").trim();
+  const sameRep = !!$("rep-same")?.checked;
+  const extra = {
+    team_name: val("team_name"), experience: val("experience"),
+    debater_1_name: val("debater_1_name"), debater_1_student_id: val("debater_1_student_id"), debater_1_phone: val("debater_1_phone"), debater_1_email: val("debater_1_email").toLowerCase(),
+    debater_2_name: val("debater_2_name"), debater_2_student_id: val("debater_2_student_id"), debater_2_phone: val("debater_2_phone"), debater_2_email: val("debater_2_email").toLowerCase(),
+    rep_name: sameRep ? val("leader_name") : val("rep_name"),
+    rep_role: sameRep ? "Team Leader" : val("rep_role"),
+    rep_phone: sameRep ? val("leader_phone") : val("rep_phone"),
+    rep_email: sameRep ? val("leader_email").toLowerCase() : val("rep_email").toLowerCase()
+  };
+  return {
+    name: val("leader_name"), email: val("leader_email").toLowerCase(), phone: val("leader_phone"),
+    institution: val("institution"), student_id: val("leader_student_id"), note: val("note"), extra, sameRep
+  };
+}
+
+function validateTeam(form, v) {
+  const problems = [];
+  const bad = (name, message) => problems.push({ name, message });
+  const x = v.extra;
+  if (x.team_name.length < 2) bad("team_name", "Please enter your team name.");
+  if (v.institution.length < 2) bad("institution", "Please enter your university or institution.");
+  if (!x.experience) bad("experience", "Please complete this field.");
+
+  if (v.name.length < 3) bad("leader_name", "Please enter the Team Leader\u2019s full name.");
+  if (!PHONE_RE.test(v.phone)) bad("leader_phone", "Please enter a valid mobile number (digits only, e.g. 01XXXXXXXXX).");
+  if (!EMAIL_RE.test(v.email)) bad("leader_email", "Please enter a valid email address.");
+
+  [1, 2].forEach(n => {
+    if (x[`debater_${n}_name`].length < 3) bad(`debater_${n}_name`, `Please enter Debater ${n}\u2019s full name.`);
+    if (x[`debater_${n}_phone`] && !PHONE_RE.test(x[`debater_${n}_phone`])) bad(`debater_${n}_phone`, "Please enter a valid mobile number or leave it empty.");
+    if (x[`debater_${n}_email`] && !EMAIL_RE.test(x[`debater_${n}_email`])) bad(`debater_${n}_email`, "Please enter a valid email address or leave it empty.");
+  });
+
+  if (!v.sameRep) {
+    if (x.rep_name.length < 3) bad("rep_name", "Please enter the Team Representative\u2019s full name.");
+    if (!x.rep_role) bad("rep_role", "Please choose the relation to the team.");
+    if (!PHONE_RE.test(x.rep_phone)) bad("rep_phone", "Please enter a valid mobile number (digits only, e.g. 01XXXXXXXXX).");
+    if (x.rep_email && !EMAIL_RE.test(x.rep_email)) bad("rep_email", "Please enter a valid email address or leave it empty.");
+  }
+
+  // the three team members must be three different people
+  const members = [
+    { who: "the Team Leader", id: v.student_id, email: v.email, fid: "leader_student_id", femail: "leader_email" },
+    { who: "Debater 1", id: x.debater_1_student_id, email: x.debater_1_email, fid: "debater_1_student_id", femail: "debater_1_email" },
+    { who: "Debater 2", id: x.debater_2_student_id, email: x.debater_2_email, fid: "debater_2_student_id", femail: "debater_2_email" }
+  ];
+  const ids = new Map(), mails = new Map();
+  members.forEach(m => {
+    const id = m.id.toLowerCase(), em = m.email.toLowerCase();
+    if (id) { if (ids.has(id)) bad(m.fid, `This Student ID is already used for ${ids.get(id)}.`); else ids.set(id, m.who); }
+    if (em) { if (mails.has(em)) bad(m.femail, `This email is already used for ${mails.get(em)}.`); else mails.set(em, m.who); }
+  });
+
+  if (!form.querySelector("#f-consent").checked) bad("consent", "Please tick the confirmation box to continue.");
+  return problems;
+}
 
 function collectForm(form, roleKey) {
-  const values = { name: val(form, "name"), email: val(form, "email").toLowerCase(), phone: val(form, "phone"), institution: val(form, "institution"), student_id: val(form, "student_id"), note: val(form, "note"), extra: {} };
+  const val = n => (form.elements[n]?.value || "").trim();
+  const values = { name: val("name"), email: val("email").toLowerCase(), phone: val("phone"), institution: val("institution"), student_id: val("student_id"), note: val("note"), extra: {} };
   (EXTRA_FIELDS[roleKey] || []).forEach(f => {
     values.extra[f.k] = f.type === "checks"
       ? Array.from(form.querySelectorAll(`[data-checks="${f.k}"] input:checked`)).map(i => i.value).join(", ")
-      : val(form, f.k);
+      : val(f.k);
   });
   return values;
-}
-
-/** Turns the team form into the ticket fields. One ticket (and one QR) per team. */
-function collectTeam(form) {
-  const m = (p, withEmail) => ({ name: val(form, p + "_name"), student_id: val(form, p + "_sid"), phone: val(form, p + "_phone"), ...(withEmail ? { email: val(form, p + "_email").toLowerCase() } : {}) });
-  const leader = m("l", true), d2 = m("d2"), d3 = m("d3");
-  const same = $("rep-same").checked;
-  const rep = same
-    ? { name: leader.name, phone: leader.phone, email: leader.email, designation: "Team Leader" }
-    : { name: val(form, "r_name"), phone: val(form, "r_phone"), email: val(form, "r_email").toLowerCase(), designation: val(form, "r_role") };
-  const teamName = val(form, "team_name").replace(/\s+/g, " ");
-  return {
-    name: teamName, email: rep.email, phone: rep.phone, institution: val(form, "institution"), student_id: leader.student_id, note: val(form, "note"),
-    extra: { team_name: teamName, experience: val(form, "experience"), leader, debater_2: d2, debater_3: d3, representative: rep },
-    repSame: same
-  };
 }
 
 function validate(form, roleKey, v) {
   const problems = [];
   const bad = (name, message) => problems.push({ name, message });
-  if (roleKey === "participant") {
-    const e = v.extra;
-    if (v.name.length < 3) bad("team_name", "Please enter your team name (at least 3 letters).");
-    if (v.institution.length < 2) bad("institution", "Please enter your university or organisation.");
-    if (!e.experience) bad("experience", "Please select your team\u2019s experience.");
-    [["l", "Team Leader", e.leader], ["d2", "Debater 2", e.debater_2], ["d3", "Debater 3", e.debater_3]].forEach(([p, title, mem]) => {
-      if (mem.name.length < 3) bad(p + "_name", `Please enter the full name of ${title}.`);
-      if (mem.student_id.length < 3) bad(p + "_sid", "Please enter the Student ID.");
-      if (!PHONE_RE.test(mem.phone)) bad(p + "_phone", "Please enter a valid mobile number (e.g. 01XXXXXXXXX).");
-    });
-    if (!EMAIL_RE.test(e.leader.email)) bad("l_email", "Please enter a valid email address.");
-    const ids = [e.leader.student_id, e.debater_2.student_id, e.debater_3.student_id].map(x => x.toLowerCase());
-    ["d2", "d3"].forEach((p, i) => { const id = ids[i + 1]; if (id && ids.filter(x => x === id).length > 1) bad(p + "_sid", "Each team member needs a different Student ID."); });
-    if (!v.repSame) {
-      if (e.representative.name.length < 3) bad("r_name", "Please enter the representative\u2019s full name.");
-      if (!PHONE_RE.test(e.representative.phone)) bad("r_phone", "Please enter a valid mobile number.");
-      if (!EMAIL_RE.test(e.representative.email)) bad("r_email", "Please enter a valid email address.");
-    }
-  } else {
-    if (v.name.length < 3) bad("name", "Please enter your full name.");
-    if (!EMAIL_RE.test(v.email)) bad("email", "Please enter a valid email address.");
-    if (!PHONE_RE.test(v.phone)) bad("phone", "Please enter a valid mobile number (digits only, e.g. 01XXXXXXXXX).");
-    if (v.institution.length < 2) bad("institution", "Please enter your university or organisation.");
-    (EXTRA_FIELDS[roleKey] || []).forEach(f => { if (f.req && !v.extra[f.k]) bad(f.k, "Please complete this field."); });
-  }
+  if (v.name.length < 3) bad("name", "Please enter your full name.");
+  if (!EMAIL_RE.test(v.email)) bad("email", "Please enter a valid email address.");
+  if (!PHONE_RE.test(v.phone)) bad("phone", "Please enter a valid mobile number (digits only, e.g. 01XXXXXXXXX).");
+  if (v.institution.length < 2) bad("institution", "Please enter your university or organisation.");
+  (EXTRA_FIELDS[roleKey] || []).forEach(f => { if (f.req && !v.extra[f.k]) bad(f.k, "Please complete this field."); });
   if (!form.querySelector("#f-consent").checked) bad("consent", "Please tick the confirmation box to continue.");
   return problems;
 }
@@ -402,8 +486,8 @@ async function submitForm(roleKey, form) {
   showFormError("");
   form.querySelectorAll("[aria-invalid]").forEach(n => n.removeAttribute("aria-invalid"));
   form.querySelectorAll(".err").forEach(n => { n.textContent = ""; });
-  const values = roleKey === "participant" ? collectTeam(form) : collectForm(form, roleKey);
-  const problems = validate(form, roleKey, values);
+  const values = roleKey === "participant" ? collectTeamForm(form) : collectForm(form, roleKey);
+  const problems = roleKey === "participant" ? validateTeam(form, values) : validate(form, roleKey, values);
   if (problems.length) {
     problems.forEach(p => {
       const node = form.elements[p.name];
@@ -440,15 +524,12 @@ async function submitForm(roleKey, form) {
   const id = newTicketId();
   const status = rc.approval === "manual" ? "pending" : "confirmed";
   const extra = Object.fromEntries(Object.entries(values.extra).filter(([, value]) => value));
-  const dedupeSource = roleKey === "participant"
-    ? "team|" + values.institution.toLowerCase().replace(/\s+/g, " ") + "|" + values.name.toLowerCase().replace(/\s+/g, " ")
-    : values.email;
   const ticket = {
     event_id: String(cfg.id), event_title: String(cfg.event_title || ""), event_date: String(cfg.event_date || ""),
     event_time: String(cfg.event_time || ""), venue: String(cfg.venue || ""), role: roleKey, status,
     name: values.name, email: values.email, phone: values.phone, institution: values.institution,
     student_id: values.student_id, extra, note: values.note, short_code: newShortCode(),
-    dedupe_key: await dedupeKey(cfg.id, dedupeSource), checked_in: false, created_at: Date.now()
+    dedupe_key: await dedupeKey(cfg.id, values.email), checked_in: false, created_at: Date.now()
   };
 
   try {
@@ -555,18 +636,19 @@ function renderTicket(t, id, opts) {
   else if (pending) banner = `<div class="banner wait">${ic("hourglass")}<div><strong>Pending approval</strong><span>The organisers will review your registration. This page updates by itself \u2014 keep this link.</span></div></div>`;
   else if (rejected) banner = `<div class="banner bad">${ic("xcircle")}<div><strong>Not approved</strong><span>Please contact the organisers if you think this is a mistake.</span></div></div>`;
 
-  const members = teamMembers(t);
+  const team = teamInfo(t);
   const details = [["Date", formatDate(t.event_date)], ["Time", t.event_time], ["Venue", t.venue], ["Institution", t.institution]].filter(r => r[1]);
   const wrap = app.querySelector(".ticket-wrap");
   wrap.innerHTML = `<article class="ticket" style="--c:${role.color}">
-      <header class="ticket-head"><img class="ticket-logo" src="assets/Logo/logo-96.png" width="52" height="52" alt=""><span class="ticket-brand">DEBATING CLUB OF BUBT</span><h1>${esc(t.event_title)}</h1>
-        <span class="ticket-role">${roleIc(t.role)} ${esc(role.label)}${members.length ? " \u00b7 Team" : ""}</span></header>
+      <header class="ticket-head"><img class="ticket-logo" src="assets/Logo/logo-192.png" width="64" height="64" alt="Debating Club of BUBT"><span class="ticket-brand">DEBATING CLUB OF BUBT</span><h1>${esc(t.event_title)}</h1>
+        <span class="ticket-role">${roleIc(t.role)} ${esc(role.label)}</span></header>
       <div class="ticket-body">
         ${opts.justRegistered ? `<p class="success">${ic("check")} ${pending ? "Registration received!" : "You\u2019re registered!"}</p><div id="mail-note"></div>` : ""}
         ${banner}
-        <div class="t-name">${members.length ? '<small class="t-kicker">TEAM</small>' : ""}${esc(t.name)}</div>
+        <div class="t-name">${esc(team ? team.name : t.name)}</div>
+        ${team ? `<p class="t-teamsub">Team registration \u00b7 ${team.members.length} people</p>` : ""}
         <dl class="t-details">${details.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        ${members.length ? `<ul class="t-team" aria-label="Team members">${members.map(m => `<li><span class="mrole">${esc(m.label)}</span><strong>${esc(m.name)}</strong>${m.student_id ? `<small>ID ${esc(m.student_id)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+        ${team ? `<div class="t-team"><div class="t-team-title">TEAM MEMBERS</div><ul class="t-members">${team.members.map(m => `<li style="--c:${MEMBER_COLORS[m.role] || "#0a7ab8"}"><i></i><span class="m-role">${esc(m.role)}</span><span class="m-name">${esc(m.name)}${m.note ? `<small>${esc(m.note)}</small>` : ""}</span></li>`).join("")}</ul></div>` : ""}
         <div class="qr-zone" id="qr-zone">${rejected ? "" : confirmed ? '<span class="sub" style="margin:0">Preparing QR code\u2026</span>' : `<div class="qr-locked">${ic("lock")}<span>Your QR code appears here once your registration is approved.</span></div>`}</div>
         <div class="t-code"><span>TICKET CODE</span><strong>${esc(t.short_code)}</strong></div>
         <div class="t-actions">
@@ -592,10 +674,10 @@ function renderTicket(t, id, opts) {
 
   if (confirmed) {
     const zone = $("qr-zone");
-    qrCanvas(ticketLink(id), 640).then(canvas => {
+    brandedQrCanvas(ticketLink(id), 640).then(canvas => {
       if (!zone.isConnected) return;
       zone.textContent = "";
-      if (canvas) { canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "Ticket QR code"); zone.appendChild(canvas); if (t.checked_in) zone.classList.add("used"); }
+      if (canvas) { canvas.classList.add("branded"); canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "Ticket QR code with the club logo"); zone.appendChild(canvas); if (t.checked_in) zone.classList.add("used"); }
       else zone.innerHTML = '<span class="sub" style="margin:0">The QR code could not be generated. Show your ticket code instead.</span>';
     });
     $("dl")?.addEventListener("click", () => downloadTicketPng(t, id, role));
@@ -608,71 +690,99 @@ if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D
 }
 
 async function downloadTicketPng(t, id, role) {
-  const members = teamMembers(t);
-  const lines = [formatDate(t.event_date) + (t.event_time ? " \u00b7 " + t.event_time : ""), t.venue, t.institution].filter(Boolean);
-  const W = 900, qrSize = 560, headH = 400;
-  let y = 480;                                   // name baseline
-  const detailsStart = y + 52;
-  const afterDetails = detailsStart + lines.length * 42;
-  const membersH = members.length ? 24 + members.length * 40 : 0;
-  const qy = afterDetails + membersH + 44;
-  const H = qy + qrSize + 230;
+  const team = teamInfo(t);
+  try { await Promise.all([document.fonts?.load("800 40px Inter"), document.fonts?.load("600 24px Inter")]); } catch (_) {}
+  const logo = await loadImageCached(BRAND_FULL_LOGO_SRC);
+  const W = 900, MAXH = 2600;
   const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = H;
+  canvas.width = W; canvas.height = MAXH;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+  const FONT = "Inter, Arial, sans-serif";
+
+  const fill = (color, x, y, w, h, r) => { ctx.fillStyle = color; ctx.beginPath(); roundedPath(ctx, x, y, w, h, [r, r, r, r]); ctx.fill(); };
+  const wrapLines = (text, maxWidth, maxLines) => {
+    const words = String(text).split(/\s+/); const lines = []; let line = "";
+    for (const word of words) {
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else line = test;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "\u2026"; }
+    return lines;
+  };
+  const fit = (text, maxWidth) => { let s = String(text); while (s.length > 1 && ctx.measureText(s).width > maxWidth) s = s.slice(0, -1); return s.length < String(text).length ? s.trimEnd() + "\u2026" : s; };
+
+  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, MAXH);
+
+  // ---- header with the club logo
+  const headH = 470;
   const grad = ctx.createLinearGradient(0, 0, W, headH);
   grad.addColorStop(0, role.color); grad.addColorStop(1, "#0a2540");
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, headH);
+  ctx.save(); ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.arc(W - 40, 40, 230, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-  const logo = await loadLogo();
+  const lx = W / 2, ly = 118, lr = 78;
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   if (logo) {
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(W / 2, 74, 44, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.arc(W / 2, 74, 41, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, W / 2 - 43, 74 - 43, 86, 86); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr - 4, 0, Math.PI * 2); ctx.clip();
+    const ls = (lr - 4) * 2 * 1.18; ctx.drawImage(logo, lx - ls / 2, ly - ls / 2, ls, ls); ctx.restore();
   }
-  const wrapText = (text, x, yy, maxWidth, lineHeight, maxLines) => {
-    const words = String(text).split(/\s+/); let line = ""; let n = 0;
-    for (const word of words) {
-      const test = line ? line + " " + word : word;
-      if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, yy); yy += lineHeight; line = word; if (++n >= maxLines - 1) break; }
-      else line = test;
-    }
-    ctx.fillText(line, x, yy); return yy + lineHeight;
-  };
-  ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.font = "700 24px Inter, Arial, sans-serif"; ctx.fillText("DEBATING CLUB OF BUBT", W / 2, 158);
-  ctx.fillStyle = "#fff"; ctx.font = "800 50px Inter, Arial, sans-serif";
-  wrapText(t.event_title, W / 2, 228, W - 120, 60, 2);
-  ctx.font = "800 26px Inter, Arial, sans-serif";
-  const label = (role.label + (members.length ? " \u00b7 Team" : "")).toUpperCase();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `700 24px ${FONT}`; ctx.fillText("DEBATING CLUB OF BUBT", W / 2, 244);
+  ctx.fillStyle = "#fff"; ctx.font = `800 50px ${FONT}`;
+  const titleLines = wrapLines(t.event_title, W - 120, 2);
+  titleLines.forEach((line, i) => ctx.fillText(line, W / 2, 308 + i * 58));
+  const pillY = 308 + (titleLines.length - 1) * 58 + 34;
+  ctx.font = `800 26px ${FONT}`;
+  const label = role.label.toUpperCase();
   const lw = ctx.measureText(label).width + 56;
-  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.roundRect(W / 2 - lw / 2, 326, lw, 50, 25); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.fillText(label, W / 2, 360);
+  fill("rgba(0,0,0,.35)", W / 2 - lw / 2, pillY, lw, 48, 24);
+  ctx.fillStyle = "#fff"; ctx.fillText(label, W / 2, pillY + 33);
 
-  ctx.fillStyle = "#fff"; ctx.font = "800 46px Inter, Arial, sans-serif"; ctx.fillText(t.name, W / 2, y);
-  ctx.fillStyle = "#9db0c6"; ctx.font = "500 27px Inter, Arial, sans-serif";
-  let ly = detailsStart;
-  lines.forEach(line => { ctx.fillText(line, W / 2, ly); ly += 42; });
-  if (members.length) {
-    ly += 8;
-    members.forEach(m => {
-      ctx.textAlign = "right"; ctx.fillStyle = "#6f8399"; ctx.font = "600 22px Inter, Arial, sans-serif"; ctx.fillText(m.label.toUpperCase(), W / 2 - 14, ly);
-      ctx.textAlign = "left"; ctx.fillStyle = "#e7eef7"; ctx.font = "700 26px Inter, Arial, sans-serif"; ctx.fillText(m.name, W / 2 + 14, ly);
-      ly += 40;
+  // ---- who / when / where
+  let y = headH + 78;
+  ctx.fillStyle = "#fff"; ctx.font = `800 46px ${FONT}`;
+  wrapLines(team ? team.name : t.name, W - 120, 2).forEach(line => { ctx.fillText(line, W / 2, y); y += 56; });
+  if (team) { ctx.fillStyle = "#7f93aa"; ctx.font = `600 22px ${FONT}`; ctx.fillText("TEAM REGISTRATION", W / 2, y - 6); y += 22; }
+  ctx.fillStyle = "#9db0c6"; ctx.font = `500 28px ${FONT}`;
+  y += 10;
+  [formatDate(t.event_date) + (t.event_time ? " \u00b7 " + t.event_time : ""), t.venue, t.institution].filter(Boolean).forEach(line => { ctx.fillText(fit(line, W - 120), W / 2, y); y += 42; });
+
+  // ---- team members
+  if (team) {
+    y += 14;
+    const bx = 90, bw = W - 180, rowH = 62;
+    ctx.textAlign = "left";
+    team.members.forEach(m => {
+      const c = MEMBER_COLORS[m.role] || "#38a9e0";
+      fill("rgba(255,255,255,.06)", bx, y, bw, rowH - 10, 14);
+      fill(c, bx, y, 8, rowH - 10, 4);
+      ctx.fillStyle = "#9db0c6"; ctx.font = `700 20px ${FONT}`; ctx.fillText(m.role.toUpperCase(), bx + 28, y + 35);
+      ctx.fillStyle = "#fff"; ctx.font = `700 26px ${FONT}`; ctx.fillText(fit(m.name, bw - 300), bx + 300, y + 36);
+      y += rowH;
     });
     ctx.textAlign = "center";
   }
 
-  const qx = (W - qrSize) / 2;
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(qx - 24, qy - 24, qrSize + 48, qrSize + 48, 30); ctx.fill();
-  await drawBrandQr(ctx, ticketLink(id), qx, qy, qrSize, { margin: 1 });
+  // ---- branded QR
+  y += 26;
+  const qrSize = 560, qx = (W - qrSize) / 2, qy = y + 28;
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  fill("#ffffff", qx - 28, qy - 28, qrSize + 56, qrSize + 56, 36); ctx.restore();
+  await drawBrandedQr(ctx, ticketLink(id), qx, qy, qrSize, { verify: true, margin: 2 });
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#9db0c6"; ctx.font = "600 22px Inter, Arial, sans-serif"; ctx.fillText("TICKET CODE", W / 2, qy + qrSize + 82);
-  ctx.fillStyle = "#fff"; ctx.font = "800 48px 'Courier New', monospace"; ctx.fillText(t.short_code, W / 2, qy + qrSize + 142);
-  ctx.fillStyle = "#6f8399"; ctx.font = "500 20px Inter, Arial, sans-serif"; ctx.fillText("Show this ticket at the registration desk", W / 2, H - 40);
+  y = qy + qrSize + 92;
+  ctx.fillStyle = "#9db0c6"; ctx.font = `600 22px ${FONT}`; ctx.fillText("TICKET CODE", W / 2, y);
+  ctx.fillStyle = "#fff"; ctx.font = "800 50px 'Courier New', monospace"; ctx.fillText(t.short_code, W / 2, y + 58);
+  ctx.fillStyle = "#6f8399"; ctx.font = `500 21px ${FONT}`; ctx.fillText("Show this ticket at the registration desk", W / 2, y + 112);
+  ctx.fillStyle = "#4f95d4"; ctx.font = `italic 600 21px ${FONT}`; ctx.fillText("Learn to Debate, Debate to Learn", W / 2, y + 148);
+  const H = Math.min(MAXH, Math.ceil(y + 190));
 
-  canvas.toBlob(blob => {
+  const out = document.createElement("canvas");
+  out.width = W; out.height = H;
+  out.getContext("2d").drawImage(canvas, 0, 0, W, H, 0, 0, W, H);
+  out.toBlob(blob => {
     if (!blob) { toast("Could not create the image. Take a screenshot instead.", true); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

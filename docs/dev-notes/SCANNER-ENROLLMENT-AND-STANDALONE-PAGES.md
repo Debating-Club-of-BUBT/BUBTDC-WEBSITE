@@ -41,29 +41,3 @@ Security notes
 2. Generate a code (1 phone) -> enrol a second phone -> scan the ticket -> try the same code on a third phone (must be refused).
 3. Cancel the code / revoke the phone and confirm the scanner stops.
 4. Rules were written without access to your live Firebase. Check them once in the Rules Playground.
-
----
-
-# Update 2 (7 Dec 2026): team registration, branded QR, loader, phone pass
-
-## Participant = team registration
-Role **Participant** now registers a **team**: Team name, institution, team experience, **Team Leader** (name, student ID, mobile, email), **Debater 2**, **Debater 3** (name, student ID, mobile) and a **Team Representative** (name, mobile, email, optional role; tick "the team leader is also the representative" to skip). 
-- One team = **one ticket and one QR** for the whole team. The ticket and all e-mails go to the representative's address. Capacity counts **teams**.
-- Ticket `name` = team name; members are stored in `extra` (`leader`, `debater_2`, `debater_3`, `representative`). No rules change was needed (still 6 entries, limit is 8).
-- Duplicate protection for teams: same institution + same team name for the same event. Student IDs inside a team must differ.
-- Admin -> ticket details and the CSV export list every member. The scanner shows team name, leader and representative and lets you search by any member name.
-- Other roles (adjudicators, volunteers, guests) stay individual.
-
-## Club-branded QR
-Tickets (page, downloaded PNG) and enrollment QR now use rounded gradient modules, custom corner squares and the club logo in the centre. Error correction is level H and the logo covers ~5 % of the code; it was decoded successfully down to 130 px in tests. Ticket PNG also carries the logo and the team list.
-Note: e-mails sent through EmailJS still use a plain QR image from api.qrserver.com; the Apps Script mailer is unchanged.
-
-## Enrollment code generation is instant
-The code and its QR appear immediately; saving to Firebase happens in the background (copy / WhatsApp buttons unlock when it is saved, normally under a second). Lists update locally with no reload.
-
-## Loading screen and speed
-- `index.html`: the loading screen is now **inline** (logo is embedded, circular) and is the first thing painted. Before, the page stayed blank until Tailwind, 500 KB of CSS and other libraries finished. In a slow-network test the first paint went from ~4.9 s to ~0.5 s. Logo, name, tagline and bar appear together.
-- Tailwind CDN (350 KB JS compiler in every phone) replaced by pre-compiled `style-tailwind.css` (8 KB). See `TAILWIND-BUILD.md`.
-- Small logos use `logo-192/512.png` instead of the 127 KB original; the 900 KB favicon is now a 13 KB icon; 3 oversized photos (2560 px) were resized in place to 1600 px (same file names); images below the fold load lazily.
-- `style-mobile.css`: 44 px touch targets, readable smallest text, no 300 ms tap delay, no sideways scroll. Desktop is untouched.
-- Pixel comparison of the home page before/after the restructure showed no visual difference.
