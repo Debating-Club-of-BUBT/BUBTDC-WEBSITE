@@ -86,8 +86,9 @@
         <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Notice & Announcement Center" data-description="Schedule announcements, publish priority notices and manage expiry dates."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Notices</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="maintenance" data-title="Maintenance Mode" data-kicker="SITE AVAILABILITY" data-description="Take the public website offline for updates with a professional notice, expected return time and live countdown."><span class="admin-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><span>Maintenance</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-maint-state">OFF</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="certificates" data-title="Certificate Generator" data-kicker="ADMIN GENERATOR" data-description="Generate 300 DPI A4 landscape certificates for the Debating Club of BUBT."><span class="admin-nav-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span><span>Certificate Generator</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="profile" data-title="Profile" data-kicker="ACCOUNT & SECURITY" data-description="View administrator information, review active sessions and manage account security."><span class="admin-nav-icon"><i class="fa-solid fa-user-shield"></i></span><span>Profile</span></button>
-      <button type="button" class="admin-nav-item" data-admin-panel="certificates" data-title="Certificate Generator" data-kicker="ADMIN GENERATOR" data-description="Generate 300 DPI A4 landscape certificates for the Debating Club of BUBT."><i class="fa-solid fa-award" aria-hidden="true"></i><span>Certificate Generator</span></button></nav>
+      </nav>
       <div class="admin-sidebar-bottom">
         <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Theme</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
@@ -331,10 +332,14 @@
         titleEl.dataset.kicker = button.dataset.kicker || (button.dataset.title || button.textContent.trim()).toUpperCase();
       }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
+      Array.from(header?.children || []).forEach(node => {
+        const keep = node === titleEl || node === descriptionEl || node.contains(titleEl) || node.contains(descriptionEl);
+        node.style.display = name === 'certificates' && !keep ? 'none' : '';
+      });
       header?.classList.toggle('is-overview', name === 'overview');
       header?.classList.toggle('is-hidden-for-events', name === 'events');
       if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (name === 'certificates' && !certFrame.getAttribute('src')) certFrame.src = 'certificate.html?embed=1';
+      if (name === 'certificates' && !certFrame.getAttribute('src')) certFrame.src = 'certificate.html?embed=1&v=3';
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }

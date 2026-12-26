@@ -12,7 +12,7 @@ label{display:block;color:#a1a1aa;font-size:13px;margin-top:10px}input,select,te
 button{width:auto;cursor:pointer;font-weight:600}button.on{background:#0a7ab8;border-color:#0a7ab8}button:disabled{opacity:.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{width:100%;height:auto;display:block;margin-bottom:12px}.side{position:sticky;top:16px}#msg{margin-top:10px;color:#fbbf24}
 html.light body{background:#f8fafc;color:#0f172a}html.light section,html.light .card{background:#fff;border-color:#e2e8f0}html.light input,html.light select,html.light textarea,html.light button:not(.on){background:#fff;border-color:#cbd5e1}
-html.embed body{padding:4px;background:transparent}html.embed .title{visibility:hidden}
+html.embed,html.embed body{background:#09090b;overflow:hidden}html.embed body{padding:2px}html.embed.light,html.embed.light body{background:#f8fafc}html.embed .side{position:relative;top:0}html.embed .title{visibility:hidden}
 header{border-bottom:1px solid #3f3f4655;padding-bottom:14px}.seg button{min-width:110px}
 .card{border:1px solid #27272a;border-radius:8px;padding:12px;margin-top:12px}.card.sel{border-color:#0a7ab8;background:#0a7ab814}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{margin:0;padding:6px 12px}.del{color:#f43f5e}
@@ -76,7 +76,7 @@ function draw(p, id) {
   g.globalAlpha = .06; text('”', 3380, 1650, 1700, blue, {serif:1, align:'right'}); g.globalAlpha = 1;
   g.fillStyle = navy; g.fillRect(0, 0, 760, 2480);
   tri.forEach((c, n) => { const y = 1950 + n * 150; g.fillStyle = c; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(200, y - 90, 380, y + 120); g.quadraticCurveTo(560, y - 90, 760, y); g.lineTo(760, 2480); g.lineTo(0, 2480); g.fill(); });
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(380, 420, 250, 0, 7); g.fill(); fit(imgs.club, 145, 185, 470, 470);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(380, 420, 250, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(380, 420, 235, 0, 7); g.clip(); fit(imgs.club, 145, 185, 470, 470); g.restore();
   for (const [t, y] of [['Learn to Debate,', 820], ['Debate to Learn', 900]]) text(t, 380, y, 62, '#fff', {serif:1, style:'italic', weight:500, align:'center'});
   const q = window.qrcode(0, 'M'); q.addData(new URL('certificate.html?verify=' + id, location.href).href); q.make();
   const n = q.getModuleCount(), m = 320 / n;
@@ -174,9 +174,15 @@ async function start() {
   $('jpg').onclick = () => save('jpg'); $('pdf').onclick = () => save('pdf');
 }
 if (new URLSearchParams(location.search).has('embed') && window.parent !== window) {
-  const root = document.documentElement, top = window.parent.document.documentElement;
-  const theme = () => root.classList.toggle('light', !top.classList.contains('dark'));
-  root.classList.add('embed'); theme(); new MutationObserver(theme).observe(top, {attributes:true, attributeFilter:['class']});
+  const root = document.documentElement, frame = window.frameElement, layout = window.parent.document.getElementById('bubtdc-admin-layout');
+  root.classList.add('embed');
+  if (layout) { const theme = () => root.classList.toggle('light', layout.classList.contains('admin-light')); theme(); new MutationObserver(theme).observe(layout, {attributes:true, attributeFilter:['class']}); }
+  new ResizeObserver(() => frame.style.height = document.body.scrollHeight + 'px').observe(document.body);
+  const side = document.querySelector('.side');
+  window.parent.addEventListener('scroll', () => {
+    const max = Math.max(0, side.parentElement.offsetHeight - side.offsetHeight);
+    side.style.top = (innerWidth > 900 ? Math.max(0, Math.min(max, 16 - frame.getBoundingClientRect().top)) : 0) + 'px';
+  }, true);
 }
 const verify = new URLSearchParams(location.search).get('verify');
 if (verify) {
@@ -188,8 +194,8 @@ if (verify) {
 } else {
   let started = false;
   onAuthStateChanged(auth, async user => {
-    let ok = false;
-    try { const a = user && (await getDoc(doc(db, 'admins', user.uid))).data(); ok = !!a && (a.active === true || a.status === 'active') && ['admin', 'administrator'].includes(String(a.role).toLowerCase()); } catch (_) {}
+    let ok = !!user && window.parent !== window && window.parent.__bubtdcAdminAuthenticated === true;
+    if (!ok) try { const a = user && (await getDoc(doc(db, 'admins', user.uid))).data(); ok = !!a && (a.active === true || a.status === 'active') && ['admin', 'administrator'].includes(String(a.role).toLowerCase()); } catch (_) {}
     if (ok && !started) { started = true; start(); }
     else if (!ok) { $('app').hidden = true; gate.hidden = false; say(user ? `${user.email || 'This account'} is not on the admin list.` : 'No admin is signed in on this browser. Log in on the website, then open Certificate Generator from the admin sidebar.'); if (!gate.firstElementChild) gate.innerHTML = '<p></p>'; }
   });
