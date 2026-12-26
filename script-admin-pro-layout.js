@@ -87,7 +87,7 @@
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="maintenance" data-title="Maintenance Mode" data-kicker="SITE AVAILABILITY" data-description="Take the public website offline for updates with a professional notice, expected return time and live countdown."><span class="admin-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><span>Maintenance</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-maint-state">OFF</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="profile" data-title="Profile" data-kicker="ACCOUNT & SECURITY" data-description="View administrator information, review active sessions and manage account security."><span class="admin-nav-icon"><i class="fa-solid fa-user-shield"></i></span><span>Profile</span></button>
-      <a class="admin-nav-item" href="certificate.html" style="text-decoration:none"><i class="fa-solid fa-award" aria-hidden="true"></i><span>Certificate Generator</span></a></nav>
+      <button type="button" class="admin-nav-item" data-admin-panel="certificates" data-title="Certificate Generator" data-kicker="ADMIN GENERATOR" data-description="Generate 300 DPI A4 landscape certificates for the Debating Club of BUBT."><i class="fa-solid fa-award" aria-hidden="true"></i><span>Certificate Generator</span></button></nav>
       <div class="admin-sidebar-bottom">
         <button type="button" class="admin-theme-toggle" id="admin-theme-toggle" aria-pressed="false"><span><i class="fa-regular fa-sun"></i></span><span>Theme</span><span class="admin-theme-track"><i></i></span></button>
         <div class="admin-sidebar-logout-slot" id="admin-sidebar-logout-slot"></div>
@@ -114,7 +114,11 @@
     panelsHost.className = 'admin-panels-host';
     panelsHost.id = 'admin-panels-host';
 
+    const certFrame = document.createElement('iframe');
+    certFrame.title = 'Certificate Generator';
+    certFrame.style.cssText = 'width:100%;height:calc(100vh - 150px);min-height:640px;border:0';
     const panelSpecs = [
+      { id: 'certificates', title: 'Certificate Generator', items: [certFrame] },
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
       { id: 'members', title: 'Member Management', items: [memberTable] },
       { id: 'existing', title: 'Old Members', items: [existingMemberTable] },
@@ -330,6 +334,7 @@
       header?.classList.toggle('is-overview', name === 'overview');
       header?.classList.toggle('is-hidden-for-events', name === 'events');
       if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (name === 'certificates' && !certFrame.getAttribute('src')) certFrame.src = 'certificate.html?embed=1';
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }

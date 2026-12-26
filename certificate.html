@@ -11,11 +11,19 @@ section{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:2
 label{display:block;color:#a1a1aa;font-size:13px;margin-top:10px}input,select,textarea,button{font:inherit;color:inherit;background:#09090b;border:1px solid #3f3f46;border-radius:7px;padding:10px;width:100%;margin-top:5px}
 button{width:auto;cursor:pointer;font-weight:600}button.on{background:#0a7ab8;border-color:#0a7ab8}button:disabled{opacity:.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{width:100%;height:auto;display:block;margin-bottom:12px}.side{position:sticky;top:16px}#msg{margin-top:10px;color:#fbbf24}
+html.light body{background:#f8fafc;color:#0f172a}html.light section,html.light .card{background:#fff;border-color:#e2e8f0}html.light input,html.light select,html.light textarea,html.light button:not(.on){background:#fff;border-color:#cbd5e1}
+html.embed body{padding:4px;background:transparent}html.embed .title{visibility:hidden}
+header{border-bottom:1px solid #3f3f4655;padding-bottom:14px}.seg button{min-width:110px}
+.card{border:1px solid #27272a;border-radius:8px;padding:12px;margin-top:12px}.card.sel{border-color:#0a7ab8;background:#0a7ab814}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{margin:0;padding:6px 12px}.del{color:#f43f5e}
+.five{display:grid;grid-template-columns:2fr 1.3fr 1fr .7fr .7fr;gap:6px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three input{font-size:11px;padding:7px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts button{width:100%;padding:13px}
+@media(max-width:600px){.five,.three{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <main id="gate"><p>Checking access…</p></main>
 <main id="app" hidden>
-<header><div><h1>Certificate Generator</h1><a href="index.html">Back to website</a></div>
-<div><button id="single" class="on">Single</button> <button id="bulk">Bulk</button></div></header>
+<header><div class="title"><h1>Certificate Generator</h1><a href="index.html">Back to website</a></div>
+<div class="seg"><button id="single" class="on">Single</button> <button id="bulk">Bulk</button></div></header>
 <div class="cols"><div>
 <section><h2>Event and certificate</h2>
 <label>Event name<input id="event" value="Intra University Debate Championship 2026"></label>
@@ -25,12 +33,12 @@ button{width:auto;cursor:pointer;font-weight:600}button.on{background:#0a7ab8;bo
 <label>Custom statement (optional)<textarea id="custom" rows="3"></textarea></label></section>
 <section id="one"><h2>Recipient</h2><label>Full name<input id="name" value="Example Student"></label>
 <div class="two"><label>Student ID<input id="sid"></label><label>Department<input id="dept"></label><label>Intake<input id="intake"></label><label>Section<input id="sec"></label></div></section>
-<section id="many" hidden><h2>Bulk recipients</h2><label>One per line: Name, ID, Department, Intake, Section<textarea id="rows" rows="8" placeholder="Paste from Excel or type here"></textarea></label>
-<label>Or import CSV<input id="csv" type="file" accept=".csv,.txt"></label><label>Preview<select id="pick"></select></label></section>
-<section><h2>Logos</h2><label>BUBT logo<input type="file" accept="image/*" data-img="bubt"></label><label>Club logo (change only if needed)<input type="file" accept="image/*" data-img="club"></label><label>Event logo (optional)<input type="file" accept="image/*" data-img="ev"></label></section>
+<section id="many" hidden><div class="head"><h2>Bulk recipients</h2><div><button id="imp">Paste / Import CSV</button> <button id="row" class="on">Add row</button></div></div>
+<div id="box" hidden><label>One per line: Name, ID, Department, Intake, Section<textarea id="rows" rows="5"></textarea></label><input id="csv" type="file" accept=".csv,.txt"><button id="fill">Add to list</button></div><div id="list"></div></section>
+<section><h2>Logos and branding</h2><div class="three"><label class="card">BUBT logo<input type="file" accept="image/*" data-img="bubt"></label><label class="card">Club logo<input type="file" accept="image/*" data-img="club"></label><label class="card">Event logo (optional)<input type="file" accept="image/*" data-img="ev"></label></div></section>
 <section><h2>Signatories</h2><div id="sigs"></div><button id="add">Add signatory</button></section>
 </div>
-<div class="side"><section><canvas id="c" width="3508" height="2480"></canvas><button id="jpg">Download JPG</button> <button id="pdf" class="on">Download PDF</button><p id="msg"></p></section></div></div>
+<div class="side"><section><h2>Live certificate preview</h2><p style="color:#71717a;margin-bottom:12px">300 DPI A4 landscape (3508 × 2480 px)</p><canvas id="c" width="3508" height="2480"></canvas><div class="acts"><button id="jpg">Export HQ JPG</button><button id="pdf" class="on">Export HQ PDF</button></div><p id="msg"></p></section></div></div>
 </main>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -41,13 +49,14 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/fi
 const $ = id => document.getElementById(id), gate = $('gate'), cv = $('c'), g = cv.getContext('2d');
 const say = t => gate.firstElementChild.textContent = t;
 const imgs = {}, sigs = [{name:'',title:'Moderator'},{name:'',title:'President'}];
-let bulk = false;
+let bulk = false, cur = 0;
+const recips = [['','','','','']], hints = ['Full name','Student ID','Dept','Intake','Sec'];
 const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const fileImg = f => new Promise(r => { const x = new FileReader(); x.onload = () => r(load(x.result)); x.readAsDataURL(f); });
 const nice = d => d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) : '';
 function people() {
   if (!bulk) return [['name','sid','dept','intake','sec'].map(i => $(i).value.trim())];
-  return $('rows').value.split('\n').map(l => l.split(l.includes('\t') ? '\t' : ',').map(v => v.trim())).filter(p => p[0] && p[0].toLowerCase() !== 'name');
+  return recips.filter(p => p[0].trim());
 }
 async function certId(p) {
   const s = [p[0], p[1], $('event').value, $('type').value, $('role').value, $('date').value].join('|');
@@ -94,15 +103,31 @@ function draw(p, id) {
 }
 let turn = 0;
 async function preview() {
-  const t = ++turn, list = people(), i = Math.min($('pick').selectedIndex < 0 ? 0 : $('pick').selectedIndex, Math.max(list.length - 1, 0));
-  if (bulk) { $('pick').replaceChildren(...list.map(p => new Option(p[0]))); $('pick').selectedIndex = i; }
-  const p = list[bulk ? i : 0] || [''], id = await certId(p);
+  const t = ++turn, p = bulk ? recips[cur] || [''] : people()[0], id = await certId(p), n = people().length;
+  $('jpg').textContent = bulk ? `Bulk HQ JPGs (${n})` : 'Export HQ JPG';
+  $('pdf').textContent = bulk ? 'Bulk multi-page PDF' : 'Export HQ PDF';
+  $('bulk').textContent = bulk ? `Bulk (${n})` : 'Bulk';
   if (t === turn) draw(p, id);
+}
+function mark() {
+  [...$('list').children].forEach((d, k) => { d.classList.toggle('sel', k === cur); d.querySelector('b').textContent = `Recipient #${k + 1}` + (k === cur ? ' (previewing)' : ', click to preview'); });
+}
+function recipRows() {
+  $('list').replaceChildren(...recips.map((p, k) => {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<div class="head"><b></b><button class="del">Remove</button></div><div class="five">' + hints.map(h => `<input placeholder="${h}" aria-label="${h}">`).join('') + '</div>';
+    d.querySelectorAll('input').forEach((x, j) => { x.value = p[j] || ''; x.oninput = () => p[j] = x.value; });
+    d.addEventListener('focusin', () => { cur = k; mark(); preview(); });
+    d.onclick = () => { cur = k; mark(); preview(); };
+    d.querySelector('button').onclick = e => { e.stopPropagation(); recips.splice(k, 1); cur = 0; recipRows(); preview(); };
+    return d;
+  }));
+  mark();
 }
 function sigRows() {
   $('sigs').replaceChildren(...sigs.map((s, k) => {
     const d = document.createElement('div');
-    d.innerHTML = '<div class="two"><input placeholder="Name"><input placeholder="Designation"></div><label>Signature PNG<input type="file" accept="image/png"></label><button>Remove</button>';
+    d.className = 'card'; d.innerHTML = `<div class="head"><b>Signatory #${k + 1}</b></div>` + '<div class="two"><input placeholder="Name"><input placeholder="Designation"></div><label>Signature PNG<input type="file" accept="image/png"></label><button class="del">Remove</button>';
     const [a, b, f] = d.querySelectorAll('input'); a.value = s.name; b.value = s.title;
     a.oninput = () => s.name = a.value; b.oninput = () => s.title = b.value;
     f.onchange = async () => { s.img = f.files[0] && await fileImg(f.files[0]); preview(); };
@@ -133,14 +158,25 @@ async function start() {
   $('date').value = new Date().toLocaleDateString('en-CA');
   imgs.club = await load('assets/Logo/logo-512.png');
   await Promise.all(["700 90px 'Playfair Display'", "italic 500 90px 'Playfair Display'", '400 50px Inter', '700 50px Inter'].map(f => document.fonts.load(f)));
-  gate.hidden = true; $('app').hidden = false; sigRows(); preview();
+  gate.hidden = true; $('app').hidden = false; sigRows(); recipRows(); preview();
   $('app').addEventListener('input', e => { if (e.target.type !== 'file') preview(); });
-  $('pick').onchange = preview;
   document.querySelectorAll('[data-img]').forEach(f => f.onchange = async () => { if (f.files[0]) imgs[f.dataset.img] = await fileImg(f.files[0]); preview(); });
-  $('csv').onchange = async e => { if (e.target.files[0]) { $('rows').value = await e.target.files[0].text(); preview(); } };
+  $('row').onclick = () => { recips.push(['','','','','']); cur = recips.length - 1; recipRows(); preview(); };
+  $('imp').onclick = () => $('box').hidden = !$('box').hidden;
+  $('csv').onchange = async e => { if (e.target.files[0]) $('rows').value = await e.target.files[0].text(); };
+  $('fill').onclick = () => {
+    const add = $('rows').value.split('\n').map(l => l.split(l.includes('\t') ? '\t' : ',').map(v => v.trim())).filter(p => p[0] && p[0].toLowerCase() !== 'name');
+    if (!add.length) return;
+    recips.splice(0, recips.length, ...recips.filter(p => p[0]), ...add); cur = 0; $('rows').value = ''; $('box').hidden = true; recipRows(); preview();
+  };
   for (const m of ['single', 'bulk']) $(m).onclick = () => { bulk = m === 'bulk'; $('single').className = bulk ? '' : 'on'; $('bulk').className = bulk ? 'on' : ''; $('one').hidden = bulk; $('many').hidden = !bulk; preview(); };
   $('add').onclick = () => { if (sigs.length < 4) { sigs.push({name:'', title:''}); sigRows(); preview(); } };
   $('jpg').onclick = () => save('jpg'); $('pdf').onclick = () => save('pdf');
+}
+if (new URLSearchParams(location.search).has('embed') && window.parent !== window) {
+  const root = document.documentElement, top = window.parent.document.documentElement;
+  const theme = () => root.classList.toggle('light', !top.classList.contains('dark'));
+  root.classList.add('embed'); theme(); new MutationObserver(theme).observe(top, {attributes:true, attributeFilter:['class']});
 }
 const verify = new URLSearchParams(location.search).get('verify');
 if (verify) {
@@ -153,9 +189,9 @@ if (verify) {
   let started = false;
   onAuthStateChanged(auth, async user => {
     let ok = false;
-    try { const a = user && (await getDoc(doc(db, 'admins', user.uid))).data(); ok = !!a && a.active === true && ['admin', 'administrator'].includes(a.role); } catch (_) {}
+    try { const a = user && (await getDoc(doc(db, 'admins', user.uid))).data(); ok = !!a && (a.active === true || a.status === 'active') && ['admin', 'administrator'].includes(String(a.role).toLowerCase()); } catch (_) {}
     if (ok && !started) { started = true; start(); }
-    else if (!ok) { $('app').hidden = true; gate.hidden = false; gate.innerHTML = '<p>Admins only. Log in on the <a href="index.html">main website</a> first.</p>'; }
+    else if (!ok) { $('app').hidden = true; gate.hidden = false; say(user ? `${user.email || 'This account'} is not on the admin list.` : 'No admin is signed in on this browser. Log in on the website, then open Certificate Generator from the admin sidebar.'); if (!gate.firstElementChild) gate.innerHTML = '<p></p>'; }
   });
 }
 </script></body></html>
