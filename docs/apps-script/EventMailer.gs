@@ -145,18 +145,6 @@ function formatDate_(iso) {
 }
 
 function qrBlob_(link) {
-  // Club-branded QR (logo in the middle, error correction Q) from QuickChart; the logo is read from the website.
-  try {
-    var brand = 'https://quickchart.io/qr?size=480&margin=2&ecLevel=Q&dark=0d4a98&format=png' +
-      '&centerImageUrl=' + encodeURIComponent(CONFIG.SITE_URL + 'assets/Logo/qr-mark.png') +
-      '&centerImageSizeRatio=0.24&text=' + encodeURIComponent(link);
-    var r = UrlFetchApp.fetch(brand, { muteHttpExceptions: true });
-    if (r.getResponseCode() === 200 && String(r.getHeaders()['Content-Type'] || '').indexOf('image') === 0) return r.getBlob().setName('qr.png');
-  } catch (e) {}
-  return plainQrBlob_(link);
-}
-
-function plainQrBlob_(link) {
   try {
     var res = UrlFetchApp.fetch('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data=' + encodeURIComponent(link), { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) return res.getBlob().setName('qr.png');
@@ -201,14 +189,8 @@ function buildEmail_(kind, id, t) {
   var showQr = confirmed && kind !== 'rejected';
   var qr = showQr ? qrBlob_(link) : null;
 
-  var x = t.extra || {};
   var rows = [
-    ['Date', formatDate_(t.event_date)], ['Time', t.event_time], ['Venue', t.venue], ['Role', role.label],
-    ['Team', t.role === 'participant' ? x.team_name : ''],
-    [t.role === 'participant' && x.team_name ? 'Team Leader' : 'Name', t.name],
-    ['Debater 1', t.role === 'participant' ? x.debater_1_name : ''],
-    ['Debater 2', t.role === 'participant' ? x.debater_2_name : ''],
-    ['Representative', t.role === 'participant' ? x.rep_name : '']
+    ['Date', formatDate_(t.event_date)], ['Time', t.event_time], ['Venue', t.venue], ['Role', role.label], ['Name', t.name]
   ].filter(function (r) { return r[1]; });
   var rowsHtml = rows.map(function (r) {
     return '<tr><td style="padding:6px 0;color:#6b7a8c;font-size:13px;width:90px">' + esc_(r[0]) + '</td><td style="padding:6px 0;color:#0f1b2d;font-size:14px;font-weight:600">' + esc_(r[1]) + '</td></tr>';

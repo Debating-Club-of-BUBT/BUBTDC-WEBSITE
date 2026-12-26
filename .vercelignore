@@ -1,0 +1,5 @@
+# Internal notes: keep them out of the public site
+/*.md
+/*.txt
+!/robots.txt
+/docs
