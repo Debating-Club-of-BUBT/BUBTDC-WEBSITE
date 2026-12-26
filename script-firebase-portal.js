@@ -8938,30 +8938,22 @@ password_enabled:
         ? `<img src="${escapeHTML(event.photo_url)}" alt="${title}" loading="lazy" decoding="async" onerror="this.style.opacity='.35'">`
         : `<div class="event-card-placeholder"><span class="event-placeholder-orbit"></span><i class="fa-solid fa-microphone-lines"></i><span class="event-placeholder-category" title="${category}">${category}</span></div>`;
       const stateLabel = isUpcoming
-        ? (event.registration_open ? 'Registration Open' : 'Upcoming')
-        : 'Past Event';
-      const stateClass = isUpcoming && event.registration_open ? 'open' : 'closed';
-      const dateMeta = event.event_date
-        ? `<span class="event-meta-chip"><i class="fa-regular fa-calendar"></i>${escapeHTML(formatEventDate(event.event_date))}</span>`
-        : '';
-      const timeMeta = event.event_time
-        ? `<span class="event-meta-chip"><i class="fa-regular fa-clock"></i>${escapeHTML(event.event_time)}</span>`
-        : '';
-      const venueMeta = event.venue
-        ? `<span class="event-meta-chip"><i class="fa-solid fa-location-dot"></i>${escapeHTML(event.venue)}</span>`
-        : '';
-      return `<article class="gallery-item event-card" data-event-open="${escapeHTML(event.id)}" tabindex="0" role="button" aria-label="View details for ${title}">
-        <div class="gallery-item-media event-img-wrap">
+        ? (event.registration_open ? 'Registration open' : 'Upcoming')
+        : 'Past';
+      const stateClass = isUpcoming && event.registration_open ? ' is-open' : '';
+      const summary = escapeHTML(event.short_description || event.description || 'Open this event to see the full details.');
+      const dateText = [event.event_date ? formatEventDate(event.event_date) : '', event.event_time || ''].filter(Boolean).map(escapeHTML).join(', ');
+      const dateMeta = dateText ? `<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${dateText}</span></li>` : '';
+      const venueMeta = event.venue ? `<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${escapeHTML(event.venue)}</span></li>` : '';
+      return `<article class="club-card" data-event-open="${escapeHTML(event.id)}" tabindex="0" role="button" aria-label="View details for ${title}">
+        <div class="club-card-media">
           ${image}
-          <div class="event-card-status ${stateClass}"><i class="fa-solid ${isUpcoming ? (event.registration_open ? 'fa-circle-check' : 'fa-calendar-day') : 'fa-clock-rotate-left'}"></i>${stateLabel}</div>
+          <span class="club-card-tag${stateClass}">${stateLabel}</span>
         </div>
-        <div class="gallery-item-body event-info">
-          <div class="gallery-item-label event-category-label" title="${category}"><span class="event-category-text">${category}</span></div>
-          <h3 class="gallery-item-title event-title">${title}</h3>
-          <p class="gallery-item-description event-desc">${escapeHTML(event.short_description || event.description || 'Open this event to explore its full details.')}</p>
-          <div class="event-meta-row">${dateMeta}${timeMeta}${venueMeta}</div>
-          <div class="event-register-row"><button type="button" class="event-details-btn" data-event-details="${escapeHTML(event.id)}"><span>View details</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
-        </div>
+        <h3 class="club-card-title">${title}</h3>
+        <p class="club-card-desc">${summary}</p>
+        <ul class="club-card-meta">${dateMeta}${venueMeta}</ul>
+        <span class="club-card-link">View details <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
       </article>`;
     };
 

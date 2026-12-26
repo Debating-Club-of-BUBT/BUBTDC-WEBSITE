@@ -1,0 +1,29 @@
+/* Public event cards: minimal, borderless layout */
+#public-events-grid,
+#public-past-events-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:3rem !important;
+  align-items:stretch !important;
+}
+.club-card{display:flex;flex-direction:column;min-width:0;padding-bottom:2.25rem;border-bottom:1px solid var(--border-color);cursor:pointer;text-align:left;--card-link:var(--primary)}
+html.dark .club-card{--card-link:#38bdf8}
+.club-card:focus-visible{outline:2px solid var(--card-link);outline-offset:6px}
+.club-card-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--input-bg);margin-bottom:1.5rem}
+.club-card-media > img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.club-card:hover .club-card-media > img{transform:scale(1.03)}
+.club-card-media .event-card-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
+.club-card-tag{position:absolute;top:1rem;left:1rem;padding:.4rem .85rem;background:#09090b;color:#fff;font-size:.82rem;font-weight:700}
+.club-card-tag.is-open{background:#047857}
+.club-card-title,.club-card-desc{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.club-card-title{-webkit-line-clamp:2;margin:0 0 .85rem;color:var(--text-main);font-size:1.35rem;line-height:1.3;font-weight:800}
+.club-card-desc{-webkit-line-clamp:2;margin:0 0 1.5rem;color:var(--text-muted);font-size:1rem;line-height:1.65}
+.club-card-meta{list-style:none;margin:auto 0 1.5rem;padding:0;display:grid;gap:.65rem;color:var(--text-muted);font-size:.92rem}
+.club-card-meta li{display:flex;align-items:center;gap:.7rem}
+.club-card-meta i{width:1rem;text-align:center;color:var(--card-link)}
+.club-card-link{display:inline-flex;align-items:center;gap:.7rem;color:var(--card-link);font-weight:700}
+.club-card-link i{font-size:.75em;transition:transform .2s ease}
+.club-card:hover .club-card-link i{transform:translate(2px,-2px)}
+@media (max-width:1024px){#public-events-grid,#public-past-events-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:2rem !important}}
+@media (max-width:640px){#public-events-grid,#public-past-events-grid{grid-template-columns:minmax(0,1fr) !important}}
+@media (prefers-reduced-motion:reduce){.club-card-media > img,.club-card-link i{transition:none}}

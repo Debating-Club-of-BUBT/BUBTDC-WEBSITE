@@ -179,7 +179,6 @@ fieldset.field > legend { padding: 0; margin-bottom: 6px; }
 .t-details dt { color: var(--muted); } .t-details dd { margin: 0; font-weight: 600; text-align: right; }
 .qr-zone { display: grid; place-items: center; min-height: 250px; margin: 6px 0 14px; }
 .qr-zone canvas { width: min(250px, 72vw); height: auto; aspect-ratio: 1; padding: 0; border-radius: 16px; border: 6px solid #fff; background: #fff; box-shadow: 0 8px 24px -10px rgba(0,0,0,.35); }
-.qr-zone canvas.branded { width: min(290px, 78vw); padding: 0; border: 0; background: transparent; border-radius: 22px; box-shadow: 0 14px 34px -14px rgba(13,74,152,.55); }
 .qr-zone.used canvas { opacity: .25; filter: grayscale(1); }
 .qr-locked { display: grid; place-items: center; gap: 8px; padding: 28px 18px; width: 100%; border-radius: 16px; border: 2px dashed var(--line); color: var(--muted); font-size: .85rem; }
 .qr-locked svg { width: 28px; height: 28px; }
@@ -198,31 +197,14 @@ fieldset.field > legend { padding: 0; margin-bottom: 6px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 
-/* ---------------------------------------------------------------- team registration form */
-.team-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.team-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: color-mix(in srgb, var(--c) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); }
-.team-chip b { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--c); color: #fff; font-size: .66rem; }
-.team-card { margin-top: 16px; padding: 14px 14px 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--line)); border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--card)); }
-.team-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; flex-wrap: wrap; }
-.team-head > div { flex: 1; min-width: 170px; }
-.team-num { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: .88rem; box-shadow: 0 6px 14px -6px var(--c); }
-.team-head strong { display: block; font-size: .98rem; }
-.team-head small { display: block; color: var(--muted); font-size: .75rem; line-height: 1.4; }
-.team-tag { padding: 3px 10px; border-radius: 999px; font-size: .64rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
-.same-rep { display: flex; align-items: flex-start; gap: 10px; margin: -2px 0 12px; padding: 9px 12px; border-radius: 12px; font-size: .82rem; font-weight: 600; cursor: pointer; background: var(--card); border: 1px dashed color-mix(in srgb, var(--c) 45%, var(--line)); }
-.same-rep input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--c); flex: none; }
-.team-card.is-same { padding-bottom: 6px; }
-.team-card .field input, .team-card .field select { background: var(--card); }
-
-/* ---------------------------------------------------------------- ticket: logo + team list */
-.ticket-logo { display: block; width: 64px; height: 64px; margin: 0 auto 10px; padding: 3px; object-fit: contain; border-radius: 50%; background: #fff; box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); }
-.t-teamsub { margin: -6px 0 12px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.t-team { margin: 0 0 16px; text-align: left; }
-.t-team-title { font-size: .64rem; font-weight: 800; letter-spacing: .16em; color: var(--muted); }
-.t-members { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
-.t-members li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; font-size: .84rem; background: var(--input); border: 1px solid var(--line); border-left: 4px solid var(--c); }
-.t-members li i { display: none; }
-.t-members .m-role { flex: none; width: 118px; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
-.t-members .m-name { flex: 1; min-width: 0; font-weight: 700; word-break: break-word; }
-.t-members .m-name small { display: block; font-weight: 500; font-size: .72rem; color: var(--muted); }
-@media (max-width: 380px) { .t-members li { flex-wrap: wrap; } .t-members .m-role { width: 100%; } }
+/* ---------- team form + team ticket ---------- */
+.sep .mnum { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff; font-size: .68rem; letter-spacing: 0; }
+.mnote { margin: -4px 0 12px; font-size: .8rem; color: var(--muted); }
+.rep-same { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--input); border: 1px solid var(--line); }
+.ticket-logo { display: block; width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+.t-kicker { display: block; margin-bottom: 2px; font-size: .62rem; font-weight: 800; letter-spacing: .18em; color: var(--muted); }
+.t-team { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; text-align: left; }
+.t-team li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; padding: 9px 12px; border-radius: 12px; background: var(--input); border: 1px solid var(--line); }
+.t-team .mrole { grid-column: 1 / -1; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--c, var(--brand)); }
+.t-team strong { font-size: .88rem; word-break: break-word; }
+.t-team small { font-size: .72rem; color: var(--muted); }
