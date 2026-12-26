@@ -15,7 +15,7 @@ import {
   getFirestore, doc, getDoc, getDocs, collection, onSnapshot, query, where, runTransaction, writeBatch, increment
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import {
-  FIREBASE_CONFIG, COL, ROLES, ROLE_MAP, roleLabel, esc, parseScan, formatDateTime, canonicalEnrollCode, sha256Hex, loadJsQr, teamInfo
+  FIREBASE_CONFIG, COL, ROLES, ROLE_MAP, roleLabel, esc, parseScan, formatDateTime, canonicalEnrollCode, sha256Hex, loadJsQr
 } from "./script-tickets-shared.js";
 
 const fbApp = initializeApp(FIREBASE_CONFIG, "bubt-dc-scanner");
@@ -457,17 +457,24 @@ function showResult(r) {
   node.className = "result is-" + r.type;
   node.hidden = false;
   node.innerHTML = `<div class="res-ic">${ic(icon)}</div><h2>${esc(r.title)}</h2>
-    ${t ? (() => { const team = teamInfo(t); return `<div class="res-person"><strong>${esc(team ? team.name : t.name)}</strong><span class="res-role">${esc(role.label)}</span></div>${team ? `<div class="res-meta">${team.members.length} people \u00b7 ${esc(team.members.map(m => m.name.split(" ")[0]).join(", "))}</div>` : ""}<div class="res-meta">${esc(t.institution || "")}${t.short_code ? " \u00b7 " + esc(t.short_code) : ""}</div>`; })() : ""}
+    ${t ? `<div class="res-person"><strong>${esc(t.name)}</strong><span class="res-role">${esc(role.label)}</span></div><div class="res-meta">${esc(t.institution || "")}${t.short_code ? " \u00b7 " + esc(t.short_code) : ""}</div>${teamLine(t)}` : ""}
     <p>${esc(r.detail || "")}</p><button type="button" class="btn" id="next">Scan next</button>`;
   $("next").addEventListener("click", dismissResult);
   $("next").focus({ preventScroll: true });
   beep(r.type === "valid" ? "valid" : r.type === "invalid" ? "bad" : "warn");
 
-  recent.unshift({ at: Date.now(), type: r.type, name: (t && (teamInfo(t)?.name || t.name)) || "\u2014", role: t ? roleLabel(t.role) : "", title: r.title });
+  recent.unshift({ at: Date.now(), type: r.type, name: t?.name || "\u2014", role: t ? roleLabel(t.role) : "", title: r.title });
   recent.length = Math.min(recent.length, 8);
   renderRecent();
   clearTimeout(resumeTimer);
   if (r.type === "valid") resumeTimer = setTimeout(dismissResult, 2600);
+}
+
+function teamLine(t) {
+  const ex = t.extra || {};
+  if (!ex.leader || typeof ex.leader !== "object") return "";
+  const bits = [ex.leader?.name && "Leader: " + ex.leader.name, ex.representative?.name && "Rep: " + ex.representative.name].filter(Boolean);
+  return `<div class="res-meta">${esc(bits.join(" \u00b7 "))}</div><div class="res-meta">Team of 3 \u2014 admit the whole team</div>`;
 }
 
 function dismissResult() {
@@ -498,16 +505,14 @@ function manualSearch() {
 
   const q = text.toLowerCase(), digits = q.replace(/\D/g, "");
   const matches = [...tickets.entries()].filter(([, t]) =>
-    String(t.name || "").toLowerCase().includes(q) || String(t.email || "").toLowerCase().includes(q) ||
-    [t.extra?.team_name, t.extra?.debater_1_name, t.extra?.debater_2_name, t.extra?.rep_name].some(v => String(v || "").toLowerCase().includes(q)) ||
+    String(t.name || "").toLowerCase().includes(q) || String(t.email || "").toLowerCase().includes(q) || JSON.stringify(t.extra || {}).toLowerCase().includes(q) ||
     String(t.student_id || "").toLowerCase() === q || (digits.length >= 4 && String(t.phone || "").replace(/\D/g, "").includes(digits))
   ).slice(0, 6);
   if (!matches.length) { box.innerHTML = '<p class="none">No matching registration for this event.</p>'; return; }
   box.innerHTML = matches.map(([id, t]) => {
     const state = t.checked_in ? "<em>Checked in</em>" : t.status === "confirmed" ? "" : `<em class="wait">${esc(t.status)}</em>`;
     const can = t.status === "confirmed" && !t.checked_in;
-    const team = teamInfo(t);
-    return `<div class="match"><div><strong>${esc(team ? team.name : t.name)}</strong><span>${esc(roleLabel(t.role))}${team ? " \u00b7 " + team.members.length + " people" : ""} \u00b7 ${esc(t.short_code || "")}</span></div>${state}${can ? `<button type="button" class="btn primary" data-checkin="${esc(id)}">Check in</button>` : ""}</div>`;
+    return `<div class="match"><div><strong>${esc(t.name)}</strong><span>${esc(roleLabel(t.role))} \u00b7 ${esc(t.short_code || "")}</span></div>${state}${can ? `<button type="button" class="btn primary" data-checkin="${esc(id)}">Check in</button>` : ""}</div>`;
   }).join("");
 }
 

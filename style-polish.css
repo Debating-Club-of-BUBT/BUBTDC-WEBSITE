@@ -12,8 +12,8 @@ html body .ticker-group { padding-right: 3.5rem !important; }
 
 /* 2. Typography and base */
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
+body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { font-family: 'Inter', 'Inter', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
 p, li { text-wrap: pretty; }
 img { max-width: 100%; height: auto; }
 ::selection { background: rgba(37, 99, 235, .28); }
@@ -77,7 +77,7 @@ html body .hero-premium .hero-premium-content { align-items: center !important; 
 html body .hero-copy { max-width: 860px !important; margin-top: 0 !important; text-align: left; }
 .hero-est { font-size: 1.05rem; font-weight: 600; letter-spacing: .06em; color: #aab1bb; }
 .hero-est-line { display: block; width: 64px; height: 4px; background: #0a7ab8; margin: 1.4rem 0 2rem; }
-html body .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(3rem, 8.2vw, 7rem) !important; font-weight: 800 !important; line-height: .98 !important; letter-spacing: -.045em !important; color: #fff; }
+html body .hero-title { font-family: 'Inter', sans-serif; font-size: clamp(3rem, 8.2vw, 7rem) !important; font-weight: 800 !important; line-height: .98 !important; letter-spacing: -.045em !important; color: #fff; }
 html body .hero-title .hero-subtitle { color: #0a8fd6 !important; -webkit-text-fill-color: #0a8fd6 !important; background: none !important; }
 html body .hero-desc { font-size: clamp(1.05rem, 1.7vw, 1.35rem) !important; line-height: 1.7 !important; color: #c3c8cf !important; max-width: 40rem; }
 html body .hero-cta-primary { background: #0a7ab8 !important; text-transform: uppercase; letter-spacing: .03em; font-weight: 800; padding: 1.15rem 2.2rem; }
@@ -179,3 +179,221 @@ html body .ticker-group { padding-right: 3rem !important; }
 .sp-cell span { display: block; color: var(--text-muted); font-size: .9rem; margin-bottom: .45rem; }
 .sp-cell strong { font-size: 1.1rem; font-weight: 700; word-break: break-word; }
 @media (max-width: 800px) { .sp-card { flex-direction: column; align-items: flex-start; } .sp-summary { grid-template-columns: 1fr 1fr; } }
+
+/* ================= 19. Remove the glowing accent line under section headings ================= */
+.section-header h2::after, .section-header h2::before, .section-header::after { display: none !important; content: none !important; }
+
+/* ================= 20. Dashboard: notice (announcement) manager removed ================= */
+#legacy-notice-manager, .radar-admin-manager { display: none !important; }
+
+/* ================= 21. Hero "Club moments" card: compact, fixed size, text cross-fades ================= */
+html body .hero-moments { width: 320px; height: 176px; padding: 1.05rem 1.2rem 1rem; display: flex; flex-direction: column; right: clamp(1.25rem, 4vw, 4rem); bottom: clamp(1.25rem, 3vw, 2.5rem); background: rgba(6, 8, 10, .78); animation: none !important; transition: none; }
+.hero-moments-top { font-size: .78rem; letter-spacing: .02em; }
+.hero-moments h2 { margin: .7rem 0 .3rem; font-size: 1rem; line-height: 1.3; font-weight: 700; height: 2.6em; -webkit-line-clamp: 2; }
+.hero-moments p { margin: 0; font-size: .8rem; line-height: 1.45; height: 2.9em; min-height: 0; -webkit-line-clamp: 2; color: #9aa1ab; }
+.hero-moments p:empty { display: -webkit-box; }
+.hero-moments-foot { margin-top: auto; }
+.hero-moment-date { font-size: .76rem; }
+.hero-moments-actions a { font-size: .76rem; margin-right: .5rem; }
+.hero-moments-foot button { width: 28px; height: 28px; font-size: .62rem; }
+.hero-moments .swap { transition: opacity .26s ease; }
+.hero-moments.is-swapping .swap { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hero-moments .swap { transition: none; } }
+
+/* ================= 22. Loading UI: one clean ring spinner everywhere ================= */
+i.fa-spin.fa-circle-notch, i.fa-spin.fa-spinner, i.fa-spin.fa-rotate, i.fa-spin.fa-sync {
+  display: inline-block; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; font-size: inherit; line-height: 1; vertical-align: -.14em; animation: bubSpin .7s linear infinite !important; opacity: .9;
+}
+i.fa-spin.fa-circle-notch::before, i.fa-spin.fa-spinner::before, i.fa-spin.fa-rotate::before, i.fa-spin.fa-sync::before { content: none !important; }
+@keyframes bubSpin { to { transform: rotate(360deg); } }
+.hero-loading-indicator { color: #fff; }
+
+/* Skeletons (galleries, events, loading text) */
+.bub-skel-wrap { display: contents; }
+.bub-skel-card { display: flex; flex-direction: column; gap: .7rem; padding: .8rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg); min-height: 240px; }
+.bub-skel-img, .bub-skel-line, .bub-skel-text {
+  position: relative; display: block; overflow: hidden; border-radius: 4px; background: rgba(128, 138, 150, .16);
+}
+.bub-skel-img { flex: 1; min-height: 150px; }
+.bub-skel-line { height: 12px; } .bub-skel-line.w60 { width: 60%; } .bub-skel-line.w40 { width: 40%; }
+.bub-skel-img::after, .bub-skel-line::after, .bub-skel-text::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .09), transparent); animation: bubShimmer 1.3s ease-in-out infinite;
+}
+.bub-skel-text { color: transparent !important; min-width: 7ch; display: inline-block; border-radius: 4px; }
+@keyframes bubShimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .bub-skel-img::after, .bub-skel-line::after, .bub-skel-text::after, i.fa-spin { animation: none !important; } }
+
+/* Keep the card clear of the floating chat button */
+html body .hero-moments { right: clamp(5.5rem, 8vw, 7rem); }
+
+
+/* ================= 23. Compact density (matches the reference at laptop sizes) ================= */
+@media (min-width: 1024px) { html { font-size: 14.5px; } }
+html body .flat-header { min-height: 0 !important; }
+html body .flat-header > *, html body .nav-container { min-height: 0; }
+html body .nav-link { font-size: .95rem !important; }
+html body .flat-header .nav-right { gap: .7rem; }
+html body .flat-header img[alt*="logo" i] { height: 36px; width: auto; max-height: 36px; }
+html body #portal-login-btn, html body .flat-header .btn-solid, html body .flat-header .btn-primary { padding: .55rem 1.1rem !important; font-size: .75rem !important; min-height: 0 !important; height: 34px; }
+html body #theme-toggle { width: 36px; height: 36px; }
+html body .header-profile-avatar { width: 34px; height: 34px; font-size: .8rem; }
+
+/* Hero scale */
+html body .hero-title { font-size: clamp(2.6rem, 5.6vw, 5.2rem) !important; }
+html body .hero-desc { font-size: clamp(.98rem, 1.25vw, 1.15rem) !important; max-width: 36rem; }
+.hero-est { font-size: .9rem; }
+.hero-est-line { width: 52px; height: 3px; margin: 1.1rem 0 1.5rem; }
+html body .hero-cta-primary, html body .hero-cta-secondary { padding: .85rem 1.6rem !important; font-size: .82rem !important; }
+
+/* Membership path */
+.mp2-head h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+.mp2-head p { font-size: clamp(.98rem, 1.2vw, 1.15rem); }
+.mp2-item { padding: 2.4rem 2.2rem 2.2rem; } .mp2-item:nth-child(3n+1) { padding-left: 2.2rem; }
+.mp2-item h3 { font-size: 1.2rem; } .mp2-item p { font-size: .95rem; }
+
+/* ================= 24. Account menu: small, like the reference ================= */
+html body .header-profile-menu { min-width: 0 !important; width: 236px; padding: .35rem !important; border-radius: 18px !important; top: calc(100% + 10px); }
+html body .header-profile-menu-head { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; margin-bottom: .2rem; }
+html body .header-profile-menu-head .header-profile-avatar { width: 34px; height: 34px; }
+html body .header-profile-menu-head strong { font-size: .85rem; line-height: 1.2; }
+html body .header-profile-menu-head span { font-size: .72rem; }
+html body .header-profile-menu-item { gap: .75rem; padding: .55rem .7rem; font-size: .92rem; border-radius: 10px; min-height: 0; }
+html body .header-profile-menu-item i { width: 1.1rem; height: 1.1rem; display: inline-block; font-size: 0; background: currentColor; color: #1b9be0; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+html body .header-profile-menu-item i::before { content: none !important; }
+html body #header-profile-profile-btn i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3Cpath d='M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3Cpath d='M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662'/%3E%3C/svg%3E"); }
+html body #header-profile-dashboard-btn i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='7' height='7' x='3' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='14' rx='1'/%3E%3Crect width='7' height='7' x='3' y='14' rx='1'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='7' height='7' x='3' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='14' rx='1'/%3E%3Crect width='7' height='7' x='3' y='14' rx='1'/%3E%3C/svg%3E"); }
+html body #header-profile-logout-btn i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' x2='9' y1='12' y2='12'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' x2='9' y1='12' y2='12'/%3E%3C/svg%3E"); color: #f43f5e; }
+
+/* Theme button icon: outline sun (dark mode) / moon (light mode) */
+html body #theme-toggle i#theme-icon { width: 1.15rem; height: 1.15rem; display: inline-block; font-size: 0; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+html body #theme-toggle i#theme-icon::before { content: none !important; }
+html body #theme-toggle i#theme-icon.fa-sun { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E"); }
+html body #theme-toggle i#theme-icon.fa-moon { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E"); }
+
+/* ================= 25. Membership portal page: contained, black, sticky side panel ================= */
+#view-portal .membership-portal-shell { max-width: 1240px; margin: 1.5rem auto 3rem; border: 1px solid #1b1f24; border-radius: 10px; background: #0a0b0d; overflow: clip; box-shadow: none; }
+#view-portal .membership-brand-panel { background: radial-gradient(110% 70% at 0% 0%, rgba(10,122,184,.22), transparent 62%), #07090c !important; border-right: 1px solid #14171b; display: block !important; overflow: clip; }
+#view-portal .membership-brand-panel::before, #view-portal .membership-brand-panel::after { opacity: .25; }
+#view-portal .membership-brand-sticky { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 2rem; }
+#view-portal .membership-form-panel { background: transparent !important; }
+#view-portal .membership-registration-card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+@media (max-width: 900px) { #view-portal .membership-portal-shell { margin: 0; border-radius: 0; border-left: 0; border-right: 0; } #view-portal .membership-brand-sticky { position: static; } }
+
+/* Header height closer to the reference (about 58px at laptop size) */
+html body .nav-logo-box { width: 38px; height: 38px; min-height: 38px; min-width: 38px; }
+html body .flat-header { padding-top: .55rem !important; padding-bottom: .55rem !important; }
+html body .header-profile-menu-item { padding: .65rem .75rem; }
+
+/* Portal side panel: smaller logo so the whole panel fits a laptop screen while the form scrolls */
+#view-portal .membership-brand-logo { width: 170px; }
+#view-portal .membership-brand-logo img { width: 100%; height: auto; }
+#view-portal .membership-brand-sticky { top: 84px; gap: 1.5rem; }
+#view-portal .membership-brand-copy h1 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
+
+/* ================= 26. One font everywhere: Inter (self-hosted) ================= */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/fonts/inter-latin-wght-normal.woff2') format('woff2')}
+html, body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+html body input, html body select, html body textarea, html body button, html body option, html body optgroup,
+html body table, html body th, html body td, html body label, html body summary, html body a { font-family: 'Inter', system-ui, sans-serif; }
+html body input::placeholder, html body textarea::placeholder { font-family: 'Inter', system-ui, sans-serif; }
+html body h1, html body h2, html body h3, html body h4, html body h5, html body h6 { font-family: 'Inter', system-ui, sans-serif; }
+/* Event titles used a serif; now they match the rest of the site */
+html body #view-events .event-title, html body #view-events .gallery-item-title.event-title,
+html body.event-details-open .event-view-title, html body.event-details-open .event-view-placeholder-title,
+html body .receipt-paper, html body .receipt-paper *:not(i) { font-family: 'Inter', system-ui, sans-serif !important; }
+html body .event-title, html body .event-view-title { letter-spacing: -.02em; }
+
+/* ================= 27. Mobile polish ================= */
+html { -webkit-tap-highlight-color: transparent; }
+html body { overflow-x: hidden; }
+@media (max-width: 900px) {
+  /* Forms: 16px stops iOS from zooming in on focus */
+  html body input, html body select, html body textarea { font-size: 16px !important; }
+  html body .password-toggle { min-width: 40px; min-height: 40px; }
+  html body .member-auth-link { min-height: 40px; padding: .5rem 0; }
+  html body #portal-login-btn { height: 38px; }
+
+  /* Tap targets in footer and inline links */
+  html body .footer-custom a, html body .home-faq-inline-link, html body .club-contact-card a { display: inline-block; padding: .5rem 0; line-height: 1.3; }
+  html body .footer-custom .footer-social a, html body .footer-custom [class*="social"] a { padding: 0; }
+
+  /* Floating chat button: smaller, clear of content */
+  html body .messenger-btn { width: 44px; height: 44px; right: 14px; bottom: 14px; }
+
+  /* Hero: left aligned, compact, with a slim moments strip at the bottom */
+  html body .hero-premium { min-height: 660px !important; }
+  html body .hero-premium .hero-premium-content { align-items: flex-end !important; padding: 5rem 1.25rem 6.2rem !important; }
+  html body .hero-copy { text-align: left !important; margin: 0 !important; max-width: 100% !important; }
+  html body .hero-title { text-align: left !important; font-size: clamp(2.3rem, 11.5vw, 3.3rem) !important; line-height: 1.02 !important; }
+  html body .hero-desc { text-align: left !important; font-size: .98rem !important; margin-left: 0 !important; max-width: 100% !important; }
+  html body .hero-cta-row, html body .hero-btn-wrap { justify-content: flex-start !important; gap: .6rem; flex-wrap: wrap; }
+  html body .hero-cta-primary, html body .hero-cta-secondary { padding: .8rem 1.2rem !important; font-size: .78rem !important; }
+  .hero-est { font-size: .85rem; text-align: left; }
+  .hero-est-line { margin: .9rem 0 1.2rem; }
+
+  html body .hero-moments { display: flex !important; position: absolute; left: 1rem; right: 1rem; bottom: 1rem; width: auto; height: auto; padding: .7rem .9rem; margin: 0; }
+  .hero-moments-top { font-size: .7rem; }
+  .hero-moments h2 { margin: .35rem 0 0; font-size: .9rem; height: auto; -webkit-line-clamp: 1; }
+  .hero-moments p, .hero-moments-actions a { display: none !important; }
+  .hero-moments-foot { margin-top: .5rem; }
+  .hero-moments-foot button { width: 26px; height: 26px; }
+
+  /* Membership path: even spacing on small screens */
+  html body .mp2-item, html body .mp2-item:nth-child(n) { padding: 1.6rem 0 !important; border-left: 0 !important; }
+  html body .mp2-grid { grid-template-columns: 1fr !important; margin-top: 2.5rem; }
+
+  /* Member profile page */
+  .sp-avatar { width: 110px; height: 110px; }
+  .sp-card { padding: 1.3rem; gap: 1.2rem; }
+  .sp-summary { grid-template-columns: 1fr 1fr; gap: .7rem; }
+}
+@media (max-width: 420px) { html body .container-custom { padding-left: 1rem; padding-right: 1rem; } }
+
+@media (max-width: 900px) {
+  html body .hero-premium .hero-desc { text-align: left !important; padding: 0 !important; max-width: 100% !important; font-size: .95rem !important; line-height: 1.6 !important; }
+  html body .hero-premium { min-height: 700px !important; }
+  html body .hero-premium .hero-premium-content { padding-bottom: 7.8rem !important; }
+}
+
+/* ================= 28. Typography (matches the reference: heavy tight headings, light body) ================= */
+html body { font-weight: 400; font-feature-settings: "cv11", "ss03"; }
+html body h1, html body h2 { font-weight: 800; letter-spacing: -.04em; }
+html body h3, html body h4 { font-weight: 700; letter-spacing: -.02em; }
+html body p { font-weight: 350; }
+html body .hero-title { font-weight: 800 !important; letter-spacing: -.05em !important; line-height: .96 !important; }
+html body .hero-desc, html body .mp2-head p, html body .section-header p { font-weight: 300 !important; }
+html body .mp2-head h2, html body .section-header h2 { font-weight: 800; letter-spacing: -.045em; }
+html body .nav-link { font-weight: 500 !important; }
+html body [class*="stat"] [class*="number"], html body [class*="stat"] [class*="value"], html body .counter { font-weight: 800; letter-spacing: -.04em; }
+
+/* ================= 29. "Club moments" card: refined, fixed, never pops ================= */
+html body .hero-moments {
+  width: 348px; height: 196px; padding: 1.15rem 1.3rem 1.05rem; border-radius: 4px;
+  background: linear-gradient(180deg, rgba(10,13,18,.82), rgba(6,8,11,.9)); border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  opacity: 0; transition: opacity .6s ease; animation: momentsFallback 0s linear 3.5s forwards;
+}
+html body .hero-moments.is-ready { opacity: 1; animation: none; }
+@keyframes momentsFallback { to { opacity: 1; } }
+.hero-moments-top { padding-bottom: .65rem; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .76rem; font-weight: 700; letter-spacing: .01em; }
+.hero-moments-top strong { color: #1b9be0; font-weight: 700; }
+#hero-slide-counter { font-variant-numeric: tabular-nums; color: #1b9be0; }
+.hero-moments h2 { margin: .8rem 0 .35rem; font-size: 1.02rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.28; height: 2.56em; color: #fff; }
+.hero-moments p { font-size: .8rem; line-height: 1.5; height: 3em; font-weight: 350; color: #a3acb9; }
+.hero-moments-foot { padding-top: .2rem; }
+.hero-moment-date { font-size: .74rem; color: #8b94a1; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.hero-moments-actions a { font-size: .74rem; font-weight: 600; border-bottom-color: rgba(27,155,224,.7); }
+.hero-moments-foot button { width: 28px; height: 28px; border-color: rgba(255,255,255,.14); border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { html body .hero-moments { transition: none; } }
+@media (max-width: 900px) {
+  html body .hero-moments { width: auto; height: auto; padding: .75rem .95rem; border-radius: 4px; }
+  .hero-moments-top { padding-bottom: .45rem; }
+  .hero-moments h2 { margin: .5rem 0 0; height: auto; font-size: .92rem; }
+}
+
+@media (max-width: 900px) {
+  html body .hero-premium { min-height: 700px !important; }
+  html body .hero-premium .hero-premium-content { padding-bottom: 9.4rem !important; }
+}

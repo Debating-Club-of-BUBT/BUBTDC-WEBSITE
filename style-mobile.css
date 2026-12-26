@@ -1,0 +1,33 @@
+/* ==========================================================================
+   Phone comfort pass (7 Dec 2026) — loaded last so it can refine the base styles.
+   - tap targets of at least ~44 px (Apple / Google guideline)
+   - smallest text raised to a readable size
+   - no 300 ms tap delay, no sideways scrolling
+   Nothing here changes the desktop layout.
+   ========================================================================== */
+a, button, [onclick], input, select, textarea, label, summary { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; }
+
+@media (max-width: 820px) {
+  /* header */
+  .flat-header .nav-left { min-height: 44px; min-width: 44px !important; align-items: center; }
+  .btn-icon, .mobile-menu-btn { width: 44px; height: 44px; min-width: 44px; }
+  .btn-solid.portal-login-cta { min-height: 44px; }
+
+  /* small round buttons: keep the look, make the touch area bigger */
+  #hero-moments-prev, #hero-moments-next { position: relative; }
+  #hero-moments-prev::after, #hero-moments-next::after { content: ""; position: absolute; inset: -9px; }
+
+  /* links inside text and footer */
+  .home-faq-inline-link { display: inline-flex; align-items: center; min-height: 44px; }
+  footer a { position: relative; }
+  footer a::after { content: ""; position: absolute; inset: -10px -4px; }
+  .club-contact-card a { display: inline-flex; align-items: center; min-height: 44px; }
+  .photo-file-input { min-height: 44px; }
+
+  /* smallest labels */
+  body .footer-brand-subtitle, #view-committee .committee-current-chip, #view-committee .committee-session-chip { font-size: .7rem !important; }
+  body .club-page-eyebrow, body .committee-hero-browse-title, body .event-section-kicker, body .home-faq-eyebrow,
+  body .footer-bottom-centered .footer-copyright, body .footer-copyright, body .membership-brand-eyebrow, body .footer-brand-title, body .membership-form-badge, body .skill-name { font-size: .74rem !important; }
+}

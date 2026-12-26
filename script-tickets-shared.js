@@ -27,7 +27,7 @@ export const COL = {
 /* ------------------------------------------------------------------ roles */
 export const ROLES = [
   { key: "participant", label: "Participant", icon: "fa-microphone-lines", color: "#38a9e0",
-    desc: "Register your debating team: Team Leader, 2 Debaters and a Team Representative.", approval: "auto" },
+    desc: "Register your team: 1 team leader, 2 debaters and a team representative.", approval: "auto" },
   { key: "core_adjudicator", label: "Core Adjudicator", icon: "fa-gavel", color: "#a78bfa",
     desc: "Member of the tournament\u2019s adjudication core.", approval: "manual" },
   { key: "invited_adjudicator", label: "Invited Adjudicator", icon: "fa-envelope-open-text", color: "#2dd4bf",
@@ -184,7 +184,7 @@ async function loadFirst(sources, test) {
 export const loadQrGenerator = () => loadFirst(QR_SOURCES, () => typeof window.qrcode === "function");
 export const loadJsQr = () => loadFirst(JSQR_SOURCES, () => typeof window.jsQR === "function");
 
-/** Draws a QR code for `text` onto ctx inside the square (x, y, size). Returns false if the library is unavailable. */
+/** Plain black-on-white QR (fallback). Draws inside the square (x, y, size). Returns false if the library is unavailable. */
 export async function drawQr(ctx, text, x, y, size, opts = {}) {
   if (!(await loadQrGenerator())) return false;
   const qr = window.qrcode(0, "M");
@@ -204,175 +204,137 @@ export async function drawQr(ctx, text, x, y, size, opts = {}) {
   return true;
 }
 
-export async function qrCanvas(text, px = 280) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = px;
-  canvas.className = "bdt-qr-canvas";
-  const ok = await drawQr(canvas.getContext("2d"), text, 0, 0, px);
-  return ok ? canvas : null;
-}
-
-/* ------------------------------------------------------------------ teams */
-/**
- * A Participant ticket is one TEAM: Team Leader (the ticket's own name / email / phone / student_id fields),
- * two debaters and a Team Representative (stored in `extra`). Returns null for every other ticket.
- */
-export function teamInfo(t) {
-  const x = t && t.extra;
-  if (!t || t.role !== "participant" || !x || !x.team_name) return null;
-  const members = [
-    { role: "Team Leader", name: t.name, phone: t.phone, student_id: t.student_id, email: t.email },
-    { role: "Debater 1", name: x.debater_1_name, phone: x.debater_1_phone, student_id: x.debater_1_student_id, email: x.debater_1_email },
-    { role: "Debater 2", name: x.debater_2_name, phone: x.debater_2_phone, student_id: x.debater_2_student_id, email: x.debater_2_email },
-    { role: "Team Representative", name: x.rep_name, phone: x.rep_phone, student_id: "", email: x.rep_email, note: x.rep_role }
-  ].filter(m => m.name);
-  return { name: String(x.team_name), members };
-}
-
-/* ------------------------------------------------------------ branded QR code */
+/* ---------------------------------------------------- club-branded QR code */
 /*
- * The ticket QR carries exactly the same payload as before (the ticket link), so tickets that were
- * already issued and every scanner keep working. Only the drawing is different:
- *   - softly rounded, connected modules with a club-blue to club-purple gradient
- *   - purple dots inside the three finder eyes (the eyes keep square corners: strongly rounded eyes were
- *     the one style feature that made some scanners fail in testing)
- *   - the club logo in a round badge in the middle
- * The error-correction level is Q (25 % can be lost) and the logo hides only about 6 % of the modules, so the
- * code stays easy to scan (H would add ~20 % more, smaller modules and scan worse on small screens). For downloads the result is read back with jsQR as a safety net.
+ * Same data as a normal QR code, dressed in the club's colours: rounded modules with a navy -> blue
+ * gradient, custom finder squares and the club logo in the middle.
+ * Error correction is level H (30 %) and the logo hides only ~5 % of the code, so every phone camera and
+ * the scanner still read it with a wide safety margin.
  */
-export const BRAND_MARK_SRC = "assets/Logo/qr-mark.png";
-export const BRAND_FULL_LOGO_SRC = "assets/Logo/logo-512.png";
-export const QR_BRAND = { from: "#0d4a98", to: "#7a2f93", ring: "#8dc63f" };
-
-export function loadImage(src) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
+const LOGO_URL = "assets/Logo/logo-192.png";
+let logoPromise = null;
+export function loadLogo() {
+  if (!logoPromise) {
+    logoPromise = new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = new URL(LOGO_URL, document.baseURI).href;
+    });
+  }
+  return logoPromise;
 }
-const imageCache = new Map();
-export function loadImageCached(src) {
-  if (!imageCache.has(src)) imageCache.set(src, loadImage(src).then(img => { if (!img) imageCache.delete(src); return img; }));
-  return imageCache.get(src);
-}
-export const loadBrandMark = () => loadImageCached(BRAND_MARK_SRC);
 
-/** Rounded-rectangle path with an individual radius per corner: radii = [topLeft, topRight, bottomRight, bottomLeft]. */
-export function roundedPath(ctx, x, y, w, h, radii) {
-  const [tl, tr, br, bl] = radii.map(r => Math.max(0, Math.min(r, w / 2, h / 2)));
-  ctx.moveTo(x + tl, y);
-  ctx.lineTo(x + w - tr, y);
-  ctx.arcTo(x + w, y, x + w, y + tr, tr);
-  ctx.lineTo(x + w, y + h - br);
-  ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
-  ctx.lineTo(x + bl, y + h);
-  ctx.arcTo(x, y + h, x, y + h - bl, bl);
-  ctx.lineTo(x, y + tl);
-  ctx.arcTo(x, y, x + tl, y, tl);
+function roundRectPath(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
 
-function paintBrandedQr(ctx, qr, x, y, size, opts, clearRatio, mark) {
+export async function drawBrandQr(ctx, text, x, y, size, opts = {}) {
+  if (!(await loadQrGenerator())) return false;
+  const qr = window.qrcode(0, "H");
+  qr.addData(text);
+  qr.make();
   const n = qr.getModuleCount();
-  const margin = opts.margin ?? 3;
+  const margin = opts.margin ?? 2;
   const cell = size / (n + margin * 2);
   const ox = x + margin * cell, oy = y + margin * cell;
-  const grid = n * cell;
-  const bg = opts.bg || "#ffffff";
+  const DARK = opts.dark || "#0a2540", MID = opts.mid || "#0a6aa8";
 
-  // card
-  ctx.save();
-  ctx.fillStyle = bg;
-  ctx.beginPath(); const card = size * 0.05; roundedPath(ctx, x, y, size, size, [card, card, card, card]); ctx.fill();
+  ctx.fillStyle = opts.bg || "#ffffff";
+  ctx.fillRect(x, y, size, size);
 
-  const grad = ctx.createLinearGradient(ox, oy, ox + grid, oy + grid);
-  grad.addColorStop(0, QR_BRAND.from); grad.addColorStop(1, opts.solid ? QR_BRAND.from : QR_BRAND.to);
+  const grad = ctx.createLinearGradient(ox, oy, ox + n * cell, oy + n * cell);
+  grad.addColorStop(0, DARK); grad.addColorStop(1, MID);
 
-  const cx = n / 2, cy = n / 2;
-  const clearR = clearRatio > 0 ? (clearRatio * n) / 2 + 0.7 : 0;   // modules removed behind the logo badge
-  const inClear = (r, c) => clearR > 0 && (c + 0.5 - cx) ** 2 + (r + 0.5 - cy) ** 2 <= clearR * clearR;
-  const inEye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
-  const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && qr.isDark(r, c) && !inClear(r, c);
+  // keep the middle free for the logo
+  const withLogo = opts.logo !== false;
+  const zone = withLogo ? Math.ceil(n * 0.2) : 0;           // modules
+  const lo = Math.floor((n - zone) / 2), hi = lo + zone;     // [lo, hi)
+  const inLogo = (r, c) => withLogo && r >= lo && r < hi && c >= lo && c < hi;
+  const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
 
-  // data modules: rounded where they stand alone, joined to neighbours otherwise
+  // data modules: slightly inset rounded squares
   ctx.fillStyle = grad;
-  ctx.beginPath();
-  const rad = cell * (opts.dotRound ?? 0.28);
+  const inset = cell * 0.06, rad = cell * 0.32;
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
-      if (inEye(r, c) || !dark(r, c)) continue;
-      const up = dark(r - 1, c), down = dark(r + 1, c), left = dark(r, c - 1), right = dark(r, c + 1);
-      const px = ox + c * cell, py = oy + r * cell;
-      const w = cell + (right ? 0.5 : 0), h = cell + (down ? 0.5 : 0);   // tiny overlap hides hairline seams
-      roundedPath(ctx, px, py, w, h, [!up && !left ? rad : 0, !up && !right ? rad : 0, !down && !right ? rad : 0, !down && !left ? rad : 0]);
+      if (!qr.isDark(r, c) || inFinder(r, c) || inLogo(r, c)) continue;
+      roundRectPath(ctx, ox + c * cell + inset, oy + r * cell + inset, cell - inset * 2, cell - inset * 2, rad);
+      ctx.fill();
     }
   }
-  ctx.fill();
 
-  // finder eyes
-  [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r0, c0]) => {
-    const ex = ox + c0 * cell, ey = oy + r0 * cell;
-    ctx.fillStyle = grad; ctx.beginPath(); roundedPath(ctx, ex, ey, 7 * cell, 7 * cell, Array(4).fill((opts.eyeRound ?? 0) * cell)); ctx.fill();
-    ctx.fillStyle = bg; ctx.beginPath(); roundedPath(ctx, ex + cell, ey + cell, 5 * cell, 5 * cell, Array(4).fill((opts.eyeRound ?? 0) * 0.7 * cell)); ctx.fill();
-    ctx.fillStyle = QR_BRAND.to; ctx.beginPath(); roundedPath(ctx, ex + 2 * cell, ey + 2 * cell, 3 * cell, 3 * cell, Array(4).fill((opts.eyeDot ?? 0.3) * cell)); ctx.fill();
-  });
+  // finder squares: navy ring, white gap, blue core
+  const finder = (r0, c0) => {
+    const fx = ox + c0 * cell, fy = oy + r0 * cell;
+    ctx.fillStyle = DARK; roundRectPath(ctx, fx, fy, 7 * cell, 7 * cell, cell * 2); ctx.fill();
+    ctx.fillStyle = opts.bg || "#ffffff"; roundRectPath(ctx, fx + cell, fy + cell, 5 * cell, 5 * cell, cell * 1.4); ctx.fill();
+    ctx.fillStyle = MID; roundRectPath(ctx, fx + 2 * cell, fy + 2 * cell, 3 * cell, 3 * cell, cell * 0.9); ctx.fill();
+  };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
 
   // logo badge
-  if (mark && clearRatio > 0) {
-    const D = clearRatio * n * cell, mx = ox + grid / 2, my = oy + grid / 2;
-    const ring = Math.max(2, cell * 0.38);
-    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(mx, my, D / 2 + ring * 0.2, 0, Math.PI * 2); ctx.fill();
-    const rg = ctx.createLinearGradient(mx - D / 2, my - D / 2, mx + D / 2, my + D / 2);
-    rg.addColorStop(0, QR_BRAND.from); rg.addColorStop(0.5, QR_BRAND.ring); rg.addColorStop(1, QR_BRAND.to);
-    ctx.strokeStyle = rg; ctx.lineWidth = ring; ctx.beginPath(); ctx.arc(mx, my, D / 2 - ring / 2, 0, Math.PI * 2); ctx.stroke();
-    const inner = D - ring * 2;
-    ctx.save();
-    ctx.beginPath(); ctx.arc(mx, my, inner / 2, 0, Math.PI * 2); ctx.clip();
-    const s = inner * 0.93;
-    ctx.drawImage(mark, mx - s / 2, my - s / 2, s, s);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-/** Reads the drawn QR back with jsQR. Resolves true when it decodes to exactly `text`. */
-async function qrReadsBack(ctx, x, y, size, text) {
-  try {
-    if (!(await loadJsQr())) return true;           // no reader available: nothing to check against
-    const img = ctx.getImageData(Math.round(x), Math.round(y), Math.round(size), Math.round(size));
-    const hit = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
-    return !!hit && hit.data === text;
-  } catch (_) { return true; }                       // tainted canvas etc. - keep what we drew
-}
-
-/**
- * Draws the club-branded QR for `text` into the square (x, y, size). Returns false if the QR library is
- * unavailable. opts: { verify, logo, bg, margin }.  verify = read the result back and fall back to a
- * smaller logo (or none) if it ever fails to decode.
- */
-export async function drawBrandedQr(ctx, text, x, y, size, opts = {}) {
-  if (!(await loadQrGenerator())) return false;
-  const mark = opts.logo === false ? null : await loadBrandMark();
-  const attempts = mark ? [opts.logoSize ?? 0.26, 0.2, 0] : [0];
-  for (let i = 0; i < attempts.length; i++) {
-    const clear = attempts[i];
-    const qr = window.qrcode(0, opts.level || "Q");
-    qr.addData(text); qr.make();
-    paintBrandedQr(ctx, qr, x, y, size, opts, clear, mark);
-    if (!opts.verify || i === attempts.length - 1) return true;
-    if (await qrReadsBack(ctx, x, y, size, text)) return true;
+  if (withLogo) {
+    const img = await loadLogo();
+    const zs = zone * cell, zx = ox + lo * cell, zy = oy + lo * cell;
+    const cx = zx + zs / 2, cy = zy + zs / 2, rr = zs / 2;
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = Math.max(1, cell * 0.28); ctx.strokeStyle = grad; ctx.stroke();
+    if (img) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, rr - cell * 0.35, 0, Math.PI * 2); ctx.clip();
+      const side = (rr - cell * 0.35) * 2 * 1.04;
+      ctx.drawImage(img, cx - side / 2, cy - side / 2, side, side);
+      ctx.restore();
+    }
   }
   return true;
 }
 
-export async function brandedQrCanvas(text, px = 640, opts = {}) {
+export async function qrCanvas(text, px = 280, opts = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = px;
   canvas.className = "bdt-qr-canvas";
-  const ok = await drawBrandedQr(canvas.getContext("2d"), text, 0, 0, px, opts);
+  const ctx = canvas.getContext("2d");
+  const ok = opts.plain ? await drawQr(ctx, text, 0, 0, px) : await drawBrandQr(ctx, text, 0, 0, px, opts);
   return ok ? canvas : null;
+}
+
+/* --------------------------------------- ticket details (team members etc.) */
+/** Team members of a participant team ticket, in display order. Empty for individual tickets. */
+export function teamMembers(t) {
+  const e = t?.extra || {};
+  if (!e.leader || typeof e.leader !== "object") return [];
+  const out = [];
+  const add = (label, m) => { if (m && typeof m === "object" && m.name) out.push({ label, ...m }); };
+  add("Team Leader", e.leader);
+  add("Debater", e.debater_2);
+  add("Debater", e.debater_3);
+  add("Team Representative", e.representative);
+  return out;
+}
+
+/** [label, text] rows for the "extra" data of a ticket: simple answers plus one row per team member. */
+export function extraEntries(t) {
+  const e = t?.extra || {};
+  const rows = [];
+  const members = teamMembers(t);
+  Object.entries(e).forEach(([k, v]) => {
+    if (v && typeof v === "object") return;
+    rows.push([k.replace(/_/g, " "), v]);
+  });
+  members.forEach((m, i) => {
+    const label = m.label === "Debater" ? "Debater " + (i) : m.label;
+    rows.push([label, [m.name, m.student_id && "ID " + m.student_id, m.phone, m.email, m.designation].filter(Boolean).join(" \u00b7 ")]);
+  });
+  return rows;
 }
 
 /* ----------------------------------------------------- Firestore over plain HTTPS */
