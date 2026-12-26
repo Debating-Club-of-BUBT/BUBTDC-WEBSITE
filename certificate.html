@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Certificate Generator | Debating Club of BUBT</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px Inter,sans-serif;background:#09090b;color:#f4f4f5;padding:24px}
+[hidden]{display:none!important}main{max-width:1320px;margin:auto}header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}a{color:#38bdf8}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+section{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:20px;margin-bottom:18px}h2{font-size:17px;margin-bottom:12px}
+label{display:block;color:#a1a1aa;font-size:13px;margin-top:10px}input,select,textarea,button{font:inherit;color:inherit;background:#09090b;border:1px solid #3f3f46;border-radius:7px;padding:10px;width:100%;margin-top:5px}
+button{width:auto;cursor:pointer;font-weight:600}button.on{background:#0a7ab8;border-color:#0a7ab8}button:disabled{opacity:.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{width:100%;height:auto;display:block;margin-bottom:12px}.side{position:sticky;top:16px}#msg{margin-top:10px;color:#fbbf24}
+</style></head><body>
+<main id="gate"><p>Checking access…</p></main>
+<main id="app" hidden>
+<header><div><h1>Certificate Generator</h1><a href="index.html">Back to website</a></div>
+<div><button id="single" class="on">Single</button> <button id="bulk">Bulk</button></div></header>
+<div class="cols"><div>
+<section><h2>Event and certificate</h2>
+<label>Event name<input id="event" value="Intra University Debate Championship 2026"></label>
+<div class="two"><label>Certificate of<select id="type"><option>Appreciation<option>Participation<option>Achievement<option>Excellence</select></label>
+<label>Role<select id="role"><option>Participant<option>Debater<option>Adjudicator<option>Volunteer<option>Organizer<option>Champion<option>Runner-up<option>Best Speaker<option>Guest</select></label></div>
+<label>Issue date<input id="date" type="date"></label>
+<label>Custom statement (optional)<textarea id="custom" rows="3"></textarea></label></section>
+<section id="one"><h2>Recipient</h2><label>Full name<input id="name" value="Example Student"></label>
+<div class="two"><label>Student ID<input id="sid"></label><label>Department<input id="dept"></label><label>Intake<input id="intake"></label><label>Section<input id="sec"></label></div></section>
+<section id="many" hidden><h2>Bulk recipients</h2><label>One per line: Name, ID, Department, Intake, Section<textarea id="rows" rows="8" placeholder="Paste from Excel or type here"></textarea></label>
+<label>Or import CSV<input id="csv" type="file" accept=".csv,.txt"></label><label>Preview<select id="pick"></select></label></section>
+<section><h2>Logos</h2><label>BUBT logo<input type="file" accept="image/*" data-img="bubt"></label><label>Club logo (change only if needed)<input type="file" accept="image/*" data-img="club"></label><label>Event logo (optional)<input type="file" accept="image/*" data-img="ev"></label></section>
+<section><h2>Signatories</h2><div id="sigs"></div><button id="add">Add signatory</button></section>
+</div>
+<div class="side"><section><canvas id="c" width="3508" height="2480"></canvas><button id="jpg">Download JPG</button> <button id="pdf" class="on">Download PDF</button><p id="msg"></p></section></div></div>
+</main>
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module">
+import { db, auth } from "./script-tickets-core.js";
+import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+const $ = id => document.getElementById(id), gate = $('gate'), cv = $('c'), g = cv.getContext('2d');
+const say = t => gate.firstElementChild.textContent = t;
+const imgs = {}, sigs = [{name:'',title:'Moderator'},{name:'',title:'President'}];
+let bulk = false;
+const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+const fileImg = f => new Promise(r => { const x = new FileReader(); x.onload = () => r(load(x.result)); x.readAsDataURL(f); });
+const nice = d => d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) : '';
+function people() {
+  if (!bulk) return [['name','sid','dept','intake','sec'].map(i => $(i).value.trim())];
+  return $('rows').value.split('\n').map(l => l.split(l.includes('\t') ? '\t' : ',').map(v => v.trim())).filter(p => p[0] && p[0].toLowerCase() !== 'name');
+}
+async function certId(p) {
+  const s = [p[0], p[1], $('event').value, $('type').value, $('role').value, $('date').value].join('|');
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function text(t, x, y, size, color, o = {}) {
+  const font = s => `${o.style || ''} ${o.weight || 400} ${s}px ${o.serif ? "'Playfair Display', serif" : 'Inter, sans-serif'}`;
+  g.font = font(size);
+  while (o.max && size > 20 && g.measureText(t).width > o.max) g.font = font(size -= 2);
+  g.fillStyle = color; g.textAlign = o.align || 'left'; g.fillText(t, x, y);
+}
+function fit(i, x, y, w, h) { if (!i) return; const k = Math.min(w / i.width, h / i.height); g.drawImage(i, x + (w - i.width * k) / 2, y + (h - i.height * k) / 2, i.width * k, i.height * k); }
+function draw(p, id) {
+  const [name = '', sid, dept, intake, sec] = p, navy = '#0e2a47', blue = '#1d5fa8', tri = ['#7b3f98', '#0f76b0', '#8cc63f'];
+  g.fillStyle = '#fcfbf7'; g.fillRect(0, 0, 3508, 2480);
+  g.globalAlpha = .06; text('”', 3380, 1650, 1700, blue, {serif:1, align:'right'}); g.globalAlpha = 1;
+  g.fillStyle = navy; g.fillRect(0, 0, 760, 2480);
+  tri.forEach((c, n) => { const y = 1950 + n * 150; g.fillStyle = c; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(200, y - 90, 380, y + 120); g.quadraticCurveTo(560, y - 90, 760, y); g.lineTo(760, 2480); g.lineTo(0, 2480); g.fill(); });
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(380, 420, 250, 0, 7); g.fill(); fit(imgs.club, 145, 185, 470, 470);
+  for (const [t, y] of [['Learn to Debate,', 820], ['Debate to Learn', 900]]) text(t, 380, y, 62, '#fff', {serif:1, style:'italic', weight:500, align:'center'});
+  const q = window.qrcode(0, 'M'); q.addData(new URL('certificate.html?verify=' + id, location.href).href); q.make();
+  const n = q.getModuleCount(), m = 320 / n;
+  g.fillStyle = '#fff'; g.fillRect(200, 1350, 360, 360); g.fillStyle = navy;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(220 + c * m, 1370 + r * m, m + .5, m + .5);
+  text('Scan to verify', 380, 1780, 44, '#fff', {align:'center'}); text(id, 380, 1845, 40, '#9fc3e8', {align:'center'});
+  text('Debating Club of BUBT', 900, 270, 80, navy, {weight:700});
+  text('Bangladesh University of Business and Technology', 900, 350, 46, '#5b6473');
+  fit(imgs.bubt, 2990, 160, 340, 240); fit(imgs.ev, 2590, 160, 340, 240);
+  text('Certificate of', 900, 690, 96, blue, {serif:1, style:'italic', weight:500});
+  text($('type').value, 900, 930, 240, navy, {serif:1, weight:700});
+  text('This is proudly presented to', 900, 1110, 52, '#5b6473');
+  text(name, 900, 1330, 180, blue, {serif:1, weight:700, max:2400});
+  tri.forEach((c, k) => { g.fillStyle = c; g.fillRect(900 + k * 190, 1385, 190, 14); });
+  text([sid && 'ID ' + sid, dept, intake && 'Intake ' + intake, sec && 'Section ' + sec].filter(Boolean).join('   |   '), 900, 1485, 48, navy, {weight:600, max:2400});
+  const role = $('role').value;
+  const body = $('custom').value.trim() || `In recognition of valuable contribution as ${role} at “${$('event').value}”, organized by the Debating Club of BUBT. We value the courage, reason and respect brought to the floor.`;
+  g.font = '400 54px Inter, sans-serif'; let line = '', y = 1615;
+  for (const w of body.split(/\s+/)) { if (line && g.measureText(line + ' ' + w).width > 2250) { text(line, 900, y, 54, '#333b49'); y += 90; line = w; } else line = line ? line + ' ' + w : w; }
+  text(line, 900, y, 54, '#333b49');
+  const step = 2430 / (sigs.length || 1);
+  sigs.forEach((s, k) => { const x = 900 + k * step, w = Math.min(step - 80, 650); fit(s.img, x, 1960, w, 180); g.fillStyle = navy; g.fillRect(x, 2150, w, 4); text(s.name, x, 2220, 50, navy, {weight:700, max:w}); text(s.title, x, 2280, 42, '#5b6473', {max:w}); });
+  text('Issued on ' + nice($('date').value), 3330, 2400, 40, '#5b6473', {align:'right'});
+}
+let turn = 0;
+async function preview() {
+  const t = ++turn, list = people(), i = Math.min($('pick').selectedIndex < 0 ? 0 : $('pick').selectedIndex, Math.max(list.length - 1, 0));
+  if (bulk) { $('pick').replaceChildren(...list.map(p => new Option(p[0]))); $('pick').selectedIndex = i; }
+  const p = list[bulk ? i : 0] || [''], id = await certId(p);
+  if (t === turn) draw(p, id);
+}
+function sigRows() {
+  $('sigs').replaceChildren(...sigs.map((s, k) => {
+    const d = document.createElement('div');
+    d.innerHTML = '<div class="two"><input placeholder="Name"><input placeholder="Designation"></div><label>Signature PNG<input type="file" accept="image/png"></label><button>Remove</button>';
+    const [a, b, f] = d.querySelectorAll('input'); a.value = s.name; b.value = s.title;
+    a.oninput = () => s.name = a.value; b.oninput = () => s.title = b.value;
+    f.onchange = async () => { s.img = f.files[0] && await fileImg(f.files[0]); preview(); };
+    d.querySelector('button').onclick = () => { sigs.splice(k, 1); sigRows(); preview(); };
+    return d;
+  }));
+}
+async function save(kind) {
+  const list = people(); if (!list.length || !list[0][0]) return $('msg').textContent = 'Add a recipient name first.';
+  $('jpg').disabled = $('pdf').disabled = true;
+  try {
+    const pdf = kind === 'pdf' && new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+    for (const [i, p] of list.entries()) {
+      $('msg').textContent = `Preparing ${i + 1} of ${list.length}…`;
+      const id = await certId(p);
+      await setDoc(doc(db, 'certificates', id), { name:p[0], student_id:p[1] || '', event:$('event').value, type:$('type').value, role:$('role').value, date:$('date').value });
+      ++turn; draw(p, id);
+      const data = cv.toDataURL('image/jpeg', .93);
+      if (pdf) { if (i) pdf.addPage(); pdf.addImage(data, 'JPEG', 0, 0, 297, 210); }
+      else { const a = document.createElement('a'); a.href = data; a.download = `${p[0]} - ${id}.jpg`; a.click(); await new Promise(r => setTimeout(r, 500)); }
+    }
+    if (pdf) pdf.save(list.length > 1 ? 'certificates.pdf' : `${list[0][0]} certificate.pdf`);
+    $('msg').textContent = 'Done.';
+  } catch (e) { $('msg').textContent = e.code === 'permission-denied' ? 'Permission denied. Publish the updated firestore.rules in Firebase Console.' : 'Failed: ' + e.message; }
+  $('jpg').disabled = $('pdf').disabled = false;
+}
+async function start() {
+  $('date').value = new Date().toLocaleDateString('en-CA');
+  imgs.club = await load('assets/Logo/logo-512.png');
+  await Promise.all(["700 90px 'Playfair Display'", "italic 500 90px 'Playfair Display'", '400 50px Inter', '700 50px Inter'].map(f => document.fonts.load(f)));
+  gate.hidden = true; $('app').hidden = false; sigRows(); preview();
+  $('app').addEventListener('input', e => { if (e.target.type !== 'file') preview(); });
+  $('pick').onchange = preview;
+  document.querySelectorAll('[data-img]').forEach(f => f.onchange = async () => { if (f.files[0]) imgs[f.dataset.img] = await fileImg(f.files[0]); preview(); });
+  $('csv').onchange = async e => { if (e.target.files[0]) { $('rows').value = await e.target.files[0].text(); preview(); } };
+  for (const m of ['single', 'bulk']) $(m).onclick = () => { bulk = m === 'bulk'; $('single').className = bulk ? '' : 'on'; $('bulk').className = bulk ? 'on' : ''; $('one').hidden = bulk; $('many').hidden = !bulk; preview(); };
+  $('add').onclick = () => { if (sigs.length < 4) { sigs.push({name:'', title:''}); sigRows(); preview(); } };
+  $('jpg').onclick = () => save('jpg'); $('pdf').onclick = () => save('pdf');
+}
+const verify = new URLSearchParams(location.search).get('verify');
+if (verify) {
+  getDoc(doc(db, 'certificates', verify)).then(s => {
+    if (!s.exists()) return say('No certificate found with this ID.');
+    const d = s.data();
+    gate.replaceChildren(...['Verified certificate', d.name, d.student_id && 'ID ' + d.student_id, `Certificate of ${d.type} (${d.role})`, d.event, 'Issued on ' + nice(d.date), 'Debating Club of BUBT'].filter(Boolean).map((t, i) => Object.assign(document.createElement(i ? 'p' : 'h1'), {textContent:t})));
+  }).catch(() => say('Could not verify right now. Please try again.'));
+} else {
+  let started = false;
+  onAuthStateChanged(auth, async user => {
+    let ok = false;
+    try { const a = user && (await getDoc(doc(db, 'admins', user.uid))).data(); ok = !!a && a.active === true && ['admin', 'administrator'].includes(a.role); } catch (_) {}
+    if (ok && !started) { started = true; start(); }
+    else if (!ok) { $('app').hidden = true; gate.hidden = false; gate.innerHTML = '<p>Admins only. Log in on the <a href="index.html">main website</a> first.</p>'; }
+  });
+}
+</script></body></html>

@@ -313,6 +313,12 @@ service cloud.firestore {
       allow update: if isAdmin() || validCodeRedeem(codeId);
     }
 
+    // Issued certificates: anyone with the ID can verify one; only admins create or list them.
+    match /certificates/{certId} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
