@@ -223,12 +223,6 @@ service cloud.firestore {
     // Public-safe projections are published by an authenticated administrator.
     // Anonymous visitors may read these limited documents, but cannot write them.
     // These collections contain only website-facing content (no member PII).
-    // Certificate QR verification: anyone can open one by its ID, only admins can list or write.
-    match /certificates/{certId} {
-      allow get: if true;
-      allow list, create, update, delete: if isAdmin();
-    }
-
     match /publicSiteData/{docId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();
