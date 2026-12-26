@@ -2,23 +2,30 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Certificate Generator | Debating Club of BUBT</title>
 <link rel="icon" href="favicon.ico">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}body{font:15px Inter,sans-serif;background:#09090b;color:#f4f4f5;padding:24px}
-[hidden]{display:none!important}main{max-width:1320px;margin:auto}header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}a{color:#38bdf8}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}@media(max-width:900px){.cols{grid-template-columns:1fr}}
-section{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:20px;margin-bottom:18px}h2{font-size:17px;margin-bottom:12px}
-label{display:block;color:#a1a1aa;font-size:13px;margin-top:10px}input,select,textarea,button{font:inherit;color:inherit;background:#09090b;border:1px solid #3f3f46;border-radius:7px;padding:10px;width:100%;margin-top:5px}
-button{width:auto;cursor:pointer;font-weight:600}button.on{background:#0a7ab8;border-color:#0a7ab8}button:disabled{opacity:.5}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}canvas{width:100%;height:auto;display:block;margin-bottom:12px}.side{position:sticky;top:16px}#msg{margin-top:10px;color:#fbbf24}
-html.light body{background:#f8fafc;color:#0f172a}html.light section,html.light .card{background:#fff;border-color:#e2e8f0}html.light input,html.light select,html.light textarea,html.light button:not(.on){background:#fff;border-color:#cbd5e1}
-html.embed,html.embed body{background:#09090b;overflow:hidden}html.embed body{padding:2px}html.embed.light,html.embed.light body{background:#f8fafc}html.embed .side{position:relative;top:0}html.embed .title{visibility:hidden}
-header{border-bottom:1px solid #3f3f4655;padding-bottom:14px}.seg button{min-width:110px}
-.card{border:1px solid #27272a;border-radius:8px;padding:12px;margin-top:12px}.card.sel{border-color:#0a7ab8;background:#0a7ab814}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{margin:0;padding:6px 12px}.del{color:#f43f5e}
-.five{display:grid;grid-template-columns:2fr 1.3fr 1fr .7fr .7fr;gap:6px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three input{font-size:11px;padding:7px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts button{width:100%;padding:13px}
-@media(max-width:600px){.five,.three{grid-template-columns:1fr 1fr}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700;800&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+:root{--bg:#080c16;--card:#0d1321;--in:#080d18;--line:#1c2436;--text:#f8fafc;--mut:#8fa0bd;--dim:#64748b;--blue:#0284c7;--sky:#38bdf8}
+html.light{--bg:#f8fafc;--card:#fff;--in:#fff;--line:#dbe2ec;--text:#0f172a;--mut:#475569}
+html,body{background:var(--bg)}html.embed,html.embed body{overflow:hidden}body{font:16px 'Hanken Grotesk',sans-serif;color:var(--text);padding:28px}html.embed body{padding:4px 8px 30px}a{color:var(--sky)}main{max-width:1500px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+.kick{display:flex;align-items:center;gap:10px;color:var(--sky);font-weight:800;font-size:17px;letter-spacing:.06em}h1{font-size:44px;font-weight:800;line-height:1.15;margin:2px 0 10px}.sub{color:var(--mut);font-size:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:start}@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:32px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:30px;margin-bottom:36px}.side{position:relative}h2{font-size:24px;font-weight:800;margin-bottom:6px}
+label{display:block;color:var(--mut);font-weight:700;font-size:18px;margin-top:22px}label span{font-weight:400;color:var(--dim)}
+input,select,textarea{width:100%;margin-top:11px;font:400 19px 'Hanken Grotesk',sans-serif;color:var(--text);background:var(--in);border:1px solid var(--line);border-radius:5px;padding:16px 18px}
+button,.up{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 17px 'Hanken Grotesk',sans-serif;color:var(--text);background:var(--in);border:1px solid var(--line);border-radius:5px;padding:12px 18px;cursor:pointer}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.5}
+#single::before,#bulk::before,#jpg::before,#pdf::before,#row::before,#add::before,.del::before,.up::before{content:'';width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.seg{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.seg button{min-width:128px;border:2px solid transparent;background:transparent;color:var(--mut)}.seg button.on{background:var(--blue);border-color:#fff;color:#fff}
+.tri,.two,.three{display:grid;gap:0 24px}.tri{grid-template-columns:1fr 1fr 1fr}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr);margin-top:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.head h2{margin:0}.card{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:22px}.card.sel{border-color:var(--blue);background:#0284c712}
+.card b{font-size:18px}.card>.head b{color:var(--mut)}#list .head b{color:var(--sky)}.head .del{font-size:0;border:0;background:transparent;color:#f43f5e;padding:6px}
+.five{display:grid;grid-template-columns:2.2fr 1.1fr 1.1fr .6fr .6fr;gap:12px}.five input{padding:15px 12px}.two input{font-size:18px}
+.three .card{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}.three select{margin:0;padding:10px;font-size:16px}small{display:block;max-width:100%;color:var(--dim);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small:empty{display:none}
+.up{position:relative;margin:0;padding:10px 16px}.card>.up{margin-top:16px}.up input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.up:focus-within{outline:2px solid var(--sky)}
+canvas{width:100%;height:auto;display:block;border:5px solid #17233a;border-radius:4px;margin:18px 0 24px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:18px}.acts button{padding:19px 10px;font-size:20px}
+#note,#msg{text-align:center;color:var(--dim);margin-top:18px}#msg{color:#fbbf24}#box textarea{font-size:16px}#fill{margin-top:12px}
+@media(max-width:600px){section{padding:18px}.tri,.three,.five,.two{grid-template-columns:1fr}}
 #single{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2012a4%204%200%201%200%200-8%204%204%200%200%200%200%208ZM5%2021a7%207%200%200%201%2014%200%27/%3E%3C/svg%3E")}
 #bulk{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2011a4%204%200%201%200%200-8%204%204%200%200%200%200%208ZM2%2021a7%207%200%200%201%2014%200M16%203a4%204%200%200%201%200%208M18%2014a7%207%200%200%201%204%207%27/%3E%3C/svg%3E")}
 #jpg{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203v12m-5-5%205%205%205-5M4%2021h16%27/%3E%3C/svg%3E")}
@@ -26,38 +33,27 @@ header{border-bottom:1px solid #3f3f4655;padding-bottom:14px}.seg button{min-wid
 #row,#add{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E")}
 .up{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2015V3m-5%205%205-5%205%205M4%2017v4h16v-4%27/%3E%3C/svg%3E")}
 .del{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M9%207V4h6v3M6%207l1%2014h10l1-14M10%2011v6M14%2011v6%27/%3E%3C/svg%3E")}
-body{color:#f8fafc}section{background:#0d1321;border-color:#1b2335;border-radius:6px;padding:28px;margin-bottom:34px}h2{font-size:21px;font-weight:700}
-input,select,textarea,button{background:#080d18;border-color:#1b2335;border-radius:5px;padding:15px 16px;font-size:16px;font-weight:400}label{color:#8fa0bd;font-weight:700;font-size:15px;margin-top:20px}label input,label select,label textarea{margin-top:10px}
-button,.up{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700}button.on{background:#0284c7;border-color:#0284c7;color:#fff}
-#single::before,#bulk::before,#jpg::before,#pdf::before,#row::before,#add::before,.del::before,.up::before{content:'';width:19px;height:19px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px}@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
-.seg{display:flex;gap:4px;padding:5px;border:1px solid #1b2335;border-radius:6px;background:#0d1321}.seg button{margin:0;padding:12px 20px;border:2px solid transparent;background:transparent}.seg button.on{background:#0284c7;border-color:#fff}
-.tri{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:22px}.two{gap:0 22px}.five input{padding:12px 9px;margin-top:10px}.head .del{font-size:0;border:0;background:transparent;color:#f43f5e;padding:6px}
-.card{background:#080d18;border-color:#1b2335;border-radius:6px;padding:18px;margin-top:18px}.card.sel{border-color:#0284c7;background:#0b1a2e}.card>b{display:block}small{display:block;color:#64748b;font-size:13px;margin:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.up{position:relative;margin-top:6px;padding:10px 16px;border:1px solid #1b2335;border-radius:5px;color:#f8fafc;cursor:pointer}.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:2px solid #38bdf8}
-canvas{border:5px solid #17233a;border-radius:4px}header{border:0;padding:0}html.embed .title{display:none}html.embed header{justify-content:flex-end}
-html.light body,html.light .up{color:#0f172a}html.light section,html.light .seg{background:#fff;border-color:#e2e8f0}html.light .card{background:#f8fafc;border-color:#e2e8f0}html.light canvas{border-color:#e2e8f0}
-@media(max-width:600px){section{padding:18px}.tri{grid-template-columns:1fr}}
-input,select,textarea{color:#f8fafc}html.light input,html.light select,html.light textarea{color:#0f172a}
+.kick::before{content:'';width:22px;height:22px;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='6'/%3E%3Cpath d='M8.5 13 7 22l5-3 5 3-1.5-9'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.head>div{display:flex;gap:10px}
 </style></head><body>
 <main id="gate"><p>Checking access…</p></main>
 <main id="app" hidden>
-<header><div class="title"><h1>Certificate Generator</h1><a href="index.html">Back to website</a></div>
-<div class="seg"><button id="single" class="on">Single</button> <button id="bulk">Bulk</button></div></header>
+<header><div><div class="kick">ADMIN GENERATOR</div><h1>Certificate Generator</h1><p class="sub">Generate 300 DPI A4 landscape certificates synced with the Debating Club of BUBT theme.</p></div>
+<div class="seg"><button id="single" class="on">Single</button><button id="bulk">Bulk (2)</button></div></header>
 <div class="cols"><div>
 <section><h2>Event &amp; Certificate Details</h2>
-<label>Event name<input id="event" value="Intra University Debate Championship 2026"></label>
-<div class="tri"><label>Certificate for<select id="type"><option>Appreciation<option>Participation<option>Achievement<option>Excellence</select></label>
-<label>Role<select id="role"><option>Participant<option>Debater<option>Adjudicator<option>Volunteer<option>Organizer<option>Champion<option>Runner-up<option>Best Speaker<option>Guest</select></label><label>Issue date<input id="date" type="date"></label></div>
-<label>Custom statement (optional, leave blank for auto text)<textarea id="custom" rows="3" placeholder="Override the recognition sentence if needed…"></textarea></label></section>
-<section id="one"><h2>Recipient Information</h2><label>Full name<input id="name" value="Example Student"></label>
-<div class="two"><label>Student ID<input id="sid"></label><label>Department<input id="dept"></label><label>Intake<input id="intake"></label><label>Section<input id="sec"></label></div></section>
-<section id="many" hidden><div class="head"><h2 id="bh">Bulk Recipients</h2><div><button id="imp">Paste / Import CSV</button> <button id="row" class="on">Add row</button></div></div>
+<label>Event Name<input id="event" value="Intra University Debate Championship 2026"></label>
+<div class="tri"><label>Certificate For<select id="type"><option>Appreciation<option>Participation<option>Achievement<option>Excellence</select></label>
+<label>Recipient Role<select id="role"><option>Participant<option>Debater<option>Adjudicator<option>Volunteer<option>Organizer<option>Champion<option>Runner-up<option>Best Speaker<option>Guest</select></label><label>Issue Date<input id="date"></label></div>
+<label>Custom Statement <span>(Optional — leave blank for auto-generated text)</span><textarea id="custom" rows="3" placeholder="Override the recognition sentence if needed…"></textarea></label></section>
+<section id="one"><h2>Recipient Information</h2><label>Full Name<input id="name" value="Md. Example Student"></label>
+<div class="two"><label>Student ID<input id="sid" value="21225103001"></label><label>Department<input id="dept" value="CSE"></label><label>Intake<input id="intake" value="48"></label><label>Section<input id="sec" value="1"></label></div></section>
+<section id="many" hidden><div class="head"><h2 id="bh">Bulk Recipients</h2><div><button id="imp">Paste / Import CSV</button> <button id="row" class="on">Add Row</button></div></div>
 <div id="box" hidden><label>One per line: Name, ID, Department, Intake, Section<textarea id="rows" rows="5"></textarea></label><input id="csv" type="file" accept=".csv,.txt"><button id="fill">Add to list</button></div><div id="list"></div></section>
-<section><h2>Logos &amp; Branding</h2><div class="three"><div class="card"><b>BUBT Logo</b><small>None uploaded</small><label class="up">Upload<input type="file" accept="image/*" data-img="bubt"></label></div><div class="card"><b>Club Logo</b><small>Club logo (default)</small><label class="up">Upload<input type="file" accept="image/*" data-img="club"></label></div><div class="card"><b>Event Logo (optional)</b><small>None uploaded</small><label class="up">Upload<input type="file" accept="image/*" data-img="ev"></label></div></div></section>
-<section><div class="head"><h2>Signatories &amp; Signatures (PNG)</h2><button id="add" class="on">Add signatory</button></div><div id="sigs"></div></section>
+<section><h2>Logos &amp; Branding</h2><div class="three"><div class="card"><b>BUBT Logo</b><small>None uploaded</small><label class="up">Upload<input type="file" accept="image/*" data-img="bubt"></label></div><div class="card"><b>BUBTDC Logo</b><select id="clogo" aria-label="Club logo style"><option value="assets/Logo/logo-512.png">Full Logo</option><option value="assets/Logo/logo.png">Navbar Logo</option></select><label class="up">Custom<input type="file" accept="image/*" data-img="club"></label></div><div class="card"><b>Event Logo (optional)</b><small>None uploaded</small><label class="up">Upload<input type="file" accept="image/*" data-img="ev"></label></div></div></section>
+<section><div class="head"><h2>Signatories &amp; Signatures (PNG)</h2><button id="add" class="on">Add Signatory</button></div><div id="sigs"></div></section>
 </div>
-<div class="side"><section><h2>Live Certificate Preview</h2><p style="color:#71717a;margin-bottom:12px">300 DPI A4 landscape (3508 × 2480 px)</p><canvas id="c" width="3508" height="2480"></canvas><div class="acts"><button id="jpg">Export HQ JPG</button><button id="pdf" class="on">Export HQ PDF</button></div><p id="msg"></p></section></div></div>
+<div class="side"><section><h2>Live Certificate Preview</h2><p style="color:#71717a;margin-bottom:12px">300 DPI A4 landscape (3508 × 2480 px)</p><canvas id="c" width="3508" height="2480"></canvas><div class="acts"><button id="jpg">Export HQ JPG</button><button id="pdf" class="on">Export HQ PDF</button></div><p id="note" hidden></p><p id="msg"></p></section></div></div>
 </main>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -69,10 +65,10 @@ const $ = id => document.getElementById(id), gate = $('gate'), cv = $('c'), g = 
 const say = t => gate.firstElementChild.textContent = t;
 const imgs = {}, sigs = [{name:'',title:'Moderator'},{name:'',title:'President'}];
 let bulk = false, cur = 0;
-const recips = [['','','','','']], hints = ['Full name','Student ID','Dept','Intake','Sec'];
+const recips = [['Ayesha Rahman','22235103012','CSE','50','2'], ['Tanvir Ahmed','22235103045','CSE','50','1']], hints = ['Full name','Student ID','Dept','Intake','Sec'];
 const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const fileImg = f => new Promise(r => { const x = new FileReader(); x.onload = () => r(load(x.result)); x.readAsDataURL(f); });
-const nice = d => d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) : '';
+const nice = d => d;
 function people() {
   if (!bulk) return [['name','sid','dept','intake','sec'].map(i => $(i).value.trim())];
   return recips.filter(p => p[0].trim());
@@ -83,7 +79,7 @@ async function certId(p) {
   return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 function text(t, x, y, size, color, o = {}) {
-  const font = s => `${o.style || ''} ${o.weight || 400} ${s}px ${o.serif ? "'Playfair Display', serif" : 'Inter, sans-serif'}`;
+  const font = s => `${o.style || ''} ${o.weight || 400} ${s}px ${o.serif ? "'Playfair Display', serif" : "'Hanken Grotesk', sans-serif"}`;
   g.font = font(size);
   while (o.max && size > 20 && g.measureText(t).width > o.max) g.font = font(size -= 2);
   g.fillStyle = color; g.textAlign = o.align || 'left'; g.fillText(t, x, y);
@@ -113,7 +109,7 @@ function draw(p, id) {
   text([sid && 'ID ' + sid, dept, intake && 'Intake ' + intake, sec && 'Section ' + sec].filter(Boolean).join('   |   '), 900, 1485, 48, navy, {weight:600, max:2400});
   const role = $('role').value;
   const body = $('custom').value.trim() || `In recognition of valuable contribution as ${role} at “${$('event').value}”, organized by the Debating Club of BUBT. We value the courage, reason and respect brought to the floor.`;
-  g.font = '400 54px Inter, sans-serif'; let line = '', y = 1615;
+  g.font = "400 54px 'Hanken Grotesk', sans-serif"; let line = '', y = 1615;
   for (const w of body.split(/\s+/)) { if (line && g.measureText(line + ' ' + w).width > 2250) { text(line, 900, y, 54, '#333b49'); y += 90; line = w; } else line = line ? line + ' ' + w : w; }
   text(line, 900, y, 54, '#333b49');
   const step = 2430 / (sigs.length || 1);
@@ -124,13 +120,14 @@ let turn = 0;
 async function preview() {
   const t = ++turn, p = bulk ? recips[cur] || [''] : people()[0], id = await certId(p), n = people().length;
   $('jpg').textContent = bulk ? `Bulk HQ JPGs (${n})` : 'Export HQ JPG';
-  $('pdf').textContent = bulk ? 'Bulk multi-page PDF' : 'Export HQ PDF';
-  $('bulk').textContent = bulk ? `Bulk (${n})` : 'Bulk';
+  $('pdf').textContent = bulk ? 'Bulk Multi-Page PDF' : 'Export HQ PDF';
+  const all = recips.filter(r => r[0].trim()).length;
+  $('bulk').textContent = `Bulk (${all})`; $('note').hidden = !bulk; $('note').textContent = `Multi-page PDF combines all ${all} certificates into a single print-ready file.`;
   $('bh').textContent = `Bulk Recipients (${n})`;
   if (t === turn) draw(p, id);
 }
 function mark() {
-  [...$('list').children].forEach((d, k) => { d.classList.toggle('sel', k === cur); d.querySelector('b').textContent = `Recipient #${k + 1}` + (k === cur ? ' (previewing)' : ', click to preview'); });
+  [...$('list').children].forEach((d, k) => { d.classList.toggle('sel', k === cur); d.querySelector('b').textContent = `Recipient #${k + 1}` + (k === cur ? ' (Previewing) ✓' : ' — Click to preview'); });
 }
 function recipRows() {
   $('list').replaceChildren(...recips.map((p, k) => {
@@ -147,10 +144,10 @@ function recipRows() {
 function sigRows() {
   $('sigs').replaceChildren(...sigs.map((s, k) => {
     const d = document.createElement('div');
-    d.className = 'card'; d.innerHTML = `<div class="head"><b>Signatory #${k + 1}</b><button class="del">Remove</button></div>` + '<div class="two"><input placeholder="Name"><input placeholder="Designation"></div><small></small><label class="up">Upload signature PNG<input type="file" accept="image/png"></label> ';
-    const [a, b, f] = d.querySelectorAll('input'); a.value = s.name; b.value = s.title; d.querySelector('small').textContent = s.file || 'No signature uploaded';
+    d.className = 'card'; d.innerHTML = `<div class="head"><b>Provider #${k + 1}</b><button class="del">Remove</button></div>` + '<div class="two"><input placeholder="Name"><input placeholder="Designation"></div><small></small><label class="up">Upload Signature PNG<input type="file" accept="image/png"></label> ';
+    const [a, b, f] = d.querySelectorAll('input'); a.value = s.name; b.value = s.title; d.querySelector('small').textContent = s.file || '';
     a.oninput = () => s.name = a.value; b.oninput = () => s.title = b.value;
-    f.onchange = async () => { s.file = f.files[0]?.name; d.querySelector('small').textContent = s.file || 'No signature uploaded'; s.img = f.files[0] && await fileImg(f.files[0]); preview(); };
+    f.onchange = async () => { s.file = f.files[0]?.name; d.querySelector('small').textContent = s.file || ''; s.img = f.files[0] && await fileImg(f.files[0]); preview(); };
     d.querySelector('button').onclick = () => { sigs.splice(k, 1); sigRows(); preview(); };
     return d;
   }));
@@ -175,12 +172,12 @@ async function save(kind) {
   $('jpg').disabled = $('pdf').disabled = false;
 }
 async function start() {
-  $('date').value = new Date().toLocaleDateString('en-CA');
+  $('date').value = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
   imgs.club = await load('assets/Logo/logo-512.png');
-  await Promise.all(["700 90px 'Playfair Display'", "italic 500 90px 'Playfair Display'", '400 50px Inter', '700 50px Inter'].map(f => document.fonts.load(f)));
+  await Promise.all(["700 90px 'Playfair Display'", "italic 500 90px 'Playfair Display'", "400 50px 'Hanken Grotesk'", "700 50px 'Hanken Grotesk'"].map(f => document.fonts.load(f)));
   gate.hidden = true; $('app').hidden = false; sigRows(); recipRows(); preview();
   $('app').addEventListener('input', e => { if (e.target.type !== 'file') preview(); });
-  document.querySelectorAll('[data-img]').forEach(f => f.onchange = async () => { if (f.files[0]) { imgs[f.dataset.img] = await fileImg(f.files[0]); f.closest('.card').querySelector('small').textContent = f.files[0].name; } preview(); });
+  document.querySelectorAll('[data-img]').forEach(f => f.onchange = async () => { if (f.files[0]) { imgs[f.dataset.img] = await fileImg(f.files[0]); const tag = f.closest('.card').querySelector('small'); if (tag) tag.textContent = f.files[0].name; } preview(); });
   $('row').onclick = () => { recips.push(['','','','','']); cur = recips.length - 1; recipRows(); preview(); };
   $('imp').onclick = () => $('box').hidden = !$('box').hidden;
   $('csv').onchange = async e => { if (e.target.files[0]) $('rows').value = await e.target.files[0].text(); };
@@ -190,6 +187,7 @@ async function start() {
     recips.splice(0, recips.length, ...recips.filter(p => p[0]), ...add); cur = 0; $('rows').value = ''; $('box').hidden = true; recipRows(); preview();
   };
   for (const m of ['single', 'bulk']) $(m).onclick = () => { bulk = m === 'bulk'; $('single').className = bulk ? '' : 'on'; $('bulk').className = bulk ? 'on' : ''; $('one').hidden = bulk; $('many').hidden = !bulk; preview(); };
+  $('clogo').onchange = async e => { imgs.club = await load(e.target.value); preview(); };
   $('add').onclick = () => { if (sigs.length < 4) { sigs.push({name:'', title:''}); sigRows(); preview(); } };
   $('jpg').onclick = () => save('jpg'); $('pdf').onclick = () => save('pdf');
 }

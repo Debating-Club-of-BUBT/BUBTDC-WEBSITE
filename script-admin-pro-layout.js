@@ -118,6 +118,9 @@
     const certFrame = document.createElement('iframe');
     certFrame.title = 'Certificate Generator';
     certFrame.style.cssText = 'width:100%;height:calc(100vh - 150px);min-height:640px;border:0';
+    const certStyle = document.createElement('style');
+    certStyle.textContent = '#bubtdc-admin-layout.cert-active:not(.admin-light),#bubtdc-admin-layout.cert-active:not(.admin-light) main{background:#080c16!important}#bubtdc-admin-layout.cert-active:not(.admin-light) .admin-sidebar{background:#0d1321!important}';
+    document.head.appendChild(certStyle);
     const panelSpecs = [
       { id: 'certificates', title: 'Certificate Generator', items: [certFrame] },
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
@@ -332,14 +335,13 @@
         titleEl.dataset.kicker = button.dataset.kicker || (button.dataset.title || button.textContent.trim()).toUpperCase();
       }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
-      Array.from(header?.children || []).forEach(node => {
-        const keep = node === titleEl || node === descriptionEl || node.contains(titleEl) || node.contains(descriptionEl);
-        node.style.display = name === 'certificates' && !keep ? 'none' : '';
-      });
+      const isCert = name === 'certificates';
+      if (header) header.style.display = isCert ? 'none' : '';
+      document.getElementById('bubtdc-admin-layout')?.classList.toggle('cert-active', isCert);
       header?.classList.toggle('is-overview', name === 'overview');
       header?.classList.toggle('is-hidden-for-events', name === 'events');
       if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (name === 'certificates' && !certFrame.getAttribute('src')) certFrame.src = 'certificate.html?embed=1&v=3';
+      if (name === 'certificates' && !certFrame.getAttribute('src')) certFrame.src = 'certificate.html?embed=1&v=5';
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }
