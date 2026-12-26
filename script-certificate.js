@@ -1,6 +1,6 @@
 // BUBTDC Certificate Generator (admin panel). A4 landscape, 300 DPI.
 import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const root = document.getElementById('admin-certificate-manager');
 const W = 3508, H = 2480, BLUE = '#1F5FA8', PURPLE = '#87449A', GREEN = '#8DC63F', INK = '#14213D';
@@ -10,7 +10,16 @@ const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
 const signers = store.signers || [{ name: '', title: 'Moderator' }, { name: '', title: 'President' }];
-const images = {};
+const images = {}, sigCache = new Map();
+signers.forEach((x, i) => { x.sig ||= store['sig' + i]; });
+let bulk = false, active = 0;
+const one = ['Recipient Name', '', '', '', ''], rows = [['', '', '', '', '']];
+const HEADS = ['Full name', 'Student ID', 'Department', 'Intake', 'Section'];
+const sigImage = src => {
+  if (!src) return null;
+  if (!sigCache.has(src)) { const im = new Image(); im.onload = () => draw(); im.src = src; sigCache.set(src, im); }
+  const im = sigCache.get(src); return im.complete && im.width ? im : null;
+};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...store, signers })); } catch (_) {} };
 
 const field = (id, label, value = '', type = 'text') => `<label>${label}<input id="cg-${id}" type="${type}" value="${value}"></label>`;
@@ -26,10 +35,16 @@ root.innerHTML = `<style>
 #admin-certificate-manager option{color:#111}
 #admin-certificate-manager .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
 #admin-certificate-manager button{padding:.65rem 1rem;border-radius:.5rem;border:1px solid ${BLUE};background:${BLUE};color:#fff;font-weight:600;cursor:pointer}
+#admin-certificate-manager button.ghost{background:transparent;color:inherit}
+#admin-certificate-manager .row{border:1px solid rgba(128,128,128,.35);border-radius:.6rem;padding:.7rem;margin-bottom:.6rem}
+#admin-certificate-manager .row.on{border-color:${BLUE}}
+#admin-certificate-manager .row header{display:flex;justify-content:space-between;margin-bottom:.5rem;color:${BLUE};font-weight:600;cursor:pointer}
+#admin-certificate-manager .row button{padding:.2rem .6rem}
 #admin-certificate-manager canvas{width:100%;height:auto;background:#fff}
 #admin-certificate-manager .side{position:sticky;top:6rem}
 @media(max-width:1000px){#admin-certificate-manager .cg{grid-template-columns:1fr}#admin-certificate-manager .side{position:static}}
 </style>
+<div class="r" style="max-width:320px;margin:0 0 1rem auto"><button type="button" id="cg-tab-single">Single</button><button type="button" id="cg-tab-bulk" class="ghost">Bulk</button></div>
 <div class="cg"><div>
 <div class="form-card"><h3>Event details</h3>
  ${field('event', 'Event name', 'BUBT Intra-University Debate Championship 2026')}
@@ -37,29 +52,58 @@ root.innerHTML = `<style>
  ${select('role', 'Role', ['Participant', 'Champion', 'Runner-up', 'Best Speaker', 'Adjudicator', 'Organizer', 'Volunteer'])}
  ${field('date', 'Issue date', today, 'date')}</div>
  <label>Custom statement (optional)<textarea id="cg-custom" rows="2"></textarea></label></div>
-<div class="form-card"><h3>Recipients</h3>
- <div class="r">${select('mode', 'Mode', ['Single', 'Bulk'])}</div>
- <div id="cg-single" class="r">${field('name', 'Full name', 'Recipient Name')}${field('sid', 'Student ID')}${field('dept', 'Department')}${field('intake', 'Intake')}${field('section', 'Section')}</div>
- <label id="cg-bulkbox" hidden>One person per line: Name, ID, Department, Intake, Section (Excel theke paste kora jabe)<textarea id="cg-bulk" rows="6"></textarea></label></div>
+<div class="form-card" id="cg-single"><h3>Recipient information</h3><div class="r">${HEADS.map((h, i) => `<label>${h}<input data-one="${i}"></label>`).join('')}</div></div>
+<div class="form-card" id="cg-bulkbox" hidden><h3 id="cg-count"></h3>
+ <div class="r"><button type="button" id="cg-csvbtn" class="ghost">Paste / Import CSV</button><button type="button" id="cg-add">+ Add row</button></div>
+ <div id="cg-csv" hidden><textarea id="cg-paste" rows="5" placeholder="Name, Student ID, Department, Intake, Section"></textarea><input id="cg-csvfile" type="file" accept=".csv,.txt"><button type="button" id="cg-import">Import list</button></div>
+ <div id="cg-rows"></div></div>
 <div class="form-card"><h3>Logos & signatures</h3>
  <div class="r">${file('bubt', 'BUBT logo')}${file('elogo', 'Event logo (optional)')}</div>
- ${signers.map((s, i) => `<div class="r">${field('sn' + i, 'Signatory name', '')}${field('st' + i, 'Designation', '')}${file('sig' + i, 'Signature PNG')}</div>`).join('')}
- <label><span><input id="cg-qr" type="checkbox" checked style="width:auto"> QR verification</span></label></div>
+ </div>
+<div class="form-card"><h3>Signatories & signatures (PNG)</h3><div id="cg-signers"></div><button type="button" id="cg-addsign">+ Add signatory</button></div>
+<div class="form-card"><h3>Verification</h3>
+ <label><span><input id="cg-qr" type="checkbox" checked style="width:auto"> QR verification</span></label>
+ <small>Download korle certificate register hoy. Preview-er QR tar age "not found" dekhabe.</small>
+ <label>Revoke a certificate<input id="cg-revokeid" placeholder="BUBTDC-XXXXXXXXXXXX"></label><button type="button" id="cg-revoke" class="ghost">Revoke</button></div>
 </div>
 <div class="side form-card"><canvas id="cg-canvas" width="${W}" height="${H}"></canvas>
  <div class="r"><button type="button" id="cg-jpg">Download JPG</button><button type="button" id="cg-pdf">Download PDF</button></div>
  <small id="cg-status" role="status"></small></div></div>`;
 
 const $ = id => root.querySelector('#cg-' + id);
-signers.forEach((s, i) => { $('sn' + i).value = s.name; $('st' + i).value = s.title; });
-
 const load = (key, src) => { if (!src) return; const im = new Image(); im.onload = () => { images[key] = im; draw(); }; im.src = src; };
 load('club', 'assets/Logo/logo-512.png');
-['bubt', 'sig0', 'sig1'].forEach(k => load(k, store[k]));
+['bubt'].forEach(k => load(k, store[k]));
 
-function people() {
-  if ($('mode').value === 'Single') return [['name', 'sid', 'dept', 'intake', 'section'].map(k => $(k).value.trim())];
-  return $('bulk').value.split('\n').filter(l => l.trim()).map(l => l.split(l.includes('\t') ? '\t' : ',').map(v => v.trim()));
+function people() { return bulk ? rows : [one]; }
+
+function renderRows() {
+  $('count').textContent = `Bulk recipients (${rows.length})`;
+  $('rows').innerHTML = rows.map((_, r) => `<div class="row${r === active ? ' on' : ''}"><header data-pick="${r}"><span>Recipient #${r + 1} ${r === active ? '(previewing)' : '- click to preview'}</span><button type="button" class="ghost" data-del="${r}" aria-label="Delete">✕</button></header><div class="r">${HEADS.map((h, i) => `<input data-row="${r}" data-col="${i}" placeholder="${h}" aria-label="${h}">`).join('')}</div></div>`).join('');
+  root.querySelectorAll('[data-row]').forEach(el => { el.value = rows[el.dataset.row][el.dataset.col] || ''; });
+}
+function renderSigners() {
+  $('signers').innerHTML = signers.map((x, i) => `<div class="row"><header><span>Signatory #${i + 1}</span><button type="button" class="ghost" data-unsign="${i}" aria-label="Delete">✕</button></header><div class="r"><input data-sign="${i}" data-key="name" placeholder="Name"><input data-sign="${i}" data-key="title" placeholder="Designation"><label>${x.sig ? 'Signature added (change)' : 'Upload signature PNG'}<input type="file" accept="image/png" data-sigfile="${i}"></label></div></div>`).join('');
+  root.querySelectorAll('[data-sign]').forEach(el => { el.value = signers[el.dataset.sign][el.dataset.key]; });
+}
+function setMode(next) {
+  bulk = next; active = 0;
+  $('single').hidden = bulk; $('bulkbox').hidden = !bulk;
+  $('tab-single').className = bulk ? 'ghost' : ''; $('tab-bulk').className = bulk ? '' : 'ghost';
+  renderRows(); labels(); draw();
+}
+function labels() {
+  const n = rows.filter(p => p[0].trim()).length;
+  $('tab-bulk').textContent = `Bulk (${rows.length})`;
+  $('jpg').textContent = bulk ? `Bulk JPGs (${n})` : 'Download JPG';
+  $('pdf').textContent = bulk ? 'Bulk multi-page PDF' : 'Download PDF';
+}
+function importList(raw) {
+  const list = raw.split(/\r?\n/).filter(l => l.trim()).map(l => { const v = l.split(l.includes('\t') ? '\t' : ',').map(x => x.trim().replace(/^"|"$/g, '')); return HEADS.map((_, i) => v[i] || ''); })
+    .filter(p => !/^(full )?name$/i.test(p[0]));
+  if (!list.length) return toast('List khali', 'error');
+  if (rows.every(p => !p.join(''))) rows.length = 0;
+  rows.push(...list); $('csv').hidden = true; $('paste').value = ''; setMode(true);
 }
 
 async function certId(p) {
@@ -93,10 +137,10 @@ function pages(c) {
   });
 }
 
-async function draw(p = people()[0] || ['Recipient Name'], canvas = $('canvas')) {
+async function draw(p = people()[active] || one, canvas = $('canvas')) {
   const id = await certId(p);
   const c = canvas.getContext('2d');
-  const [name, sid, dept, intake, section] = p;
+  const [name, sid, dept, intake, section] = p.map(v => (v || '').trim());
   const type = $('type').value, role = $('role').value, event = $('event').value;
   const serif = '"Cormorant Garamond", Georgia, serif';
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
@@ -124,18 +168,19 @@ async function draw(p = people()[0] || ['Recipient Name'], canvas = $('canvas'))
   text(c, `Issued on ${date}`, W / 2, 1720, 42, { color: '#566' });
   if ($('qr').checked && window.qrcode) {
     const q = window.qrcode(0, 'M');
-    q.addData(`${location.origin}/verify.html?id=${id}`); q.make();
-    const n = q.getModuleCount(), cell = Math.floor(260 / n), x0 = (W - n * cell) / 2;
+    q.addData(`${/^(localhost|127\.|$)/.test(location.hostname) ? 'https://bubtdcweb.vercel.app' : location.origin}/verify.html?id=${id}`); q.make();
+    const n = q.getModuleCount(), cell = Math.floor(300 / n), x0 = (W - n * cell) / 2;
     c.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(x0 + k * cell, 1780 + r * cell, cell, cell);
     text(c, id, W / 2, 2095, 34, { color: '#566' });
   }
-  signers.forEach((s, i) => {
-    const x = i ? W - 800 : 800;
-    image(c, images['sig' + i], x - 300, 1720, 600, 210);
-    c.fillStyle = INK; c.fillRect(x - 350, 1940, 700, 4);
-    text(c, s.name, x, 2010, 48, { weight: 700, max: 800 });
-    text(c, s.title + ', Debating Club of BUBT', x, 2072, 38, { color: '#566', max: 800 });
+  const xs = [[800], [800, 2708], [500, 1100, 3008], [500, 1100, 2408, 3008]][signers.length - 1] || [];
+  const line = signers.length > 2 ? 520 : 700;
+  signers.forEach((x, i) => {
+    image(c, sigImage(x.sig), xs[i] - line / 2, 1720, line, 210);
+    c.fillStyle = INK; c.fillRect(xs[i] - line / 2, 1940, line, 4);
+    text(c, x.name, xs[i], 2010, 46, { weight: 700, max: line + 40 });
+    text(c, x.title, xs[i], 2070, 36, { color: '#566', max: line + 40 });
   });
   return { id, record: { name, studentId: sid || '', event, type, role, date: $('date').value } };
 }
@@ -178,7 +223,7 @@ async function exportAll(kind) {
     for (const [i, p] of list.entries()) {
       $('status').textContent = `Generating ${i + 1} / ${list.length}...`;
       const { id, record } = await draw(p, off);
-      if ($('qr').checked) await setDoc(doc(getFirestore(getApp()), 'certificates', id), record);
+      if ($('qr').checked) await setDoc(doc(getFirestore(getApp()), 'certificates', id), record, { merge: true });
       const blob = await new Promise(r => off.toBlob(r, 'image/jpeg', .94));
       if (kind === 'jpg') download(blob, `${p[0]} - ${id}.jpg`);
       else jpegs.push(new Uint8Array(await blob.arrayBuffer()));
@@ -193,19 +238,45 @@ async function exportAll(kind) {
   } finally { buttons.forEach(b => b.disabled = false); }
 }
 
+const readFile = (f, done, asText) => { const r = new FileReader(); r.onload = () => done(r.result); asText ? r.readAsText(f) : r.readAsDataURL(f); };
 root.addEventListener('input', e => {
-  signers.forEach((s, i) => { s.name = $('sn' + i).value; s.title = $('st' + i).value; });
-  const bulk = $('mode').value === 'Bulk';
-  $('single').hidden = bulk; $('single').style.display = bulk ? 'none' : ''; $('bulkbox').hidden = !bulk;
-  const f = e.target.files?.[0];
+  const t = e.target, d = t.dataset, f = t.files?.[0];
+  if (t.id === 'cg-paste' || t.id === 'cg-revokeid') return;
   if (f) {
-    const key = e.target.id.slice(3), reader = new FileReader();
-    reader.onload = () => { store[key] = reader.result; save(); load(key, reader.result); };
-    reader.readAsDataURL(f);
-  } else { save(); draw(); }
+    if (t.id === 'cg-csvfile') return readFile(f, importList, true);
+    return readFile(f, url => {
+      if (d.sigfile) { signers[d.sigfile].sig = url; renderSigners(); } else { const key = t.id.slice(3); store[key] = url; load(key, url); }
+      save(); draw();
+    });
+  }
+  if (d.one) one[d.one] = t.value;
+  if (d.row) { rows[d.row][d.col] = t.value; active = +d.row; labels(); }
+  if (d.sign) { signers[d.sign][d.key] = t.value; save(); }
+  draw();
+});
+root.addEventListener('click', async e => {
+  const b = e.target.closest('button'), head = e.target.closest('[data-pick]');
+  if (b?.dataset.del) { rows.splice(b.dataset.del, 1); if (!rows.length) rows.push(['', '', '', '', '']); active = 0; }
+  else if (b?.dataset.unsign) { signers.splice(b.dataset.unsign, 1); save(); renderSigners(); }
+  else if (head) active = +head.dataset.pick;
+  else if (b?.id === 'cg-add') active = rows.push(['', '', '', '', '']) - 1;
+  else if (b?.id === 'cg-addsign') { if (signers.length >= 4) return toast('Sorbochcho 4 jon', 'error'); signers.push({ name: '', title: '' }); save(); renderSigners(); }
+  else if (b?.id === 'cg-tab-single' || b?.id === 'cg-tab-bulk') return setMode(b.id === 'cg-tab-bulk');
+  else if (b?.id === 'cg-csvbtn') return void ($('csv').hidden = !$('csv').hidden);
+  else if (b?.id === 'cg-import') return importList($('paste').value);
+  else if (b?.id === 'cg-revoke') {
+    const id = $('revokeid').value.trim().toUpperCase();
+    if (!id || b.dataset.sure !== id) { b.dataset.sure = id; b.textContent = 'Click again to revoke'; return; }
+    try { await updateDoc(doc(getFirestore(getApp()), 'certificates', id), { revoked: true }); toast('Certificate revoked'); }
+    catch (err) { toast('Revoke hoyni: ' + (err.code || err.message), 'error'); }
+    b.textContent = 'Revoke'; delete b.dataset.sure; return;
+  } else return;
+  renderRows(); labels(); draw();
 });
 $('jpg').onclick = () => exportAll('jpg');
 $('pdf').onclick = () => exportAll('pdf');
+one.forEach((v, i) => { root.querySelector(`[data-one="${i}"]`).value = v; });
+renderSigners(); renderRows(); labels();
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap">');
 document.fonts.load('700 100px "Cormorant Garamond"').finally(() => draw());
 document.addEventListener('click', e => { if (e.target.closest?.('[data-admin-panel="certificates"]')) draw(); });
