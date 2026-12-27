@@ -8085,13 +8085,14 @@ password_enabled:
           if (index >= 0 && index < current.length - 1) [current[index], current[index + 1]] = [current[index + 1], current[index]];
         } else if (del) {
           const index = Number(del.dataset.radarDelete);
-          if (index >= 0 && index < current.length && !window.confirm('Delete this announcement? Remember to save your changes.')) return;
+          if (index >= 0 && index < current.length && !window.confirm('Delete this announcement from the website?')) return;
           if (index >= 0 && index < current.length) current.splice(index, 1);
         }
         radarDraftItems = current.filter(Boolean);
         radarDraftDirty = true;
         renderRadarBuilder(radarDraftItems);
         updateRadarSaveStatus('dirty');
+        if (del) $('radar-save-announcements')?.click(); // a delete goes live at once
       });
     }
 

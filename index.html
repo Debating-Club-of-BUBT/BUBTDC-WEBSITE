@@ -79,7 +79,7 @@ html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader
   scroll-behavior: auto !important;
 }
 /* Entrance, pulse and float effects finish at once. Only loading spinners still move. */
-*:not(.fa-spin, [class*="spinner"]),
+:is(*):not(.ticker-text, .ticker-group, .fa-spin, [class*="spinner"]),
 *::before, *::after {
   animation-duration: .001s !important;
   animation-delay: 0s !important;
@@ -95,12 +95,6 @@ html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader
 #view-home, .footer-custom { font-family:'Plus Jakarta Sans',Inter,sans-serif; }
 #view-home :is(h1,h2,h3,h4,p,a,button,summary,li), .footer-custom * :not(i) { font-family:inherit !important; }
 
-/* Static notice bar */
-.radar-bar .ticker-text { animation:none !important; transform:none !important; width:100% !important; min-width:0 !important; display:flex !important; justify-content:center; }
-.radar-bar .ticker-group { display:flex !important; flex-wrap:wrap; justify-content:center; white-space:normal !important; min-width:0 !important; animation:none !important; }
-.radar-bar .ticker-group[aria-hidden="true"], .radar-bar .ticker-item[hidden] { display:none !important; }
-.radar-bar .ticker-item { white-space:normal !important; }
-.radar-bar .ticker-wrap { mask-image:none !important; -webkit-mask-image:none !important; }
 #view-home .hero-content-layer::after { content:'Debating Club of BUBT'; position:absolute; top:40px; right:4vw; color:#ffffff99; font-weight:600; }
 
 /* Shared section rhythm */
@@ -160,8 +154,6 @@ html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader
 }
 
 /* Centre the notice, open out the FAQ, and give the footer brand its own row. */
-.radar-bar .ticker-wrap { display:flex !important; justify-content:center; width:100% !important; }
-.radar-bar .ticker-text { justify-content:center !important; margin:0 auto !important; padding-left:0 !important; }
 #view-home .home-faq-eyebrow { display:none !important; }
 #view-home #home-faq > * { max-width:1800px !important; width:100% !important; padding-inline:clamp(20px,3.2vw,62px) !important; }
 #view-home .home-faq-list { background:none !important; border-width:1px 0 0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important; width:100% !important; }
@@ -215,6 +207,30 @@ html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader
 #view-home .vc-card > div > h4 + * + * { font-size:1.15rem !important; color:var(--text-muted); }
 #view-home .mp2-item { border-color:#80808033 !important; border-style:solid !important; border-width:0 1px 1px 0 !important; }
 #view-home .mp2-item:nth-child(3n) { border-right-width:0 !important; }
+
+/* Live Radar editor */
+#legacy-notice-manager { padding:20px; border:1px solid var(--border-color,#1e293b); border-radius:10px; }
+#legacy-notice-manager [data-radar-input] { width:100%; min-width:0; min-height:46px; font-size:16px; padding:10px 14px; border-radius:6px; border:1px solid var(--border-color,#1e293b); background:transparent; color:inherit; }
+#legacy-notice-manager button { min-height:44px; min-width:44px; border-radius:6px; }
+#legacy-notice-manager [data-radar-delete] { color:#f43f5e; }
+#legacy-notice-manager .radar-admin-toolbar, #legacy-notice-manager .radar-admin-toolbar-left { display:flex; flex-wrap:wrap; gap:10px; }
+
+/* Phones */
+html, body { overflow-x:clip; }
+img, video, iframe { max-width:100%; }
+@media (max-width:700px) {
+  input, select, textarea { font-size:16px !important; }
+  #view-home > section:not(.hero-section) { padding:56px 0 !important; }
+  #view-home :is(.section-header,.achievement-stats-heading,.mp2-head,.home-faq-heading) { padding:0 !important; margin-bottom:36px !important; }
+  #view-home .stat-row { margin-top:48px; padding-top:48px !important; }
+  #view-home .vc-quote { font-size:1.2rem !important; }
+  #view-home .grid-cards-3 { grid-template-columns:1fr !important; gap:28px !important; }
+  #view-home .grid-cards-3 .elegant-card { padding-left:88px !important; }
+  #view-home .grid-cards-3 .elegant-card img, #view-home .grid-cards-3 .elegant-card > div:first-child > div:first-child { width:72px !important; min-width:72px !important; height:90px !important; }
+  #view-home .grid-cards-3 .elegant-card h4 { font-size:1.25rem !important; }
+  #legacy-notice-manager { padding:12px; }
+  #legacy-notice-manager .radar-admin-toolbar button { flex:1 1 100%; }
+}
 </style>
 </head>
 
@@ -247,7 +263,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <link rel="stylesheet" href="style-tailwind.css?v=20261227i">
 
 <link rel="stylesheet" href="style.css?v=20261227i">
-<link rel="stylesheet" href="style-polish.css">
+<link rel="stylesheet" href="style-polish.css?v=20261228e">
 <link rel="stylesheet" href="style-maintenance.css?v=20261227i">
 <link rel="stylesheet" href="style-tickets.css?v=20261227i">
 <link rel="stylesheet" href="style-mobile.css?v=20261227i">
@@ -2985,7 +3001,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <div id="radar-admin-preview-text" class="radar-admin-preview-content"></div>
   </div>
   <textarea id="admin-site-ticker" class="form-input" rows="3" style="display:none;" aria-hidden="true"></textarea>
-  <p class="radar-admin-manager-help">Changes are saved only when you select <strong>Save Announcements</strong>. Deleted items are removed from the live ticker after saving. Use the arrow buttons to change their display order.</p>
+  <p class="radar-admin-manager-help">Changes are saved only when you select <strong>Save Announcements</strong>. Deleting removes an announcement from the website at once. Use the arrow buttons to change their display order.</p>
 </div>
             <div class="form-group"><label class="form-label">Hero Title</label><input id="admin-site-hero-title" class="form-input" type="text"></div>
             <div class="form-group"><label class="form-label">Hero Subtitle</label><input id="admin-site-hero-subtitle" class="form-input" type="text"></div>
@@ -3897,7 +3913,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261227h"></script>
+<script type="module" src="script-firebase-portal.js?v=20261228e"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
@@ -4157,20 +4173,6 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script id="bubtdc-home-faq-accordion-behavior" src="script-home-faq.js"></script>
 
-<script>
-(() => {
-// The notice bar is static, so show each announcement once instead of the repeats made for scrolling.
-const bar = document.getElementById('live-ticker-text');
-function dedupe() {
-  const seen = new Set();
-  bar.querySelectorAll('.ticker-group:not([aria-hidden]) .ticker-item').forEach(item => {
-    const text = item.textContent.trim();
-    item.hidden = seen.has(text); seen.add(text);
-  });
-}
-if (bar) { new MutationObserver(dedupe).observe(bar, { childList: true, subtree: true }); dedupe(); }
-})();
-</script>
 </body>
 </html>
 
