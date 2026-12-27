@@ -334,7 +334,7 @@
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
       header?.classList.toggle('is-overview', name === 'overview');
       header?.classList.toggle('is-hidden-for-events', name === 'events');
-      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'auto' });
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }

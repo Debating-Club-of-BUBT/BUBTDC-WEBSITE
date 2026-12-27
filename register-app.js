@@ -237,7 +237,7 @@ function renderRoles() {
     <h2 class="h2">How will you take part?</h2><p class="sub">Pick one role. You can register again later with a different email for another role.</p>
     ${any ? `<div class="roles">${cards}</div>` : '<div class="note">' + ic("info") + "<span>No roles are open for registration right now.</span></div>"}
   </div>`;
-  panel.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => { renderForm(b.dataset.role); scrollTo({ top: 0, behavior: "smooth" }); }));
+  panel.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => { renderForm(b.dataset.role); scrollTo({ top: 0, behavior: "auto" }); }));
 }
 
 function fieldHtml(f) {
@@ -395,7 +395,7 @@ function showFormError(message) {
   if (!box) return;
   box.hidden = !message;
   box.querySelector("span").textContent = message || "";
-  if (message) box.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (message) box.scrollIntoView({ block: "center", behavior: "auto" });
 }
 
 async function submitForm(roleKey, form) {

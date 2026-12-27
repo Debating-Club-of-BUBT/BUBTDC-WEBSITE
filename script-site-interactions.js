@@ -1,118 +1,6 @@
 
 
   // ==========================================
-  // GLOBAL SCROLL ANIMATION OBSERVER
-  // ==========================================
-  const globalObserver = new IntersectionObserver(
-    (entries, observer) => {
-
-      entries.forEach(entry => {
-
-        if (entry.isIntersecting) {
-
-          entry.target.classList.add('is-visible');
-
-          observer.unobserve(entry.target);
-
-        }
-
-      });
-
-    },
-    {
-      threshold: 0.05,
-      rootMargin: '0px 0px -30px 0px'
-    }
-  );
-
-
-  function initAnimations() {
-
-    const elements = document.querySelectorAll(
-      '.section-header, .elegant-card, .committee-card, .event-card, .vc-card, .achievement-box, .form-card, .footer-col'
-    );
-
-
-    elements.forEach((el, index) => {
-
-      el.classList.add('animate-on-scroll');
-
-
-      if (
-        el.classList.contains('elegant-card') ||
-        el.classList.contains('committee-card') ||
-        el.classList.contains('event-card')
-      ) {
-
-        el.style.transitionDelay =
-          `${(index % 4) * 100}ms`;
-
-      }
-
-
-      globalObserver.observe(el);
-
-    });
-
-
-    const heroBadge =
-      document.querySelector('.hero-badge');
-
-    const heroTitle =
-      document.querySelector('.hero-title');
-
-    const heroDesc =
-      document.querySelector('.hero-desc');
-
-    const heroBtnWrap =
-      document.querySelector('.hero-btn-wrap');
-
-
-    if (heroBadge) {
-
-      heroBadge.classList.add('animate-on-scroll');
-
-      globalObserver.observe(heroBadge);
-
-    }
-
-
-    if (heroTitle) {
-
-      heroTitle.classList.add('animate-on-scroll');
-
-      heroTitle.style.transitionDelay = '150ms';
-
-      globalObserver.observe(heroTitle);
-
-    }
-
-
-    if (heroDesc) {
-
-      heroDesc.classList.add('animate-on-scroll');
-
-      heroDesc.style.transitionDelay = '300ms';
-
-      globalObserver.observe(heroDesc);
-
-    }
-
-
-    if (heroBtnWrap) {
-
-      heroBtnWrap.classList.add('animate-on-scroll');
-
-      heroBtnWrap.style.transitionDelay = '450ms';
-
-      globalObserver.observe(heroBtnWrap);
-
-    }
-
-  }
-
-
-  // ==========================================
   // PRELOADER
   // ==========================================
   let isAppLoaded = false;
@@ -144,7 +32,6 @@
     }
 
 
-    initAnimations();
 
   }
 
@@ -233,9 +120,7 @@
     // The card itself never moves. Only its text cross-fades, in step with the photo.
     const card = document.querySelector('.hero-moments');
     if (!card || !card.dataset.ready) { write(); if (card) { card.dataset.ready = '1'; card.classList.add('is-ready'); } return; }
-    card.classList.add('is-swapping');
-    clearTimeout(card._swapTimer);
-    card._swapTimer = setTimeout(() => { write(); requestAnimationFrame(() => card.classList.remove('is-swapping')); }, 260);
+    write();
   }
   window.setHeroSliderImages = function(images) {
     const slider = document.getElementById('hero-slider');
@@ -281,7 +166,6 @@
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
     img.setAttribute('aria-label', 'View next homepage photo');
-    img.style.transition = 'opacity .6s ease, transform 1.05s cubic-bezier(.22,1,.36,1), filter .6s ease';
     img.style.opacity = '1';
     img.style.display = 'block';
     img.style.width = '100%';
@@ -314,39 +198,12 @@
       });
     };
 
-    const scheduleAutoplay = () => {
-      if (window.heroSliderTimer) {
-        clearInterval(window.heroSliderTimer);
-        window.heroSliderTimer = null;
-      }
-      if (normalizedImages.length > 1 && !autoplayPaused) {
-        window.heroSliderTimer = setInterval(() => {
-          const nextIndex = (window.heroSliderIndex + 1) % normalizedImages.length;
-          showIndex(nextIndex, true);
-        }, 5000);
-      }
-    };
+    // No autoplay: photos change only when the visitor asks.
+    const scheduleAutoplay = () => {};
 
     function crossfade(url) {
-      slide.querySelectorAll('.hero-under').forEach(el => el.remove());
-      if (img.getAttribute('src') === url) return;
-      let under = null;
-      if (img.getAttribute('src')) {
-        under = img.cloneNode();
-        under.removeAttribute('id');
-        under.className = 'hero-under';
-        under.setAttribute('aria-hidden', 'true');
-        under.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${getComputedStyle(img).objectPosition};transform:scale(1.02);filter:saturate(1.03) contrast(1.02);z-index:1`;
-        img.before(under);
-      }
-      img.style.setProperty('transition', 'none', 'important');
-      img.style.opacity = '0';
+      img.style.opacity = '1';
       img.src = url;
-      img.decode().catch(() => {}).then(() => requestAnimationFrame(() => {
-        img.style.setProperty('transition', 'opacity 1.2s ease-in-out', 'important');
-        img.style.opacity = '1';
-        setTimeout(() => under?.remove(), 1300);
-      }));
     }
 
     function showIndex(targetIndex, allowSkip = true) {
@@ -755,7 +612,7 @@ crossfade(item.url);
 
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'auto'
     });
 
   }
@@ -766,7 +623,7 @@ crossfade(item.url);
     window.navigate('home');
     window.setTimeout(() => {
       const target = document.getElementById(sectionId);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
     }, 220);
   };
 
