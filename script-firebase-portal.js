@@ -1963,7 +1963,7 @@ receipt_no: buildReceiptNumber(member)
       }));
       if (adminSource) {
         try { await syncPublicGallery(galleryItems); }
-        catch (publishError) { console.warn('Public gallery publishing failed:', publishError?.code || publishError); }
+        catch (publishError) { console.warn('Public gallery publishing failed:', publishError?.code || publishError); showToast('Visitors cannot see the gallery yet: publishing failed (' + (publishError?.code || publishError?.message) + ').', 'error'); }
       }
       renderPublicGallery();
       renderAdminGallery();

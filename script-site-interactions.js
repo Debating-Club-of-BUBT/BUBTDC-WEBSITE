@@ -327,6 +327,28 @@
       }
     };
 
+    function crossfade(url) {
+      slide.querySelectorAll('.hero-under').forEach(el => el.remove());
+      if (img.getAttribute('src') === url) return;
+      let under = null;
+      if (img.getAttribute('src')) {
+        under = img.cloneNode();
+        under.removeAttribute('id');
+        under.className = 'hero-under';
+        under.setAttribute('aria-hidden', 'true');
+        under.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${getComputedStyle(img).objectPosition};transform:scale(1.02);filter:saturate(1.03) contrast(1.02);z-index:1`;
+        img.before(under);
+      }
+      img.style.setProperty('transition', 'none', 'important');
+      img.style.opacity = '0';
+      img.src = url;
+      img.decode().catch(() => {}).then(() => requestAnimationFrame(() => {
+        img.style.setProperty('transition', 'opacity 1.2s ease-in-out', 'important');
+        img.style.opacity = '1';
+        setTimeout(() => under?.remove(), 1300);
+      }));
+    }
+
     function showIndex(targetIndex, allowSkip = true) {
       const list = window.heroSliderImages;
       if (!list.length || switching) return;
@@ -334,7 +356,7 @@
       let attempts = 0;
       let index = ((targetIndex % list.length) + list.length) % list.length;
       switching = true;
-      status.style.display = 'flex';
+      status.style.display = img.getAttribute('src') ? 'none' : 'flex';
 
       const tryLoad = () => {
         const item = list[index];
@@ -358,18 +380,7 @@
           applyHeroSlideCopy(item, index, list.length);
           window.__bubtdcRefreshHeroMoment = applyHeroSlideCopy;
           updateDots(index);
-          img.style.opacity = '0';
-          img.style.filter = 'blur(1px)';
-          img.style.transform = 'scale(1.055)';
-
-          requestAnimationFrame(() => {
-            img.src = item.url;
-            requestAnimationFrame(() => {
-              img.style.opacity = '1';
-              img.style.filter = 'blur(0)';
-              img.style.transform = 'scale(1.02)';
-            });
-          });
+crossfade(item.url);
 
           status.style.display = 'none';
           switching = false;

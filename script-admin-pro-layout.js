@@ -24,6 +24,8 @@
     const existingMemberTable = direct.find(el => el.id === 'existing-member-admin-panel');
     const committeeManager = direct.find(el => el.id === 'committee-admin-manager');
     const maintenanceManager = direct.find(el => el.id === 'admin-maintenance-manager');
+    const radarManager = document.getElementById('legacy-notice-manager');
+    if (radarManager) { radarManager.hidden = false; radarManager.removeAttribute('aria-hidden'); }
     const certificateManager = direct.find(el => el.id === 'admin-certificate-manager');
     const ticketsManager = direct.find(el => el.id === 'admin-event-tickets-manager');
 
@@ -84,7 +86,7 @@
         <button type="button" class="admin-nav-item" data-admin-panel="tickets" data-title="Event Registrations" data-kicker="REGISTRATION &amp; CHECK-IN" data-description="Open registration for events, approve participants, adjudicators, volunteers and guests, and run QR check-in on the event day."><span class="admin-nav-icon"><i class="fa-solid fa-ticket"></i></span><span>Registrations</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-tickets-state">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Galleries" data-description="Manage homepage slider images and the public club photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Create committee terms and manually upload, edit and publish executive member profiles."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Notice & Announcement Center" data-description="Schedule announcements, publish priority notices and manage expiry dates."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Notices</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Live Radar" data-description="Update the live announcement ticker shown across the club website."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Live Radar</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="maintenance" data-title="Maintenance Mode" data-kicker="SITE AVAILABILITY" data-description="Take the public website offline for updates with a professional notice, expected return time and live countdown."><span class="admin-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><span>Maintenance</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-maint-state">OFF</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="certificates" data-title="Certificate Generator" data-kicker="ADMIN GENERATOR" data-description="Generate 300 DPI A4 landscape certificates for the Debating Club of BUBT."><span class="admin-nav-icon"><i class="fa-solid fa-award"></i></span><span>Certificate Generate</span></button>
@@ -124,7 +126,7 @@
       { id: 'tickets', title: 'Event Registrations', items: [ticketsManager] },
       { id: 'media', title: 'Media Management', items: [hero, gallery] },
       { id: 'committees', title: 'Committee Management', items: [archiveSetup, committeeManager] },
-      { id: 'notices', title: 'Notice & Announcement Center', items: [notices] },
+      { id: 'notices', title: 'Live Radar', items: [radarManager, notices] },
       { id: 'website', title: 'Website Settings', items: [website] },
       { id: 'maintenance', title: 'Maintenance Mode', items: [maintenanceManager] },
       { id: 'certificates', title: 'Certificate Generator', items: [certificateManager] },
