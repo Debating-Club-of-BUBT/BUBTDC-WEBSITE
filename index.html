@@ -263,18 +263,18 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <link rel="stylesheet" href="style-tailwind.css?v=20261227i">
 
 <link rel="stylesheet" href="style.css?v=20261227i">
-<link rel="stylesheet" href="style-polish.css?v=20261228f">
+<link rel="stylesheet" href="style-polish.css?v=20261228e">
 <link rel="stylesheet" href="style-maintenance.css?v=20261227i">
 <link rel="stylesheet" href="style-tickets.css?v=20261227i">
 <link rel="stylesheet" href="style-mobile.css?v=20261227i">
 <link rel="stylesheet" href="style-event-cards.css?v=20261227i">
-<link rel="stylesheet" href="style-sticky-radar-admin.css?v=20261228a">
+<link rel="stylesheet" href="style-sticky-radar-admin.css?v=20261228b">
 
 
-<!-- Persistent public-site top shell: navigation and live radar stay visible together while scrolling. -->
+<!-- Persistent top shell: public navigation and Live Radar remain visible while scrolling. -->
 <div class="site-top-shell print-hidden" id="site-top-shell">
 <!-- Flat Navigation with Mobile Menu -->
-<header class="flat-header">
+<header class="flat-header print-hidden">
 
   <div class="nav-left" onclick="navigate('home')">
 
@@ -460,11 +460,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </div>
   </div>
 </div>
+
+
+
+
+
 </div><!-- /#site-top-shell -->
-
-
-
-
+<div id="site-top-shell-spacer" class="site-top-shell-spacer" aria-hidden="true"></div>
 <!-- ========================================== -->
 <!-- 1. HOME VIEW -->
 <!-- ========================================== -->
@@ -2983,7 +2985,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
         <div class="admin-settings-grid">
           <div>
-            <div class="form-group radar-admin-manager" id="legacy-notice-manager">
+            <div class="form-group radar-admin-manager" id="legacy-notice-manager" hidden aria-hidden="true">
   <div class="radar-admin-manager-heading">
     <div>
       <label class="form-label" style="margin-bottom:.2rem;">Announcement Manager</label>
@@ -4086,7 +4088,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228a"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228b"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4156,6 +4158,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 
 <script id="bubtdc-sticky-header-behaviour" src="script-sticky-header.js"></script>
+<script id="bubtdc-sticky-radar-shell" src="script-sticky-radar-shell.js?v=20261228b"></script>
 
 
 
