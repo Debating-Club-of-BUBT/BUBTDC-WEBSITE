@@ -263,15 +263,18 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <link rel="stylesheet" href="style-tailwind.css?v=20261227i">
 
 <link rel="stylesheet" href="style.css?v=20261227i">
-<link rel="stylesheet" href="style-polish.css?v=20261229a">
+<link rel="stylesheet" href="style-polish.css?v=20261228f">
 <link rel="stylesheet" href="style-maintenance.css?v=20261227i">
 <link rel="stylesheet" href="style-tickets.css?v=20261227i">
 <link rel="stylesheet" href="style-mobile.css?v=20261227i">
 <link rel="stylesheet" href="style-event-cards.css?v=20261227i">
+<link rel="stylesheet" href="style-sticky-radar-admin.css?v=20261228a">
 
 
+<!-- Persistent public-site top shell: navigation and live radar stay visible together while scrolling. -->
+<div class="site-top-shell print-hidden" id="site-top-shell">
 <!-- Flat Navigation with Mobile Menu -->
-<header class="flat-header print-hidden">
+<header class="flat-header">
 
   <div class="nav-left" onclick="navigate('home')">
 
@@ -457,6 +460,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </div>
   </div>
 </div>
+</div><!-- /#site-top-shell -->
 
 
 
@@ -2979,7 +2983,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </div>
         <div class="admin-settings-grid">
           <div>
-            <div class="form-group radar-admin-manager" id="legacy-notice-manager" hidden aria-hidden="true">
+            <div class="form-group radar-admin-manager" id="legacy-notice-manager">
   <div class="radar-admin-manager-heading">
     <div>
       <label class="form-label" style="margin-bottom:.2rem;">Announcement Manager</label>
@@ -4082,7 +4086,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261229b"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228a"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4151,7 +4155,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 
 
-<script id="bubtdc-sticky-header-behaviour" src="script-sticky-header.js?v=20261229a"></script>
+<script id="bubtdc-sticky-header-behaviour" src="script-sticky-header.js"></script>
 
 
 
