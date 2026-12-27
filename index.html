@@ -232,10 +232,9 @@ img, video, iframe { max-width:100%; }
   #legacy-notice-manager .radar-admin-toolbar button { flex:1 1 100%; }
 }
 
-/* Header and notice bar stay on screen while scrolling */
+/* The navbar stays on screen; the notice bar scrolls with the page */
 html, body { height:auto !important; min-height:100%; overflow-x:clip !important; overflow-y:visible !important; }
 body > .flat-header { position:sticky !important; top:0 !important; transform:none !important; z-index:1002 !important; }
-body > .radar-bar { position:sticky !important; top:var(--header-h,64px) !important; z-index:1001 !important; }
 /* Announcement editor is always available under Live Radar */
 #admin-panel-notices #legacy-notice-manager { display:block !important; }
 
@@ -4093,7 +4092,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228g"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228h"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
