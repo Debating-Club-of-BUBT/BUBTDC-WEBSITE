@@ -25,14 +25,7 @@
     const committeeManager = direct.find(el => el.id === 'committee-admin-manager');
     const maintenanceManager = direct.find(el => el.id === 'admin-maintenance-manager');
     const radarManager = document.getElementById('legacy-notice-manager');
-    if (radarManager) {
-      // Detach the editor from Website Settings and place it in its own Live Radar panel.
-      radarManager.hidden = false;
-      radarManager.removeAttribute('hidden');
-      radarManager.removeAttribute('aria-hidden');
-      radarManager.style.removeProperty('display');
-      radarManager.classList.add('radar-admin-manager-card');
-    }
+    if (radarManager) { radarManager.hidden = false; radarManager.removeAttribute('aria-hidden'); }
     const certificateManager = direct.find(el => el.id === 'admin-certificate-manager');
     const ticketsManager = direct.find(el => el.id === 'admin-event-tickets-manager');
 
@@ -93,7 +86,7 @@
         <button type="button" class="admin-nav-item" data-admin-panel="tickets" data-title="Event Registrations" data-kicker="REGISTRATION &amp; CHECK-IN" data-description="Open registration for events, approve participants, adjudicators, volunteers and guests, and run QR check-in on the event day."><span class="admin-nav-icon"><i class="fa-solid fa-ticket"></i></span><span>Registrations</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-tickets-state">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="media" data-title="Galleries" data-description="Manage homepage slider images and the public club photo gallery."><span class="admin-nav-icon"><i class="fa-regular fa-images"></i></span><span>Galleries</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="committees" data-title="Committee Management" data-description="Create committee terms and manually upload, edit and publish executive member profiles."><span class="admin-nav-icon"><i class="fa-solid fa-people-group"></i></span><span>Committees</span></button>
-        <button type="button" class="admin-nav-item" id="admin-nav-live-radar" data-admin-panel="notices" data-title="Live Radar" data-description="Update the live announcement ticker shown across the club website."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Live Radar</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="notices" data-title="Live Radar" data-description="Update the live announcement ticker shown across the club website."><span class="admin-nav-icon"><i class="fa-solid fa-bullhorn"></i></span><span>Live Radar</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="website" data-title="Website Settings" data-description="Manage homepage content, portal settings and public website controls."><span class="admin-nav-icon"><i class="fa-solid fa-sliders"></i></span><span>Website Settings</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="maintenance" data-title="Maintenance Mode" data-kicker="SITE AVAILABILITY" data-description="Take the public website offline for updates with a professional notice, expected return time and live countdown."><span class="admin-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><span>Maintenance</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-maint-state">OFF</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="certificates" data-title="Certificate Generator" data-kicker="ADMIN GENERATOR" data-description="Generate 300 DPI A4 landscape certificates for the Debating Club of BUBT."><span class="admin-nav-icon"><i class="fa-solid fa-award"></i></span><span>Certificate Generate</span></button>
@@ -152,31 +145,6 @@
       spec.items.forEach(node => panel.appendChild(node));
       panelsHost.appendChild(panel);
     });
-
-    // The announcement manager must be a direct child of the Live Radar panel,
-    // not hidden inside Website Settings or an inactive legacy form wrapper.
-    const liveRadarPanel = panelsHost.querySelector('#admin-panel-notices');
-    if (liveRadarPanel && radarManager) {
-      // Always make the editor a direct, visible child of the Live Radar panel.
-      if (radarManager.parentElement !== liveRadarPanel) liveRadarPanel.prepend(radarManager);
-      radarManager.hidden = false;
-      radarManager.removeAttribute('hidden');
-      radarManager.removeAttribute('aria-hidden');
-      radarManager.style.removeProperty('display');
-      radarManager.classList.add('radar-admin-manager-card');
-    }
-    if (liveRadarPanel && !liveRadarPanel.querySelector('.admin-live-radar-intro')) {
-      const intro = document.createElement('div');
-      intro.className = 'admin-live-radar-intro';
-      intro.innerHTML = '<span class="admin-profile-eyebrow">PUBLIC WEBSITE ANNOUNCEMENTS</span><h3>Manage Live Radar</h3><p>Edit the moving announcement ticker displayed below the public navigation bar.</p>';
-      liveRadarPanel.insertBefore(intro, liveRadarPanel.firstChild);
-    }
-    if (radarManager) {
-      radarManager.hidden = false;
-      radarManager.removeAttribute('hidden');
-      radarManager.removeAttribute('aria-hidden');
-      radarManager.style.removeProperty('display');
-    }
 
     // Preserve any unexpected existing dashboard content in a visible fallback panel.
     const extras = direct.filter(node => !used.has(node));
@@ -370,7 +338,6 @@
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
     }
-    window.openBUBTDCLiveRadar = () => activatePanel('notices');
     navItems.forEach(item => item.addEventListener('click', () => {
       if (item.dataset.adminPanel === 'profile') {
         closeAdminDrawer();
