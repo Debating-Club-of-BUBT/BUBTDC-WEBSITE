@@ -156,8 +156,20 @@
     // The announcement manager must be a direct child of the Live Radar panel,
     // not hidden inside Website Settings or an inactive legacy form wrapper.
     const liveRadarPanel = panelsHost.querySelector('#admin-panel-notices');
-    if (liveRadarPanel && radarManager && radarManager.parentElement !== liveRadarPanel) {
-      liveRadarPanel.prepend(radarManager);
+    if (liveRadarPanel && radarManager) {
+      // Always make the editor a direct, visible child of the Live Radar panel.
+      if (radarManager.parentElement !== liveRadarPanel) liveRadarPanel.prepend(radarManager);
+      radarManager.hidden = false;
+      radarManager.removeAttribute('hidden');
+      radarManager.removeAttribute('aria-hidden');
+      radarManager.style.removeProperty('display');
+      radarManager.classList.add('radar-admin-manager-card');
+    }
+    if (liveRadarPanel && !liveRadarPanel.querySelector('.admin-live-radar-intro')) {
+      const intro = document.createElement('div');
+      intro.className = 'admin-live-radar-intro';
+      intro.innerHTML = '<span class="admin-profile-eyebrow">PUBLIC WEBSITE ANNOUNCEMENTS</span><h3>Manage Live Radar</h3><p>Edit the moving announcement ticker displayed below the public navigation bar.</p>';
+      liveRadarPanel.insertBefore(intro, liveRadarPanel.firstChild);
     }
     if (radarManager) {
       radarManager.hidden = false;

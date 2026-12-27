@@ -1,0 +1,12 @@
+BUBTDC UI update
+
+1. Public navigation is sticky at the top while scrolling.
+2. The Live Radar announcement ticker stays in normal document flow and scrolls away,
+   matching the supplied BUBT IT Club reference behavior.
+3. The admin sidebar Live Radar item opens a dedicated panel. The announcement editor
+   is moved into that panel and unhidden by script-admin-pro-layout.js.
+4. Existing Firebase save logic and editor controls are retained.
+
+Validation performed: HTML structure assertions, expected editor/control source checks,
+and Node syntax checks for 23 JavaScript files.
+A live authenticated Firebase save/deploy test is still required.
