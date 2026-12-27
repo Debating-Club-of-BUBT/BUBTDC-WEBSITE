@@ -8062,6 +8062,12 @@ password_enabled:
   function setupRadarBuilder() {
     radarDraftItems = getTickerMessages();
     renderRadarBuilder(radarDraftItems);
+    // Load the current announcements each time the admin opens Live Radar.
+    document.addEventListener('click', event => {
+      if (radarDraftDirty || !event.target.closest?.('[data-admin-panel="notices"]')) return;
+      radarDraftItems = getTickerMessages();
+      renderRadarBuilder(radarDraftItems);
+    });
 
     const list = $('radar-admin-list');
     if (list && !list.dataset.radarBound) {

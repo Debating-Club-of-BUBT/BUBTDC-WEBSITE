@@ -231,6 +231,17 @@ img, video, iframe { max-width:100%; }
   #legacy-notice-manager { padding:12px; }
   #legacy-notice-manager .radar-admin-toolbar button { flex:1 1 100%; }
 }
+
+/* Header and notice bar stay on screen while scrolling */
+html, body { height:auto !important; min-height:100%; overflow-x:clip !important; overflow-y:visible !important; }
+body > .flat-header { position:sticky !important; top:0 !important; transform:none !important; z-index:1002 !important; }
+body > .radar-bar { position:sticky !important; top:var(--header-h,64px) !important; z-index:1001 !important; }
+/* Announcement editor is always available under Live Radar */
+#admin-panel-notices #legacy-notice-manager { display:block !important; }
+
+/* Admin: the sidebar stays put while the content scrolls */
+html body[class]:not(.admin-drawer-open) { overflow-x:clip !important; overflow-y:visible !important; height:auto !important; }
+@media (min-width:1025px) { .admin-layout-shell > .admin-sidebar { position:sticky !important; top:0 !important; height:100vh !important; align-self:start !important; } }
 </style>
 </head>
 
@@ -3913,7 +3924,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261228e"></script>
+<script type="module" src="script-firebase-portal.js?v=20261228f"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
@@ -4082,7 +4093,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261227h"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228g"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4173,6 +4184,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script id="bubtdc-home-faq-accordion-behavior" src="script-home-faq.js"></script>
 
+<script>
+(() => {
+  const header = document.querySelector('.flat-header');
+  if (!header || !window.ResizeObserver) return;
+  new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px')).observe(header);
+})();
+</script>
 </body>
 </html>
 
