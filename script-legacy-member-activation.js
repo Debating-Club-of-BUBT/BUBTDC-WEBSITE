@@ -275,7 +275,7 @@
     const skillsError = el('legacy-activation-skills-error');
     if (!skills.length) {
       if (skillsError) skillsError.hidden = false;
-      el('legacy-activation-skills')?.scrollIntoView({ behavior: 'auto', block: 'center' });
+      el('legacy-activation-skills')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (skillsError) skillsError.hidden = true;

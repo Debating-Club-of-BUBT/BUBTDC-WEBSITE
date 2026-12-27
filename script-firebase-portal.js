@@ -2027,7 +2027,7 @@ receipt_no: buildReceiptNumber(member)
       </figure>`).join('');
     list.hidden = true;
     detail.hidden = false;
-    detail.scrollIntoView({ behavior: 'auto', block: 'start' });
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function closePublicGalleryDetail() {
@@ -2035,7 +2035,7 @@ receipt_no: buildReceiptNumber(member)
     const detail = $('public-gallery-detail');
     if (detail) detail.hidden = true;
     if (list) list.hidden = false;
-    $('view-gallery')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    $('view-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderAdminGallery() {
@@ -8641,7 +8641,7 @@ password_enabled:
   $("btn-open-committee-manager")?.addEventListener("click", () => {
     const manager = $("committee-admin-manager");
     if (!manager) return;
-    manager.scrollIntoView({ behavior: "auto", block: "start" });
+    manager.scrollIntoView({ behavior: "smooth", block: "start" });
     manager.style.outline = "2px solid var(--primary)";
     manager.style.outlineOffset = "4px";
     setTimeout(() => { manager.style.outline = ""; manager.style.outlineOffset = ""; }, 1200);
@@ -9221,7 +9221,7 @@ password_enabled:
     if (listView) listView.hidden = !!showEditor;
     if (editorView) editorView.hidden = !showEditor;
     if (showEditor) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(() => $('event-editor-title')?.focus({ preventScroll: true }), 180);
     }
   }
