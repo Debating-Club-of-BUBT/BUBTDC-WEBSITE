@@ -2916,10 +2916,31 @@ receipt_no: buildReceiptNumber(member)
   // ==========================================
   // TOAST
   // ==========================================
+  // Visitors see short plain messages, never database or sign-in service wording.
+  const PLAIN_MESSAGES = [
+    [/^Logged out/i, 'Signed out successfully.'],
+    [/^Login successful/i, 'Welcome back! You are signed in.'],
+    [/email-already-in-use/i, 'This email is already registered. Please sign in.'],
+    [/invalid-credential|wrong-password|user-not-found|invalid-login/i, 'Incorrect email or password.'],
+    [/invalid-email/i, 'Please enter a valid email address.'],
+    [/weak-password/i, 'Use a password with at least 6 characters.'],
+    [/too-many-requests/i, 'Too many attempts. Please try again later.'],
+    [/network|unavailable|offline|connection/i, 'Network problem. Please check your connection and try again.'],
+    [/permission|Security Rules|denied/i, 'This action is not permitted. Please contact the club admin.']
+  ];
+  function plainMessage(value) {
+    const text = String(value?.message ?? value ?? '');
+    const technical = /Firebase|Firestore|auth\/|permission-denied|insufficient permissions/i.test(text);
+    if (!technical && !/^(Logged out|Login successful)/i.test(text)) return text;
+    const match = PLAIN_MESSAGES.find(([pattern]) => pattern.test(text));
+    return match ? match[1] : 'Something went wrong. Please try again.';
+  }
+
   function showToast(
     msg,
     type = "success"
   ) {
+    msg = plainMessage(msg);
 
     const t =
       document.createElement("div");

@@ -241,6 +241,56 @@ body > .flat-header { position:sticky !important; top:0 !important; transform:no
 /* Admin: the sidebar stays put while the content scrolls */
 html body[class]:not(.admin-drawer-open) { overflow-x:clip !important; overflow-y:visible !important; height:auto !important; }
 @media (min-width:1025px) { .admin-layout-shell > .admin-sidebar { position:sticky !important; top:0 !important; height:100vh !important; align-self:start !important; } }
+
+/* Sign-in page: two calm columns */
+#view-student #student-login-panel.member-signin-shell { display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); max-width:none; margin:0; border:0; border-radius:0; box-shadow:none; background:none; min-height:calc(100vh - 84px); font-family:'Plus Jakarta Sans',Inter,sans-serif; }
+#view-student:has(#student-login-panel:not(.hidden):not([hidden])) .section-py { padding:0; }
+#student-login-panel :is(h2,p,label,input,button,div,span) { font-family:inherit; }
+#student-login-panel .member-signin-brand { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:40px; padding:40px clamp(20px,3vw,62px); background:#080c17 !important; color:#fff; text-align:left; }
+#student-login-panel :is(.member-signin-orbit,.member-signin-overline,.member-signin-hint,.member-signin-divider + .member-signin-divider) { display:none !important; }
+#student-login-panel .member-signin-brand::before, #student-login-panel .member-signin-brand::after { display:none; }
+#student-login-panel .member-signin-logo img { width:190px; height:130px; object-fit:cover; background:#fff; border-radius:8px; }
+#student-login-panel .member-signin-brand-copy h2 { font-size:clamp(2.8rem,5vw,5.2rem); line-height:1.05; font-weight:800; letter-spacing:-.03em; color:#fff; margin:0 0 24px; }
+#student-login-panel .member-signin-brand-copy h2::before { content:''; display:block; width:60px; height:4px; background:#0284c7; margin-bottom:40px; }
+#student-login-panel .member-signin-brand-copy p { max-width:540px; font-size:1.2rem; line-height:1.7; color:#9aa4b5; margin:0; }
+#student-login-panel .member-signin-copyright { color:#6b7280; }
+#student-login-panel .member-signin-content { display:flex; align-items:center; justify-content:center; padding:48px 20px; background:var(--bg-main,#0b0f19); }
+#student-login-panel .member-signin-form-wrap { width:100%; max-width:480px; margin:0; padding:0; background:none; border:0; box-shadow:none; text-align:left; }
+#student-login-panel .member-signin-form-wrap > h2 { font-size:2rem; font-weight:800; margin:0 0 8px; }
+#student-login-panel .member-signin-intro { font-size:1.1rem; color:var(--text-muted); margin:0 0 36px; }
+#student-login-panel .form-label { text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; font-weight:800; color:var(--text-muted); }
+#student-login-panel .form-input { min-height:56px; font-size:16px; border-radius:8px; padding-inline:20px; }
+#student-login-panel .member-signin-submit { width:100%; min-height:56px; border-radius:8px; background:#036ba1; font-size:1rem; font-weight:800; }
+#student-login-panel .member-signin-form { display:flex; flex-direction:column; }
+#student-login-panel .member-signin-setup-row { display:flex; justify-content:flex-end; margin:14px 0 0; }
+#student-login-panel #student-setup-password { background:none; border:0; padding:0; color:#38bdf8; font-weight:800; min-height:0; width:auto; }
+#student-login-panel .member-signin-join { text-align:center; border-top:1px solid var(--border-color,#1e293b); padding-top:24px; margin-top:32px; color:var(--text-muted); }
+#student-login-panel .member-signin-join button { background:none; border:0; padding:0; color:#38bdf8; font-weight:800; cursor:pointer; }
+#student-login-panel.hidden, #student-login-panel[hidden] { display:none !important; }
+@media (max-width:900px) {
+  #view-student #student-login-panel.member-signin-shell { grid-template-columns:1fr; }
+  #student-login-panel .member-signin-brand { padding:28px 20px; gap:20px; }
+  #student-login-panel .member-signin-brand-copy h2 { font-size:2.4rem; }
+  #student-login-panel .member-signin-brand-copy h2::before { margin-bottom:16px; }
+  #student-login-panel :is(.member-signin-logo img) { width:110px; height:76px; }
+  #student-login-panel .member-signin-copyright { display:none; }
+}
+/* Messages */
+.toast { background:#111827 !important; color:#f8fafc !important; border:1px solid #1f2937; border-left:4px solid #22c55e; border-radius:8px !important; font-weight:600; box-shadow:0 12px 32px #0006; max-width:min(420px,calc(100vw - 32px)); }
+.toast.bg-red-600 { border-left-color:#f43f5e; }
+#view-student:has(#student-login-panel:not(.hidden):not([hidden])) .container-custom { max-width:none; padding:0; }
+#student-login-panel .member-signin-logo img { width:160px !important; height:160px !important; object-fit:contain !important; }
+#student-login-panel .member-signin-setup-row > :not(#student-setup-password), #student-login-panel .member-signin-divider { display:none !important; }
+#student-login-panel .member-signin-submit::after { content:'\2192'; margin-left:10px; }
+body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden])) .radar-bar { display:none !important; }
+@media (max-width:900px) { #student-login-panel .member-signin-logo img { width:100px !important; height:100px !important; } }
+#view-student:has(#student-login-panel:not(.hidden):not([hidden])), #view-student:has(#student-login-panel:not(.hidden):not([hidden])) :is(.section-py,.container-custom) { margin:0 !important; padding:0 !important; max-width:none !important; width:100% !important; }
+#view-student #student-login-panel.member-signin-shell { margin:0 !important; width:100% !important; max-width:none !important; padding:0 !important; }
+#student-login-panel .member-signin-logo { width:auto !important; height:auto !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; }
+#student-login-panel .member-signin-logo img { width:140px !important; height:140px !important; object-fit:cover !important; }
+@media (max-width:900px) { #student-login-panel .member-signin-logo img { width:90px !important; height:90px !important; } }
+#view-student #student-login-btn::after { content:'\2192' !important; display:inline-block !important; position:static !important; opacity:1 !important; margin-left:10px; }
+#view-student #student-setup-password { font-size:1rem !important; }
 </style>
 </head>
 
@@ -1792,23 +1842,22 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <img loading="lazy" decoding="async" src="./assets/Logo/logo-512.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
     </a>
     <div class="member-signin-brand-copy">
-      <span class="member-signin-kicker"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure account access</span>
-      <h2>One login. Your BUBTDC account.</h2>
-      <p>Sign in with the Gmail address you provided during registration. Administrators and approved members use the same secure login.</p>
-    </div>
-    <div class="member-signin-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Secure member access</span></div>
+<h2>Welcome<br>back.</h2>
+<p>Your events, profile, and club activity are all here. Sign in to continue.</p>
+</div>
+<div class="member-signin-copyright">&copy; 2026 Debating Club of BUBT</div>
     <div class="member-signin-orbit" aria-hidden="true"></div>
   </section>
 
   <section class="member-signin-content">
     <div class="member-signin-form-wrap">
       <span class="member-signin-overline">Unified login</span>
-      <h2>Welcome back</h2>
-      <p class="member-signin-intro">Enter your registered Gmail address and password.</p>
+      <h2>Sign in</h2>
+      <p class="member-signin-intro">Use your registered email and password to continue.</p>
 
       <form id="student-login-form" class="member-signin-form">
         <div class="form-group">
-          <label class="form-label required-dot" for="student-login-email">Registered Gmail Address</label>
+          <label class="form-label required-dot" for="student-login-email">Email address</label>
           <input type="email" id="student-login-email" required class="form-input" placeholder="name@gmail.com" autocomplete="username">
         </div>
 
@@ -1825,14 +1874,14 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </button>
 
         <div class="member-auth-links member-signin-setup-row">
-          <button type="button" class="member-auth-link" id="student-setup-password"><i class="fa-solid fa-key" aria-hidden="true"></i> First-time password setup</button>
+          <button type="button" class="member-auth-link" id="student-setup-password">Forgot password?</button>
           <span class="member-signin-minimum">Minimum 8 characters</span>
         </div>
         <p class="member-auth-hint member-signin-hint">Your access is determined automatically. Administrators go to the Admin Dashboard; approved members go to their member profile. Incorrect credentials will not grant access.</p>
       </form>
 
       <div class="member-signin-divider"></div>
-      <p class="member-signin-join">New to the club? <button type="button" onclick="navigate('portal')">Join the Club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></p>
+      <p class="member-signin-join">Not a member yet? <button type="button" onclick="navigate('portal')">Join the club &#8599;</button></p>
     </div>
   </section>
 </div>
@@ -3923,7 +3972,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261228f"></script>
+<script type="module" src="script-firebase-portal.js?v=20261228i"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
