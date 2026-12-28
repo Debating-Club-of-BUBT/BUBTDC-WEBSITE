@@ -297,6 +297,22 @@ body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden
 .toast { align-items:center; padding:14px 18px !important; }
 .toast span::before { content:'Success'; display:block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:#22c55e; margin-bottom:2px; }
 .toast.bg-red-600 span::before { content:'Attention'; color:#f43f5e; }
+
+/* Registration form */
+.required-dot::after, #student-login-panel .required-mark { color:#f43f5e !important; }
+#registration-form .field-error { color:#f43f5e; font-size:.85rem; font-weight:600; margin:6px 2px 0; }
+#registration-form [aria-invalid="true"] { border-color:#f43f5e !important; }
+#registration-form .pay-card { display:none !important; }
+#registration-form .skills-drop { position:relative; }
+#registration-form .skills-drop > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; gap:12px; min-height:48px; align-items:center; padding:10px 16px; border:1px solid var(--border-color,#334155); border-radius:8px; }
+#registration-form .skills-drop > summary::after { content:'\25BE'; }
+#registration-form .skills-drop > div { border:1px solid var(--border-color,#334155); border-radius:8px; margin-top:6px; padding:12px; max-height:260px; overflow:auto; display:grid; gap:8px; }
+/* Buttons keep their colour on hover and show a clear loading circle */
+#view-student #student-login-btn, #registration-form #btn-submit, .flat-header .btn-primary { opacity:1 !important; visibility:visible !important; transform:none !important; filter:none !important; }
+#view-student #student-login-btn:hover, #registration-form #btn-submit:hover, .flat-header .btn-primary:hover { background:#0284c7 !important; color:#fff !important; opacity:1 !important; }
+#view-student #student-login-btn:disabled { cursor:wait; }
+.btn-spinner { display:inline-block; width:18px; height:18px; margin-right:10px; vertical-align:-3px; border:2px solid #ffffff55; border-top-color:#fff; border-radius:50%; animation:btn-spin .7s linear infinite !important; }
+@keyframes btn-spin { to { transform:rotate(360deg); } }
 </style>
 </head>
 
@@ -1785,7 +1801,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
               class="form-label required-dot"
               id="payment-label"
             >
-              Received By (Volunteer Name)
+              Reference Code
             </label>
 
             <input
@@ -1793,7 +1809,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
               id="reg-payment-ref"
               required
               class="form-input"
-              placeholder="e.g. Adnan Sami"
+              placeholder="Enter your reference code"
             >
 
           </div>
@@ -1815,7 +1831,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
             class="fa-solid fa-circle-check"
             style="margin-right:8px;"
           ></i>
-          Confirm & Submit Entry
+          Register
         </button>
 
         <div id="admin-auth-status" style="display:none;margin-top:.85rem;padding:.75rem .85rem;border-radius:.7rem;border:1px solid rgba(239,68,68,.22);background:rgba(239,68,68,.08);color:#fca5a5;font-size:.72rem;line-height:1.5;text-align:left;"></div>
@@ -2651,7 +2667,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
               <span class="committee-badge"><i class="fa-solid fa-lock"></i> Admin Approval Required</span>
             </div>
             <div class="form-grid">
-              <div class="form-group"><label class="form-label required-dot">Full Name</label><input id="committee-reg-name" required class="form-input" type="text" placeholder="e.g. Adnan Sami"></div>
+              <div class="form-group"><label class="form-label required-dot">Full Name</label><input id="committee-reg-name" required class="form-input" type="text" placeholder="Enter your reference code"></div>
               <div class="form-group"><label class="form-label required-dot">Student ID</label><input id="committee-reg-student-id" required class="form-input" type="text" placeholder="e.g. 2210101"></div>
               <div class="form-group"><label class="form-label required-dot">Department</label><input id="committee-reg-dept" required class="form-input" type="text" placeholder="e.g. CSE"></div>
               <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input id="committee-reg-intake" required class="form-input" type="text" placeholder="e.g. 55"></div>
@@ -3978,7 +3994,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261228j"></script>
+<script type="module" src="script-firebase-portal.js?v=20261228k"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
@@ -4270,6 +4286,77 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     if (results.includes(false)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, true);
 })();
+</script>
+<script>
+(() => {
+  const form = document.getElementById('registration-form');
+  if (!form) return;
+  form.noValidate = true;
+  const groupOf = el => el.closest('.form-group') || el.parentElement;
+
+  // Key skills: the same checkboxes, folded into a drop-down.
+  const boxes = [...form.querySelectorAll('input[name="skills"]')];
+  if (boxes.length) {
+    let list = boxes[0].parentElement;
+    while (!boxes.every(box => list.contains(box))) list = list.parentElement;
+    const drop = document.createElement('details'); drop.className = 'skills-drop';
+    const title = document.createElement('summary'); title.textContent = 'Select skills';
+    const panel = document.createElement('div');
+    list.before(drop); panel.append(...list.children); drop.append(title, panel); list.remove();
+    const update = () => { title.textContent = boxes.filter(b => b.checked).map(b => b.value).join(', ') || 'Select skills'; };
+    drop.addEventListener('change', update);
+    form.addEventListener('reset', () => setTimeout(update));
+  }
+
+  // Payment method: a drop-down that drives the existing payment choice.
+  const radios = [...form.querySelectorAll('input[name="payment_method"]')];
+  const pick = document.createElement('select');
+  pick.id = 'reg-pay-select'; pick.className = 'form-input'; pick.required = true; pick.setAttribute('aria-label', 'Payment method');
+  pick.append(new Option('Select payment method', ''), ...radios.map(r => new Option(r.value, r.value)));
+  if (radios.length) {
+    radios[0].closest('.pay-card').parentElement.before(pick); pick.parentElement.querySelector('label')?.classList.add('required-dot');
+    radios.forEach(r => { r.checked = false; r.defaultChecked = false; });
+    pick.addEventListener('change', () => radios.forEach(r => { r.checked = r.value === pick.value; if (r.checked) r.dispatchEvent(new Event('change', { bubbles: true })); }));
+  }
+
+  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+  const fields = () => [...form.querySelectorAll('input[required], select[required], textarea[required]')];
+  function problem(el) {
+    const label = groupOf(el).querySelector('label')?.textContent.replace(/[*:]/g, '').trim() || 'This field';
+    const value = el.value.trim();
+    if (!value) return (el.id === 'reg-pay-select' ? 'Payment method' : label) + ' is required.';
+    if (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return 'Enter a valid email address.';
+    if (el.id === 'reg-password' && !strong.test(el.value)) return 'Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a special character.';
+    if (el.id === 'reg-password-confirm' && el.value !== document.getElementById('reg-password').value) return 'Passwords do not match.';
+    if (el.validity.patternMismatch || el.validity.tooShort) return el.title || 'Please check this value.';
+    return '';
+  }
+  function check(el) {
+    const group = groupOf(el);
+    let note = group.querySelector(`.field-error[data-for="${el.id}"]`);
+    if (!note) { note = document.createElement('p'); note.className = 'field-error'; note.dataset.for = el.id; note.setAttribute('role', 'alert'); group.append(note); }
+    const text = problem(el);
+    note.textContent = text; note.hidden = !text; el.setAttribute('aria-invalid', String(!!text));
+    return !text;
+  }
+  form.addEventListener('focusout', event => { if (fields().includes(event.target)) check(event.target); });
+  ['input', 'change'].forEach(type => form.addEventListener(type, event => { if (event.target.getAttribute('aria-invalid') === 'true') check(event.target); }));
+  form.addEventListener('reset', () => form.querySelectorAll('.field-error').forEach(n => n.remove()));
+  document.addEventListener('submit', event => {
+    if (event.target !== form) return;
+    const bad = fields().filter(el => !check(el));
+    if (!bad.length) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    bad[0].scrollIntoView({ block: 'center' }); bad[0].focus({ preventScroll: true });
+  }, true);
+})();
+</script>
+<script>
+// A chosen admin photo is saved straight away, so there is no second button to miss.
+document.getElementById('admin-profile-photo-input')?.addEventListener('change', () => setTimeout(() => {
+  const save = document.getElementById('save-admin-profile-photo');
+  if (save && save.style.display !== 'none') save.click();
+}, 100));
 </script>
 </body>
 </html>

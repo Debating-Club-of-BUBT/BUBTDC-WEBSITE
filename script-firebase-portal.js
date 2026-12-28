@@ -1173,7 +1173,7 @@ receipt_no: buildReceiptNumber(member)
       registrationButton.style.opacity = siteSettings.registration_enabled ? '1' : '.55';
       registrationButton.style.cursor = siteSettings.registration_enabled ? 'pointer' : 'not-allowed';
       registrationButton.innerHTML = siteSettings.registration_enabled
-        ? '<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i> Confirm & Submit Entry'
+        ? '<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i> Register'
         : '<i class="fa-solid fa-lock" style="margin-right:8px;"></i> Registration Closed';
     }
 
@@ -4219,7 +4219,7 @@ receipt_no: buildReceiptNumber(member)
     const btn = $("student-login-btn");
     const originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="margin-right:8px;"></i> Verifying...';
+    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Signing in...';
     try {
       await loginStudent($("student-login-email").value, $("student-login-password").value);
     } finally {
@@ -4580,7 +4580,7 @@ receipt_no: buildReceiptNumber(member)
           $("payment-label")
             .innerText =
             e.target.value === "Cash"
-              ? "Received By (Volunteer Name)"
+              ? "Reference Code"
               : "Transaction ID (TrxID)";
 
 
@@ -4590,7 +4590,7 @@ receipt_no: buildReceiptNumber(member)
           ) {
 
             refInput.placeholder =
-              "e.g. Adnan Sami";
+              "Enter your reference code";
 
 
             refInput.removeAttribute(
@@ -5354,12 +5354,12 @@ password_enabled:
         // Reset payment fields
         $("payment-label")
           .innerText =
-          "Received By (Volunteer Name)";
+          "Reference Code";
 
 
         $("reg-payment-ref")
           .placeholder =
-          "e.g. Adnan Sami";
+          "Enter your reference code";
 
 
         $("reg-payment-ref")
@@ -6266,7 +6266,7 @@ password_enabled:
     const photo = safeUrl(m.photo_url || m.profile_photo || m.member_photo_url || m.photo || m.photoUrl || m.photoURL || "");
     const detail = (label, value, full = false) => `<div class="admin-member-profile-field${full ? " is-full" : ""}"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value === 0 ? "0" : (value || "—"))}</strong></div>`;
     const status = String(m.status || "Pending");
-    const paymentLabel = String(m.payment_method || "Cash") === "Cash" ? "Received By (Volunteer Name)" : "Transaction ID";
+    const paymentLabel = String(m.payment_method || "Cash") === "Cash" ? "Reference Code" : "Transaction ID";
     modal.innerHTML = `
       <section class="admin-member-modal-card admin-member-profile-card">
         <header class="admin-member-modal-header">
