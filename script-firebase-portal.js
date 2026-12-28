@@ -2991,6 +2991,36 @@ receipt_no: buildReceiptNumber(member)
   }
   window.showToast = showToast;
 
+  // Account safety: nothing stays typed in the sign-in form, and an idle session ends.
+  const IDLE_LIMIT = 30 * 60 * 1000, ACTIVE_KEY = 'bubtdc_last_active';
+  const loginFields = () => [$('student-login-email'), $('student-login-password')].filter(Boolean);
+  function clearLoginFields() {
+    loginFields().forEach(field => { field.value = ''; field.readOnly = true; });
+    const password = $('student-login-password'); if (password) password.type = 'password';
+  }
+  loginFields().forEach(field => ['focus', 'pointerdown'].forEach(type => field.addEventListener(type, () => { field.readOnly = false; })));
+  clearLoginFields();
+  window.addEventListener('pageshow', clearLoginFields);
+  function sessionExpired(user) {
+    const last = Math.max(Number(localStorage.getItem(ACTIVE_KEY)) || 0, Date.parse(user.metadata?.lastSignInTime) || 0);
+    return last > 0 && Date.now() - last > IDLE_LIMIT;
+  }
+  async function endIdleSession() {
+    if (!auth.currentUser || !sessionExpired(auth.currentUser)) return false;
+    await signOut(auth);
+    showToast('For your security, you were signed out after 30 minutes of inactivity.', 'error');
+    return true;
+  }
+  let lastTouch = 0;
+  async function touchSession() {
+    if (!auth.currentUser || Date.now() - lastTouch < 5000) return;
+    lastTouch = Date.now();
+    if (!(await endIdleSession())) localStorage.setItem(ACTIVE_KEY, String(Date.now()));
+  }
+  ['pointerdown', 'keydown', 'scroll', 'mousemove'].forEach(type => document.addEventListener(type, touchSession, { passive: true }));
+  setInterval(endIdleSession, 30000);
+  onAuthStateChanged(auth, user => { clearLoginFields(); if (user) endIdleSession(); });
+
 
   // ==========================================
   // PHONE NORMALIZER

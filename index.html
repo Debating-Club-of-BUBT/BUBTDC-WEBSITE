@@ -281,7 +281,6 @@ html body[class]:not(.admin-drawer-open) { overflow-x:clip !important; overflow-
 #view-student:has(#student-login-panel:not(.hidden):not([hidden])) .container-custom { max-width:none; padding:0; }
 #student-login-panel .member-signin-logo img { width:160px !important; height:160px !important; object-fit:contain !important; }
 #student-login-panel .member-signin-setup-row > :not(#student-setup-password), #student-login-panel .member-signin-divider { display:none !important; }
-#student-login-panel .member-signin-submit::after { content:'\2192'; margin-left:10px; }
 body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden])) .radar-bar { display:none !important; }
 @media (max-width:900px) { #student-login-panel .member-signin-logo img { width:100px !important; height:100px !important; } }
 #view-student:has(#student-login-panel:not(.hidden):not([hidden])), #view-student:has(#student-login-panel:not(.hidden):not([hidden])) :is(.section-py,.container-custom) { margin:0 !important; padding:0 !important; max-width:none !important; width:100% !important; }
@@ -289,8 +288,15 @@ body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden
 #student-login-panel .member-signin-logo { width:auto !important; height:auto !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; }
 #student-login-panel .member-signin-logo img { width:140px !important; height:140px !important; object-fit:cover !important; }
 @media (max-width:900px) { #student-login-panel .member-signin-logo img { width:90px !important; height:90px !important; } }
-#view-student #student-login-btn::after { content:'\2192' !important; display:inline-block !important; position:static !important; opacity:1 !important; margin-left:10px; }
 #view-student #student-setup-password { font-size:1rem !important; }
+
+#student-login-panel .member-signin-submit::before, #student-login-panel .member-signin-submit::after { content:none !important; }
+#student-login-panel .field-error { color:#f43f5e; font-size:.95rem; margin:8px 2px 0; }
+#student-login-panel .form-input[aria-invalid="true"] { border-color:#f43f5e !important; }
+#toast-container { top:96px !important; bottom:auto !important; right:16px !important; left:auto !important; }
+.toast { align-items:center; padding:14px 18px !important; }
+.toast span::before { content:'Success'; display:block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:#22c55e; margin-bottom:2px; }
+.toast.bg-red-600 span::before { content:'Attention'; color:#f43f5e; }
 </style>
 </head>
 
@@ -1858,13 +1864,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <form id="student-login-form" class="member-signin-form">
         <div class="form-group">
           <label class="form-label required-dot" for="student-login-email">Email address</label>
-          <input type="email" id="student-login-email" required class="form-input" placeholder="name@gmail.com" autocomplete="username">
+          <input type="email" id="student-login-email" required class="form-input" placeholder="name@gmail.com" autocomplete="off">
         </div>
 
         <div class="form-group">
           <label class="form-label required-dot" for="student-login-password">Password</label>
           <div class="password-field-wrap">
-            <input type="password" id="student-login-password" required class="form-input" placeholder="Enter your password" autocomplete="current-password">
+            <input type="password" id="student-login-password" required class="form-input" placeholder="Enter your password" autocomplete="new-password">
             <button type="button" class="password-toggle" data-password-target="student-login-password" aria-label="Show password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
           </div>
         </div>
@@ -3972,7 +3978,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261228i"></script>
+<script type="module" src="script-firebase-portal.js?v=20261228j"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
@@ -4237,6 +4243,32 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   const header = document.querySelector('.flat-header');
   if (!header || !window.ResizeObserver) return;
   new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px')).observe(header);
+})();
+</script>
+<script>
+(() => {
+  const form = document.getElementById('student-login-form');
+  if (!form) return;
+  form.noValidate = true;
+  const rules = { 'student-login-email': ['Email', /^[^@\s]+@[^@\s]+\.[^@\s]+$/], 'student-login-password': ['Password'] };
+  function check(input) {
+    const [name, pattern] = rules[input.id];
+    const value = input.value.trim();
+    const text = !value ? name + ' is required.' : pattern && !pattern.test(value) ? 'Enter a valid email address.' : '';
+    const group = input.closest('.form-group');
+    let note = group.querySelector('.field-error');
+    if (!note) { note = document.createElement('p'); note.className = 'field-error'; note.setAttribute('role', 'alert'); group.append(note); }
+    note.textContent = text; note.hidden = !text;
+    input.setAttribute('aria-invalid', String(!!text));
+    return !text;
+  }
+  form.addEventListener('focusout', event => { if (rules[event.target.id]) check(event.target); });
+  form.addEventListener('input', event => { if (event.target.getAttribute('aria-invalid') === 'true') check(event.target); });
+  document.addEventListener('submit', event => {
+    if (event.target !== form) return;
+    const results = Object.keys(rules).map(id => check(document.getElementById(id)));
+    if (results.includes(false)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
 })();
 </script>
 </body>
