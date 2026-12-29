@@ -313,6 +313,38 @@ body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden
 #view-student #student-login-btn:disabled { cursor:wait; }
 .btn-spinner { display:inline-block; width:18px; height:18px; margin-right:10px; vertical-align:-3px; border:2px solid #ffffff55; border-top-color:#fff; border-radius:50%; animation:btn-spin .7s linear infinite !important; }
 @keyframes btn-spin { to { transform:rotate(360deg); } }
+
+/* Event cards: only "View details" is clickable */
+#view-events .club-card { cursor:default !important; }
+#view-events button.club-card-link { background:none; border:0; padding:8px 0; font:inherit; font-weight:800; cursor:pointer; align-self:flex-start; }
+/* Calm hover on picture cards: no lifting, a slow gentle zoom */
+:is(#view-events,#view-committee,#view-gallery) [class*="card"]:hover { transform:none !important; }
+:is(#view-events,#view-committee,#view-gallery) [class*="card"] img { transition:transform .7s cubic-bezier(.22,1,.36,1) !important; }
+@media (hover:hover) { :is(#view-events,#view-committee,#view-gallery) [class*="card"]:hover img { transform:scale(1.035) !important; } }
+.phone-account { display:none; }
+/* Phone header: logo, theme and one menu button */
+@media (max-width:768px) {
+  .flat-header #portal-login-btn { position:absolute !important; left:-9999px !important; visibility:hidden !important; }
+  .flat-header .header-profile { display:none !important; }
+  .flat-header #mobile-menu-btn { display:inline-flex !important; align-items:center; justify-content:center; width:46px; height:46px; margin:0; border:1px solid var(--border-color,#1e293b); border-radius:6px; background:transparent; color:inherit; }
+  #mobile-menu-btn > i { display:none; }
+  #mobile-menu-btn::before { content:'\2630'; font-size:22px; line-height:1; }
+  body:has(#mobile-menu.active) #mobile-menu-btn::before { content:'\2715'; }
+  #mobile-menu .mobile-link { display:block; padding:18px 24px; font-size:1.1rem; border:0; background:none; }
+  #mobile-menu .mobile-link > i, #mobile-menu #mob-nav-home { display:none !important; }
+  .phone-account { display:grid; gap:4px; margin:8px 20px 16px; padding-top:16px; border-top:1px solid var(--border-color,#1e293b); }
+  .phone-account b { display:flex; align-items:center; gap:12px; padding:6px 4px 10px; }
+  .phone-account b img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  .phone-account button { min-height:48px; border:0; border-radius:6px; background:none; color:inherit; font-weight:700; text-align:left; padding:0 16px; }
+  .phone-account button.login { background:#0284c7; color:#fff; text-align:center; text-transform:uppercase; }
+}
+/* Admin sections on a phone */
+@media (max-width:760px) {
+  #admin-dashboard [id^="admin-panel-"] * { min-width:0; max-width:100%; }
+  #admin-dashboard table { display:block; overflow-x:auto; white-space:nowrap; }
+  #admin-dashboard :is(input,select,textarea) { font-size:16px !important; }
+  #admin-dashboard .admin-nav-item { min-height:50px; }
+}
 </style>
 </head>
 
@@ -3994,7 +4026,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261228k"></script>
+<script type="module" src="script-firebase-portal.js?v=20261230a"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261227g"></script>
@@ -4163,7 +4195,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228h"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261230a"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4357,6 +4389,32 @@ document.getElementById('admin-profile-photo-input')?.addEventListener('change',
   const save = document.getElementById('save-admin-profile-photo');
   if (save && save.style.display !== 'none') save.click();
 }, 100));
+</script>
+<script>
+(() => {
+  const menu = document.getElementById('mobile-menu'), toggle = document.getElementById('mobile-menu-btn');
+  if (menu && toggle) {
+    const account = document.createElement('div'); account.className = 'phone-account'; menu.append(account);
+    const item = (text, run, cls = '') => Object.assign(document.createElement('button'), { type: 'button', textContent: text, className: cls, onclick: run });
+    const press = id => () => document.getElementById(id)?.click();
+    const fill = () => {
+      const profile = document.getElementById('header-profile');
+      if (!profile?.classList.contains('visible')) return account.replaceChildren(item('Login', () => window.navigate('student'), 'login'));
+      const who = document.createElement('b'), photo = profile.querySelector('.header-profile-avatar img')?.cloneNode();
+      if (photo) who.append(photo);
+      who.append(profile.querySelector('.header-profile-copy')?.firstElementChild?.textContent.trim() || 'My account');
+      account.replaceChildren(who, item('Profile', press('header-profile-profile-btn')), item('Dashboard', press('header-profile-dashboard-btn')), item('Logout', press('header-profile-logout-btn')));
+    };
+    toggle.addEventListener('click', fill);
+    menu.addEventListener('click', event => { if (event.target.closest('a, button') && menu.classList.contains('active')) toggle.click(); });
+  }
+  // Admin drawer: picking a section closes the menu and starts at the top.
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.admin-nav-item') || !document.body.classList.contains('admin-drawer-open')) return;
+    document.getElementById('admin-sidebar-close')?.click();
+    window.scrollTo(0, 0);
+  });
+})();
 </script>
 </body>
 </html>

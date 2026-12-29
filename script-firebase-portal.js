@@ -9003,7 +9003,7 @@ password_enabled:
       const dateText = [event.event_date ? formatEventDate(event.event_date) : '', event.event_time || ''].filter(Boolean).map(escapeHTML).join(', ');
       const dateMeta = dateText ? `<li><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${dateText}</span></li>` : '';
       const venueMeta = event.venue ? `<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${escapeHTML(event.venue)}</span></li>` : '';
-      return `<article class="club-card" data-event-open="${escapeHTML(event.id)}" tabindex="0" role="button" aria-label="View details for ${title}">
+      return `<article class="club-card" data-event-open="${escapeHTML(event.id)}">
         <div class="club-card-media">
           ${image}
           <span class="club-card-tag${stateClass}">${stateLabel}</span>
@@ -9011,7 +9011,7 @@ password_enabled:
         <h3 class="club-card-title">${title}</h3>
         <p class="club-card-desc">${summary}</p>
         <ul class="club-card-meta">${dateMeta}${venueMeta}</ul>
-        <span class="club-card-link">View details <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
+        <button type="button" class="club-card-link" aria-label="View details for ${title}">View details <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
       </article>`;
     };
 
@@ -9040,13 +9040,8 @@ password_enabled:
       });
     });
     document.querySelectorAll('[data-event-open]').forEach(card => {
-      card.addEventListener('click', () => openEventDetails(card.dataset.eventOpen));
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openEventDetails(card.dataset.eventOpen);
-        }
-      });
+      card.addEventListener('click', event => { if (event.target.closest('.club-card-link')) openEventDetails(card.dataset.eventOpen); });
+      
     });
   }
 
