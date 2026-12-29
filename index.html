@@ -314,6 +314,7 @@ body:has(#view-student.active-view #student-login-panel:not(.hidden):not([hidden
 .btn-spinner { display:inline-block; width:18px; height:18px; margin-right:10px; vertical-align:-3px; border:2px solid #ffffff55; border-top-color:#fff; border-radius:50%; animation:btn-spin .7s linear infinite !important; }
 @keyframes btn-spin { to { transform:rotate(360deg); } }
 </style>
+<link rel="stylesheet" href="style-achievements.css?v=1">
 </head>
 
 <body>
@@ -377,6 +378,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
     <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
     <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
+<a onclick="navigate('achievements')" id="nav-achievements" class="nav-link">Achievements</a>
     <a onclick="navigate('contact')" id="nav-contact" class="nav-link">Contact</a>
   </div>
 
@@ -508,6 +510,14 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <i class="fa-solid fa-images" style="margin-right:8px;"></i>
       Gallery
     </a>
+<a
+      onclick="navigate('achievements')"
+      id="mob-nav-achievements"
+      class="mobile-link"
+    >
+      <i class="fa-solid fa-images" style="margin-right:8px;"></i>
+      Achievements
+    </a>
 
     <a
       onclick="navigate('contact')"
@@ -621,6 +631,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <div><h2>Built around reason.</h2><p>A student-led community at Bangladesh University of Business and Technology for debating, public speaking, critical thinking, leadership, and meaningful dialogue. We have been recognised as the 1st Best Club at BUBT for 2 consecutive years.</p>
 <h3>Our Mission</h3><p>To help students of every department speak with confidence and argue with reason through regular practice, workshops and competitions.</p>
 <h3>Our Vision</h3><p>To build a community of thoughtful speakers and leaders who learn to debate and debate to learn.</p></div></div><div class="container-custom stat-row"><div><strong>100+</strong><h3>Weekly Sessions Conducted</h3><p>Regular practice in debate and public speaking</p></div><div><strong>900+</strong><h3>Members</h3><p>A growing community of thoughtful speakers</p></div><div><strong>14+</strong><h3>Years</h3><p>Of continuous student activity since 2011</p></div></div></section>
+<section id="home-achievements" hidden></section>
 <section class="section-py" id="core-activities">
 
     <div class="container-custom">
@@ -1239,6 +1250,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- 4. GALLERY VIEW -->
 <!-- ========================================== -->
+<div id="view-achievements" class="page-view"></div>
 <div id="view-gallery" class="page-view">
 
   <section class="section-py">
@@ -3051,6 +3063,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <section id="admin-event-tickets-manager" aria-label="Event registrations and check-in"></section>
 
       <section id="admin-maintenance-manager" aria-label="Maintenance mode"></section>
+      <section id="admin-achievements-manager" aria-label="Achievements"></section>
       <section id="admin-certificate-manager" aria-label="Certificate generator"></section>
 
       <div class="form-card" style="margin-bottom:1.5rem;">
@@ -4163,7 +4176,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261228h"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=20261229a"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4358,6 +4371,7 @@ document.getElementById('admin-profile-photo-input')?.addEventListener('change',
   if (save && save.style.display !== 'none') save.click();
 }, 100));
 </script>
+<script type="module" src="script-achievements.js?v=1"></script>
 </body>
 </html>
 
