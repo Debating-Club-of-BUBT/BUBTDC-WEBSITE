@@ -2,6 +2,45 @@
 import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, collection, query, where, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+// Styles travel with the script, so there is no second file to upload.
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.ach-wrap { max-width:1800px; margin:auto; padding:64px clamp(20px,3.2vw,62px); }
+.ach-wrap h2 { font-size:clamp(2.2rem,4.5vw,4rem); font-weight:800; margin:0 0 32px; }
+#home-achievements[hidden] { display:none !important; }
+.ach-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:32px 0; }
+.ach-stats div, .ach-card, .ach-panel, .ach-form, .ach-empty { background:var(--bg-card,#0d121f); border:1px solid var(--border-color,#1e293b); border-radius:14px; }
+.ach-stats div { padding:22px; }
+.ach-stats strong { display:block; font-size:2.6rem; line-height:1.1; color:#0ea5e9; }
+.ach-stats span, .ach-row small, .ach-card p, .ach-empty p { color:var(--text-muted); }
+.ach-filters { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0; }
+.ach-filters button, .ach-all, .ach-form button, .ach-row button { min-height:42px; margin:0; padding:8px 18px; border-radius:999px; border:1px solid var(--border-color,#334155); background:transparent; color:inherit; font-weight:700; cursor:pointer; }
+.ach-filters button.on, .ach-all, .ach-form button[type=submit] { background:#0284c7; border-color:#0284c7; color:#fff; }
+.ach-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:24px; }
+.ach-card { overflow:hidden; display:flex; flex-direction:column; gap:10px; padding:0 0 22px; }
+.ach-card > :not(img) { margin:0 22px; }
+.ach-card > small:first-child { margin-top:22px; }
+.ach-card img { width:100%; aspect-ratio:4/3; object-fit:cover; margin-bottom:8px; }
+.ach-card small { color:#38bdf8; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+.ach-card h3 { font-size:1.3rem; font-weight:800; }
+.ach-card p { line-height:1.6; }
+.ach-card a { color:#38bdf8; font-weight:800; }
+.ach-empty { text-align:center; padding:56px 20px; }
+.ach-empty i { font-size:2.4rem; color:#0ea5e9; }
+.ach-all { margin-top:32px; }
+.ach-admin { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:24px; align-items:start; }
+.ach-form, .ach-panel { display:grid; gap:14px; padding:24px; }
+.ach-form h3, .ach-panel h3 { margin:0; font-size:1.2rem; font-weight:800; }
+.ach-form label { display:grid; gap:6px; margin:0; font-weight:700; font-size:.85rem; }
+.ach-form :is(input,select,textarea):not([type=checkbox]), .ach-panel input { width:100%; min-height:46px; margin:0; padding:10px 14px; font-size:16px; border-radius:8px; border:1px solid var(--border-color,#334155); background:var(--bg-main,#080c17); color:inherit; }
+.ach-form .ach-check { display:flex; align-items:center; gap:10px; }
+.ach-row { display:grid; grid-template-columns:64px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border-color,#1e293b); }
+.ach-row img, .ach-thumb { width:64px; height:52px; object-fit:cover; border-radius:8px; }
+.ach-thumb { display:grid; place-items:center; border:1px solid var(--border-color,#1e293b); color:#0ea5e9; }
+.ach-row b, .ach-row small { display:block; overflow-wrap:anywhere; }
+.ach-row button.danger { color:#f43f5e; }
+@media (max-width:900px) { .ach-admin { grid-template-columns:1fr; } .ach-stats { grid-template-columns:1fr 1fr; } }
+@media (max-width:520px) { .ach-row { grid-template-columns:64px minmax(0,1fr); } }
+` }));
 const TYPES = ['Championship', 'TV Debate', 'In the Media', 'Individual Award'];
 const view = document.getElementById('view-achievements');
 const admin = document.getElementById('admin-achievements-manager');
@@ -21,12 +60,16 @@ function card(a) {
 
 function renderPublic() {
   const shown = items.filter(a => filter === 'All' || a.category === filter);
-  view.replaceChildren(el('div', { className: 'ach-wrap' },
-    el('h2', { textContent: 'Our achievements.' }),
-    el('p', { className: 'ach-lead', textContent: 'Championships, television debates and recognition earned by the Debating Club of BUBT.' }),
-    el('div', { className: 'ach-stats' }, ...TYPES.map(t => [t, items.filter(a => a.category === t).length]).filter(([, n]) => n).map(([t, n]) => el('div', {}, el('strong', { textContent: n }), el('span', { textContent: t })))),
+  const hero = el('div', { className: 'club-page-hero gallery-page-hero' }, el('div', { className: 'club-page-hero-copy' },
+    el('span', { className: 'club-page-eyebrow' }, el('i', { className: 'fa-solid fa-trophy' }), ' CLUB RECORD'),
+    el('h1', { textContent: 'Victories we are proud of.' }),
+    el('p', { textContent: 'Championships, television debates, media coverage and individual awards of the Debating Club of BUBT.' })));
+  const counts = TYPES.map(t => [t, items.filter(a => a.category === t).length]);
+  view.replaceChildren(el('section', { className: 'section-py' }, el('div', { className: 'container-custom' }, hero,
+    items.length ? el('div', { className: 'ach-stats' }, ...counts.map(([t, n]) => el('div', {}, el('strong', { textContent: String(n) }), el('span', { textContent: t })))) : null,
     el('div', { className: 'ach-filters' }, ...['All', ...TYPES].map(t => button(t, () => { filter = t; renderPublic(); }, t === filter ? 'on' : ''))),
-    shown.length ? el('div', { className: 'ach-grid' }, ...shown.map(card)) : el('p', { textContent: 'Achievements will be published here soon.' })));
+    shown.length ? el('div', { className: 'ach-grid' }, ...shown.map(card))
+      : el('div', { className: 'ach-empty' }, el('i', { className: 'fa-solid fa-trophy' }), el('h3', { textContent: 'Nothing here yet' }), el('p', { textContent: 'Achievements will be published here soon.' })))));
   const home = document.getElementById('home-achievements');
   const top = items.filter(a => a.featured).slice(0, 3);
   home.hidden = !top.length;
@@ -71,14 +114,24 @@ function renderAdmin() {
       editing = null; await load(); window.showToast?.('Achievement saved.');
     } catch (error) { console.error(error); status.textContent = 'Could not save. Please check your connection and admin access.'; submit.disabled = false; }
   };
-  const rows = items.map(x => el('div', { className: 'ach-row' }, el('span', { textContent: `${x.year} · ${x.title}` }),
-    button('Edit', () => { editing = x.id; renderAdmin(); admin.scrollIntoView(); }, 'ghost'),
-    button(confirmId === x.id ? 'Confirm delete' : 'Delete', async () => {
-      if (confirmId !== x.id) { confirmId = x.id; return renderAdmin(); }
-      try { await deleteDoc(doc(db(), 'publicSiteData', x.id)); confirmId = null; await load(); window.showToast?.('Achievement deleted.'); }
-      catch (error) { console.error(error); window.showToast?.('Could not delete. Please try again.', 'error'); }
-    }, 'danger')));
-  admin.replaceChildren(form, ...rows);
+  const list = el('div', { className: 'ach-list' });
+  const drawRows = term => {
+    const found = items.filter(x => `${x.title} ${x.year} ${x.category}`.toLowerCase().includes(term.toLowerCase()));
+    list.replaceChildren(...(found.length ? found.map(x => el('div', { className: 'ach-row' },
+      x.image ? el('img', { src: x.image, alt: '' }) : el('span', { className: 'ach-thumb' }, el('i', { className: 'fa-solid fa-trophy' })),
+      el('div', {}, el('b', { textContent: x.title }), el('small', { textContent: `${x.category} · ${x.year}${x.featured ? ' · On home page' : ''}` })),
+      button('Edit', () => { editing = x.id; renderAdmin(); admin.scrollIntoView(); }),
+      button(confirmId === x.id ? 'Confirm delete' : 'Delete', async () => {
+        if (confirmId !== x.id) { confirmId = x.id; return renderAdmin(); }
+        try { await deleteDoc(doc(db(), 'publicSiteData', x.id)); confirmId = null; await load(); window.showToast?.('Achievement deleted.'); }
+        catch (error) { console.error(error); window.showToast?.('Could not delete. Please try again.', 'error'); }
+      }, 'danger'))) : [el('p', { textContent: items.length ? 'No match found.' : 'No achievements added yet.' })]));
+  };
+  const search = el('input', { type: 'search', placeholder: 'Search by title, year or category', oninput: () => drawRows(search.value) });
+  search.setAttribute('aria-label', 'Search achievements');
+  drawRows('');
+  admin.replaceChildren(el('div', { className: 'ach-admin' }, form,
+    el('div', { className: 'ach-panel' }, el('h3', { textContent: `Published (${items.length})` }), search, list)));
 }
 
 async function load() {
