@@ -41,97 +41,198 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 @media (max-width:900px) { .ach-admin { grid-template-columns:1fr; } .ach-stats { grid-template-columns:1fr 1fr; } }
 @media (max-width:520px) { .ach-row { grid-template-columns:64px minmax(0,1fr); } }
 ` }));
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.ach-dialog { width:min(760px,94vw); max-height:90vh; padding:0; border:1px solid var(--border-color,#1e293b); border-radius:16px; background:var(--bg-card,#0d121f); color:var(--text-main,#fff); }
+.ach-dialog::backdrop { background:rgba(2,6,23,.85); }
+.ach-dialog .ach-form { border:0; }
+.ach-thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
+.ach-thumbs figure { margin:0; display:grid; gap:6px; }
+.ach-thumbs img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; }
+.ach-thumbs figure > div { display:flex; gap:6px; }
+.ach-thumbs button { flex:1; min-height:34px; padding:4px; font-size:.75rem; }
+.ach-zoom { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; }
+.ach-light { width:min(1100px,96vw); text-align:center; padding:12px; }
+.ach-light img { max-width:100%; max-height:74vh; }
+.ach-light button, .ach-bar button { min-height:42px; margin:6px; padding:8px 18px; border-radius:999px; border:1px solid var(--border-color,#334155); background:transparent; color:inherit; cursor:pointer; }
+` }));
 const TYPES = ['Championship', 'TV Debate', 'In the Media', 'Individual Award'];
 const view = document.getElementById('view-achievements');
 const admin = document.getElementById('admin-achievements-manager');
-let items = [], filter = 'All', editing = null, confirmId = null;
+let items = [], filter = 'All', opened = null;
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children.filter(Boolean)); return node; };
 const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+const icon = name => el('i', { className: name });
 const db = () => getFirestore(getApp());
+const plural = n => `${n} ${n === 1 ? 'photo' : 'photos'}`;
+const count = a => a.count ?? (a.image ? 1 : 0);
+const picture = (src, alt) => el('img', { src, alt, loading: 'lazy', decoding: 'async' });
+const empty = text => el('div', { className: 'gallery-empty-state', textContent: text });
+
+// Each photo is its own document, so one achievement can hold many. Older records only have `image`.
+async function photosOf(a) {
+  const snap = await getDocs(query(collection(db(), 'publicSiteData'), where('achievementId', '==', a.id)));
+  const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => x.order - y.order);
+  return found.length ? found : a.image ? [{ image: a.image }] : [];
+}
+
+function dialog(className, ...children) {
+  const box = el('dialog', { className: `ach-dialog ${className}` }, ...children);
+  box.addEventListener('close', () => box.remove());
+  document.body.append(box); box.showModal();
+  return box;
+}
+
+function lightbox(photos, index) {
+  const img = el('img', { alt: '' }), label = el('span');
+  const show = step => { index = (index + step + photos.length) % photos.length; img.src = photos[index].image; label.textContent = `${index + 1} / ${photos.length}`; };
+  const box = dialog('ach-light', img, el('div', {}, button('‹ Previous', () => show(-1)), label, button('Next ›', () => show(1)), button('Close', () => box.close())));
+  box.onkeydown = e => { if (e.key === 'ArrowLeft') show(-1); if (e.key === 'ArrowRight') show(1); };
+  show(0);
+}
+
+async function openDetail(a) {
+  opened = a.id; renderPublic();
+  window.navigate?.('achievements');
+  const grid = view.querySelector('.gallery-detail-image-grid');
+  try {
+    const photos = await photosOf(a);
+    grid.replaceChildren(...(photos.length ? photos.map((p, i) => el('figure', { className: 'gallery-detail-image' },
+      el('button', { type: 'button', className: 'ach-zoom', ariaLabel: `Enlarge photo ${i + 1}`, onclick: () => lightbox(photos, i) }, picture(p.image, `${a.title}, photo ${i + 1}`)))) : [empty('No photos added yet.')]));
+  } catch (error) { console.error(error); grid.replaceChildren(empty('Photos could not load. Please try again.')); }
+}
 
 function card(a) {
-  return el('article', { className: 'ach-card' },
-    a.image ? el('img', { src: a.image, alt: a.title, loading: 'lazy' }) : null,
-    el('small', { textContent: `${a.category} · ${a.year}` }),
-    el('h3', { textContent: a.title }),
-    a.detail ? el('p', { textContent: a.detail }) : null,
-    /^https:\/\//.test(a.link || '') ? el('a', { href: a.link, target: '_blank', rel: 'noopener', textContent: a.category === 'TV Debate' ? 'Watch ↗' : 'Read more ↗' }) : null);
+  const open = () => openDetail(a);
+  return el('article', { className: 'gallery-album-card' },
+    el('button', { type: 'button', className: 'gallery-album-cover', ariaLabel: `Open ${a.title}`, onclick: open },
+      a.image ? picture(a.image, a.title) : icon('fa-solid fa-trophy'),
+      el('span', { className: 'gallery-photo-count' }, icon('fa-regular fa-images'), ' ' + plural(count(a)))),
+    el('div', { className: 'gallery-album-content' },
+      el('div', { className: 'gallery-album-date' }, icon('fa-solid fa-trophy'), ` ${a.category} · ${a.year}`),
+      el('h3', { textContent: a.title }),
+      el('p', { textContent: a.detail || '' }),
+      button('View achievement', open, 'gallery-explore-link')));
+}
+
+function detailView(a) {
+  return el('section', { className: 'public-gallery-detail' },
+    button('← Back to achievements', () => { opened = null; renderPublic(); }, 'gallery-back-button'),
+    el('article', { className: 'gallery-detail-shell' },
+      el('header', { className: 'gallery-detail-header' },
+        el('div', { className: 'gallery-detail-date', textContent: `${a.category} · ${a.year} · ${plural(count(a))}` }),
+        el('h1', { textContent: a.title }),
+        el('p', { textContent: a.detail || '' }),
+        /^https:\/\//.test(a.link || '') ? el('a', { href: a.link, target: '_blank', rel: 'noopener', textContent: a.category === 'TV Debate' ? 'Watch the debate' : 'Read more' }) : null),
+      el('div', { className: 'gallery-detail-image-grid' }, empty('Loading photos...'))));
 }
 
 function renderPublic() {
+  const current = items.find(a => a.id === opened);
   const shown = items.filter(a => filter === 'All' || a.category === filter);
   const hero = el('div', { className: 'club-page-hero gallery-page-hero' }, el('div', { className: 'club-page-hero-copy' },
-    el('span', { className: 'club-page-eyebrow' }, el('i', { className: 'fa-solid fa-trophy' }), ' CLUB RECORD'),
+    el('span', { className: 'club-page-eyebrow' }, icon('fa-solid fa-trophy'), ' CLUB RECORD'),
     el('h1', { textContent: 'Victories we are proud of.' }),
     el('p', { textContent: 'Championships, television debates, media coverage and individual awards of the Debating Club of BUBT.' })));
-  const counts = TYPES.map(t => [t, items.filter(a => a.category === t).length]);
-  view.replaceChildren(el('section', { className: 'section-py' }, el('div', { className: 'container-custom' }, hero,
-    items.length ? el('div', { className: 'ach-stats' }, ...counts.map(([t, n]) => el('div', {}, el('strong', { textContent: String(n) }), el('span', { textContent: t })))) : null,
+  view.replaceChildren(el('section', { className: 'section-py' }, el('div', { className: 'container-custom' }, ...(current ? [detailView(current)] : [hero,
+    items.length ? el('div', { className: 'ach-stats' }, ...TYPES.map(t => el('div', {}, el('strong', { textContent: String(items.filter(a => a.category === t).length) }), el('span', { textContent: t })))) : null,
     el('div', { className: 'ach-filters' }, ...['All', ...TYPES].map(t => button(t, () => { filter = t; renderPublic(); }, t === filter ? 'on' : ''))),
-    shown.length ? el('div', { className: 'ach-grid' }, ...shown.map(card))
-      : el('div', { className: 'ach-empty' }, el('i', { className: 'fa-solid fa-trophy' }), el('h3', { textContent: 'Nothing here yet' }), el('p', { textContent: 'Achievements will be published here soon.' })))));
+    shown.length ? el('div', { className: 'gallery-album-grid' }, ...shown.map(card)) : empty('Achievements will be published here soon.')]))));
   const home = document.getElementById('home-achievements');
   const top = items.filter(a => a.featured).slice(0, 3);
   home.hidden = !top.length;
-  home.replaceChildren(el('div', { className: 'ach-wrap' }, el('h2', { textContent: 'Proud moments.' }), el('div', { className: 'ach-grid' }, ...top.map(card)), button('View all achievements →', () => { window.navigate('achievements'); window.scrollTo(0, 0); }, 'ach-all')));
+  home.replaceChildren(el('div', { className: 'ach-wrap' }, el('h2', { textContent: 'Proud moments.' }), el('div', { className: 'gallery-album-grid' }, ...top.map(card)),
+    button('View all achievements', () => { opened = null; renderPublic(); window.navigate?.('achievements'); }, 'ach-all')));
 }
 
 const shrink = file => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => {
-    const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
     const canvas = el('canvas', { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     URL.revokeObjectURL(img.src); resolve(canvas.toDataURL('image/jpeg', .75));
   };
-  img.onerror = () => reject(new Error('This photo could not be read.'));
+  img.onerror = () => reject(new Error('A photo could not be read.'));
   img.src = URL.createObjectURL(file);
 });
 
-function renderAdmin() {
-  const a = items.find(x => x.id === editing) || {};
+async function openEditor(a = {}) {
+  let photos = [];
+  try { if (a.id) photos = await photosOf(a); }
+  catch (error) { console.error(error); return window.showToast?.('Could not load photos. Please try again.', 'error'); }
+  const removed = [], id = a.id || 'ach_' + Date.now();
   const input = (name, label, props = {}) => el('label', {}, label, el(props.rows ? 'textarea' : 'input', { name, value: a[name] || '', ...props }));
   const select = el('select', { name: 'category' }, ...TYPES.map(t => new Option(t, t)));
   select.value = a.category || TYPES[0];
-  const featured = el('input', { type: 'checkbox', name: 'featured', checked: !!a.featured });
-  const status = el('p', { className: 'ach-status', role: 'status' });
+  const featured = el('input', { type: 'checkbox', checked: !!a.featured });
+  const status = el('p', { role: 'status' }), thumbs = el('div', { className: 'ach-thumbs' });
+  const draw = () => thumbs.replaceChildren(...photos.map((p, i) => el('figure', {}, picture(p.image, `Photo ${i + 1}`),
+    el('div', {}, i ? button('Make cover', () => { photos.unshift(...photos.splice(i, 1)); draw(); }) : button('Cover', null, 'on'),
+      button('Remove', () => { if (p.id) removed.push(p.id); photos.splice(i, 1); draw(); })))));
+  const files = el('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp', onchange: async () => {
+    const submit = form.querySelector('[type=submit]'); submit.disabled = true; status.textContent = 'Preparing photos...';
+    try { for (const file of files.files) { photos.push({ image: await shrink(file) }); draw(); } status.textContent = ''; }
+    catch (error) { status.textContent = error.message; }
+    files.value = ''; submit.disabled = false;
+  } });
+  const submit = el('button', { type: 'submit', textContent: a.id ? 'Save changes' : 'Publish' });
   const form = el('form', { className: 'ach-form' },
-    el('h3', { textContent: editing ? 'Edit achievement' : 'Add achievement' }),
+    el('h3', { textContent: a.id ? 'Edit achievement' : 'Add achievement' }),
     input('title', 'Title *', { required: true, maxLength: 120 }), el('label', {}, 'Category', select),
     input('year', 'Year *', { required: true, type: 'number', min: 2011, max: 2100 }),
     input('detail', 'Details', { rows: 3, maxLength: 600 }), input('link', 'News or video link (https://)', { type: 'url' }),
-    el('label', {}, a.image ? 'Replace photo' : 'Photo', el('input', { type: 'file', name: 'photo', accept: 'image/jpeg,image/png,image/webp' })),
+    el('label', {}, 'Photos (select many at once)', files), thumbs,
     el('label', { className: 'ach-check' }, featured, 'Show on the home page'),
-    el('div', {}, el('button', { type: 'submit', textContent: editing ? 'Save changes' : 'Publish' }), editing ? button('Cancel', () => { editing = null; renderAdmin(); }, 'ghost') : null),
-    status);
+    el('div', {}, submit, button('Cancel', () => box.close())), status);
+  draw();
+  const box = dialog('', form);
   form.onsubmit = async event => {
-    event.preventDefault();
-    const submit = form.querySelector('[type=submit]'); submit.disabled = true; status.textContent = 'Saving...';
+    event.preventDefault(); submit.disabled = true;
     try {
-      const data = new FormData(form), file = data.get('photo');
-      const record = { kind: 'achievement', title: data.get('title').trim(), category: data.get('category'), year: Number(data.get('year')), detail: data.get('detail').trim(), link: data.get('link').trim(), featured: featured.checked, image: file?.size ? await shrink(file) : a.image || '' };
-      await setDoc(doc(db(), 'publicSiteData', editing || 'ach_' + Date.now()), record);
-      editing = null; await load(); window.showToast?.('Achievement saved.');
-    } catch (error) { console.error(error); status.textContent = 'Could not save. Please check your connection and admin access.'; submit.disabled = false; }
+      const data = new FormData(form);
+      for (const [i, p] of photos.entries()) {
+        status.textContent = `Saving photo ${i + 1} of ${photos.length}...`;
+        p.id ||= `achp_${id}_${Date.now()}_${i}`;
+        await setDoc(doc(db(), 'publicSiteData', p.id), { kind: 'achievement-photo', achievementId: id, image: p.image, order: i });
+      }
+      await setDoc(doc(db(), 'publicSiteData', id), { kind: 'achievement', title: data.get('title').trim(), category: data.get('category'), year: Number(data.get('year')), detail: data.get('detail').trim(), link: data.get('link').trim(), featured: featured.checked, image: photos[0]?.image || '', count: photos.length });
+      for (const photoId of removed) await deleteDoc(doc(db(), 'publicSiteData', photoId));
+      box.close(); await load(); window.showToast?.('Achievement saved.');
+    } catch (error) { console.error(error); status.textContent = 'Could not save. Check your connection and admin access.'; submit.disabled = false; }
   };
-  const list = el('div', { className: 'ach-list' });
-  const drawRows = term => {
-    const found = items.filter(x => `${x.title} ${x.year} ${x.category}`.toLowerCase().includes(term.toLowerCase()));
-    list.replaceChildren(...(found.length ? found.map(x => el('div', { className: 'ach-row' },
-      x.image ? el('img', { src: x.image, alt: '' }) : el('span', { className: 'ach-thumb' }, el('i', { className: 'fa-solid fa-trophy' })),
-      el('div', {}, el('b', { textContent: x.title }), el('small', { textContent: `${x.category} · ${x.year}${x.featured ? ' · On home page' : ''}` })),
-      button('Edit', () => { editing = x.id; renderAdmin(); admin.scrollIntoView(); }),
-      button(confirmId === x.id ? 'Confirm delete' : 'Delete', async () => {
-        if (confirmId !== x.id) { confirmId = x.id; return renderAdmin(); }
-        try { await deleteDoc(doc(db(), 'publicSiteData', x.id)); confirmId = null; await load(); window.showToast?.('Achievement deleted.'); }
-        catch (error) { console.error(error); window.showToast?.('Could not delete. Please try again.', 'error'); }
-      }, 'danger'))) : [el('p', { textContent: items.length ? 'No match found.' : 'No achievements added yet.' })]));
+}
+
+async function remove(a, btn) {
+  if (btn.textContent !== 'Confirm delete') { btn.textContent = 'Confirm delete'; return; }
+  btn.disabled = true;
+  try {
+    for (const p of await photosOf(a)) if (p.id) await deleteDoc(doc(db(), 'publicSiteData', p.id));
+    await deleteDoc(doc(db(), 'publicSiteData', a.id)); await load(); window.showToast?.('Achievement deleted.');
+  } catch (error) { console.error(error); btn.disabled = false; window.showToast?.('Could not delete. Please try again.', 'error'); }
+}
+
+function renderAdmin() {
+  const stat = (label, value) => el('div', { className: 'gallery-admin-stat' }, el('span', { textContent: label }), el('strong', { textContent: String(value) }));
+  const action = (kind, text, onclick) => button(text, onclick, `gallery-admin-action gallery-admin-${kind}`);
+  const list = el('div', { className: 'gallery-admin-album-grid' });
+  const draw = term => {
+    const found = items.filter(a => `${a.title} ${a.year} ${a.category}`.toLowerCase().includes(term.toLowerCase()));
+    list.replaceChildren(...(found.length ? found.map(a => el('article', { className: 'gallery-admin-album-card' },
+      el('div', { className: 'gallery-admin-album-cover' }, a.image ? picture(a.image, a.title) : icon('fa-solid fa-trophy'), el('span', {}, plural(count(a)))),
+      el('div', { className: 'gallery-admin-album-body' },
+        el('div', { className: 'gallery-admin-album-date', textContent: `${a.category} · ${a.year}${a.featured ? ' · On home page' : ''}` }),
+        el('h4', { textContent: a.title }), el('p', { textContent: a.detail || 'No description added yet.' }),
+        el('div', { className: 'gallery-admin-album-actions' },
+          action('view', 'View', () => openDetail(a)), action('edit', 'Edit', () => openEditor(a)), action('delete', 'Delete', e => remove(a, e.currentTarget)))))) : [empty(items.length ? 'No match found.' : 'No achievements added yet.')]));
   };
-  const search = el('input', { type: 'search', placeholder: 'Search by title, year or category', oninput: () => drawRows(search.value) });
-  search.setAttribute('aria-label', 'Search achievements');
-  drawRows('');
-  admin.replaceChildren(el('div', { className: 'ach-admin' }, form,
-    el('div', { className: 'ach-panel' }, el('h3', { textContent: `Published (${items.length})` }), search, list)));
+  const search = el('input', { type: 'search', className: 'form-input', placeholder: 'Search by title, year or category', ariaLabel: 'Search achievements', oninput: () => draw(search.value) });
+  draw('');
+  admin.replaceChildren(el('section', { className: 'form-card gallery-admin-manager' },
+    el('div', { className: 'gallery-admin-heading' },
+      el('div', {}, el('span', { className: 'gallery-admin-eyebrow', textContent: 'ACHIEVEMENT MANAGEMENT' }), el('h3', { textContent: 'Manage achievements' }), el('p', { textContent: 'Add an achievement with many photos, then view, edit or delete it.' })),
+      button('+ Add achievement', () => openEditor(), 'btn-solid gallery-admin-add')),
+    el('div', { className: 'gallery-admin-stats' }, stat('Total photos', items.reduce((n, a) => n + count(a), 0)), stat('Total achievements', items.length), stat('Latest year', items[0]?.year || '—')),
+    search, list));
 }
 
 async function load() {
