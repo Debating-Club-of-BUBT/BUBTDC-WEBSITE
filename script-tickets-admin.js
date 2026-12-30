@@ -4,7 +4,7 @@
    and scanner-access management.
    ========================================================================== */
 import {
-  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, runTransaction, writeBatch
+  doc, getDoc, getDocs, setDoc as raw_setDoc, updateDoc as raw_updateDoc, deleteDoc as raw_deleteDoc, collection, onSnapshot, query, where, runTransaction, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -13,6 +13,16 @@ import {
   ticketLink, registerLink, scannerLink, enrollLink, newEnrollCode, sha256Hex, qrCanvas, loadQrGenerator, loadLogo, extraEntries, formatDate, formatDateTime,
   getEmailConfig, emailReady, notifyTicket, sendTestEmail
 } from "./script-tickets-core.js";
+
+// A save that the server never confirms ends with a message instead of an endless spinner.
+const limitWrite = write => (...args) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('save-timeout: the server did not confirm')), 25000);
+  write(...args).then(resolve, reject).finally(() => clearTimeout(timer));
+});
+const setDoc = limitWrite(raw_setDoc);
+const updateDoc = limitWrite(raw_updateDoc);
+const deleteDoc = limitWrite(raw_deleteDoc);
+
 
 const root = document.getElementById("admin-event-tickets-manager");
 

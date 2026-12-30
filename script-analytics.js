@@ -63,10 +63,10 @@ html:not(.dark) .an{color:#0f172a}html:not(.dark) .an-box{background:#fff;border
     window.bubtdcDownloadsSection?.(panel);
     const { members: m, existing: old, events: ev } = data;
     const sign = JSON.stringify([m.length, old.length, ev.length, m.map(x => x.status)]);
-    let root = panel.querySelector('.an:not(.an-downloads)');
+    let root = panel.querySelector('.an-main');
     if (root && sign === last) return;
     last = sign;
-    if (!root) { root = document.createElement('div'); root.className = 'an'; panel.prepend(root); }
+    if (!root) { root = document.createElement('div'); root.className = 'an an-main'; panel.prepend(root); }
     const status = x => String(x.status || 'Pending').toLowerCase(), approved = m.filter(x => status(x) === 'approved').length, today = new Date().toLocaleDateString('en-CA');
     const upcoming = ev.filter(e => e.event_date >= today).length;
     const stats = [['New Members', m.length, '#38bdf8', 'Registered in the portal'], ['Legacy Members', old.length, '#a78bfa', 'Pre-portal records'], ['Total Events', ev.length, '#2dd4bf', `${upcoming} upcoming · ${ev.length - upcoming} past`], ['Approved Members', approved, '#34d399', `${m.length - approved} not approved`], ['Pending', m.filter(x => status(x) === 'pending').length, '#fbbf24', 'Awaiting review'], ['Rejected', m.filter(x => status(x) === 'rejected').length, '#fb7185', 'Applications'], ['Upcoming Events', upcoming, '#fbbf24', 'Scheduled events'], ['Joined Today', m.filter(x => !isNaN(when(x)) && when(x).toLocaleDateString('en-CA') === today).length, '#38bdf8', 'New records']];
