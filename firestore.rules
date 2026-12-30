@@ -224,14 +224,6 @@ service cloud.firestore {
     // Anonymous visitors may read these limited documents, but cannot write them.
     // These collections contain only website-facing content (no member PII).
     // Download history: a signed-in person can add their own entry, only admins can read it.
-    match /memberActivity/{uid} {
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.keys().hasOnly(['name','email','device','lastLogin','lastActive','visits'])
-        && request.resource.data.name.size() <= 150;
-      allow read, delete: if isAdmin();
-    }
-
     match /documentDownloads/{entryId} {
       allow create: if request.auth != null
         && request.resource.data.by_uid == request.auth.uid
