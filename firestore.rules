@@ -227,9 +227,7 @@ service cloud.firestore {
     match /memberActivity/{uid} {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.keys().hasOnly(['name','email','device','lastLogin','lastActive','visits','role'])
-        && (!('role' in request.resource.data) || request.resource.data.role == 'Member'
-          || (request.resource.data.role == 'Admin' && isAdmin()))
+        && request.resource.data.keys().hasOnly(['name','email','device','lastLogin','lastActive','visits'])
         && request.resource.data.name.size() <= 150;
       allow read, delete: if isAdmin();
     }
