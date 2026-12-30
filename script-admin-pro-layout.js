@@ -328,8 +328,15 @@
         item.hidden = !active;
       });
       if (titleEl) {
-        titleEl.textContent = button.dataset.title || button.textContent.trim();
-        titleEl.dataset.kicker = button.dataset.kicker || (button.dataset.title || button.textContent.trim()).toUpperCase();
+        const headings = {
+          overview: ['Admin Overview', 'Analytics Dashboard'],
+          members: ['Member Management', 'Manage BUBTDC Members'],
+          existing: ['Member Management', 'Manage BUBTDC Members']
+        };
+        const title = button.dataset.title || button.textContent.trim();
+        const [kicker, heading] = headings[name] || [title, 'Manage ' + title];
+        titleEl.textContent = heading;
+        titleEl.dataset.kicker = kicker.toUpperCase();
       }
       if (descriptionEl) descriptionEl.textContent = button.dataset.description || '';
       header?.classList.toggle('is-overview', name === 'overview');

@@ -3,7 +3,7 @@
   const P = '#admin-dashboard#admin-dashboard';
   document.head.append(Object.assign(document.createElement('style'), { textContent: `
 html.dark body.admin-dashboard-active, html.dark ${P} .admin-layout-shell, html.dark ${P} .admin-main, html.dark ${P} .admin-workspace{background:#080c17!important}
-html.dark ${P} .admin-sidebar, html.dark ${P} .admin-topbar{background:#0e1320!important;border-color:#1e293b!important}
+html.dark ${P} .admin-sidebar{background:#0e1320!important;border-color:#1e293b!important}
 html.dark ${P} .form-card, html.dark ${P} [class*="stat-card"], html.dark ${P} [class*="analytics-card"]{background:#0e1320!important;border:1px solid #1e293b!important;border-radius:14px!important}
 html.dark ${P} .admin-nav-item.is-active, html.dark ${P} .admin-nav-item.active{background:#0c1a2e!important;color:#38bdf8!important}
 html.dark ${P} .admin-nav-icon{background:#131a2b!important;border-radius:8px;display:grid!important;place-items:center;width:44px;height:44px;flex:none}
