@@ -9,13 +9,13 @@
   import {
     getFirestore,
     collection,
-    addDoc,
+    addDoc as raw_addDoc,
     onSnapshot,
     doc,
     getDoc,
-    updateDoc,
-    setDoc,
-    deleteDoc,
+    updateDoc as raw_updateDoc,
+    setDoc as raw_setDoc,
+    deleteDoc as raw_deleteDoc,
     query,
     orderBy,
     getDocs,
@@ -24,6 +24,17 @@
     writeBatch
   } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+// A save that the server never confirms ends with a message instead of an endless spinner.
+const limitWrite = write => (...args) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('save-timeout: the server did not confirm')), 25000);
+  write(...args).then(resolve, reject).finally(() => clearTimeout(timer));
+});
+const addDoc = limitWrite(raw_addDoc);
+const updateDoc = limitWrite(raw_updateDoc);
+const setDoc = limitWrite(raw_setDoc);
+const deleteDoc = limitWrite(raw_deleteDoc);
+
 
 
 
@@ -2920,6 +2931,9 @@ receipt_no: buildReceiptNumber(member)
   const PLAIN_MESSAGES = [
     [/^Logged out/i, 'Signed out successfully.'],
     [/^Login successful/i, 'Welcome back! You are signed in.'],
+    [/save-timeout/i, 'The server did not confirm the save. Refresh the page and check before trying again.'],
+    [/exceeds the maximum|longer than|too large/i, 'This record is too large. Please use a smaller photo.'],
+    [/quota|resource-exhausted/i, 'The daily database limit has been reached. Please try again tomorrow.'],
     [/email-already-in-use/i, 'This email is already registered. Please sign in.'],
     [/invalid-credential|wrong-password|user-not-found|invalid-login/i, 'Incorrect email or password.'],
     [/invalid-email/i, 'Please enter a valid email address.'],
@@ -2930,7 +2944,7 @@ receipt_no: buildReceiptNumber(member)
   ];
   function plainMessage(value) {
     const text = String(value?.message ?? value ?? '');
-    const technical = /Firebase|Firestore|auth\/|permission-denied|insufficient permissions/i.test(text);
+    const technical = /save-timeout|exceeds the maximum|resource-exhausted|Firebase|Firestore|auth\/|permission-denied|insufficient permissions/i.test(text);
     if (!technical && !/^(Logged out|Login successful)/i.test(text)) return text;
     const match = PLAIN_MESSAGES.find(([pattern]) => pattern.test(text));
     return match ? match[1] : 'Something went wrong. Please try again.';
