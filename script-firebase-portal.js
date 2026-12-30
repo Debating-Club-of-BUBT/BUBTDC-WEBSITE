@@ -873,9 +873,9 @@ receipt_no: buildReceiptNumber(member)
       if (!desired.has(snapshot.id)) operations.push({ type: 'delete', id: snapshot.id });
     });
 
-    for (let offset = 0; offset < operations.length; offset += 400) {
+    for (let offset = 0; offset < operations.length; offset += 8) {
       const batch = writeBatch(db);
-      operations.slice(offset, offset + 400).forEach(operation => {
+      operations.slice(offset, offset + 8).forEach(operation => {
         const ref = doc(db, collectionName, operation.id);
         if (operation.type === 'delete') batch.delete(ref);
         else batch.set(ref, operation.data);
@@ -3004,6 +3004,7 @@ receipt_no: buildReceiptNumber(member)
 
   }
   window.showToast = showToast;
+  window.__bubtdcData = () => isAdmin ? { members: membersList, existing: existingMembersList, events: eventItems } : null;
 
   // Account safety: nothing stays typed in the sign-in form, and an idle session ends.
   const IDLE_LIMIT = 30 * 60 * 1000, ACTIVE_KEY = 'bubtdc_last_active';
@@ -6110,7 +6111,7 @@ password_enabled:
     });
     try {
       const unique = [...new Map(candidates.map(item => [String(item.id), item])).values()];
-      for (let offset = 0; offset < unique.length; offset += 400) {
+      for (let offset = 0; offset < unique.length; offset += 8) {
         const batch = writeBatch(db);
         unique.slice(offset, offset + 400).forEach(item => {
           batch.update(doc(db, 'members', String(item.id)), {
@@ -8507,7 +8508,7 @@ password_enabled:
         const link = document.createElement('a'); link.href = url; link.download = filename; link.rel = 'noopener';
         document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2500);
       }
-      showToast(shared ? 'A4 receipt opened in the share/save sheet.' : 'A4 receipt image saved to your downloads.');
+      showToast(shared ? 'A4 receipt opened in the share/save sheet.' : 'A4 receipt image saved to your downloads.'); window.bubtdcTrack?.({ type: 'Membership Receipt', recipient: filename.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), format: 'JPG' });
     } catch (error) {
       console.error('A4 receipt image save error:', error);
       showToast(error?.message || 'Unable to save the A4 receipt image. Please try again.', 'error');
@@ -9185,8 +9186,7 @@ password_enabled:
     });
 
     if (adminSource) {
-      try { await syncPublicEventsProjection(eventItems); }
-      catch (publishError) { console.warn('Public events publishing failed:', publishError?.code || publishError); }
+      syncPublicEventsProjection(eventItems).catch(publishError => { console.warn('Public events publishing failed:', publishError?.code || publishError); showToast('Saved, but the public events page was not updated: ' + (publishError?.code || 'publish failed'), 'error'); });
     }
 
     renderPublicEvents();
@@ -9539,8 +9539,10 @@ password_enabled:
       } else {
         await deleteDoc(doc(db,'members',id));
       }
-      await loadEvents();
+      eventItems = [...eventItems.filter(item => item.id !== payload.id), saved || payload];
+      renderAdminEvents(); renderPublicEvents();
       resetEventEditor();
+      loadEvents().catch(error => console.warn('Event reload failed:', error));
       showToast('Event deleted successfully.');
     } catch(err) {
       console.error('Event delete failed:',err);
@@ -9811,7 +9813,7 @@ password_enabled:
     } catch (error) {
       console.error('Event save failed:', error);
       const code = error?.code ? ` (${error.code})` : '';
-      showToast(`${error?.message || 'Could not save event.'}${code}`, 'error');
+      showToast('Event not saved. Reason: ' + (error?.code || String(error?.message || 'unknown').replace(/Firebase(Error)?:?/g, '').trim()), 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = original;

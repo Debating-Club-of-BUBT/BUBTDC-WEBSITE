@@ -223,6 +223,16 @@ service cloud.firestore {
     // Public-safe projections are published by an authenticated administrator.
     // Anonymous visitors may read these limited documents, but cannot write them.
     // These collections contain only website-facing content (no member PII).
+    // Download history: a signed-in person can add their own entry, only admins can read it.
+    match /documentDownloads/{entryId} {
+      allow create: if request.auth != null
+        && request.resource.data.by_uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['type','recipient','event','format','count','source','by_uid','by_name','at'])
+        && request.resource.data.recipient.size() <= 150
+        && request.resource.data.event.size() <= 150;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /publicSiteData/{docId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();

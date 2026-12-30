@@ -286,6 +286,7 @@ async function exportAll(kind) {
       else jpegs.push(new Uint8Array(await blob.arrayBuffer()));
     }
     if (kind === 'pdf') download(makePdf(jpegs), 'BUBTDC-certificates.pdf');
+    window.bubtdcTrack?.({ type: 'Certificate', recipient: list[0][0] + (list.length > 1 ? ` (+${list.length - 1} more)` : ''), event: $('event').value, format: kind.toUpperCase(), count: list.length });
     $('status').textContent = failed ? `Downloaded, but verification was not saved (${failed}). Please download again.` : `${list.length} certificate ready.`;
   } catch (e) {
     console.error(e);
