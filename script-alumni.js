@@ -14,7 +14,8 @@ const F = [
   ['facebook','Facebook link','url',0,1], ['linkedin','LinkedIn link','url',0,1]
 ];
 const publicFields = F.filter(f => f[4]).map(f => f[0]).concat('photo');
-const DEPARTMENTS = ['CSE','EEE','BBA','English','Law & Justice','Economics','Textile Engineering','Civil Engineering','Architecture','Mathematics & Statistics','Other'];
+const DEPARTMENTS = ['CSE','EEE','Accounting','Finance','Management','Marketing','Civil Engineering','Textile Engineering','Mathematics & Statistics','English','Economics','Law & Justice','Data Science & Engineering'];
+const DEPARTMENT_LABELS = {CSE:'Computer Science & Engineering (CSE)',EEE:'Electrical & Electronics Engineering (EEE)','Data Science & Engineering':'Data Science & Engineering (DSE)'};
 
 function publicCard(a) {
   const socials = [['facebook','facebook-f','Facebook'],['linkedin','linkedin-in','LinkedIn']]
@@ -106,13 +107,13 @@ const view = document.createElement('div');
 view.id = 'view-alumni'; view.className = 'page-view';
 const field = ([n,l,t,r]) => {
   const control = n === 'department'
-    ? '<select class="form-input" id="al-department" name="department" required><option value="">Select department</option>' + DEPARTMENTS.map(d => `<option value="${esc(d)}">${esc(({CSE:'Computer Science & Engineering (CSE)',EEE:'Electrical & Electronic Engineering (EEE)',BBA:'Business Administration (BBA)'})[d] || d)}</option>`).join('') + '</select>'
+    ? '<select class="form-input" id="al-department" name="department" required><option value="">Select department</option>' + DEPARTMENTS.map(d => `<option value="${esc(d)}">${esc(DEPARTMENT_LABELS[d] || d)}</option>`).join('') + '</select>'
     : `<input class="form-input" id="al-${n}" name="${n}" type="${t}" ${r ? 'required' : ''} ${t === 'number' ? 'min="2000" max="2100"' : 'maxlength="200"'}>`;
   return `<div class="form-group"><label class="form-label${r ? ' required-dot' : ''}" for="al-${n}">${l}</label>${control}</div>`;
 };
 view.innerHTML = `<section class="section-py"><div class="container-custom">
-  <header class="alumni-network-head"><div class="alumni-network-brand"><img src="./assets/Logo/logo-192.png" alt="BUBTDC logo"><span class="alumni-eyebrow">DEBATING CLUB OF BUBT<br>ALUMNI NETWORK</span></div><h2>One Club. A Lifetime of Connections.</h2><p>Meet the people who helped shape the debating culture of BUBT. Reconnect with fellow debaters, explore their journeys and keep the spirit of the club alive beyond campus.</p><div class="alumni-network-stats"><span class="alumni-network-stat"><strong id="alumni-public-count">0</strong> verified alumni</span><span class="alumni-network-stat"><i class="fa-solid fa-graduation-cap"></i> Across batches & generations</span></div></header>
-  <section class="alumni-register-shell"><div class="alumni-register-intro"><div><img class="alumni-register-logo" src="./assets/Logo/logo-192.png" alt="BUBTDC logo"><i class="fa-solid fa-people-group"></i><h3>Your BUBTDC story continues.</h3><p>Submit your alumni profile. After the club team verifies and approves it, your profile will become part of the public Alumni Network.</p></div><small>DEBATING CLUB OF BUBT</small></div>
+  <header class="club-page-hero committee-page-hero alumni-page-hero"><div class="committee-hero-copy"><div class="committee-hero-ident"><span class="club-page-eyebrow"><i class="fa-solid fa-user-graduate"></i> DEBATING CLUB OF BUBT ALUMNI</span><span class="committee-current-chip"><i class="fa-solid fa-circle-check"></i> Alumni Network</span><span class="committee-session-chip">Lifelong Connections</span></div><h1>One Club. A Lifetime of Connections.</h1><p>Reconnect with the people who helped shape the debating culture of BUBT. Celebrate shared experiences, explore professional journeys and keep the spirit of the club alive beyond campus.</p><div class="committee-hero-count"><i class="fa-solid fa-users"></i><span><strong id="alumni-public-count">0</strong> verified alumni</span></div></div><aside class="committee-hero-browse alumni-hero-aside"><div class="committee-hero-browse-title">THE BUBTDC LEGACY</div><div class="alumni-hero-feature"><i class="fa-solid fa-graduation-cap"></i><div><strong>Across batches & generations</strong><span>One community, connected beyond campus.</span></div></div><div class="alumni-hero-feature"><i class="fa-solid fa-handshake-angle"></i><div><strong>Stay connected</strong><span>Share your journey and inspire the next generation.</span></div></div></aside></header>
+  <section class="alumni-register-shell"><div class="alumni-register-intro"><div><i class="fa-solid fa-people-group"></i><h3>Your BUBTDC story continues.</h3><p>Submit your alumni profile. After the club team verifies and approves it, your profile will become part of the public Alumni Network.</p></div><small>DEBATING CLUB OF BUBT</small></div>
     <div><span class="member-signin-overline">Stay connected</span><h2 style="margin:4px 0 8px">Join the Alumni Network</h2><p class="member-signin-intro">Complete your details and upload a clear profile photo.</p>
     <form id="alumni-form" class="member-signin-form alumni-form2">${F.map(field).join('')}
       <div class="form-group wide"><label class="form-label required-dot" for="al-photo">Profile photo</label><input class="form-input" id="al-photo" name="photo" type="file" accept="image/*" required></div>
@@ -120,8 +121,6 @@ view.innerHTML = `<section class="section-py"><div class="container-custom">
   <section aria-label="Verified alumni directory"><div class="alumni-directory-head"><div><span class="alumni-eyebrow">The people behind the legacy</span><h2>Meet Our Alumni</h2><p>Explore approved BUBTDC alumni profiles.</p></div></div>
   <div class="alumni-directory-tools"><input id="alumni-public-search" type="search" placeholder="Search alumni by name, department, batch or role..." aria-label="Search alumni directory"></div>
   <div id="alumni-list" class="alumni-grid"></div></section></div></section>`;
-const logo = document.querySelector('.member-signin-logo img');
-if (logo) view.querySelector('.member-signin-logo img')?.setAttribute('src', logo.src);
 ($('view-committee') || document.body.lastElementChild).after(view);
 
 let publicProfiles = [];
@@ -178,7 +177,7 @@ async function loadAdmin() {
 }
 function shell() {
   panel.innerHTML = `<div class="alumni-admin-wrap">
-    <div class="alumni-admin-hero"><div class="alumni-admin-brand"><img src="./assets/Logo/logo-192.png" alt="BUBTDC logo"><div><span class="alumni-eyebrow">COMMUNITY MANAGEMENT</span><h3>Alumni Network Management</h3><p>Manage alumni applications, verify member information and maintain the official public directory.</p></div></div><div class="alumni-admin-stats"><span class="alumni-stat"><strong id="alumni-total">0</strong> total</span><span class="alumni-stat"><strong id="alumni-pending">0</strong> pending</span><span class="alumni-stat"><strong id="alumni-approved">0</strong> approved</span></div></div>
+    <div class="alumni-admin-hero"><div class="alumni-admin-brand"><span class="alumni-admin-brand-icon" aria-hidden="true"><i class="fa-solid fa-user-graduate"></i></span><div><span class="alumni-eyebrow">COMMUNITY MANAGEMENT</span><h3>Alumni Network Management</h3><p>Review applications, verify academic and professional details, and maintain the official alumni directory.</p></div></div><div class="alumni-admin-stats"><span class="alumni-stat"><strong id="alumni-total">0</strong> total</span><span class="alumni-stat"><strong id="alumni-pending">0</strong> pending</span><span class="alumni-stat"><strong id="alumni-approved">0</strong> approved</span></div></div>
     <div class="alumni-admin-toolbar"><input type="search" id="alumni-search" placeholder="Search name, email, student ID, intake, department…"><select id="alumni-status"><option value="all">All statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select><button type="button" class="admin-mini-secondary" data-tab="reload"><i class="fa-solid fa-rotate"></i> Refresh</button><button type="button" class="admin-mini-secondary" data-act="export"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div>
     <div class="alumni-admin-scroll"><table class="alumni-admin-table"><thead><tr><th>Alumni profile</th><th>Academic details</th><th>Contact</th><th>Professional</th><th>Status</th><th>Admin actions</th></tr></thead><tbody id="alumni-rows"></tbody></table></div>
   </div><div id="alumni-modal-root"></div>`;
@@ -212,7 +211,7 @@ function exportCsv() {
 function openEdit(a) {
   const root = $('alumni-modal-root');
   root.innerHTML = `<div class="alumni-modal-backdrop" role="presentation"><section class="alumni-edit-modal" role="dialog" aria-modal="true" aria-labelledby="alumni-edit-title"><h3 id="alumni-edit-title"><i class="fa-solid fa-user-pen"></i> Edit alumni profile</h3>
-    <form id="alumni-edit-form"><div class="alumni-edit-grid">${F.map(([k,l,t,req])=>k==='department' ? `<label>${l}<select name="${k}" required><option value="">Select department</option>${DEPARTMENTS.map(d=>`<option value="${esc(d)}" ${a[k]===d?'selected':''}>${esc(({CSE:'Computer Science & Engineering (CSE)',EEE:'Electrical & Electronic Engineering (EEE)',BBA:'Business Administration (BBA)'})[d] || d)}</option>`).join('')}${a[k]&&!DEPARTMENTS.includes(a[k])?`<option selected>${esc(a[k])}</option>`:''}</select></label>` : `<label>${l}<input name="${k}" type="${t}" value="${esc(a[k]||'')}" ${req?'required':''} ${t==='number'?'min="2000" max="2100"':''}></label>`).join('')}
+    <form id="alumni-edit-form"><div class="alumni-edit-grid">${F.map(([k,l,t,req])=>k==='department' ? `<label>${l}<select name="${k}" required><option value="">Select department</option>${DEPARTMENTS.map(d=>`<option value="${esc(d)}" ${a[k]===d?'selected':''}>${esc(DEPARTMENT_LABELS[d] || d)}</option>`).join('')}${a[k]&&!DEPARTMENTS.includes(a[k])?`<option value="${esc(a[k])}" selected>${esc(a[k])} (legacy record)</option>`:''}</select></label>` : `<label>${l}<input name="${k}" type="${t}" value="${esc(a[k]||'')}" ${req?'required':''} ${t==='number'?'min="2000" max="2100"':''}></label>`).join('')}
     <label>Replace profile photo (optional)<input name="photo" type="file" accept="image/*"></label></div>
     <div class="alumni-modal-actions"><button type="button" class="admin-mini-secondary" data-act="close-modal">Cancel</button><button type="submit" class="admin-mini-primary">Save changes</button></div></form></section></div>`;
   const backdrop = root.querySelector('.alumni-modal-backdrop');
