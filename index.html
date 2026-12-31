@@ -409,7 +409,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <link rel="stylesheet" href="style-tailwind.css?v=20261227i">
 
 <link rel="stylesheet" href="style.css?v=20261227i">
-<link rel="stylesheet" href="style-polish.css?v=20261228e">
+<link rel="stylesheet" href="style-polish.css?v=20261231a">
 <link rel="stylesheet" href="style-maintenance.css?v=20261227i">
 <link rel="stylesheet" href="style-tickets.css?v=20261227i">
 <link rel="stylesheet" href="style-mobile.css?v=20261227i">
@@ -1430,13 +1430,20 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
               Department
             </label>
 
-            <input
-              type="text"
-              id="reg-dept"
-              required
-              class="form-input"
-              placeholder="e.g. CSE"
-            >
+            <select id="reg-dept" required class="form-input">
+              <option value="">Select your department</option>
+              <option value="CSE">Computer Science &amp; Engineering (CSE)</option>
+              <option value="EEE">Electrical &amp; Electronic Engineering (EEE)</option>
+              <option value="BBA">Business Administration (BBA)</option>
+              <option value="English">English</option>
+              <option value="Law &amp; Justice">Law &amp; Justice</option>
+              <option value="Economics">Economics</option>
+              <option value="Textile Engineering">Textile Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Mathematics &amp; Statistics">Mathematics &amp; Statistics</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
 
 
@@ -2734,12 +2741,12 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
             <div class="form-grid">
               <div class="form-group"><label class="form-label required-dot">Full Name</label><input id="committee-reg-name" required class="form-input" type="text" placeholder="Enter your reference code"></div>
               <div class="form-group"><label class="form-label required-dot">Student ID</label><input id="committee-reg-student-id" required class="form-input" type="text" placeholder="e.g. 2210101"></div>
-              <div class="form-group"><label class="form-label required-dot">Department</label><input id="committee-reg-dept" required class="form-input" type="text" placeholder="e.g. CSE"></div>
+              <div class="form-group"><label class="form-label required-dot" for="committee-reg-dept">Department</label><select id="committee-reg-dept" required class="form-input"><option value="">Select department</option><option value="CSE">Computer Science &amp; Engineering (CSE)</option><option value="EEE">Electrical &amp; Electronic Engineering (EEE)</option><option value="BBA">Business Administration (BBA)</option><option value="English">English</option><option value="Law &amp; Justice">Law &amp; Justice</option><option value="Economics">Economics</option><option value="Textile Engineering">Textile Engineering</option><option value="Civil Engineering">Civil Engineering</option><option value="Architecture">Architecture</option><option value="Mathematics &amp; Statistics">Mathematics &amp; Statistics</option><option value="Other">Other</option></select></div>
               <div class="form-group"><label class="form-label required-dot">Intake / Batch</label><input id="committee-reg-intake" required class="form-input" type="text" placeholder="e.g. 55"></div>
-              <div class="form-group"><label class="form-label required-dot">Committee Position</label><select id="committee-reg-position" required class="form-input"><option value="">Select position</option><option>President</option><option>Vice President(Male)</option><option>Vice President(Female)</option><option>General Secretary</option><option>Joint General Secretary</option><option>Treasurer</option><option>Joint Treasurer</option><option>Organizing Secretary</option><option>Office Secretary</option><option>Event Secretary</option><option>Media & Publication Secretary</option><option>Social Welfare Secretary</option><option>Executive Member</option><option>Sub Committee Member</option><option>Other</option></select></div>
+              <div class="form-group"><label class="form-label required-dot">Committee Position</label><select id="committee-reg-position" required class="form-input"><option value="">Select position</option><option>President</option><option>Vice President(Male)</option><option>Vice President(Female)</option><option>General Secretary</option><option>Joint General Secretary</option><option>Treasurer</option><option>Joint Treasurer</option><option>Organizing Secretary</option><option>Office Secretary</option><option>Event Secretary</option><option>Media & Publication Secretary</option><option>Social Welfare Secretary</option><option>Executive Member</option><option>Sub Committee Member</option><option value="Other">Other</option></select></div>
               <div class="form-group"><label class="form-label required-dot">Committee Term</label><input id="committee-reg-term" required class="form-input" type="text" value="2026 - 2027" placeholder="e.g. 2026 - 2027"></div>
               <div class="form-group"><label class="form-label required-dot">Date of Birth</label><input id="committee-reg-dob" required class="form-input" type="date"></div>
-              <div class="form-group"><label class="form-label required-dot">Gender</label><select id="committee-reg-gender" required class="form-input"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+              <div class="form-group"><label class="form-label required-dot">Gender</label><select id="committee-reg-gender" required class="form-input"><option value="">Select gender</option><option>Male</option><option>Female</option><option value="Other">Other</option></select></div>
               <div class="form-group"><label class="form-label required-dot">Phone Number</label><input id="committee-reg-phone" required class="form-input" type="tel" placeholder="01XXXXXXXXX"></div>
               <div class="form-group"><label class="form-label required-dot">Email Address</label><input id="committee-reg-email" required class="form-input" type="email" placeholder="name@example.com" autocomplete="email"></div>
               <div class="form-group"><label class="form-label required-dot">Account Password</label><div class="password-field-wrap"><input id="committee-reg-password" required minlength="8" class="form-input" type="password" placeholder="Create a password" autocomplete="new-password"><button type="button" class="password-toggle" data-password-target="committee-reg-password" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div></div>
@@ -4229,7 +4236,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <script type="module" src="script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=29"></script>
+<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=30"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
 
@@ -4467,7 +4474,7 @@ document.addEventListener('click', event => {
 <script type="module" src="script-tracking.js?v=3"></script>
 <link rel="stylesheet" href="style-admin-itc.css?v=2">
 <link rel="stylesheet" href="style-theme-fix.css?v=28">
-<script type="module" src="script-alumni.js?v=30"></script>
+<script type="module" src="script-alumni.js?v=31"></script>
 </body>
 </html>
 

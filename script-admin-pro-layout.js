@@ -80,8 +80,8 @@
       <div class="admin-sidebar-section-label">MANAGEMENT</div>
       <nav class="admin-sidebar-nav" aria-label="Admin sections">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="New Members" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>New Members</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="alumni" data-title="Alumni Members" data-kicker="MEMBER MANAGEMENT" data-description="Approve or reject alumni club registrations."><i class="fa-solid fa-user-graduate"></i><span>Alumni Members</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Membership Applications" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>Membership Applications</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="alumni" data-title="Alumni Network Management" data-kicker="COMMUNITY &amp; ALUMNI RELATIONS" data-description="Review alumni applications, maintain verified profiles and manage the public alumni directory."><span class="admin-nav-icon"><i class="fa-solid fa-user-graduate"></i></span><span>Alumni Network</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="tickets" data-title="Event Registrations" data-kicker="REGISTRATION &amp; CHECK-IN" data-description="Open registration for events, approve participants, adjudicators, volunteers and guests, and run QR check-in on the event day."><span class="admin-nav-icon"><i class="fa-solid fa-ticket"></i></span><span>Registrations</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-tickets-state">0</small></button>
@@ -121,8 +121,8 @@
 
     const panelSpecs = [
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
-      { id: 'members', title: 'Member Management', items: [memberTable] },
-      { id: 'alumni', title: 'Alumni', items: [dashboard.querySelector('#admin-alumni-manager')] },
+      { id: 'members', title: 'Membership Applications', items: [memberTable] },
+      { id: 'alumni', title: 'Alumni Network Management', items: [dashboard.querySelector('#admin-alumni-manager')] },
       { id: 'existing', title: 'Old Members', items: [existingMemberTable] },
       { id: 'events', title: 'Event Management', items: [events] },
       { id: 'tickets', title: 'Event Registrations', items: [ticketsManager] },
@@ -192,7 +192,7 @@
       memberTable.classList.add('admin-member-table-card');
       const memberCardHead = document.createElement('div');
       memberCardHead.className = 'admin-section-head admin-member-card-head';
-      memberCardHead.innerHTML = '<div><h3>New Members</h3><p>Review and manage recent membership applications and approved member records.</p></div><span class="admin-badge"><i class="fa-solid fa-user-plus"></i> New registrations</span>';
+      memberCardHead.innerHTML = '<div><h3>Membership Applications</h3><p>Review and manage recent membership applications and approved member records.</p></div><span class="admin-badge"><i class="fa-solid fa-user-plus"></i> New registrations</span>';
       memberTable.insertBefore(memberCardHead, memberTable.firstChild);
       const toolbar = document.createElement('div');
       toolbar.className = 'admin-member-toolbar';
@@ -266,7 +266,7 @@
       if (tableWrap) tableWrap.insertAdjacentElement('afterend', footer);
       else card.appendChild(footer);
     }
-    ensureMemberPagination(memberTable, 'admin-member-pagination', 'New Members');
+    ensureMemberPagination(memberTable, 'admin-member-pagination', 'Membership Applications');
     ensureMemberPagination(existingMemberTable, 'admin-existing-pagination', 'Old Members');
 
     // Install the new shell and keep every original form/ID intact for existing Firebase handlers.
@@ -333,7 +333,7 @@
         const headings = {
           overview: ['Admin Overview', 'Analytics Dashboard'],
           members: ['Member Management', 'Manage BUBTDC Members'],
-          alumni: ['Member Management', 'Manage BUBTDC Alumni'],
+          alumni: ['ALUMNI & COMMUNITY MANAGEMENT', 'Manage BUBTDC Alumni Network'],
           existing: ['Member Management', 'Manage BUBTDC Members']
         };
         const title = button.dataset.title || button.textContent.trim();
