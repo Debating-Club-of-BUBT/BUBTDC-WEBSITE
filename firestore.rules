@@ -253,6 +253,23 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // ---- Alumni club: anyone may apply, only admins review -------------
+    match /alumniApplications/{applicationId} {
+      allow create: if request.resource.data.keys().hasOnly(['name','student_id','department','intake','passing_year','club_role','job_title','company','email','phone','facebook','linkedin','photo','status','created_at'])
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() < 400000
+        && request.resource.data.created_at == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /publicAlumni/{alumniId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /publicCommittee/{recordId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();

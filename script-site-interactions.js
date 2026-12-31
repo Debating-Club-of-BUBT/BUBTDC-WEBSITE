@@ -718,6 +718,7 @@ crossfade(item.url);
         'home',
         'events',
         'committee',
+        'alumni',
         'gallery',
         'contact',
         'student',
