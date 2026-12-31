@@ -81,7 +81,7 @@
       <nav class="admin-sidebar-nav" aria-label="Admin sections">
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="New Members" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>New Members</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
-        <button type="button" class="admin-nav-item" data-admin-panel="alumni" data-title="Alumni" data-description="Approve or reject alumni club registrations."><i class="fa-solid fa-user-graduate"></i><span>Alumni</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="alumni" data-title="Alumni Members" data-kicker="MEMBER MANAGEMENT" data-description="Approve or reject alumni club registrations."><i class="fa-solid fa-user-graduate"></i><span>Alumni Members</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="tickets" data-title="Event Registrations" data-kicker="REGISTRATION &amp; CHECK-IN" data-description="Open registration for events, approve participants, adjudicators, volunteers and guests, and run QR check-in on the event day."><span class="admin-nav-icon"><i class="fa-solid fa-ticket"></i></span><span>Registrations</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-tickets-state">0</small></button>
@@ -333,6 +333,7 @@
         const headings = {
           overview: ['Admin Overview', 'Analytics Dashboard'],
           members: ['Member Management', 'Manage BUBTDC Members'],
+          alumni: ['Member Management', 'Manage BUBTDC Alumni'],
           existing: ['Member Management', 'Manage BUBTDC Members']
         };
         const title = button.dataset.title || button.textContent.trim();
