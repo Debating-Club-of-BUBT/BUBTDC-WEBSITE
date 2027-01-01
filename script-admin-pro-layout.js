@@ -82,6 +82,7 @@
         <button type="button" class="admin-nav-item is-active" data-admin-panel="overview" data-title="Analytics Dashboard" data-kicker="ADMIN OVERVIEW" data-description="Real-time breakdown of new and old member registrations, approval status, payment methods, department distribution and recent activity."><span class="admin-nav-icon"><i class="fa-solid fa-chart-line"></i></span><span>Analytics</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="members" data-title="Membership Applications" data-kicker="MEMBER MANAGEMENT" data-description="Review new member applications, search by name, email, student ID, intake, section, role, mobile number or gender, and manage membership approvals."><span class="admin-nav-icon"><i class="fa-solid fa-user-plus"></i></span><span>Membership Applications</span><small class="admin-nav-count" id="admin-sidebar-member-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="alumni" data-title="Alumni Network Management" data-kicker="COMMUNITY &amp; ALUMNI RELATIONS" data-description="Review alumni applications, maintain verified profiles and manage the public alumni directory."><span class="admin-nav-icon"><i class="fa-solid fa-user-graduate"></i></span><span>Alumni Network</span></button>
+        <button type="button" class="admin-nav-item" data-admin-panel="voices" data-title="Voices of BUBTDC" data-kicker="COMMUNITY STORIES" data-description="Review public experience submissions, approve stories, feature inspiring journeys and manage the community story archive."><span class="admin-nav-icon"><i class="fa-solid fa-microphone-lines"></i></span><span>Voices of BUBTDC</span><small class="admin-nav-count" id="admin-sidebar-voice-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="existing" data-title="Old Members" data-description="Review old-member records, update profiles, manage approvals and export session-based records."><span class="admin-nav-icon"><i class="fa-solid fa-user-check"></i></span><span>Old Members</span><small class="admin-nav-count" id="admin-sidebar-existing-count">0</small></button>
         <button type="button" class="admin-nav-item" data-admin-panel="events" data-title="Event Management" data-description="Create and update club events, registration links, schedules and event details."><span class="admin-nav-icon"><i class="fa-regular fa-calendar-days"></i></span><span>Events</span></button>
         <button type="button" class="admin-nav-item" data-admin-panel="tickets" data-title="Event Registrations" data-kicker="REGISTRATION &amp; CHECK-IN" data-description="Open registration for events, approve participants, adjudicators, volunteers and guests, and run QR check-in on the event day."><span class="admin-nav-icon"><i class="fa-solid fa-ticket"></i></span><span>Registrations</span><small class="admin-nav-count admin-nav-state" id="admin-sidebar-tickets-state">0</small></button>
@@ -123,6 +124,7 @@
       { id: 'overview', title: 'Analytics Dashboard', items: [overview, analytics, recent] },
       { id: 'members', title: 'Membership Applications', items: [memberTable] },
       { id: 'alumni', title: 'Alumni Network Management', items: [dashboard.querySelector('#admin-alumni-manager')] },
+      { id: 'voices', title: 'Voices of BUBTDC', items: [dashboard.querySelector('#admin-experience-manager')] },
       { id: 'existing', title: 'Old Members', items: [existingMemberTable] },
       { id: 'events', title: 'Event Management', items: [events] },
       { id: 'tickets', title: 'Event Registrations', items: [ticketsManager] },
@@ -334,6 +336,7 @@
           overview: ['Admin Overview', 'Analytics Dashboard'],
           members: ['Member Management', 'Manage BUBTDC Members'],
           alumni: ['ALUMNI & COMMUNITY MANAGEMENT', 'Manage BUBTDC Alumni Network'],
+          voices: ['COMMUNITY STORIES', 'Manage Voices of BUBTDC'],
           existing: ['Member Management', 'Manage BUBTDC Members']
         };
         const title = button.dataset.title || button.textContent.trim();

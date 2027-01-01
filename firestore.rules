@@ -265,6 +265,55 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---- Voices of BUBTDC: open public submissions, admin-only moderation ----
+    // Public visitors may create a tightly validated Pending submission without logging in.
+    // Only administrators can read private submissions or change their review status.
+    function validVoicesSubmission() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'name','email','phone','department','member_type','club_role','active_period',
+          'category','title','story','photo','facebook','linkedin','website','consent',
+          'status','featured','created_at'
+        ])
+        && d.keys().hasAll([
+          'name','email','phone','department','member_type','club_role','active_period',
+          'category','title','story','photo','facebook','linkedin','website','consent',
+          'status','featured','created_at'
+        ])
+        && d.status == 'Pending'
+        && d.featured == false
+        && d.consent == true
+        && d.website == ''
+        && d.created_at == request.time
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+        && d.email is string && d.email.size() >= 5 && d.email.size() <= 254
+        && d.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && d.phone is string && d.phone.size() <= 30
+        && d.department is string && d.department.size() >= 2 && d.department.size() <= 120
+        && d.member_type in ['Current Member','Alumni','Former Executive Committee Member','Volunteer','Former Volunteer','Event Participant','Other']
+        && d.club_role is string && d.club_role.size() >= 2 && d.club_role.size() <= 120
+        && d.active_period is string && d.active_period.size() >= 2 && d.active_period.size() <= 60
+        && d.category in ['Debate & Public Speaking','Leadership & Personal Growth','Event Management','Club Activities & Memories','Volunteering Experience','Achievements & Recognition','Friendship & Networking','Other Experiences']
+        && d.title is string && d.title.size() >= 8 && d.title.size() <= 120
+        && d.story is string && d.story.size() >= 100 && d.story.size() <= 8000
+        && d.photo is string && d.photo.size() <= 350000
+        && d.facebook is string && d.facebook.size() <= 500
+        && (d.facebook == '' || d.facebook.matches('^https://.*'))
+        && d.linkedin is string && d.linkedin.size() <= 500
+        && (d.linkedin == '' || d.linkedin.matches('^https://.*'));
+    }
+
+    match /experienceSubmissions/{submissionId} {
+      allow create: if validVoicesSubmission();
+      allow get, list, update, delete: if isAdmin();
+    }
+
+    // This public projection intentionally excludes the submitter's email and phone number.
+    match /publicExperienceStories/{storyId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /publicAlumni/{alumniId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();
