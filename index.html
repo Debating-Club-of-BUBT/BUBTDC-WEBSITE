@@ -378,6 +378,7 @@ button:disabled { cursor:wait; opacity:.85 !important; visibility:visible !impor
 }
 @media (max-width:760px) { #admin-dashboard #admin-panel-tickets :is(nav,[role="tablist"],[class*="tab"]):not(button) { flex-wrap:wrap !important; overflow:visible !important; height:auto !important; } }
 </style>
+<link rel="stylesheet" href="style-voices.css?v=1">
 </head>
 
 <body>
@@ -3761,6 +3762,56 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <!-- FOOTER -->
 <!-- ========================================== -->
+<div id="view-stories" class="page-view">
+<section class="voices-wrap">
+  <header class="voices-hero">
+    <div>
+      <div class="voices-kicker"><i class="fa-solid fa-microphone-lines"></i> THE BUBTDC COMMUNITY ARCHIVE</div>
+      <h1>Voices of BUBTDC</h1>
+      <p>Every journey has a story. Discover the experiences, lessons and memories of the people who have been part of Debating Club of BUBT — and add your own chapter to our shared story.</p>
+      <div class="voices-hero-actions"><button type="button" class="voices-primary-btn" data-voices-scroll-form><i class="fa-solid fa-pen-to-square"></i> Share Your Experience</button><a class="voices-secondary-btn" href="#voices-directory"><i class="fa-solid fa-book-open"></i> Explore Stories</a></div>
+    </div>
+    <aside class="voices-hero-aside"><div class="voices-aside-title">A COMMUNITY BUILT ON MANY VOICES</div>
+      <div class="voices-aside-item"><i class="fa-solid fa-feather-pointed"></i><div><strong>Your story matters</strong><span>Share the moments and lessons that shaped your BUBTDC journey.</span></div></div>
+      <div class="voices-aside-item"><i class="fa-solid fa-shield-halved"></i><div><strong>Reviewed before publishing</strong><span>Every submission is reviewed by the BUBTDC team before it appears publicly.</span></div></div>
+      <div class="voices-aside-item"><i class="fa-solid fa-users"></i><div><strong>One connected community</strong><span>Stories from members, alumni, volunteers and event participants.</span></div></div>
+    </aside>
+  </header>
+
+  <section class="voices-directory" id="voices-directory" aria-label="Community stories">
+    <div class="voices-section-head"><div><span class="voices-eyebrow">MEMORIES, LESSONS &amp; MILESTONES</span><h2>Stories from Our Community</h2><p>Read the published experiences shared by people connected with BUBTDC.</p></div><span class="voices-total"><i class="fa-solid fa-book-open"></i> <strong id="voices-public-count">0</strong> published stories</span></div>
+    <div class="voices-tools"><input class="voices-search" id="voices-search" type="search" placeholder="Search by title, author, role or keyword…" aria-label="Search stories"><select class="voices-filter" id="voices-category" aria-label="Filter stories by category"><option value="all">All categories</option><option value="Debate &amp; Public Speaking">Debate &amp; Public Speaking</option><option value="Leadership &amp; Personal Growth">Leadership &amp; Personal Growth</option><option value="Event Management">Event Management</option><option value="Club Activities &amp; Memories">Club Activities &amp; Memories</option><option value="Volunteering Experience">Volunteering Experience</option><option value="Achievements &amp; Recognition">Achievements &amp; Recognition</option><option value="Friendship &amp; Networking">Friendship &amp; Networking</option><option value="Other Experiences">Other Experiences</option></select></div>
+    <div id="voices-story-grid" class="voices-grid"><div class="voices-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading community stories…</div></div>
+  </section>
+
+  <section class="voices-form-shell" id="voices-submit-form" aria-label="Share your experience">
+    <aside class="voices-form-intro"><div><div class="voices-brand"><img src="assets/Logo/logo-96.png" alt="Debating Club of BUBT logo"><div><span>DEBATING CLUB OF BUBT</span><strong>Voices of BUBTDC</strong></div></div><h2>Your experience deserves to be heard.</h2><p>Whether you are a current member, an alumnus, a volunteer or someone who took part in a BUBTDC event, you can share what this community has meant to you.</p></div><div class="voices-form-note"><i class="fa-solid fa-circle-info"></i><span>No account or login is required. Your submission will remain private until it has been reviewed and approved by the BUBTDC team.</span></div></aside>
+    <div class="voices-form-panel"><span class="voices-eyebrow">ADD YOUR CHAPTER</span><h2>Share Your Experience</h2><p>Complete the form below. Fields marked with * are required.</p>
+      <div id="voices-submit-success" class="voices-success" role="status" aria-live="polite"><i class="fa-solid fa-circle-check"></i> Thank you for sharing your story. Your submission has been received and is awaiting review by the BUBTDC team.</div>
+      <form id="voices-form" class="voices-form-grid" novalidate>
+        <div class="form-group"><label class="form-label" for="vs-name">Full name *</label><input class="form-input" id="vs-name" name="name" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required aria-describedby="vs-err-name"><span class="voice-field-error" id="vs-err-name" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-email">Email address *</label><input class="form-input" id="vs-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required aria-describedby="vs-err-email"><span class="voice-field-error" id="vs-err-email" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-phone">Mobile number <span style="color:var(--text-muted);font-weight:500">(optional)</span></label><input class="form-input" id="vs-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Your contact number"><span class="voice-field-error" id="vs-err-phone" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-department">Department / affiliation *</label><select class="form-input" id="vs-department" name="department" required aria-describedby="vs-err-department"><option value="">Select department or affiliation</option><option value="Computer Science &amp; Engineering (CSE)">Computer Science &amp; Engineering (CSE)</option><option value="Electrical &amp; Electronic Engineering (EEE)">Electrical &amp; Electronic Engineering (EEE)</option><option value="Data Science &amp; Engineering (DSE)">Data Science &amp; Engineering (DSE)</option><option value="Accounting">Accounting</option><option value="Finance">Finance</option><option value="Management">Management</option><option value="Marketing">Marketing</option><option value="Civil Engineering">Civil Engineering</option><option value="Textile Engineering">Textile Engineering</option><option value="Mathematics &amp; Statistics">Mathematics &amp; Statistics</option><option value="English">English</option><option value="Economics">Economics</option><option value="Law &amp; Justice">Law &amp; Justice</option><option value="Other / Not Applicable">Other / Not Applicable</option></select><span class="voice-field-error" id="vs-err-department" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-member-type">Your connection with BUBTDC *</label><select class="form-input" id="vs-member-type" name="member_type" required aria-describedby="vs-err-member_type"><option value="">Select your category</option><option value="Current Member">Current Member</option><option value="Alumni">Alumni</option><option value="Former Executive Committee Member">Former Executive Committee Member</option><option value="Volunteer">Volunteer</option><option value="Former Volunteer">Former Volunteer</option><option value="Event Participant">Event Participant</option><option value="Other">Other</option></select><span class="voice-field-error" id="vs-err-member_type" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-role">Club role / involvement *</label><input class="form-input" id="vs-role" name="club_role" type="text" maxlength="120" placeholder="e.g. Debater, Volunteer, Executive Member" required aria-describedby="vs-err-club_role"><span class="voice-field-error" id="vs-err-club_role" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-period">Active year / period *</label><input class="form-input" id="vs-period" name="active_period" type="text" maxlength="60" placeholder="e.g. 2024–2026" required aria-describedby="vs-err-active_period"><span class="voice-field-error" id="vs-err-active_period" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-category">Experience category *</label><select class="form-input" id="vs-category" name="category" required aria-describedby="vs-err-category"><option value="">Select a category</option><option value="Debate &amp; Public Speaking">Debate &amp; Public Speaking</option><option value="Leadership &amp; Personal Growth">Leadership &amp; Personal Growth</option><option value="Event Management">Event Management</option><option value="Club Activities &amp; Memories">Club Activities &amp; Memories</option><option value="Volunteering Experience">Volunteering Experience</option><option value="Achievements &amp; Recognition">Achievements &amp; Recognition</option><option value="Friendship &amp; Networking">Friendship &amp; Networking</option><option value="Other Experiences">Other Experiences</option></select><span class="voice-field-error" id="vs-err-category" role="alert"></span></div>
+        <div class="form-group wide"><label class="form-label" for="vs-title">Story title *</label><input class="form-input" id="vs-title" name="title" type="text" maxlength="120" minlength="8" placeholder="Give your experience a meaningful title" required aria-describedby="vs-err-title"><span class="voice-field-error" id="vs-err-title" role="alert"></span></div>
+        <div class="form-group wide"><label class="form-label" for="vs-story">Your experience *</label><textarea class="form-input" id="vs-story" name="story" minlength="100" maxlength="8000" placeholder="Tell us about your journey, memorable moments, lessons, achievements or the people who made a difference… (minimum 100 characters)" required aria-describedby="vs-err-story"></textarea><span class="voice-field-error" id="vs-err-story" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-photo">Story photo <span style="color:var(--text-muted);font-weight:500">(optional)</span></label><input class="form-input" id="vs-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="vs-err-photo"><span class="voice-field-error" id="vs-err-photo" role="alert"></span></div>
+        <div class="form-group"><label class="form-label" for="vs-facebook">Facebook profile link <span style="color:var(--text-muted);font-weight:500">(optional)</span></label><input class="form-input" id="vs-facebook" name="facebook" type="url" maxlength="500" placeholder="https://facebook.com/…" aria-describedby="vs-err-facebook"><span class="voice-field-error" id="vs-err-facebook" role="alert"></span></div>
+        <div class="form-group wide"><label class="form-label" for="vs-linkedin">LinkedIn profile link <span style="color:var(--text-muted);font-weight:500">(optional)</span></label><input class="form-input" id="vs-linkedin" name="linkedin" type="url" maxlength="500" placeholder="https://linkedin.com/in/…" aria-describedby="vs-err-linkedin"><span class="voice-field-error" id="vs-err-linkedin" role="alert"></span></div>
+        <div class="voices-honeypot" aria-hidden="true"><label for="vs-website">Leave this field empty</label><input id="vs-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="voices-consent wide"><input id="vs-consent" name="consent" type="checkbox" required><span>I confirm that this is my own experience and that I have permission to share any personal details or photos included. I understand that my story may be published on the official BUBTDC website after review. *</span></label><span class="voice-field-error wide" id="vs-err-consent" role="alert"></span>
+        <button type="submit" class="voices-submit wide" id="voices-submit-button"><i class="fa-solid fa-paper-plane"></i> Submit Your Story for Review</button>
+        <p class="voices-privacy wide"><i class="fa-solid fa-lock"></i> Your email address and mobile number are collected only for verification and will not be displayed on the public website.</p>
+      </form>
+    </div>
+  </section>
+</section>
+<div id="voices-detail-root"></div></div>
+
 <footer class="footer-custom print-hidden"><div class="ft">
 <div class="ft-brand"><img src="./assets/Logo/logo-512.png" alt="Debating Club of BUBT">
 <p>Debating Club of BUBT is a student community at Bangladesh University of Business and Technology, active since 2011, dedicated to debating, public speaking, critical thinking and student leadership.</p></div>
@@ -4065,7 +4116,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- MAIN WEBSITE JAVASCRIPT -->
 <!-- ========================================== -->
-<script src="script-site-interactions.js?v=29"></script>
+<script src="script-site-interactions.js?v=30"></script>
 <script src="script-ticker-fix.js"></script>
 <script src="script-ux-polish.js"></script>
 
@@ -4481,7 +4532,7 @@ document.addEventListener('click', event => {
 <link rel="stylesheet" href="style-admin-itc.css?v=2">
 <link rel="stylesheet" href="style-theme-fix.css?v=28">
 <script type="module" src="script-alumni.js?v=34"></script>
-<script type="module" src="script-voices.js?v=20270101b"></script>
+<script type="module" src="script-voices.js?v=20270102"></script>
 </body>
 </html>
 
