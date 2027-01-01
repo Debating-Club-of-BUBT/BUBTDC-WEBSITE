@@ -171,6 +171,40 @@ style.textContent = `
 @media(max-width:900px){#admin-alumni-manager .alumni-toolbar-main{grid-template-columns:minmax(0,1fr) 150px auto auto}#admin-alumni-manager .alumni-toolbar-main .admin-mini-export{grid-column:2}}
 @media(max-width:760px){#view-alumni .alumni-page-hero{grid-template-columns:1fr;gap:16px;padding:1.4rem 1.1rem}#view-alumni .alumni-register-shell{grid-template-columns:1fr;padding:14px}#view-alumni .alumni-register-intro{min-height:190px}#view-alumni .alumni-form2{grid-template-columns:1fr}#view-alumni .alumni-directory-head{align-items:start;flex-direction:column}#admin-alumni-manager .alumni-admin-card-head{align-items:flex-start;flex-direction:column;padding:18px}#admin-alumni-manager .alumni-toolbar-main{grid-template-columns:1fr 1fr}#admin-alumni-manager .alumni-searchbox{grid-column:1/-1}#admin-alumni-manager .alumni-toolbar-main .admin-mini-export{grid-column:auto}#admin-alumni-manager .alumni-admin-utilities{justify-content:flex-start}#admin-alumni-manager .alumni-admin-count{width:100%}#admin-alumni-manager .alumni-admin-pagination{align-items:flex-start;flex-direction:column}#admin-alumni-manager .alumni-edit-grid{grid-template-columns:1fr}}
 @media(max-width:760px){#view-alumni .alumni-register-shell{grid-template-columns:1fr;padding:14px}#view-alumni .alumni-register-intro{min-height:190px}#view-alumni .alumni-form2{grid-template-columns:1fr}#view-alumni .alumni-directory-head{align-items:start;flex-direction:column}#admin-alumni-manager .alumni-admin-hero{align-items:start;flex-direction:column}#admin-alumni-manager .alumni-edit-grid{grid-template-columns:1fr}}
+
+/* Alumni page spacing, directory hierarchy and accessible inline validation. */
+#view-alumni>section.section-py{margin-top:0!important;padding:clamp(1.25rem,2.1vw,2rem) 0 clamp(2.4rem,4vw,3.5rem)!important;border-top:0!important}
+#view-alumni .container-custom{width:calc(100% - clamp(2rem,5vw,5rem));max-width:1680px;margin-inline:auto;padding:0}
+#view-alumni .alumni-page-hero{margin:0 0 clamp(1.65rem,2.5vw,2.3rem)!important}
+#view-alumni .alumni-directory-section{margin:0 0 clamp(2rem,3vw,2.7rem)}
+#view-alumni .alumni-directory-head{align-items:flex-end;padding:0 0 1rem;margin:0 0 1.15rem;border-bottom:1px solid var(--border-color,rgba(148,163,184,.18))}
+#view-alumni .alumni-directory-head h2{margin:.28rem 0 .35rem;font-size:clamp(1.7rem,2.6vw,2.25rem);font-weight:850;letter-spacing:-.035em}
+#view-alumni .alumni-directory-head p{margin:0;color:var(--text-muted);font-size:.86rem;line-height:1.55}
+#view-alumni .alumni-directory-count{display:inline-flex;align-items:center;gap:.45rem;flex:0 0 auto;padding:.58rem .82rem;border:1px solid var(--border-color,rgba(148,163,184,.18));border-radius:999px;background:var(--card-bg,rgba(148,163,184,.06));color:var(--text-muted);font-size:.72rem;font-weight:700}
+#view-alumni .alumni-directory-count i,#view-alumni .alumni-directory-count strong{color:#1eb7e5}
+#view-alumni .alumni-directory-tools{margin:0 0 1.2rem}
+#view-alumni .alumni-directory-search{position:relative;display:block;width:min(100%,520px)}
+#view-alumni .alumni-directory-search>i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#8194aa;pointer-events:none}
+#view-alumni .alumni-directory-search input{width:100%;min-height:46px;padding:11px 14px 11px 43px;border:1px solid var(--border-color,rgba(130,150,180,.25));border-radius:11px;background:var(--card-bg,transparent);color:var(--text-main);outline:none}
+#view-alumni .alumni-directory-search input:focus{border-color:#0ba8d7;box-shadow:0 0 0 3px rgba(11,168,215,.12)}
+#view-alumni .alumni-register-shell{margin-top:0!important;margin-bottom:0!important}
+#view-alumni .alumni-form2 .form-group{min-width:0;margin-bottom:13px}
+#view-alumni .alumni-field-error{display:block;min-height:0;margin-top:5px;color:#ef4444;font-size:.72rem;font-weight:700;line-height:1.4}
+#view-alumni .alumni-field-error:empty{display:none}
+#view-alumni .alumni-form2 .form-input.alumni-input-invalid,#view-alumni .alumni-form2 .form-input[aria-invalid="true"]{border-color:#ef4444!important;background:rgba(239,68,68,.045)!important;box-shadow:0 0 0 2px rgba(239,68,68,.09)!important}
+#view-alumni .alumni-form2 .form-input.alumni-input-invalid:focus{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(239,68,68,.13)!important}
+#view-alumni .alumni-form2 button[type="submit"]{margin-top:8px}
+/* A calmer notice strip with a clear label and restrained motion. */
+html body .radar-bar{height:44px!important;min-height:44px!important;padding:0!important;background:linear-gradient(90deg,#081827 0%,#0b3048 48%,#0a2234 100%)!important;border:0!important;border-bottom:1px solid rgba(47,183,229,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 4px 15px rgba(0,0,0,.12)!important}
+html body .radar-inner{max-width:1680px!important;padding:0 clamp(1rem,3vw,3rem)!important}
+html body .ticker-wrap{height:100%!important;mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)!important}
+html body #live-ticker-text.ticker-text{height:100%!important;font-size:clamp(.74rem,.92vw,.86rem)!important;font-weight:650!important;letter-spacing:.005em!important;line-height:1.35!important;color:#edf7ff!important}
+html body .ticker-group{gap:1.7rem!important;padding-right:1.7rem!important}
+html body .ticker-item{gap:.62rem!important}
+html body .ticker-stream-label{padding:.25rem .55rem!important;border:1px solid rgba(79,195,232,.26)!important;border-radius:999px!important;background:rgba(19,151,199,.15)!important;color:#9de4ff!important;font-size:.64rem!important;font-weight:900!important;letter-spacing:.09em!important}
+html body .ticker-item-copy{color:#edf7ff!important;font-weight:650!important}
+@media(max-width:640px){html body .radar-bar{height:40px!important;min-height:40px!important}html body .radar-inner{padding-inline:.75rem!important}html body #live-ticker-text.ticker-text{font-size:.72rem!important}#view-alumni>section.section-py{padding-top:1rem!important}#view-alumni .container-custom{width:calc(100% - 1.5rem)}#view-alumni .alumni-directory-head{align-items:flex-start;flex-direction:column;gap:.8rem}#view-alumni .alumni-directory-count{align-self:flex-start}#view-alumni .alumni-register-shell{grid-template-columns:1fr;padding:13px}#view-alumni .alumni-register-intro{min-height:190px}}
+
 `;
 document.head.append(style);
 
@@ -178,20 +212,21 @@ const view = document.createElement('div');
 view.id = 'view-alumni'; view.className = 'page-view';
 const field = ([n,l,t,r]) => {
   const control = n === 'department'
-    ? '<select class="form-input" id="al-department" name="department" required><option value="">Select department</option>' + DEPARTMENTS.map(d => `<option value="${esc(d)}">${esc(DEPARTMENT_LABELS[d] || d)}</option>`).join('') + '</select>'
-    : `<input class="form-input" id="al-${n}" name="${n}" type="${t}" ${r ? 'required' : ''} ${t === 'number' ? 'min="2000" max="2100"' : 'maxlength="200"'}>`;
-  return `<div class="form-group"><label class="form-label${r ? ' required-dot' : ''}" for="al-${n}">${l}</label>${control}</div>`;
+    ? '<select class="form-input" id="al-department" name="department" required aria-describedby="al-err-department"><option value="">Select department</option>' + DEPARTMENTS.map(d => `<option value="${esc(d)}">${esc(DEPARTMENT_LABELS[d] || d)}</option>`).join('') + '</select>'
+    : `<input class="form-input" id="al-${n}" name="${n}" type="${t}" ${r ? 'required' : ''} ${t === 'number' ? 'min="2000" max="2100"' : 'maxlength="200"'} aria-describedby="al-err-${n}">`;
+  return `<div class="form-group"><label class="form-label${r ? ' required-dot' : ''}" for="al-${n}">${l}</label>${control}<span class="alumni-field-error" id="al-err-${n}" role="alert" aria-live="polite"></span></div>`;
 };
 view.innerHTML = `<section class="section-py"><div class="container-custom">
   <header class="club-page-hero committee-page-hero alumni-page-hero"><div class="committee-hero-copy"><div class="committee-hero-ident"><span class="club-page-eyebrow"><i class="fa-solid fa-building-columns"></i> DEBATING CLUB OF BUBT ALUMNI</span><span class="committee-current-chip"><i class="fa-solid fa-circle-check"></i> Verified Alumni Network</span><span class="committee-session-chip">Lifelong Connections</span></div><h1>One Club. A Lifetime of Connections.</h1><p>Stay connected to the people, experiences and ideas that shaped your BUBTDC journey. Discover the achievements of our alumni and help strengthen the community for generations to come.</p><div class="committee-hero-count"><i class="fa-solid fa-users"></i><span><strong id="alumni-public-count">0</strong> verified alumni</span></div></div><aside class="alumni-hero-aside"><div class="committee-hero-browse-title">THE BUBTDC ALUMNI NETWORK</div><div class="alumni-hero-feature"><i class="fa-solid fa-graduation-cap"></i><div><strong>Celebrate every journey</strong><span>Recognising the people behind our shared legacy.</span></div></div><div class="alumni-hero-feature"><i class="fa-solid fa-people-arrows-left-right"></i><div><strong>Connect beyond campus</strong><span>Keep relationships and opportunities moving forward.</span></div></div></aside></header>
-  <section class="alumni-register-shell"><div class="alumni-register-intro"><div><div class="alumni-register-brand"><img src="assets/Logo/logo-96.png" alt="Debating Club of BUBT logo"><div><span>OFFICIAL ALUMNI COMMUNITY</span><strong>Debating Club of BUBT</strong></div></div><h3>Your journey with BUBTDC remains part of our story.</h3><p>Share your alumni profile with the club. Following a review and approval by the BUBTDC team, your profile will be featured in our verified Alumni Network.</p></div><div class="alumni-register-foot"><i class="fa-solid fa-shield-halved"></i> VERIFIED PROFILES · LASTING CONNECTIONS</div></div>
-    <div class="alumni-register-form-panel"><span class="member-signin-overline">RECONNECT WITH BUBTDC</span><h2 style="margin:4px 0 8px">Join the Alumni Network</h2><p class="member-signin-intro">Provide your details below to submit your profile for verification.</p>
-    <form id="alumni-form" class="member-signin-form alumni-form2">${F.map(field).join('')}
-      <div class="form-group wide"><label class="form-label required-dot" for="al-photo">Profile photo</label><input class="form-input" id="al-photo" name="photo" type="file" accept="image/*" required></div>
+  <section class="alumni-directory-section" aria-label="Verified alumni directory"><div class="alumni-directory-head"><div><span class="alumni-eyebrow">THE PEOPLE BEHIND THE LEGACY</span><h2>Meet Our Alumni</h2><p>Discover the journeys, achievements and professional paths of our verified BUBTDC alumni.</p></div><span class="alumni-directory-count"><i class="fa-solid fa-user-group" aria-hidden="true"></i><strong id="alumni-public-count-directory">0</strong> verified profiles</span></div>
+  <div class="alumni-directory-tools"><label class="alumni-directory-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="alumni-public-search" type="search" placeholder="Search by name, department, intake or role..." aria-label="Search alumni directory"></label></div>
+  <div id="alumni-list" class="alumni-grid"><p class="alumni-empty">Loading verified alumni profiles…</p></div></section>
+  <section class="alumni-register-shell" aria-label="Submit your alumni profile"><div class="alumni-register-intro"><div><div class="alumni-register-brand"><img src="assets/Logo/logo-96.png" alt="Debating Club of BUBT logo"><div><span>OFFICIAL ALUMNI COMMUNITY</span><strong>Debating Club of BUBT</strong></div></div><h3>Your BUBTDC story continues.</h3><p>Share your alumni profile with the club. Once your details have been reviewed and approved by the BUBTDC team, your profile will be featured in our verified Alumni Network.</p></div><div class="alumni-register-foot"><i class="fa-solid fa-shield-halved"></i> VERIFIED PROFILES · LASTING CONNECTIONS</div></div>
+    <div class="alumni-register-form-panel"><span class="member-signin-overline">RECONNECT WITH BUBTDC</span><h2 style="margin:4px 0 8px">Submit Your Alumni Profile</h2><p class="member-signin-intro">Complete all required fields to submit your profile for verification.</p>
+    <form id="alumni-form" class="member-signin-form alumni-form2" novalidate>${F.map(field).join('')}
+      <div class="form-group wide"><label class="form-label required-dot" for="al-photo">Profile photo</label><input class="form-input" id="al-photo" name="photo" type="file" accept="image/*" required aria-describedby="al-err-photo"><span class="alumni-field-error" id="al-err-photo" role="alert" aria-live="polite"></span></div>
       <button type="submit" class="btn-primary member-signin-submit"><i class="fa-solid fa-paper-plane"></i> Submit alumni profile</button></form></div></section>
-  <section aria-label="Verified alumni directory"><div class="alumni-directory-head"><div><span class="alumni-eyebrow">The people behind the legacy</span><h2>Meet Our Alumni</h2><p>Explore approved BUBTDC alumni profiles.</p></div></div>
-  <div class="alumni-directory-tools"><input id="alumni-public-search" type="search" placeholder="Search alumni by name, department, batch or role..." aria-label="Search alumni directory"></div>
-  <div id="alumni-list" class="alumni-grid"></div></section></div></section>`;
+  </div></section>`;
 ($('view-committee') || document.body.lastElementChild).after(view);
 
 let publicProfiles = [];
@@ -200,8 +235,9 @@ async function loadPublic() {
   try {
     publicProfiles = (await getDocs(collection(db, 'publicAlumni'))).docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => Number(b.passing_year || 0) - Number(a.passing_year || 0));
     $('alumni-public-count').textContent = publicProfiles.length;
+    $('alumni-public-count-directory').textContent = publicProfiles.length;
     drawPublic();
-  } catch (err) { console.error(err); box.innerHTML = '<p class="alumni-empty">The alumni directory could not be loaded. Please refresh the page.</p>'; }
+  } catch (err) { console.error(err); box.innerHTML = '<p class="alumni-empty">The alumni directory could not be loaded. Please refresh the page.</p>'; $('alumni-public-count-directory').textContent = '—'; }
 }
 function drawPublic() {
   const q = ($('alumni-public-search')?.value || '').trim().toLowerCase();
@@ -223,15 +259,67 @@ async function shrink(file) {
   return data;
 }
 const form = $('alumni-form');
+let alumniValidationStarted = false;
+function setAlumniFieldError(name, message = '') {
+  const control = form.elements.namedItem(name);
+  if (!control) return;
+  const group = control.closest('.form-group');
+  const error = group?.querySelector('.alumni-field-error');
+  if (error) error.textContent = message;
+  control.setAttribute('aria-invalid', message ? 'true' : 'false');
+  control.classList.toggle('alumni-input-invalid', !!message);
+}
+function alumniFieldError(name) {
+  const def = F.find(item => item[0] === name);
+  const control = form.elements.namedItem(name);
+  const value = String(control?.value || '').trim();
+  if (def?.[3] && !value) return `Please enter your ${def[1].toLowerCase()}.`;
+  if (name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Please enter a valid email address.';
+  if (name === 'passing_year' && value && (!Number.isInteger(Number(value)) || Number(value) < 2000 || Number(value) > 2100)) return 'Enter a valid passing year between 2000 and 2100.';
+  if ((name === 'facebook' || name === 'linkedin') && value && !/^https:\/\//i.test(value)) return 'Enter a secure profile URL beginning with https://.';
+  return '';
+}
+function validateAlumniForm() {
+  let firstInvalid = null, valid = true;
+  F.forEach(([name]) => {
+    const message = alumniFieldError(name);
+    setAlumniFieldError(name, message);
+    if (message) { valid = false; firstInvalid ||= form.elements.namedItem(name); }
+  });
+  const photo = form.elements.namedItem('photo');
+  const photoMessage = !photo.files?.[0] ? 'Please upload a profile photo.' : (!photo.files[0].type.startsWith('image/') ? 'Please choose a valid image file.' : '');
+  setAlumniFieldError('photo', photoMessage);
+  if (photoMessage) { valid = false; firstInvalid ||= photo; }
+  if (firstInvalid) firstInvalid.focus();
+  return valid;
+}
+form.addEventListener('input', e => {
+  if (alumniValidationStarted && e.target.name && F.some(([name]) => name === e.target.name)) {
+    setAlumniFieldError(e.target.name, alumniFieldError(e.target.name));
+  }
+});
+form.addEventListener('change', e => {
+  if (alumniValidationStarted && e.target.name === 'photo') {
+    const f = e.target.files?.[0];
+    setAlumniFieldError('photo', !f ? 'Please upload a profile photo.' : (!f.type.startsWith('image/') ? 'Please choose a valid image file.' : ''));
+  } else if (alumniValidationStarted && e.target.name && F.some(([name]) => name === e.target.name)) {
+    setAlumniFieldError(e.target.name, alumniFieldError(e.target.name));
+  }
+});
 form.onsubmit = async e => {
   e.preventDefault();
+  alumniValidationStarted = true;
+  if (!validateAlumniForm()) return;
   const btn = form.querySelector('[type=submit]'); btn.disabled = true;
   try {
     const data = Object.fromEntries(F.map(([n]) => [n, String(form.elements[n].value || '').trim()]));
-    if ([data.facebook,data.linkedin].some(v => v && !/^https:\/\//i.test(v))) throw new Error('Social links must start with https://');
     data.photo = await shrink(form.elements.photo.files[0]);
     await addDoc(collection(db,'alumniApplications'),{...data,status:'Pending',created_at:serverTimestamp()});
-    form.reset(); toast('Your alumni profile has been submitted for admin review.','success');
+    form.reset();
+    F.forEach(([name]) => setAlumniFieldError(name, ''));
+    setAlumniFieldError('photo', '');
+    alumniValidationStarted = false;
+    toast('Your alumni profile has been submitted for admin review.','success');
   } catch(err) { console.error(err); toast(err.message || 'Could not submit your profile. Please try again.','error'); }
   finally { btn.disabled = false; }
 };
