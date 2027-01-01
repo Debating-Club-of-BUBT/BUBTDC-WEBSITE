@@ -29,6 +29,7 @@ function publicCard(a) {
         <h3>${esc(a.name)}</h3><p class="alumni-profile-study"><i class="fa-solid fa-graduation-cap"></i> ${esc(DEPARTMENT_LABELS[a.department] || a.department)} · Intake ${esc(a.intake)}</p>
         ${work ? `<p class="alumni-profile-work"><i class="fa-solid fa-briefcase"></i> ${esc(work)}</p>` : ''}
       </div>
+      <button type="button" class="al-view" data-profile="${esc(a.id)}">View profile</button>
       ${socials ? `<div class="alumni-profile-social">${socials}</div>` : ''}
     </div>
   </article>`;
@@ -203,10 +204,23 @@ async function loadPublic() {
     drawPublic();
   } catch (err) { console.error(err); box.innerHTML = '<p class="alumni-empty">The alumni directory could not be loaded. Please refresh the page.</p>'; }
 }
+let alShown = 12;
 function drawPublic() {
-  const q = ($('alumni-public-search')?.value || '').trim().toLowerCase();
-  const rows = publicProfiles.filter(a => [a.name,a.department,a.intake,a.passing_year,a.club_role,a.job_title,a.company].join(' ').toLowerCase().includes(q));
-  $('alumni-list').innerHTML = rows.map(publicCard).join('') || '<p class="alumni-empty">No matching alumni profiles found.</p>';
+  const val = id => ($(id)?.value || '').trim().toLowerCase();
+  const q = val('alumni-public-search'), dep = val('al-f-dep'), year = val('al-f-year'), sort = val('al-f-sort');
+  const rows = publicProfiles.filter(a => [a.name,a.department,a.intake,a.passing_year,a.club_role,a.job_title,a.company].join(' ').toLowerCase().includes(q)
+    && (!dep || String(a.department).toLowerCase() === dep) && (!year || String(a.passing_year) === year));
+  if (sort === 'name') rows.sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  else rows.sort((x, y) => Number(y.passing_year || 0) - Number(x.passing_year || 0));
+  $('alumni-list').innerHTML = rows.slice(0, alShown).map(publicCard).join('') || '<p class="alumni-empty">No matching alumni profiles found.</p>';
+  if ($('al-count')) { $('al-count').textContent = `Showing ${Math.min(alShown, rows.length)} of ${rows.length} alumni`; $('al-more').hidden = rows.length <= alShown; }
+  const unique = key => [...new Set(publicProfiles.map(a => String(a[key] || '').trim()).filter(Boolean))].sort();
+  for (const [id, key, label] of [['al-f-dep','department','All departments'], ['al-f-year','passing_year','All passing years']]) {
+    const el = $(id); if (!el) continue;
+    const html = `<option value="">${label}</option>` + unique(key).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if (el.dataset.html !== html) { const keep = el.value; el.dataset.html = html; el.innerHTML = html; el.value = keep; }
+  }
+  for (const [id, key] of [['al-s-batch','passing_year'], ['al-s-dep','department'], ['al-s-org','company']]) if ($(id)) $(id).textContent = unique(key).length;
 }
 $('alumni-public-search').addEventListener('input', drawPublic);
 loadPublic();
@@ -356,3 +370,38 @@ panel?.addEventListener('click', async e => {
   } catch(err){console.error(err);toast('Could not save. Check admin access and Firestore rules.','error');b.disabled=false;}
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-admin-panel="alumni"]'))loadAdmin();});
+
+// Official-site layout: figures, directory first, joining steps, grouped form, FAQ, profile dialog.
+{
+  const hero = view.querySelector('.alumni-page-hero'), register = view.querySelector('.alumni-register-shell');
+  const directory = view.querySelector('[aria-label="Verified alumni directory"]');
+  const block = (cls, html) => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
+  const stats = block('al-stats', [['al-s-batch','Graduating years'], ['al-s-dep','Departments'], ['al-s-org','Organisations']].map(([id, t]) => `<div><strong id="${id}">0</strong><span>${t}</span></div>`).join(''));
+  const actions = block('al-actions', '<button type="button" class="btn-primary" data-go="directory">Browse directory</button><button type="button" class="al-ghost" data-go="register">Join the network</button>');
+  hero.after(actions, stats, directory);
+  directory.querySelector('.alumni-directory-tools').append(...[['al-f-dep','Department'], ['al-f-year','Passing year'], ['al-f-sort','Sort']].map(([id, label]) => Object.assign(document.createElement('select'), { id, ariaLabel: label, className: 'form-input' })));
+  $('al-f-sort').innerHTML = '<option value="">Newest batch first</option><option value="name">Name A to Z</option>';
+  directory.querySelector('.alumni-directory-tools').after(block('al-count', '<span id="al-count" role="status"></span>'));
+  directory.append(block('al-actions', '<button type="button" class="al-ghost" id="al-more" hidden>Load more</button>'));
+  const steps = block('al-steps', [['1','Submit your profile','Fill in your academic, professional and contact details.'], ['2','Club verification','The BUBTDC team reviews your application.'], ['3','Join the directory','Approved profiles appear in the public directory.']].map(([n, t, d]) => `<div><b>${n}</b><h3>${t}</h3><p>${d}</p></div>`).join(''));
+  const faq = block('al-faq', '<h2>Frequently asked questions</h2>' + [['Who can apply?','Former members of the Debating Club of BUBT.'], ['Will my email and phone number be public?','No. Only the club administrators can see them.'], ['How do I update my profile?','Contact the club and an administrator will edit it.']].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''));
+  directory.after(steps, register, faq);
+  for (const [name, title] of [['name','Personal information'], ['department','Academic and club'], ['job_title','Professional'], ['email','Contact (private)']])
+    form.querySelector(`[name="${name}"]`)?.closest('.form-group')?.before(block('al-group wide', title));
+  const dialog = Object.assign(document.createElement('dialog'), { className: 'al-dialog' });
+  view.append(dialog);
+  view.addEventListener('change', e => { if (e.target.matches('select[id^="al-f-"]')) { alShown = 12; drawPublic(); } });
+  view.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]')?.dataset.go;
+    if (go) (go === 'register' ? register : directory).scrollIntoView({ behavior: 'smooth' });
+    if (e.target.id === 'al-more') { alShown += 12; drawPublic(); }
+    if (e.target === dialog || e.target.closest('.al-close')) dialog.close();
+    const a = publicProfiles.find(x => x.id === e.target.closest('[data-profile]')?.dataset.profile);
+    if (!a) return;
+    const card = block('', publicCard(a));
+    const rows = [['Department', a.department], ['Intake', a.intake], ['Passing year', a.passing_year], ['Role in the club', a.club_role], ['Job title', a.job_title], ['Organisation', a.company]].filter(r => r[1]);
+    dialog.innerHTML = `<button type="button" class="al-close" aria-label="Close">×</button><img src="${esc(card.querySelector('img').getAttribute('src'))}" alt=""><h2>${esc(a.name)}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p>${['facebook','linkedin'].filter(k => safeLink(a[k])).map(k => `<a href="${safeLink(a[k])}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-${k}"></i> ${k === 'facebook' ? 'Facebook' : 'LinkedIn'}</a>`).join('')}</p>`;
+    dialog.showModal();
+  });
+  drawPublic();
+}
