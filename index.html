@@ -378,7 +378,67 @@ button:disabled { cursor:wait; opacity:.85 !important; visibility:visible !impor
 }
 @media (max-width:760px) { #admin-dashboard #admin-panel-tickets :is(nav,[role="tablist"],[class*="tab"]):not(button) { flex-wrap:wrap !important; overflow:visible !important; height:auto !important; } }
 </style>
-<link rel="stylesheet" href="style-voices.css?v=1">
+<style id="voices-style">
+#view-stories{color:var(--text-main)}
+#view-stories .voices-wrap{width:calc(100% - clamp(2rem,5vw,5rem));max-width:1600px;margin:0 auto;padding:clamp(1.2rem,2.8vw,2.4rem) 0 4rem}
+#view-stories .voices-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:28px;align-items:center;padding:clamp(28px,5vw,64px);border:1px solid rgba(49,177,218,.24);border-radius:24px;background:radial-gradient(circle at 88% 12%,rgba(17,156,204,.2),transparent 34%),linear-gradient(120deg,#111b2b 0%,#0e1725 58%,#123149 100%);color:#f8fbff;margin:0 0 34px}
+#view-stories .voices-hero:after{content:"";position:absolute;z-index:-1;width:330px;height:330px;right:-115px;bottom:-215px;border:1px solid rgba(75,190,226,.17);border-radius:50%;box-shadow:0 0 0 34px rgba(75,190,226,.025),0 0 0 70px rgba(75,190,226,.02)}
+#view-stories .voices-kicker{display:flex;align-items:center;gap:9px;color:#42c7f2;font-size:.73rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+#view-stories .voices-hero h1{max-width:780px;margin:15px 0 13px;color:#fff;font-size:clamp(2.2rem,5vw,4.3rem);line-height:1.02;letter-spacing:-.045em;font-weight:850}
+#view-stories .voices-hero p{max-width:750px;margin:0;color:#bac9d8;font-size:clamp(.94rem,1.3vw,1.08rem);line-height:1.75}
+#view-stories .voices-hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:25px}
+#view-stories .voices-primary-btn,#view-stories .voices-secondary-btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:45px;padding:0 17px;border-radius:11px;text-decoration:none;font-weight:800;font-size:.84rem;cursor:pointer;transition:.2s}
+#view-stories .voices-primary-btn{border:1px solid #0ea5d7;background:#0897c9;color:#fff;box-shadow:0 9px 24px rgba(0,151,201,.2)}
+#view-stories .voices-primary-btn:hover{background:#087eae;transform:translateY(-1px)}
+#view-stories .voices-secondary-btn{border:1px solid rgba(180,204,225,.23);background:rgba(255,255,255,.055);color:#e4edf6}
+#view-stories .voices-hero-aside{padding:20px;border:1px solid rgba(177,209,232,.17);border-radius:18px;background:rgba(218,238,255,.075);backdrop-filter:blur(8px)}
+#view-stories .voices-aside-title{margin:0 0 12px;color:#dbeafa;font-size:.72rem;font-weight:850;letter-spacing:.12em}
+#view-stories .voices-aside-item{display:flex;gap:13px;align-items:center;padding:14px;border-radius:13px;background:rgba(5,14,27,.43);margin-top:9px}
+#view-stories .voices-aside-item>i{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(10,168,213,.15);color:#32c4ed;font-size:1.1rem;flex:0 0 auto}
+#view-stories .voices-aside-item strong{display:block;color:#f4f8fc;font-size:.88rem}.voices-aside-item span{display:block;margin-top:4px;color:#aebed0;font-size:.75rem;line-height:1.5}
+#view-stories .voices-directory{margin:0 0 44px}
+#view-stories .voices-section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:0 0 17px;margin:0 0 20px;border-bottom:1px solid var(--border-color,rgba(148,163,184,.18))}
+#view-stories .voices-section-head h2{margin:6px 0 5px;font-size:clamp(1.7rem,3vw,2.45rem);font-weight:850;letter-spacing:-.035em;color:var(--text-main)}
+#view-stories .voices-section-head p{margin:0;max-width:700px;color:var(--text-muted);font-size:.9rem;line-height:1.6}
+#view-stories .voices-eyebrow{color:#11a9d8;font-size:.68rem;font-weight:850;letter-spacing:.14em}
+#view-stories .voices-total{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--border-color,rgba(148,163,184,.2));border-radius:999px;background:var(--card-bg,rgba(148,163,184,.05));color:var(--text-muted);font-size:.76rem;font-weight:750;white-space:nowrap}
+#view-stories .voices-total strong{color:#12aeda}
+#view-stories .voices-tools{display:grid;grid-template-columns:minmax(240px,1fr) minmax(190px,250px);gap:11px;margin:0 0 21px}
+#view-stories .voices-search,#view-stories .voices-filter{height:46px;width:100%;border:1px solid var(--border-color,rgba(130,150,180,.25));border-radius:11px;background:var(--card-bg,transparent);color:var(--text-main);padding:0 13px;outline:none}
+#view-stories .voices-search:focus,#view-stories .voices-filter:focus{border-color:#0ba8d7;box-shadow:0 0 0 3px rgba(11,168,215,.11)}
+#view-stories .voices-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}
+#view-stories .voice-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--border-color,rgba(130,150,180,.2));border-radius:17px;background:var(--card-bg,rgba(15,23,42,.55));transition:transform .2s,border-color .2s,box-shadow .2s}
+#view-stories .voice-card:hover{transform:translateY(-3px);border-color:rgba(14,174,218,.48);box-shadow:0 15px 34px rgba(0,0,0,.12)}
+#view-stories .voice-card-photo{width:100%;height:166px;object-fit:cover;background:linear-gradient(120deg,#123047,#0b92b7)}
+#view-stories .voice-card-content{display:flex;flex:1;flex-direction:column;padding:18px}
+#view-stories .voice-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:10px}
+#view-stories .voice-pill{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid rgba(14,169,214,.2);border-radius:999px;background:rgba(14,169,214,.08);color:#13a9d6;font-size:.64rem;font-weight:800}
+#view-stories .voice-featured{color:#d69b25;background:rgba(214,155,37,.1);border-color:rgba(214,155,37,.25)}
+#view-stories .voice-card h3{margin:0 0 8px;color:var(--text-main);font-size:1.13rem;line-height:1.4;font-weight:850}
+#view-stories .voice-card-excerpt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 16px;color:var(--text-muted);font-size:.84rem;line-height:1.7;white-space:pre-line}
+#view-stories .voice-card-author{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:13px;border-top:1px solid var(--border-color,rgba(148,163,184,.15))}
+#view-stories .voice-avatar{width:37px;height:37px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#087eae,#18b8db);color:#fff;font-weight:850}
+#view-stories .voice-avatar img{width:100%;height:100%;object-fit:cover}
+#view-stories .voice-author-copy{min-width:0;flex:1}.voice-author-copy strong{display:block;color:var(--text-main);font-size:.78rem}.voice-author-copy span{display:block;margin-top:3px;color:var(--text-muted);font-size:.68rem}
+#view-stories .voice-read-btn{border:0;background:none;color:#0ca9d6;font-size:.76rem;font-weight:850;cursor:pointer;padding:7px 0 7px 8px;white-space:nowrap}
+#view-stories .voices-empty{grid-column:1/-1;padding:34px 20px;border:1px dashed var(--border-color,rgba(148,163,184,.3));border-radius:15px;text-align:center;color:var(--text-muted)}
+#view-stories .voices-form-shell{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.45fr);gap:23px;padding:22px;border:1px solid var(--border-color,rgba(130,150,180,.2));border-radius:20px;background:var(--card-bg,rgba(15,23,42,.55));scroll-margin-top:100px}
+#view-stories .voices-form-intro{display:flex;flex-direction:column;justify-content:space-between;min-height:100%;padding:25px;border-radius:16px;background:linear-gradient(145deg,#102e45,#101a2a 70%,#123a50);color:#fff}
+#view-stories .voices-brand{display:flex;align-items:center;gap:11px}.voices-brand img{width:47px;height:47px;object-fit:contain;padding:5px;border-radius:12px;background:#fff}.voices-brand span{display:block;color:#60d7fa;font-size:.63rem;letter-spacing:.12em;font-weight:850}.voices-brand strong{display:block;color:#fff;font-size:.85rem;margin-top:4px}
+#view-stories .voices-form-intro h2{margin:35px 0 10px;color:#fff;font-size:1.75rem;line-height:1.15;font-weight:850}.voices-form-intro p{color:#b9cad9;font-size:.88rem;line-height:1.75}.voices-form-note{display:flex;gap:8px;align-items:flex-start;margin-top:25px;padding-top:15px;border-top:1px solid rgba(209,230,245,.16);color:#a9bfce;font-size:.72rem;line-height:1.55}.voices-form-note i{color:#45c8ee;margin-top:2px}
+#view-stories .voices-form-panel{min-width:0;padding:8px 4px}.voices-form-panel h2{margin:5px 0 5px;color:var(--text-main);font-size:1.55rem;font-weight:850}.voices-form-panel>p{margin:0 0 18px;color:var(--text-muted);font-size:.85rem;line-height:1.6}
+#view-stories .voices-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.voices-form-grid .wide{grid-column:1/-1}.voices-form-grid .form-group{min-width:0;margin-bottom:12px}.voices-form-grid .form-label{display:block;margin-bottom:6px;color:var(--text-main);font-size:.76rem;font-weight:750}.voices-form-grid .form-input{width:100%;min-width:0;min-height:43px;border:1px solid var(--border-color,rgba(130,150,180,.25));border-radius:10px;padding:10px 12px;background:var(--input-bg,var(--card-bg,transparent));color:var(--text-main);font:inherit;font-size:.83rem;outline:none}.voices-form-grid textarea.form-input{min-height:180px;resize:vertical;line-height:1.65}.voices-form-grid .form-input:focus{border-color:#0ba8d7;box-shadow:0 0 0 3px rgba(11,168,215,.1)}
+#view-stories .voice-field-error{display:block;margin-top:5px;color:#ef4444;font-size:.7rem;font-weight:750;line-height:1.4}.voice-field-error:empty{display:none}.voices-form-grid .voice-invalid{border-color:#ef4444!important;background:rgba(239,68,68,.045)!important;box-shadow:0 0 0 2px rgba(239,68,68,.09)!important}
+#view-stories .voices-consent{display:flex;gap:10px;align-items:flex-start;margin:9px 0 16px;color:var(--text-muted);font-size:.75rem;line-height:1.55}.voices-consent input{margin-top:3px;accent-color:#079ed0}.voices-privacy{color:var(--text-muted);font-size:.7rem;line-height:1.55;margin:8px 0 0}
+#view-stories .voices-submit{width:100%;min-height:48px;border:0;border-radius:11px;background:linear-gradient(110deg,#078fbd,#08a9d8);color:#fff;font-size:.86rem;font-weight:850;cursor:pointer}.voices-submit:disabled{opacity:.6;cursor:wait}
+#view-stories .voices-success{display:none;margin:0 0 16px;padding:13px 15px;border:1px solid rgba(16,185,129,.28);border-radius:11px;background:rgba(16,185,129,.08);color:#10b981;font-size:.82rem;line-height:1.55}.voices-success.show{display:block}
+#view-stories .voices-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#view-stories .voice-modal-backdrop{position:fixed;z-index:10020;inset:0;display:grid;place-items:center;padding:18px;background:rgba(2,8,16,.78);backdrop-filter:blur(5px)}
+#view-stories .voice-detail-modal{width:min(780px,100%);max-height:90vh;overflow:auto;padding:clamp(20px,4vw,34px);border:1px solid rgba(25,174,219,.24);border-radius:19px;background:var(--card-bg,#111a29);color:var(--text-main);box-shadow:0 24px 80px #0008}.voice-detail-modal h2{margin:10px 0 12px;font-size:clamp(1.4rem,3vw,2rem);line-height:1.25}.voice-detail-modal p{white-space:pre-line;color:var(--text-muted);font-size:.9rem;line-height:1.85}.voice-detail-close{float:right;width:36px;height:36px;border:1px solid var(--border-color);border-radius:10px;background:transparent;color:var(--text-main);cursor:pointer}
+#admin-experience-manager .voices-admin-wrap{overflow:hidden;border:1px solid rgba(35,185,225,.2);border-radius:15px;background:#0c0c0d}.voices-admin-head{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:22px 24px;border-bottom:1px solid rgba(148,163,184,.1)}.voices-admin-head h3{margin:0 0 5px;color:#f3f6fb;font-size:1.25rem;font-weight:850}.voices-admin-head p{margin:0;color:#91a1b8;font-size:.82rem;line-height:1.55}.voices-admin-toolbar{display:flex;flex-direction:column;gap:12px;padding:17px 20px;border-bottom:1px solid rgba(148,163,184,.1)}.voices-admin-main{display:grid;grid-template-columns:minmax(230px,1fr) 165px auto auto auto;gap:9px;align-items:center}.voices-admin-main input,.voices-admin-main select{width:100%;height:46px;min-width:0;border:1px solid #222831;border-radius:12px;padding:0 12px;background:#111820;color:#f3f6fb;font:500 13px Inter,sans-serif}.voices-admin-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.voices-admin-count{margin-right:auto;color:#91a1b8;font-size:11px;font-weight:750}.voices-admin-count strong{color:#16b9e7}.voices-admin-scroll{overflow:auto}.voices-admin-table{width:100%;min-width:1050px;border-collapse:collapse}.voices-admin-table th{padding:14px;background:#111112;color:#8293aa;text-align:left;font-size:.7rem;white-space:nowrap}.voices-admin-table td{padding:13px 14px;border-top:1px solid #1a1d21;color:#cbd5e1;font-size:.77rem;vertical-align:middle}.voices-admin-table tr:hover td{background:#111820}.voices-admin-person{display:flex;gap:10px;align-items:center;min-width:180px}.voices-admin-person strong{display:block;color:#f3f6fb}.voices-admin-person small{display:block;margin-top:4px;color:#8193a8}.voices-status{display:inline-flex;padding:5px 8px;border-radius:999px;font-size:.68rem;font-weight:850;background:#26313e;color:#b5c4d2}.voices-status.Published{background:rgba(0,201,154,.12);color:#00c99a}.voices-status.Pending{background:rgba(245,184,61,.12);color:#f5b83d}.voices-status.Rejected{background:rgba(255,99,123,.12);color:#ff637b}.voices-admin-action{display:inline-flex;align-items:center;gap:5px;margin:2px;padding:7px 9px;border:1px solid #303b48;border-radius:8px;background:transparent;color:#c4d2e0;font-size:.69rem;cursor:pointer}.voices-admin-action.approve{color:#00c99a;border-color:rgba(0,201,154,.3)}.voices-admin-action.reject,.voices-admin-action.delete{color:#ff7185;border-color:rgba(255,99,123,.3)}.voices-admin-action.feature{color:#e6b34b;border-color:rgba(230,179,75,.3)}.voices-admin-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid rgba(148,163,184,.1);color:#91a1b8;font-size:.73rem}.voices-page-controls{display:flex;gap:5px}.voices-page-controls button{min-width:34px;height:32px;border:1px solid #2a3849;border-radius:8px;background:#111820;color:#bdc9d6;cursor:pointer}.voices-page-controls button.active{background:#087fb5;border-color:#087fb5;color:#fff}.voices-page-controls button:disabled{opacity:.35;cursor:not-allowed}.voices-admin-empty{text-align:center!important;padding:26px!important;color:#91a1b8!important}.voices-admin-modal{position:fixed;inset:0;z-index:10030;display:grid;place-items:center;padding:18px;background:#020810c9}.voices-admin-modal-card{width:min(760px,100%);max-height:90vh;overflow:auto;padding:23px;border:1px solid rgba(30,180,220,.35);border-radius:16px;background:#111a29;color:#eef4fa}.voices-admin-modal-card h3{margin:0 0 16px}.voices-admin-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.voices-admin-edit-grid label{display:grid;gap:6px;color:#b6c6d6;font-size:.74rem}.voices-admin-edit-grid input,.voices-admin-edit-grid select,.voices-admin-edit-grid textarea{width:100%;border:1px solid #344255;border-radius:9px;padding:10px;background:#0b1220;color:#f4f7fb;font:inherit}.voices-admin-edit-grid textarea{min-height:170px;resize:vertical}.voices-admin-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+@media(max-width:900px){#view-stories .voices-hero{grid-template-columns:1fr}.voices-admin-main{grid-template-columns:minmax(0,1fr) 150px auto auto}.voices-admin-main [data-voices-act="export"]{grid-column:2}}
+@media(max-width:760px){#view-stories .voices-wrap{width:calc(100% - 1.5rem)}#view-stories .voices-hero{padding:23px 18px;border-radius:17px;gap:17px}#view-stories .voices-hero h1{font-size:2.3rem}#view-stories .voices-hero-aside{padding:13px}#view-stories .voices-section-head{align-items:flex-start;flex-direction:column}#view-stories .voices-tools{grid-template-columns:1fr}#view-stories .voices-form-shell{grid-template-columns:1fr;padding:13px}#view-stories .voices-form-intro{min-height:220px;padding:20px}#view-stories .voices-form-intro h2{margin-top:23px}#view-stories .voices-form-grid{grid-template-columns:1fr}#view-stories .voices-form-grid .wide{grid-column:auto}.voices-admin-head{align-items:flex-start;flex-direction:column;padding:18px}.voices-admin-main{grid-template-columns:1fr 1fr}.voices-admin-main>*{min-width:0}.voices-admin-main input{grid-column:1/-1}.voices-admin-main [data-voices-act="export"]{grid-column:auto}.voices-admin-meta{align-items:flex-start}.voices-admin-count{width:100%}.voices-admin-pagination{align-items:flex-start;flex-direction:column}.voices-admin-edit-grid{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -4532,7 +4592,326 @@ document.addEventListener('click', event => {
 <link rel="stylesheet" href="style-admin-itc.css?v=2">
 <link rel="stylesheet" href="style-theme-fix.css?v=28">
 <script type="module" src="script-alumni.js?v=34"></script>
-<script type="module" src="script-voices.js?v=20270102"></script>
+<script type="module" id="voices-script">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, getDocs, query, orderBy,
+  writeBatch, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const db = getFirestore(getApp());
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const httpsUrl = value => /^https:\/\//i.test(String(value || '').trim()) ? String(value).trim().replace(/^https:\/\//i,'https://') : '';
+const toast = (message, type='info') => window.showToast ? window.showToast(message, type) : alert(message);
+const CATEGORIES = [
+  'Debate & Public Speaking','Leadership & Personal Growth','Event Management',
+  'Club Activities & Memories','Volunteering Experience','Achievements & Recognition',
+  'Friendship & Networking','Other Experiences'
+];
+const MEMBER_TYPES = [
+  'Current Member','Alumni','Former Executive Committee Member','Volunteer',
+  'Former Volunteer','Event Participant','Other'
+];
+const DEPARTMENTS = [
+  'Computer Science & Engineering (CSE)','Electrical & Electronic Engineering (EEE)',
+  'Data Science & Engineering (DSE)','Accounting','Finance','Management','Marketing',
+  'Civil Engineering','Textile Engineering','Mathematics & Statistics','English','Economics','Law & Justice','Other / Not Applicable'
+];
+const formStart = Date.now();
+let publishedStories = [];
+let adminStories = [];
+let adminPage = 1;
+const PAGE_SIZE = 10;
+
+const view = $('view-stories');
+const alumniView = $('view-alumni');
+if (alumniView) {
+  const alumniHeroCopy = alumniView.querySelector('.committee-hero-copy');
+  if (alumniHeroCopy && !alumniHeroCopy.querySelector('.alumni-voices-cta')) {
+    const cta = document.createElement('button');
+    cta.type = 'button';
+    cta.className = 'alumni-voices-cta';
+    cta.innerHTML = '<i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> Share Your BUBTDC Story';
+    cta.addEventListener('click', () => window.navigate?.('stories'));
+    alumniHeroCopy.append(cta);
+    const ctaStyle = document.createElement('style');
+    ctaStyle.textContent = '#view-alumni .alumni-voices-cta{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:11px 16px;border:1px solid rgba(24,177,221,.45);border-radius:10px;background:rgba(11,157,199,.13);color:#25c0e9;font:800 .78rem Inter,sans-serif;cursor:pointer;transition:.2s}#view-alumni .alumni-voices-cta:hover{background:rgba(11,157,199,.23);transform:translateY(-1px)}';
+    document.head.append(ctaStyle);
+  }
+}
+
+
+function dateLabel(value) {
+  const date = value?.toDate ? value.toDate() : (value instanceof Date ? value : null);
+  return date ? date.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+}
+function readingMinutes(text) { return Math.max(1, Math.ceil(String(text||'').trim().split(/\s+/).filter(Boolean).length/220)); }
+function storyCard(story) {
+  const image = /^data:image\/jpeg;base64,/.test(story.photo || '') ? `<img class="voice-card-photo" src="${esc(story.photo)}" alt="Story image shared by ${esc(story.name)}" loading="lazy">` : '';
+  const initials = String(story.name||'B').trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();
+  const excerpt = String(story.story||'').trim().slice(0,260);
+  return `<article class="voice-card" data-story-card="${esc(story.id)}">${image}<div class="voice-card-content"><div class="voice-card-meta"><span class="voice-pill">${esc(story.category)}</span>${story.featured?'<span class="voice-pill voice-featured"><i class="fa-solid fa-star"></i>&nbsp; Featured</span>':''}</div><h3>${esc(story.title)}</h3><p class="voice-card-excerpt">${esc(excerpt)}${String(story.story||'').length>260?'…':''}</p><div class="voice-card-author"><div class="voice-avatar">${/^data:image\/jpeg;base64,/.test(story.photo||'')?`<img src="${esc(story.photo)}" alt="">`:esc(initials)}</div><div class="voice-author-copy"><strong>${esc(story.name)}</strong><span>${esc(story.member_type)} · ${esc(story.active_period||'BUBTDC Community')}</span></div><button class="voice-read-btn" type="button" data-story-read="${esc(story.id)}">Read story <i class="fa-solid fa-arrow-right"></i></button></div><span style="display:block;margin-top:10px;color:var(--text-muted);font-size:.66rem">${readingMinutes(story.story)} min read${dateLabel(story.published_at)?' · '+esc(dateLabel(story.published_at)):''}</span></div></article>`;
+}
+function drawPublicStories() {
+  const q = ($('voices-search')?.value || '').trim().toLowerCase();
+  const category = $('voices-category')?.value || 'all';
+  const rows = publishedStories.filter(s => (category === 'all' || s.category === category) && [s.name,s.title,s.story,s.category,s.member_type,s.club_role,s.department].join(' ').toLowerCase().includes(q));
+  $('voices-public-count').textContent = publishedStories.length;
+  $('voices-story-grid').innerHTML = rows.map(storyCard).join('') || `<div class="voices-empty"><i class="fa-regular fa-folder-open"></i><h3>No stories found</h3><p>${publishedStories.length ? 'Try another search or category.' : 'Our community story archive is growing. Be among the first to share your experience.'}</p><button type="button" class="voices-primary-btn" data-voices-scroll-form>Share your story</button></div>`;
+}
+async function loadPublicStories() {
+  const grid = $('voices-story-grid');
+  try {
+    const q = query(collection(db,'publicExperienceStories'), orderBy('published_at','desc'));
+    publishedStories = (await getDocs(q)).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>Number(b.featured)-Number(a.featured));
+    drawPublicStories();
+  } catch (error) {
+    console.error('Could not load Voices of BUBTDC stories:', error);
+    grid.innerHTML = '<div class="voices-empty">The story archive could not be loaded right now. Please refresh the page.</div>';
+  }
+}
+$('voices-search').addEventListener('input',drawPublicStories);
+$('voices-category').addEventListener('change',drawPublicStories);
+
+function openStory(story) {
+  const root = $('voices-detail-root');
+  const socials = `${httpsUrl(story.facebook)?`<a href="${esc(httpsUrl(story.facebook))}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i> Facebook</a>`:''} ${httpsUrl(story.linkedin)?`<a href="${esc(httpsUrl(story.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>`:''}`;
+  root.innerHTML = `<div class="voice-modal-backdrop" role="presentation"><article class="voice-detail-modal" role="dialog" aria-modal="true" aria-labelledby="voice-detail-title"><button class="voice-detail-close" type="button" aria-label="Close story"><i class="fa-solid fa-xmark"></i></button><div class="voices-kicker"><i class="fa-solid fa-microphone-lines"></i> VOICES OF BUBTDC</div><div class="voice-card-meta" style="margin-top:13px"><span class="voice-pill">${esc(story.category)}</span>${story.featured?'<span class="voice-pill voice-featured">Featured story</span>':''}</div><h2 id="voice-detail-title">${esc(story.title)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;color:var(--text-muted);font-size:.76rem;margin-bottom:18px">${esc(story.name)} · ${esc(story.member_type)} · ${esc(story.active_period||'')}</div>${/^data:image\/jpeg;base64,/.test(story.photo||'')?`<img src="${esc(story.photo)}" alt="Story photo" style="width:100%;max-height:320px;object-fit:cover;border-radius:13px;margin-bottom:18px">`:''}<p>${esc(story.story)}</p><div style="display:flex;gap:15px;margin-top:15px;font-size:.8rem">${socials}</div></article></div>`;
+  let onKey;
+  const close = () => { root.innerHTML=''; if(onKey) document.removeEventListener('keydown',onKey); };
+  root.querySelector('.voice-detail-close').onclick = close;
+  root.querySelector('.voice-modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)close();});
+  onKey = e => { if(e.key==='Escape') close(); };
+  document.addEventListener('keydown',onKey);
+}
+$('voices-story-grid').addEventListener('click',e=>{const b=e.target.closest('[data-story-read]');if(!b)return;const s=publishedStories.find(x=>x.id===b.dataset.storyRead);if(s)openStory(s);});
+document.addEventListener('click',e=>{if(e.target.closest('[data-voices-scroll-form]')){$('voices-submit-form').scrollIntoView({behavior:'smooth',block:'start'});$('vs-name').focus({preventScroll:true});}});
+
+async function compressStoryPhoto(file) {
+  if (!file) return '';
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Please choose a JPG, PNG or WEBP image.');
+  if (file.size > 8*1024*1024) throw new Error('Please choose an image smaller than 8 MB.');
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1,Math.round(bitmap.width*scale)); canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+  const ctx = canvas.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  let quality=.72, data=canvas.toDataURL('image/jpeg',quality);
+  while(data.length>330000 && quality>.3){quality-=.07;data=canvas.toDataURL('image/jpeg',quality);}
+  if(data.length>350000) throw new Error('The image is too large after compression. Please choose a smaller photo.');
+  return data;
+}
+const publicForm = $('voices-form');
+const requiredRules = {
+  name: v => v.length>=2 ? '' : 'Please enter your full name (at least 2 characters).',
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a valid email address.',
+  department: v => v ? '' : 'Please select your department or affiliation.',
+  member_type: v => MEMBER_TYPES.includes(v) ? '' : 'Please select your connection with BUBTDC.',
+  club_role: v => v.length>=2 ? '' : 'Please enter your club role or involvement.',
+  active_period: v => v.length>=2 ? '' : 'Please enter your active year or period.',
+  category: v => CATEGORIES.includes(v) ? '' : 'Please select an experience category.',
+  title: v => v.length>=8 ? '' : 'Please enter a meaningful title (at least 8 characters).',
+  story: v => v.length>=100 ? '' : `Please write at least 100 characters. (${v.length}/100)`,
+  facebook: v => !v || /^https:\/\//i.test(v) ? '' : 'Please enter a secure URL beginning with https://.',
+  linkedin: v => !v || /^https:\/\//i.test(v) ? '' : 'Please enter a secure URL beginning with https://.'
+};
+function setVoiceError(name,message='') {
+  const field=publicForm.elements.namedItem(name); const error=$(`vs-err-${name}`);
+  if(error) error.textContent=message;
+  if(field && field.type!=='checkbox'){field.classList.toggle('voice-invalid',!!message);field.setAttribute('aria-invalid',message?'true':'false');}
+  if(name==='consent') $('vs-err-consent').textContent=message;
+}
+function validateVoiceForm() {
+  let valid=true, first=null;
+  for(const [name,rule] of Object.entries(requiredRules)){
+    const field=publicForm.elements.namedItem(name), value=String(field?.value||'').trim(), error=rule(value);
+    setVoiceError(name,error); if(error){valid=false;first ||= field;}
+  }
+  const photo=publicForm.elements.photo.files?.[0];
+  const photoError=photo && (!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>8*1024*1024) ? 'Choose a JPG, PNG or WEBP image smaller than 8 MB.' : '';
+  setVoiceError('photo',photoError); if(photoError){valid=false;first ||= publicForm.elements.photo;}
+  const consent=$('vs-consent').checked; setVoiceError('consent',consent?'':'Please confirm the content and publication consent.');
+  if(!consent){valid=false;first ||= $('vs-consent');}
+  if(first) first.focus();
+  return valid;
+}
+publicForm.addEventListener('input',e=>{
+  const name=e.target.name;
+  if(name==='website') return;
+  if(requiredRules[name]) setVoiceError(name,requiredRules[name](String(e.target.value||'').trim()));
+  if(name==='story') setVoiceError('story',requiredRules.story(String(e.target.value||'').trim()));
+});
+publicForm.addEventListener('change',e=>{
+  if(e.target.name==='photo'){
+    const f=e.target.files?.[0];
+    setVoiceError('photo',f && (!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024)?'Choose a JPG, PNG or WEBP image smaller than 8 MB.':'');
+  }
+  if(e.target.name==='consent') setVoiceError('consent',e.target.checked?'':'Please confirm the content and publication consent.');
+  if(requiredRules[e.target.name]) setVoiceError(e.target.name,requiredRules[e.target.name](String(e.target.value||'').trim()));
+});
+publicForm.onsubmit=async e=>{
+  e.preventDefault();
+  if(publicForm.elements.website.value.trim()) return;
+  if(Date.now()-formStart<3500){toast('Please take a moment to complete the form before submitting.','warning');return;}
+  let previous=0; try{previous=Number(sessionStorage.getItem('bubtdc-voices-last-submit')||0);}catch{}
+  if(Date.now()-previous<45000){toast('Please wait a little before submitting another story.','warning');return;}
+  if(!validateVoiceForm()) return;
+  const button=$('voices-submit-button'); button.disabled=true; button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Submitting…';
+  try{
+    const get=n=>String(publicForm.elements.namedItem(n)?.value||'').trim();
+    const photo=await compressStoryPhoto(publicForm.elements.photo.files?.[0]);
+    const data={
+      name:get('name'),email:get('email').toLowerCase(),phone:get('phone'),department:get('department'),
+      member_type:get('member_type'),club_role:get('club_role'),active_period:get('active_period'),
+      category:get('category'),title:get('title'),story:get('story'),photo,
+      facebook:httpsUrl(get('facebook')),linkedin:httpsUrl(get('linkedin')),website:'',consent:true,status:'Pending',featured:false,
+      created_at:serverTimestamp()
+    };
+    await addDoc(collection(db,'experienceSubmissions'),data);
+    try{sessionStorage.setItem('bubtdc-voices-last-submit',String(Date.now()));}catch{}
+    publicForm.reset();
+    Object.keys(requiredRules).forEach(name=>setVoiceError(name,'')); setVoiceError('photo',''); setVoiceError('consent','');
+    $('voices-submit-success').classList.add('show');
+    $('voices-submit-success').scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Your story has been submitted for review.','success');
+  }catch(error){
+    console.error('Voices of BUBTDC submission failed:',error);
+    const friendly = error?.code==='permission-denied' ? 'Submission could not be accepted. Please contact the website team if this continues.' : (error.message||'Could not submit your story. Please try again.');
+    toast(friendly,'error');
+  }finally{button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> Submit Your Story for Review';}
+};
+
+// ----------------------- Administrator story management --------------------
+const adminPanel=$('admin-experience-manager');
+function safeTimestamp(value){return value?.toDate?value.toDate().toLocaleString():'';}
+function adminShell(){
+  adminPanel.innerHTML=`<div class="voices-admin-wrap">
+    <div class="voices-admin-head"><div><h3>Voices of BUBTDC — Story Management</h3><p>Review public experience submissions, verify the content and decide which stories become part of the community archive.</p></div><span class="admin-badge"><i class="fa-solid fa-microphone-lines"></i> Community stories</span></div>
+    <div class="voices-admin-toolbar"><div class="voices-admin-main"><input id="voices-admin-search" type="search" placeholder="Search name, email, title, role or department…" aria-label="Search story submissions"><select id="voices-admin-status" aria-label="Filter status"><option value="all">All statuses</option><option>Pending</option><option>Published</option><option>Unpublished</option><option>Rejected</option></select><button type="button" class="admin-mini-primary" data-voices-act="search"><i class="fa-solid fa-magnifying-glass"></i> Search</button><button type="button" class="admin-mini-secondary" data-voices-act="reset">Reset</button><button type="button" class="admin-mini-export" data-voices-act="export"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div><div class="voices-admin-meta"><span class="voices-admin-count"><i class="fa-solid fa-database"></i> <span id="voices-admin-visible">0 matching records</span> · <strong id="voices-admin-total">0 total</strong> · <strong id="voices-admin-pending">0 pending</strong> · <strong id="voices-admin-published">0 published</strong></span><button type="button" class="admin-mini-secondary" data-voices-act="copy"><i class="fa-solid fa-copy"></i> Copy for Sheets</button><button type="button" class="admin-mini-secondary" data-voices-act="reload"><i class="fa-solid fa-rotate"></i> Refresh records</button></div></div>
+    <div class="voices-admin-scroll"><table class="voices-admin-table"><thead><tr><th>Author</th><th>Story</th><th>Community Details</th><th>Contact (Private)</th><th>Status</th><th>Admin Actions</th></tr></thead><tbody id="voices-admin-rows"><tr><td colspan="6" class="voices-admin-empty">Loading submissions…</td></tr></tbody></table></div>
+    <div class="voices-admin-pagination"><span id="voices-admin-page-summary">Showing 0 records</span><div class="voices-page-controls" id="voices-admin-page-controls"></div></div>
+  </div><div id="voices-admin-modal-root"></div>`;
+  $('voices-admin-search').addEventListener('input',()=>{adminPage=1;drawAdmin();});
+  $('voices-admin-status').addEventListener('change',()=>{adminPage=1;drawAdmin();});
+}
+async function loadAdmin(){
+  if(!adminPanel)return;
+  if(!window.__bubtdcAdminAuthenticated){toast('Administrator access is required to review community stories.','error');return;}
+  if(!$('voices-admin-rows')) adminShell();
+  $('voices-admin-rows').innerHTML='<tr><td colspan="6" class="voices-admin-empty">Loading submissions…</td></tr>';
+  try{
+    adminStories=(await getDocs(collection(db,'experienceSubmissions'))).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.created_at?.seconds||0)-(a.created_at?.seconds||0));
+    const pending=adminStories.filter(s=>s.status==='Pending').length;
+    const badge=$('admin-sidebar-voice-count'); if(badge)badge.textContent=String(pending);
+    drawAdmin();
+  }catch(error){console.error('Voices admin listing failed:',error);$('voices-admin-rows').innerHTML='<tr><td colspan="6" class="voices-admin-empty">Could not load submissions. Confirm that the updated Firestore rules are deployed and you are signed in as an Admin.</td></tr>';}
+}
+function drawAdmin(){
+  if(!$('voices-admin-rows'))return;
+  const search=$('voices-admin-search').value.trim().toLowerCase(),status=$('voices-admin-status').value;
+  const filtered=adminStories.filter(s=>(status==='all'||s.status===status)&&[s.name,s.email,s.title,s.story,s.department,s.member_type,s.club_role,s.category,s.active_period].join(' ').toLowerCase().includes(search));
+  $('voices-admin-total').textContent=`${adminStories.length} total`;
+  $('voices-admin-pending').textContent=`${adminStories.filter(s=>s.status==='Pending').length} pending`;
+  $('voices-admin-published').textContent=`${adminStories.filter(s=>s.status==='Published').length} published`;
+  $('voices-admin-visible').textContent=`${filtered.length} matching records`;
+  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));adminPage=Math.min(adminPage,pages);
+  const rows=filtered.slice((adminPage-1)*PAGE_SIZE,adminPage*PAGE_SIZE);
+  const action=(s,act,label,cls='')=>`<button type="button" class="voices-admin-action ${cls}" data-voices-act="${act}" data-id="${esc(s.id)}">${label}</button>`;
+  $('voices-admin-rows').innerHTML=rows.map(s=>`<tr>
+    <td><div class="voices-admin-person"><div class="voice-avatar">${/^data:image\/jpeg;base64,/.test(s.photo||'')?`<img src="${esc(s.photo)}" alt="">`:esc(String(s.name||'?').trim().slice(0,1).toUpperCase())}</div><div><strong>${esc(s.name)}</strong><small>${esc(s.member_type)} · ${esc(s.department)}</small></div></div></td>
+    <td><strong>${esc(s.title)}</strong><br><small>${esc(s.category)} · ${readingMinutes(s.story)} min read</small></td>
+    <td>${esc(s.club_role)}<br><small>${esc(s.active_period)}</small></td><td>${esc(s.email)}<br><small>${esc(s.phone||'No phone provided')}</small></td>
+    <td><span class="voices-status ${esc(s.status)}">${esc(s.status)}</span>${s.featured?'<br><small style="color:#e6b34b">★ Featured</small>':''}<br><small>${esc(safeTimestamp(s.created_at))}</small></td>
+    <td>${action(s,'view','<i class="fa-solid fa-eye"></i> View')}${s.status==='Published'?action(s,'unpublish','<i class="fa-solid fa-eye-slash"></i> Unpublish'):action(s,'publish','<i class="fa-solid fa-check"></i> Approve / Publish','approve')}${s.status==='Pending'?action(s,'reject','<i class="fa-solid fa-ban"></i> Reject','reject'):''}${s.status==='Published'?action(s,'feature',s.featured?'<i class="fa-solid fa-star"></i> Unfeature':'<i class="fa-regular fa-star"></i> Feature','feature'):''}${action(s,'edit','<i class="fa-solid fa-pen"></i> Edit')}${action(s,'delete','<i class="fa-solid fa-trash"></i> Delete','delete')}</td>
+  </tr>`).join('')||'<tr><td colspan="6" class="voices-admin-empty">No story submissions match your search.</td></tr>';
+  $('voices-admin-page-summary').textContent=filtered.length?`Showing ${(adminPage-1)*PAGE_SIZE+1}–${Math.min(adminPage*PAGE_SIZE,filtered.length)} of ${filtered.length} records`:'Showing 0 records';
+  $('voices-admin-page-controls').innerHTML=`<button type="button" data-voices-page="${adminPage-1}" ${adminPage<=1?'disabled':''}>Previous</button>${Array.from({length:pages},(_,i)=>i+1).map(n=>`<button type="button" data-voices-page="${n}" class="${n===adminPage?'active':''}">${n}</button>`).join('')}<button type="button" data-voices-page="${adminPage+1}" ${adminPage>=pages?'disabled':''}>Next</button>`;
+}
+function publicProjection(s,featured=s.featured||false){
+  return {name:s.name,department:s.department,member_type:s.member_type,club_role:s.club_role,active_period:s.active_period,category:s.category,title:s.title,story:s.story,photo:s.photo||'',facebook:httpsUrl(s.facebook),linkedin:httpsUrl(s.linkedin),featured:!!featured,published_at:serverTimestamp(),created_at:s.created_at||serverTimestamp()};
+}
+function openAdminStory(s,readOnly=false){
+  const root=$('voices-admin-modal-root');
+  root.innerHTML=`<div class="voices-admin-modal"><section class="voices-admin-modal-card" role="dialog" aria-modal="true"><h3>${readOnly?'Review submitted story':'Edit submitted story'}</h3><div class="voices-admin-edit-grid">
+    <label>Author name<input name="name" value="${esc(s.name)}" ${readOnly?'readonly':''}></label>
+    <label>Email (private)<input name="email" value="${esc(s.email)}" ${readOnly?'readonly':''}></label>
+    <label>Department<input name="department" value="${esc(s.department)}" ${readOnly?'readonly':''}></label>
+    <label>Member category<input name="member_type" value="${esc(s.member_type)}" ${readOnly?'readonly':''}></label>
+    <label>Club role<input name="club_role" value="${esc(s.club_role)}" ${readOnly?'readonly':''}></label>
+    <label>Active period<input name="active_period" value="${esc(s.active_period)}" ${readOnly?'readonly':''}></label>
+    <label>Experience category<select name="category" ${readOnly?'disabled':''}>${CATEGORIES.map(c=>`<option ${s.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+    <label>Story title<input name="title" value="${esc(s.title)}" ${readOnly?'readonly':''}></label>
+    <label style="grid-column:1/-1">Full story<textarea name="story" ${readOnly?'readonly':''}>${esc(s.story)}</textarea></label>
+    <label>Facebook URL<input name="facebook" value="${esc(s.facebook)}" ${readOnly?'readonly':''}></label>
+    <label>LinkedIn URL<input name="linkedin" value="${esc(s.linkedin)}" ${readOnly?'readonly':''}></label>
+  </div><div class="voices-admin-modal-actions"><button type="button" class="admin-mini-secondary" data-voices-modal-close>Close</button>${readOnly?'': '<button type="button" class="admin-mini-primary" data-voices-save-edit>Save changes</button>'}</div></section></div>`;
+  root.querySelector('[data-voices-modal-close]').onclick=()=>root.innerHTML='';
+  if(!readOnly)root.querySelector('[data-voices-save-edit]').onclick=async e=>{
+    const btn=e.currentTarget;btn.disabled=true;
+    try{
+      const value=name=>root.querySelector(`[name="${name}"]`).value.trim();
+      const data={name:value('name'),email:value('email').toLowerCase(),department:value('department'),member_type:value('member_type'),club_role:value('club_role'),active_period:value('active_period'),category:value('category'),title:value('title'),story:value('story'),facebook:value('facebook'),linkedin:value('linkedin'),updated_at:serverTimestamp()};
+      if(data.name.length<2||data.title.length<8||data.story.length<100||!/^\S+@\S+\.\S+$/.test(data.email))throw new Error('Please provide a valid name, email, title and story (minimum 100 characters).');
+      if([data.facebook,data.linkedin].some(v=>v&&!/^https:\/\//i.test(v)))throw new Error('Social profile links must start with https://');
+      const batch=writeBatch(db);batch.update(doc(db,'experienceSubmissions',s.id),data);
+      if(s.status==='Published')batch.set(doc(db,'publicExperienceStories',s.id),publicProjection({...s,...data},s.featured));
+      await batch.commit();root.innerHTML='';toast('Story updated successfully.','success');await loadAdmin();await loadPublicStories();
+    }catch(error){console.error(error);toast(error.message||'Could not update story.','error');btn.disabled=false;}
+  };
+}
+function exportAdminCsv(){
+  const cols=['name','email','phone','department','member_type','club_role','active_period','category','title','story','status','created_at'];
+  const csv=[cols.join(','),...adminStories.map(s=>cols.map(k=>`"${String(k==='created_at'?safeTimestamp(s[k]):s[k]??'').replace(/"/g,'""').replace(/\r?\n/g,' ')}"`).join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BUBTDC-Voices-of-BUBTDC-Submissions.csv';a.click();URL.revokeObjectURL(url);
+}
+function copyAdminSheets(){
+  const cols=['name','email','phone','department','member_type','club_role','active_period','category','title','status'];
+  const tsv=[cols.join('\t'),...adminStories.map(s=>cols.map(k=>String(s[k]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n');
+  const task=navigator.clipboard?.writeText?.(tsv);
+  if(!task)return toast('Clipboard access is unavailable.','error');
+  task.then(()=>toast('Story submissions copied for Google Sheets.','success')).catch(()=>toast('Clipboard access is unavailable.','error'));
+}
+adminPanel?.addEventListener('click',async e=>{
+  const button=e.target.closest('button');if(!button)return;
+  if(button.dataset.voicesPage){adminPage=Number(button.dataset.voicesPage);drawAdmin();return;}
+  const act=button.dataset.voicesAct;
+  if(act==='reload')return loadAdmin();
+  if(act==='reset'){$('voices-admin-search').value='';$('voices-admin-status').value='all';adminPage=1;drawAdmin();return;}
+  if(act==='search'){adminPage=1;drawAdmin();return;}
+  if(act==='export')return exportAdminCsv();
+  if(act==='copy')return copyAdminSheets();
+  const story=adminStories.find(s=>s.id===button.dataset.id);if(!story)return;
+  if(act==='view')return openAdminStory(story,true);
+  if(act==='edit')return openAdminStory(story,false);
+  if(act==='delete'&&!confirm(`Permanently delete the story submitted by ${story.name}?`))return;
+  if(act==='reject'&&!confirm(`Reject the story “${story.title}”? It will not appear publicly.`))return;
+  if(act==='unpublish'&&!confirm(`Unpublish “${story.title}” from the public Stories page?`))return;
+  button.disabled=true;
+  try{
+    const batch=writeBatch(db);
+    const source=doc(db,'experienceSubmissions',story.id),publicRef=doc(db,'publicExperienceStories',story.id);
+    if(act==='publish'){
+      batch.update(source,{status:'Published',featured:!!story.featured,reviewed_at:serverTimestamp(),published_at:serverTimestamp()});
+      batch.set(publicRef,publicProjection(story,story.featured));
+    }else if(act==='unpublish'){
+      batch.update(source,{status:'Unpublished',unpublished_at:serverTimestamp()});batch.delete(publicRef);
+    }else if(act==='reject'){
+      batch.update(source,{status:'Rejected',rejected_at:serverTimestamp()});batch.delete(publicRef);
+    }else if(act==='feature'){
+      batch.update(source,{featured:!story.featured,featured_updated_at:serverTimestamp()});
+      batch.update(publicRef,{featured:!story.featured});
+    }else if(act==='delete'){
+      batch.delete(source);batch.delete(publicRef);
+    }else return;
+    await batch.commit();toast('Story management changes saved.','success');await loadAdmin();await loadPublicStories();
+  }catch(error){console.error('Story moderation failed:',error);toast('Could not save changes. Please check Admin access and deployed Firestore rules.','error');button.disabled=false;}
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-admin-panel="voices"]'))loadAdmin();});
+
+loadPublicStories();
+
+</script>
 </body>
 </html>
 

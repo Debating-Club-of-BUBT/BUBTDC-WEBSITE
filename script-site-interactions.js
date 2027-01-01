@@ -813,3 +813,17 @@ crossfade(item.url);
 
   }
 
+
+// Stories has its own address (#stories), so it survives refresh and can be shared.
+(() => {
+  const go = window.navigate;
+  window.navigate = page => {
+    if (!document.getElementById('view-' + page) && page !== 'alumni') return;
+    go(page);
+    if (page === 'stories') history.replaceState(null, '', '#stories');
+    else if (location.hash === '#stories') history.replaceState(null, '', location.pathname + location.search);
+  };
+  const open = () => { if (location.hash === '#stories') window.navigate('stories'); };
+  window.addEventListener('load', open);
+  window.addEventListener('hashchange', open);
+})();
