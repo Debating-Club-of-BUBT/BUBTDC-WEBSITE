@@ -2,6 +2,8 @@
   const C = window.bubtdcContent, $ = s => document.querySelector(s);
   const OPEN = { events: 'data-event-open', gallery: 'data-gallery-open', stories: 'data-story-read' };
   const parse = () => { const m = location.pathname.match(/^\/(events|committee|alumni|stories|gallery)\/([^/]+)\/?$/); if (!m) return null; try { return { type: m[1], slug: decodeURIComponent(m[2]) }; } catch (_) { return { type: m[1], slug: '' }; } };
+  const q = new URLSearchParams(location.search).get('item'), s = location.pathname.match(/^\/(events|committee|alumni|stories|gallery)\/?$/);
+  if (q && s) history.replaceState(null, '', `/${s[1]}/${encodeURIComponent(q)}`);
   const cache = {};
   const load = t => cache[t] || (cache[t] = C.list(t).catch(e => { delete cache[t]; throw e; }));
   let run = 0;
