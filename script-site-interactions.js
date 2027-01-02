@@ -722,6 +722,7 @@ crossfade(item.url);
         'stories',
         'gallery',
         'contact',
+        'portal',
         'student',
         'committee-portal',
         'admin'
@@ -814,16 +815,70 @@ crossfade(item.url);
   }
 
 
-// Stories has its own address (#stories), so it survives refresh and can be shared.
+// Clean URL routing (History API). window.navigate() stays the only entry point.
 (() => {
-  const go = window.navigate;
-  window.navigate = page => {
-    if (!document.getElementById('view-' + page) && page !== 'alumni') return;
-    go(page);
-    if (page === 'stories') history.replaceState(null, '', '#stories');
-    else if (location.hash === '#stories') history.replaceState(null, '', location.pathname + location.search);
+  const ORIGIN = 'https://www.bubtdc.com';
+  const NAME = 'Debating Club of BUBT';
+  const PAGES = {
+    home: ['/', NAME + ' - Bangladesh University of Business and Technology', 'Official website of the Debating Club of BUBT: events, committee, gallery and membership for debaters at Bangladesh University of Business and Technology.'],
+    events: ['/events', 'Events | ' + NAME, 'Debates, workshops and competitions organised by the Debating Club of BUBT.'],
+    committee: ['/committee', 'Committee | ' + NAME, 'Meet the committee of the Debating Club of BUBT.'],
+    alumni: ['/alumni', 'Alumni | ' + NAME, 'The BUBTDC alumni directory and alumni registration.'],
+    stories: ['/stories', 'Stories | ' + NAME, 'Experiences shared by members and alumni of the Debating Club of BUBT.'],
+    gallery: ['/gallery', 'Gallery | ' + NAME, 'Photos and albums from Debating Club of BUBT activities.'],
+    contact: ['/contact', 'Contact | ' + NAME, 'Get in touch with the Debating Club of BUBT.'],
+    portal: ['/membership', 'Membership | ' + NAME, 'Apply to join the Debating Club of BUBT.'],
+    student: ['/login', 'Student Login | ' + NAME, 'Sign in to the BUBTDC member portal.']
   };
-  const open = () => { if (location.hash === '#stories') window.navigate('stories'); };
-  window.addEventListener('load', open);
-  window.addEventListener('hashchange', open);
+  const show = window.navigate;
+  const clean = path => path.toLowerCase().replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
+  const viewFor = path => Object.keys(PAGES).find(k => PAGES[k][0] === clean(path)) || 'home';
+
+  function setMeta(page) {
+    const [path, title, description] = PAGES[page] || PAGES.student;
+    const set = (selector, attr, value) => document.querySelector(selector)?.setAttribute(attr, value);
+    document.title = title;
+    set('meta[name="description"]', 'content', description);
+    set('meta[property="og:title"]', 'content', title);
+    set('meta[property="og:description"]', 'content', description);
+    set('meta[property="og:url"]', 'content', ORIGIN + path);
+    set('link[rel="canonical"]', 'href', ORIGIN + path);
+    set('meta[name="robots"]', 'content', path === '/login' ? 'noindex, follow' : 'index, follow');
+  }
+
+  window.navigate = (page, { fromHistory = false } = {}) => {
+    if (page === 'membership') page = 'portal';
+    if (page === 'login') page = 'student';
+    if ((page === 'admin' || page === 'admin-profile') && !window.__bubtdcAdminAuthenticated) page = 'student';
+    if (!document.getElementById('view-' + page)) return;
+    show(page);
+    const path = (PAGES[page] || PAGES.student)[0]; // protected views share /login
+    if (!fromHistory && clean(location.pathname) !== path) history.pushState(null, '', path);
+    setMeta(page);
+  };
+
+  // Real links: plain clicks stay in the app, Ctrl/Cmd/Shift clicks open a new tab.
+  window.addEventListener('click', event => {
+    if (!event.target.closest?.('a[data-route]')) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) event.stopImmediatePropagation();
+    else event.preventDefault();
+  }, true);
+
+  const sync = () => window.navigate(viewFor(location.pathname), { fromHistory: true });
+  window.addEventListener('popstate', sync);
+
+  // Runs after the module scripts, so the script-built Alumni view exists.
+  document.addEventListener('DOMContentLoaded', () => {
+    let path = clean(location.pathname);
+    if (location.hash === '#stories') path = '/stories';
+    const hash = location.hash === '#stories' ? '' : location.hash;
+    const known = PAGES[viewFor(path)][0];
+    history.replaceState(null, '', known + location.search + hash);
+    if (known !== '/') sync();
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#stories') return;
+    history.replaceState(null, '', '/stories');
+    sync();
+  });
 })();

@@ -7,11 +7,14 @@
 
 <title>Debating Club of BUBT - Bangladesh University of Business and Technology</title>
 <meta name="description" content="Official website of the Debating Club of BUBT: events, committee, gallery and membership for debaters at Bangladesh University of Business and Technology.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.bubtdc.com/">
+<meta property="og:url" content="https://www.bubtdc.com/">
 <meta name="theme-color" content="#086b9e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Debating Club of BUBT">
 <meta property="og:description" content="Events, committee, gallery and membership of the Debating Club of BUBT.">
-<meta property="og:image" content="https://bubtdc.vercel.app/assets/Logo/logo-512.png">
+<meta property="og:image" content="https://www.bubtdc.com/assets/Logo/logo-512.png">
 
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -19,9 +22,9 @@
 <script>
 /* Old links (#register=, #ticket=, #scan) now live on their own light pages: jump there before the site loads. */
 (function(){var h=location.hash,m;if(!h)return;
-if(m=h.match(/^#ticket=([A-Z2-7]{24})$/)){location.replace('register.html#ticket='+m[1]);}
-else if(m=h.match(/^#register=([^&]+)(?:&role=([a-z_]+))?/)){location.replace('register.html?event='+m[1]+(m[2]?'&role='+m[2]:''));}
-else if(h==='#scan'){location.replace('scan.html');}})();
+if(m=h.match(/^#ticket=([A-Z2-7]{24})$/)){location.replace('/register.html#ticket='+m[1]);}
+else if(m=h.match(/^#register=([^&]+)(?:&role=([a-z_]+))?/)){location.replace('/register.html?event='+m[1]+(m[2]?'&role='+m[2]:''));}
+else if(h==='#scan'){location.replace('/scan.html');}})();
 </script>
 <script>try{if(localStorage.getItem('color-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}</script>
 <style id="site-loader-css">
@@ -47,15 +50,15 @@ html:not(.dark) #site-loader .sl-name{color:#0f172a}html:not(.dark) #site-loader
 </style>
 <noscript><style>#site-loader{display:none!important}</style></noscript>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
-<link rel="apple-touch-icon" href="assets/Logo/logo-192.png">
+<link rel="apple-touch-icon" href="/assets/Logo/logo-192.png">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var __mt=JSON.parse(localStorage.getItem('bubtdc_maintenance_cache_v1')||'null');if(__mt&&__mt.state&&__mt.state.enabled&&Date.now()-__mt.at<600000){document.documentElement.classList.add('bdc-mt-boot');setTimeout(function(){document.documentElement.classList.remove('bdc-mt-boot')},6000)}}catch(e){}</script>
-<script src="script-maintenance-view.js?v=20261206" defer></script>
+<script src="/script-maintenance-view.js?v=20261206" defer></script>
 
 
 
@@ -464,17 +467,17 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 <!-- EmailJS SDK -->
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
-<script type="text/javascript" src="script-emailjs-init.js" defer></script>
+<script type="text/javascript" src="/script-emailjs-init.js" defer></script>
 
 <!-- Tailwind utilities, pre-compiled (see docs/dev-notes/TAILWIND-BUILD.md). No runtime compiler = faster on phones. -->
-<link rel="stylesheet" href="style-tailwind.css?v=20261227i">
+<link rel="stylesheet" href="/style-tailwind.css?v=20261227i">
 
-<link rel="stylesheet" href="style.css?v=20261227i">
-<link rel="stylesheet" href="style-polish.css?v=20261231b">
-<link rel="stylesheet" href="style-maintenance.css?v=20261227i">
-<link rel="stylesheet" href="style-tickets.css?v=20261227i">
-<link rel="stylesheet" href="style-mobile.css?v=20261227i">
-<link rel="stylesheet" href="style-event-cards.css?v=20261227i">
+<link rel="stylesheet" href="/style.css?v=20261227i">
+<link rel="stylesheet" href="/style-polish.css?v=20261231b">
+<link rel="stylesheet" href="/style-maintenance.css?v=20261227i">
+<link rel="stylesheet" href="/style-tickets.css?v=20261227i">
+<link rel="stylesheet" href="/style-mobile.css?v=20261227i">
+<link rel="stylesheet" href="/style-event-cards.css?v=20261227i">
 
 
 <!-- Flat Navigation with Mobile Menu -->
@@ -484,7 +487,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
     <div class="nav-logo-box">
       <img
-        src="./assets/Logo/logo-192.png"
+        src="/./assets/Logo/logo-192.png"
         alt="DC Logo"
         onerror="handleLogoError(this)"
       >
@@ -498,13 +501,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   </div>
 
   <div class="nav-center" id="main-nav-links">
-    <a onclick="navigate('home')" id="nav-home" class="nav-link active-link">Home</a>
-    <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
-    <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
-    <a onclick="navigate('alumni')" id="nav-alumni" class="nav-link">Alumni</a>
-    <a onclick="navigate('stories')" id="nav-stories" class="nav-link">Stories</a>
-    <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
-    <a onclick="navigate('contact')" id="nav-contact" class="nav-link">Contact</a>
+    <a href="/" data-route onclick="navigate('home')" id="nav-home" class="nav-link active-link">Home</a>
+    <a href="/events" data-route onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
+    <a href="/committee" data-route onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
+    <a href="/alumni" data-route onclick="navigate('alumni')" id="nav-alumni" class="nav-link">Alumni</a>
+    <a href="/stories" data-route onclick="navigate('stories')" id="nav-stories" class="nav-link">Stories</a>
+    <a href="/gallery" data-route onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
+    <a href="/contact" data-route onclick="navigate('contact')" id="nav-contact" class="nav-link">Contact</a>
   </div>
 
   <div class="nav-right">
@@ -600,7 +603,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   <!-- Mobile Dropdown Menu -->
   <div id="mobile-menu" class="mobile-menu">
 
-    <a
+    <a href="/" data-route
       onclick="navigate('home')"
       id="mob-nav-home"
       class="mobile-link active-link"
@@ -609,7 +612,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       Home
     </a>
 
-    <a
+    <a href="/events" data-route
       onclick="navigate('events')"
       id="mob-nav-events"
       class="mobile-link"
@@ -618,7 +621,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       Events
     </a>
 
-    <a
+    <a href="/committee" data-route
       onclick="navigate('committee')"
       id="mob-nav-committee"
       class="mobile-link"
@@ -627,11 +630,11 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       Committee
     </a>
 
-    <a onclick="navigate('alumni')" id="mob-nav-alumni" class="mobile-link"><i class="fa-solid fa-user-graduate" style="margin-right:8px;"></i> Alumni</a>
+    <a href="/alumni" data-route onclick="navigate('alumni')" id="mob-nav-alumni" class="mobile-link"><i class="fa-solid fa-user-graduate" style="margin-right:8px;"></i> Alumni</a>
 
-    <a onclick="navigate('stories')" id="mob-nav-stories" class="mobile-link"><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i> Stories</a>
+    <a href="/stories" data-route onclick="navigate('stories')" id="mob-nav-stories" class="mobile-link"><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i> Stories</a>
 
-    <a
+    <a href="/gallery" data-route
       onclick="navigate('gallery')"
       id="mob-nav-gallery"
       class="mobile-link"
@@ -640,7 +643,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       Gallery
     </a>
 
-    <a
+    <a href="/contact" data-route
       onclick="navigate('contact')"
       id="mob-nav-contact"
       class="mobile-link"
@@ -718,7 +721,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <div class="hero-moments-top"><strong>Club moments</strong><span id="hero-slide-counter" class="swap" aria-live="polite">1 / 1</span></div>
       <h2 id="hero-moment-title" class="swap"></h2>
       <p id="hero-moment-desc" class="swap"></p>
-      <div class="hero-moments-foot"><span class="hero-moment-date swap" id="hero-moment-date"></span><span class="hero-moments-actions"><a onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
+      <div class="hero-moments-foot"><span class="hero-moment-date swap" id="hero-moment-date"></span><span class="hero-moments-actions"><a href="/gallery" data-route onclick="navigate('gallery')" tabindex="0" role="link">Open gallery</a><button type="button" id="hero-moments-prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="hero-moments-next" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button></span></div>
     </aside>
     <div class="hero-controls" aria-label="Homepage photo controls">
       <div class="hero-progress" id="hero-dots" aria-label="Select homepage photo"></div>
@@ -863,7 +866,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <div class="vc-card">
 
         <img loading="lazy" decoding="async"
-          src="assets/Home/vc%20bubt.jpg"
+          src="/assets/Home/vc%20bubt.jpg"
           alt="VC"
           class="vc-avatar"
           onerror="this.src='https://via.placeholder.com/150'"
@@ -934,7 +937,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
           >
 
             <img loading="lazy" decoding="async"
-              src="assets/Home/chief%20moderator%20bubtdc.jpg"
+              src="/assets/Home/chief%20moderator%20bubtdc.jpg"
               style="
                 width:60px;
                 height:60px;
@@ -1004,7 +1007,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
           >
 
             <img loading="lazy" decoding="async"
-              src="assets/Home/deputy%20chief%20moderator%20bubtdc.jpg"
+              src="/assets/Home/deputy%20chief%20moderator%20bubtdc.jpg"
               style="
                 width:60px;
                 height:60px;
@@ -1075,7 +1078,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
           >
 
             <img loading="lazy" decoding="async"
-              src="assets/Home/moderator%20bubtdc.jpg"
+              src="/assets/Home/moderator%20bubtdc.jpg"
               style="
                 width:60px;
                 height:60px;
@@ -1252,7 +1255,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </details>
         <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>How do I become a member?</summary>
-          <div class="home-faq-answer"><p>Choose <strong>Join the Club</strong> to open the membership portal. Complete the registration form, verify your email, sign in, and follow the profile and payment instructions shown on the website.</p><a class="home-faq-inline-link" href="#" onclick="navigate('portal');return false;">Go to membership portal <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+          <div class="home-faq-answer"><p>Choose <strong>Join the Club</strong> to open the membership portal. Complete the registration form, verify your email, sign in, and follow the profile and payment instructions shown on the website.</p><a href="/membership" data-route class="home-faq-inline-link" onclick="navigate('portal');return false;">Go to membership portal <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
         </details>
         <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>Which payment methods are available for membership?</summary>
@@ -1260,7 +1263,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </details>
         <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>How can I join an event or workshop?</summary>
-          <div class="home-faq-answer"><p>Open the Events section, choose an event, and select <strong>View event details</strong>. Read the event information and use its registration option if registration is available.</p><a class="home-faq-inline-link" href="#" onclick="navigate('events');return false;">Explore events <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+          <div class="home-faq-answer"><p>Open the Events section, choose an event, and select <strong>View event details</strong>. Read the event information and use its registration option if registration is available.</p><a href="/events" data-route class="home-faq-inline-link" onclick="navigate('events');return false;">Explore events <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
         </details>
         <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>What activities does the club organize?</summary>
@@ -1268,7 +1271,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
         </details>
         <details class="home-faq-item" name="bubtdc-home-faq">
           <summary>How can I get help with membership or registration?</summary>
-          <div class="home-faq-answer"><p>Visit the Contact section on this website and get in touch with the club team for assistance.</p><a class="home-faq-inline-link" href="#" onclick="navigate('contact');return false;">Contact the club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+          <div class="home-faq-answer"><p>Visit the Contact section on this website and get in touch with the club team for assistance.</p><a href="/contact" data-route class="home-faq-inline-link" onclick="navigate('contact');return false;">Contact the club <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
         </details>
       </div>
     </div>
@@ -1416,8 +1419,8 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <aside class="membership-brand-panel" aria-label="Debating Club of BUBT membership information">
       <div class="membership-brand-sticky">
       <div class="membership-brand-top">
-        <a class="membership-brand-logo" href="#home" onclick="navigate('home');return false;" aria-label="Debating Club of BUBT home">
-          <img src="./assets/Logo/bubtdc-membership-logo.png" alt="Debating Club of BUBT logo" width="260" height="228" loading="eager" decoding="async">
+        <a href="/" data-route class="membership-brand-logo" onclick="navigate('home');return false;" aria-label="Debating Club of BUBT home">
+          <img src="/./assets/Logo/bubtdc-membership-logo.png" alt="Debating Club of BUBT logo" width="260" height="228" loading="eager" decoding="async">
         </a>
         <span class="membership-brand-star" aria-hidden="true"><i class="fa-regular fa-star"></i></span>
       </div>
@@ -1877,7 +1880,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     <input type="radio" name="payment_method" value="Cash" checked>
     <div class="pay-content payment-choice-content payment-choice-content--cash">
       <span class="payment-method-symbol payment-method-symbol--cash" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="assets/Payments/cash-mark.svg" alt="" width="30" height="30">
+        <img loading="lazy" decoding="async" src="/assets/Payments/cash-mark.svg" alt="" width="30" height="30">
       </span>
       <span class="payment-choice-label">Cash (Booth)</span>
     </div>
@@ -1998,8 +2001,8 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       <!-- ======================================= -->
       <div id="student-login-panel" class="member-signin-shell" role="region" aria-label="Secure account login">
   <section class="member-signin-brand">
-    <a class="member-signin-logo" href="#home" onclick="navigate('home'); return false;" aria-label="Debating Club of BUBT home">
-      <img loading="lazy" decoding="async" src="./assets/Logo/logo-512.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
+    <a href="/" data-route class="member-signin-logo" onclick="navigate('home'); return false;" aria-label="Debating Club of BUBT home">
+      <img loading="lazy" decoding="async" src="/./assets/Logo/logo-512.png" alt="Debating Club of BUBT" onerror="handleLogoError(this)">
     </a>
     <div class="member-signin-brand-copy">
 <h2>Welcome<br>back.</h2>
@@ -2166,7 +2169,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
               >
 
                 <img loading="lazy" decoding="async"
-                  src="./assets/Logo/logo-512.png"
+                  src="/./assets/Logo/logo-512.png"
                   alt="Debating Club of BUBT"
                   onerror="handleLogoError(this)"
                 >
@@ -2776,7 +2779,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
           <div class="committee-hero-card">
             <div class="committee-avatar-wrap">
-              <div class="nav-logo-box" style="width:72px;height:72px;border-radius:50%;padding:5px;"><img loading="lazy" decoding="async" src="./assets/Logo/logo-512.png" alt="Club logo" onerror="handleLogoError(this)"></div>
+              <div class="nav-logo-box" style="width:72px;height:72px;border-radius:50%;padding:5px;"><img loading="lazy" decoding="async" src="/./assets/Logo/logo-512.png" alt="Club logo" onerror="handleLogoError(this)"></div>
               <div>
                 <span class="committee-badge"><i class="fa-solid fa-shield-halved"></i> Verified Committee</span>
                 <h3 style="font-size:1.35rem;color:var(--text-main);margin-top:.55rem;">Leadership Portal</h3>
@@ -3845,7 +3848,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   </section>
 
   <section class="voices-form-shell" id="voices-submit-form" aria-label="Share your experience">
-    <aside class="voices-form-intro"><div><div class="voices-brand"><img src="assets/Logo/logo-96.png" alt="Debating Club of BUBT logo"><div><span>DEBATING CLUB OF BUBT</span><strong>Voices of BUBTDC</strong></div></div><h2>Your experience deserves to be heard.</h2><p>Whether you are a current member, an alumnus, a volunteer or someone who took part in a BUBTDC event, you can share what this community has meant to you.</p></div><div class="voices-form-note"><i class="fa-solid fa-circle-info"></i><span>No account or login is required. Your submission will remain private until it has been reviewed and approved by the BUBTDC team.</span></div></aside>
+    <aside class="voices-form-intro"><div><div class="voices-brand"><img src="/assets/Logo/logo-96.png" alt="Debating Club of BUBT logo"><div><span>DEBATING CLUB OF BUBT</span><strong>Voices of BUBTDC</strong></div></div><h2>Your experience deserves to be heard.</h2><p>Whether you are a current member, an alumnus, a volunteer or someone who took part in a BUBTDC event, you can share what this community has meant to you.</p></div><div class="voices-form-note"><i class="fa-solid fa-circle-info"></i><span>No account or login is required. Your submission will remain private until it has been reviewed and approved by the BUBTDC team.</span></div></aside>
     <div class="voices-form-panel"><span class="voices-eyebrow">ADD YOUR CHAPTER</span><h2>Share Your Experience</h2><p>Complete the form below. Fields marked with * are required.</p>
       <div id="voices-submit-success" class="voices-success" role="status" aria-live="polite"><i class="fa-solid fa-circle-check"></i> Thank you for sharing your story. Your submission has been received and is awaiting review by the BUBTDC team.</div>
       <form id="voices-form" class="voices-form-grid" novalidate>
@@ -3873,10 +3876,10 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <div id="voices-detail-root"></div></div>
 
 <footer class="footer-custom print-hidden"><div class="ft">
-<div class="ft-brand"><img src="./assets/Logo/logo-512.png" alt="Debating Club of BUBT">
+<div class="ft-brand"><img src="/./assets/Logo/logo-512.png" alt="Debating Club of BUBT">
 <p>Debating Club of BUBT is a student community at Bangladesh University of Business and Technology, active since 2011, dedicated to debating, public speaking, critical thinking and student leadership.</p></div>
-<div class="ft-cols"><div><h4>Pages</h4><ul><li><a href="#home" onclick="navigate(&#39;home&#39;); return false;">Home</a></li><li><a href="#events" onclick="navigate(&#39;events&#39;); return false;">Events</a></li><li><a href="#committee" onclick="navigate(&#39;committee&#39;); return false;">Committee</a></li><li><a href="#gallery" onclick="navigate(&#39;gallery&#39;); return false;">Gallery</a></li><li><a href="#contact" onclick="navigate(&#39;contact&#39;); return false;">Contact</a></li></ul></div>
-<div><h4>Community</h4><ul><li><a href="#membership" onclick="navigate('portal'); return false;">Join The Club</a></li><li><a href="#events" onclick="navigate(&#39;events&#39;); return false;">Upcoming Events</a></li><li><a href="#our-achievements" onclick="navigateToHomeSection('our-achievements'); return false;">Activities</a></li><li><a href="#contact" onclick="navigate(&#39;contact&#39;); return false;">Support</a></li></ul></div>
+<div class="ft-cols"><div><h4>Pages</h4><ul><li><a href="/" data-route onclick="navigate(&#39;home&#39;); return false;">Home</a></li><li><a href="/events" data-route onclick="navigate(&#39;events&#39;); return false;">Events</a></li><li><a href="/committee" data-route onclick="navigate(&#39;committee&#39;); return false;">Committee</a></li><li><a href="/gallery" data-route onclick="navigate(&#39;gallery&#39;); return false;">Gallery</a></li><li><a href="/contact" data-route onclick="navigate(&#39;contact&#39;); return false;">Contact</a></li></ul></div>
+<div><h4>Community</h4><ul><li><a href="/membership" data-route onclick="navigate('portal'); return false;">Join The Club</a></li><li><a href="/events" data-route onclick="navigate(&#39;events&#39;); return false;">Upcoming Events</a></li><li><a href="#our-achievements" onclick="navigateToHomeSection('our-achievements'); return false;">Activities</a></li><li><a href="/contact" data-route onclick="navigate(&#39;contact&#39;); return false;">Support</a></li></ul></div>
 <div><h4>Reach Us</h4><b>Debating Club of BUBT</b><p>Bangladesh University of Business and Technology</p><a href="mailto:debatingclub@bubt.edu.bd">debatingclub@bubt.edu.bd</a></div>
 <div><h4>Follow</h4><ul><li><a href="https://www.facebook.com/DebatingClubofBUBT" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a></li><li><a href="https://github.com/Debating-Club-of-BUBT/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a></li></ul></div></div>
 <div class="ft-end"><span>&copy; 2026 Debating Club of BUBT. All rights reserved.</span><button type="button" onclick="window.scrollTo(0,0)">Back to top &uarr;</button></div></div></footer>
@@ -4176,20 +4179,20 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- MAIN WEBSITE JAVASCRIPT -->
 <!-- ========================================== -->
-<script src="script-site-interactions.js?v=30"></script>
-<script src="script-ticker-fix.js"></script>
-<script src="script-ux-polish.js"></script>
+<script src="/script-site-interactions.js?v=31"></script>
+<script src="/script-ticker-fix.js"></script>
+<script src="/script-ux-polish.js"></script>
 
 
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261230d"></script>
-<script type="module" src="script-maintenance.js?v=20261206"></script>
-<script src="assets/vendor/qrcode.min.js"></script>
-<script type="module" src="script-certificate.js?v=20261230d"></script>
-<script type="module" src="script-tickets-public.js?v=20261207"></script>
-<script type="module" src="script-tickets-admin.js?v=20261230b"></script>
+<script type="module" src="/script-firebase-portal.js?v=20261230d"></script>
+<script type="module" src="/script-maintenance.js?v=20261206"></script>
+<script src="/assets/vendor/qrcode.min.js"></script>
+<script type="module" src="/script-certificate.js?v=20261230d"></script>
+<script type="module" src="/script-tickets-public.js?v=20261207"></script>
+<script type="module" src="/script-tickets-admin.js?v=20261230b"></script>
 
 
 
@@ -4351,11 +4354,11 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 
 
-<script type="module" src="script-admin-auth-recovery.js"></script>
+<script type="module" src="/script-admin-auth-recovery.js"></script>
 
-<script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=31"></script>
+<script id="bubtdc-admin-pro-layout-js" src="/script-admin-pro-layout.js?v=31"></script>
 
-<script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
+<script id="bubtdc-legacy-member-activation-ui" src="/script-legacy-member-activation.js"></script>
 
 
 
@@ -4418,11 +4421,11 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 </div>
 
 
-<script src="script-bkash-payment-modal.js"></script>
+<script src="/script-bkash-payment-modal.js"></script>
 
 
 
-<script id="bubtdc-sticky-header-behaviour" src="script-sticky-header.js"></script>
+<script id="bubtdc-sticky-header-behaviour" src="/script-sticky-header.js"></script>
 
 
 
@@ -4442,7 +4445,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 
 
 
-<script id="bubtdc-home-faq-accordion-behavior" src="script-home-faq.js"></script>
+<script id="bubtdc-home-faq-accordion-behavior" src="/script-home-faq.js"></script>
 
 <script>
 (() => {
@@ -4587,11 +4590,11 @@ document.addEventListener('click', event => {
   }, 80);
 }, true);
 </script>
-<script src="script-analytics.js?v=27"></script>
-<script type="module" src="script-tracking.js?v=3"></script>
-<link rel="stylesheet" href="style-admin-itc.css?v=2">
-<link rel="stylesheet" href="style-theme-fix.css?v=28">
-<script type="module" src="script-alumni.js?v=34"></script>
+<script src="/script-analytics.js?v=27"></script>
+<script type="module" src="/script-tracking.js?v=3"></script>
+<link rel="stylesheet" href="/style-admin-itc.css?v=2">
+<link rel="stylesheet" href="/style-theme-fix.css?v=28">
+<script type="module" src="/script-alumni.js?v=34"></script>
 <script type="module" id="voices-script">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
