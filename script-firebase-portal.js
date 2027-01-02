@@ -470,6 +470,7 @@ const deleteDoc = limitWrite(raw_deleteDoc);
       resolve(user);
     });
   });
+  window.__bubtdcMemberAuthReady = memberAuthReadyPromise;
 
 
 
@@ -833,6 +834,8 @@ receipt_no: buildReceiptNumber(member)
   let heroMemberSlides = [];
   let adminProfileCache = {};
   let galleryItems = [];
+  let resolveInitialGalleryLoad = null;
+  window.__bubtdcGalleryReady = new Promise(resolve => { resolveInitialGalleryLoad = resolve; });
 
   // Public website content is published into dedicated, allowlisted Firestore
   // projection collections. Private member records are NEVER made public.
@@ -1979,11 +1982,15 @@ receipt_no: buildReceiptNumber(member)
       renderPublicGallery();
       renderAdminGallery();
       try { applySiteSettings(); } catch (_) {}
+      resolveInitialGalleryLoad?.(galleryItems);
+      resolveInitialGalleryLoad = null;
     } catch (error) {
       console.warn('Gallery load failed:', error);
       galleryItems = [];
       renderPublicGallery();
       renderAdminGallery();
+      resolveInitialGalleryLoad?.(galleryItems);
+      resolveInitialGalleryLoad = null;
     }
   }
 
@@ -2024,11 +2031,17 @@ receipt_no: buildReceiptNumber(member)
     }).join('');
   }
 
-  function openPublicGalleryDetail(albumId) {
-    const album = getGalleryAlbums().find(item => item.id === albumId);
+  function openPublicGalleryDetail(albumId, fromRoute = false) {
+    const album = getGalleryAlbums().find(item => String(item.id) === String(albumId));
     const list = $('public-gallery-list');
     const detail = $('public-gallery-detail');
     if (!album || !list || !detail) return;
+    if (fromRoute !== true && window.BUBTDCRouter) {
+      const slug = String(album.slug || album.title || album.id).normalize('NFKD').toLowerCase()
+        .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || String(album.id);
+      window.navigate(`/gallery/${encodeURIComponent(slug)}?id=${encodeURIComponent(album.id)}`);
+      return;
+    }
     $('public-gallery-detail-date').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatGalleryDate(album.date)} <span>•</span> ${album.images.length} ${album.images.length === 1 ? 'photo' : 'photos'}`;
     $('public-gallery-detail-title').textContent = album.title;
     $('public-gallery-detail-description').textContent = album.description || '';
@@ -2041,13 +2054,19 @@ receipt_no: buildReceiptNumber(member)
     detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function closePublicGalleryDetail() {
+  function closePublicGalleryDetail(fromRoute = false) {
     const list = $('public-gallery-list');
     const detail = $('public-gallery-detail');
     if (detail) detail.hidden = true;
     if (list) list.hidden = false;
+    if (fromRoute !== true && !window.__bubtdcRouteApplying && /^\/gallery\/[^/]+$/.test(window.location.pathname)) {
+      window.BUBTDCRouter?.closeDetail('/gallery');
+    }
     $('view-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  window.bubtdcGetGalleryAlbums = () => getGalleryAlbums();
+  window.bubtdcOpenGalleryById = (id, fromRoute = false) => openPublicGalleryDetail(id, fromRoute);
+  window.bubtdcCloseGalleryDetail = (fromRoute = false) => closePublicGalleryDetail(fromRoute === true);
 
   function renderAdminGallery() {
     const list = $('admin-gallery-list');
@@ -2636,6 +2655,10 @@ receipt_no: buildReceiptNumber(member)
   let committeeList = [];
   let unsubCommittee = null;
   const COMMITTEE_SESSION_KEY = "bubtdc_committee_session";
+  window.__bubtdcSessionKeys = {
+    committee: COMMITTEE_SESSION_KEY,
+    student: "bubtdc_student_session"
+  };
 
 
   // ==========================================
@@ -3477,6 +3500,8 @@ receipt_no: buildReceiptNumber(member)
     }
   }
 
+  window.committeeShowLogin = showCommitteeLogin;
+
   function showCommitteeRegistration() {
     $("committee-login-panel")?.classList.add("hidden-section");
     $("committee-registration-panel")?.classList.remove("hidden-section");
@@ -3580,6 +3605,11 @@ receipt_no: buildReceiptNumber(member)
       studentMember = null;
       localStorage.setItem(COMMITTEE_SESSION_KEY, normalized.id);
       showCommitteeDashboard(normalized);
+      if (window.BUBTDCRouter?.completeLogin) {
+        await window.BUBTDCRouter.completeLogin("committee");
+      } else {
+        window.navigate("committee-portal");
+      }
       showToast("Committee login successful!");
     } catch (e) {
       console.error("Committee login error:", e);
@@ -3619,6 +3649,7 @@ receipt_no: buildReceiptNumber(member)
     }
   }
   window.committeeRestoreSession = restoreCommitteeSession;
+  window.committeeShowRegistration = showCommitteeRegistration;
 
   $("open-committee-registration").onclick = () => showCommitteeRegistration();
   $("committee-registration-cancel").onclick = () => { $("committee-registration-form")?.reset(); showCommitteeLogin(); };
@@ -4094,7 +4125,11 @@ receipt_no: buildReceiptNumber(member)
           localStorage.removeItem(COMMITTEE_SESSION_KEY);
           studentMember = null;
           committeeMember = null;
-          window.navigate("admin");
+          if (window.BUBTDCRouter?.completeLogin) {
+            await window.BUBTDCRouter.completeLogin("admin");
+          } else {
+            window.navigate("admin");
+          }
           showToast("Administrator login successful!");
           return;
         }
@@ -4163,11 +4198,20 @@ receipt_no: buildReceiptNumber(member)
         studentMember = null;
         localStorage.setItem(COMMITTEE_SESSION_KEY, member.id);
         showCommitteeDashboard(member);
-        window.navigate("committee-portal");
+        if (window.BUBTDCRouter?.completeLogin) {
+          await window.BUBTDCRouter.completeLogin("committee");
+        } else {
+          window.navigate("committee-portal");
+        }
       } else {
         committeeMember = null;
         localStorage.setItem(STUDENT_SESSION_KEY, member.id);
         showStudentDashboard(member);
+        if (window.BUBTDCRouter?.completeLogin) {
+          await window.BUBTDCRouter.completeLogin("student");
+        } else {
+          window.navigate("student");
+        }
       }
       showToast("Login successful!");
     } catch (error) {
@@ -4228,6 +4272,7 @@ receipt_no: buildReceiptNumber(member)
   }
 
   window.studentRestoreSession = restoreStudentSession;
+  window.studentShowLogin = showStudentLogin;
 
   $("student-login-form").onsubmit = async (e) => {
     e.preventDefault();
@@ -4781,10 +4826,16 @@ receipt_no: buildReceiptNumber(member)
   // ==========================================
   // ADMIN AUTH STATE
   // ==========================================
+  let resolveInitialAdminAuth = null;
+  let initialAdminAuthResolved = false;
+  window.__bubtdcAdminAuthReady = new Promise(resolve => {
+    resolveInitialAdminAuth = resolve;
+  });
+  window.__bubtdcAdminAuthReadyFlag = false;
   onAuthStateChanged(
     auth,
     async (user) => {
-
+      try {
       let authorizedAdmin = false;
       try {
         authorizedAdmin = typeof window.__bubtdcAdminStateSync === 'function'
@@ -4919,7 +4970,19 @@ try { loadAdminData(); } catch (e) { console.error('Admin member data load faile
           );
 
       }
-
+      } catch (adminAuthInitError) {
+        console.error('Administrator authentication state initialization failed:', adminAuthInitError);
+        window.__bubtdcAdminAuthenticated = false;
+      } finally {
+        window.__bubtdcAdminAuthReadyFlag = true;
+        if (!initialAdminAuthResolved) {
+          initialAdminAuthResolved = true;
+          try { resolveInitialAdminAuth?.(!!window.__bubtdcAdminAuthenticated); } catch (_) {}
+        }
+        window.dispatchEvent(new CustomEvent('bubtdc:admin-auth-ready', {
+          detail: { authorized: !!window.__bubtdcAdminAuthenticated }
+        }));
+      }
     }
   );
 
@@ -9550,8 +9613,14 @@ password_enabled:
     }
   }
 
-  function openEventDetails(id){
-    const e=eventItems.find(x=>x.id===id); if(!e)return;
+  function openEventDetails(id, fromRoute = false){
+    const e=eventItems.find(x=>String(x.id)===String(id)); if(!e)return;
+    if (fromRoute !== true && window.BUBTDCRouter) {
+      const slug = String(e.slug || e.title || e.id).normalize('NFKD').toLowerCase()
+        .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || String(e.id);
+      window.navigate(`/events/${encodeURIComponent(slug)}?id=${encodeURIComponent(e.id)}`);
+      return;
+    }
     const modal=$('event-view-modal'); if(!modal)return;
 
     $('event-view-title').textContent=e.title;
@@ -9648,7 +9717,7 @@ password_enabled:
     window.scrollTo({top:0,behavior:'auto'});
   }
 
-  function closeEventDetails(){
+  function closeEventDetails(fromRoute = false){
     const m=$('event-view-modal');
     if(m){m.classList.remove('active');m.setAttribute('aria-hidden','true');}
     const home=window.__bubtdcEventDetailHome;
@@ -9659,9 +9728,15 @@ password_enabled:
     document.body.classList.remove('event-details-open','modal-open');
     const restoreY=home && Number.isFinite(home.scrollY) ? home.scrollY : 0;
     window.__bubtdcEventDetailHome=null;
+    if (fromRoute !== true && !window.__bubtdcRouteApplying && /^\/events\/[^/]+$/.test(window.location.pathname)) {
+      window.BUBTDCRouter?.closeDetail('/events');
+    }
     window.scrollTo({top:restoreY,behavior:'auto'});
   }
   window.closeEventDetails=closeEventDetails;
+  window.bubtdcCloseEventDetails = (fromRoute = false) => closeEventDetails(fromRoute === true);
+  window.bubtdcGetPublicEvents = () => eventItems.filter(event => !['Hidden', 'Draft', 'System'].includes(String(event.status || 'Published')));
+  window.bubtdcOpenEventById = (id, fromRoute = false) => openEventDetails(id, fromRoute);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('event-view-modal')?.classList.contains('active'))closeEventDetails();});
 
   $('event-admin-add')?.addEventListener('click', () => {
@@ -9850,7 +9925,7 @@ password_enabled:
   // =========================================================
   // The separate Live Radar ticker remains managed from Website Settings.
 
-  loadEvents();
+  window.__bubtdcEventsReady = loadEvents();
 
 
   // -------------------------------------------------------------------------

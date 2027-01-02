@@ -320,7 +320,7 @@
     function activatePanel(name, shouldScroll = true) {
       const button = navItems.find(item => item.dataset.adminPanel === name);
       const panel = panels.find(item => item.dataset.adminPanelView === name);
-      if (!button || !panel) return;
+      if (!button || !panel) return false;
       navItems.forEach(item => {
         const active = item === button;
         item.classList.toggle('is-active', active);
@@ -350,24 +350,28 @@
       if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'members') applyMemberFilters();
       if (name === 'existing') applyExistingMemberFilters();
+      return true;
     }
+    // The central application router resolves paths and activates this existing panel.
+    window.__bubtdcActivateAdminPanel = (name, shouldScroll = false) => activatePanel(name, shouldScroll);
+    const adminPanelRoutes = {
+      overview: '/admin/dashboard', members: '/admin/members', alumni: '/admin/alumni',
+      voices: '/admin/stories', existing: '/admin/old-members', events: '/admin/events',
+      tickets: '/admin/registrations', media: '/admin/gallery', committees: '/admin/committee',
+      website: '/admin/settings', maintenance: '/admin/maintenance',
+      certificates: '/admin/certificates', notices: '/admin/announcements', profile: '/admin/profile'
+    };
+    window.__bubtdcAdminPanelRoutes = adminPanelRoutes;
     navItems.forEach(item => item.addEventListener('click', () => {
-      if (item.dataset.adminPanel === 'profile') {
-        closeAdminDrawer();
-        if (!window.__bubtdcAdminAuthenticated) {
-          window.showToast?.('Please sign in as an administrator to view this profile.', 'error');
-          window.navigate?.('admin');
-          return;
-        }
-        window.navigate?.('admin-profile');
-        if (window.__bubtdcAdminWebsiteProfileData) {
-          window.bubtdcAdminWebsiteProfile?.renderProfile(window.__bubtdcAdminWebsiteProfileData);
-        }
-        window.bubtdcAdminWebsiteProfile?.renderSessions(window.__bubtdcAdminSessionState || {});
-        return;
-      }
-      activatePanel(item.dataset.adminPanel);
+      const name = item.dataset.adminPanel;
+      const route = adminPanelRoutes[name];
       closeAdminDrawer();
+      if (window.__bubtdcRouterSyntheticAdminClick === name) return;
+      if (route && typeof window.navigate === 'function') {
+        window.navigate(route, { fromAdminSidebar: true });
+      } else {
+        activatePanel(name);
+      }
     }));
     dashboard.querySelector('#admin-logout-all-devices')?.addEventListener('click', async event => {
       const button = event.currentTarget;
@@ -386,7 +390,7 @@
     });
 
     const committeeShortcut = header?.querySelector('#btn-open-committee-manager');
-    if (committeeShortcut) committeeShortcut.addEventListener('click', () => activatePanel('committees', false));
+    if (committeeShortcut) committeeShortcut.addEventListener('click', () => window.navigate?.('/admin/committee'));
 
     // A dashboard-only appearance switch avoids changing the public website's theme preference.
     const themeButton = sidebar.querySelector('#admin-theme-toggle');
