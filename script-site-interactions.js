@@ -864,7 +864,7 @@ crossfade(item.url);
     else event.preventDefault();
   }, true);
 
-  const sync = () => window.navigate(viewFor(location.pathname), { fromHistory: true });
+  const sync = () => window.bubtdcDetail?.() || window.navigate(viewFor(location.pathname), { fromHistory: true });
   window.addEventListener('popstate', sync);
 
   // Runs after the module scripts, so the script-built Alumni view exists.
@@ -873,6 +873,7 @@ crossfade(item.url);
     if (location.hash === '#stories') path = '/stories';
     const hash = location.hash === '#stories' ? '' : location.hash;
     const known = PAGES[viewFor(path)][0];
+    if (window.bubtdcDetail?.()) return;
     history.replaceState(null, '', known + location.search + hash);
     if (known !== '/') sync();
   });
