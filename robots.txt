@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /scan
 
-Sitemap: https://www.bubtdc.com/sitemap.xml
+Sitemap: https://bubtdc.vercel.app/sitemap.xml

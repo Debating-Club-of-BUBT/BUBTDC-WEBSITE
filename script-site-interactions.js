@@ -590,7 +590,7 @@ crossfade(item.url);
   // ==========================================
   // VIEW NAVIGATION
   // ==========================================
-  window.__bubtdcRenderPage = function renderPage(page) {
+  window.navigate = function navigate(page) {
 
     // There is one shared sign-in page for members and administrators.
     // Never expose the Admin view or Admin Profile unless the Firebase admin claim is verified.
@@ -664,8 +664,25 @@ crossfade(item.url);
     }
 
 
-    // Authentication/session restoration is handled by script-app-router.js.
-    // This renderer only switches the existing page-view containers.
+    // Student page session handling
+    if (page === 'student') {
+
+      if (
+        typeof window.studentRestoreSession === 'function'
+      ) {
+
+        window.studentRestoreSession();
+
+      }
+
+    }
+
+    if (page === 'committee-portal') {
+      if (typeof window.committeeRestoreSession === 'function') {
+        window.committeeRestoreSession();
+      }
+    }
+
 
     if (
       mobileMenu.classList.contains('active')
@@ -795,3 +812,6 @@ crossfade(item.url);
       );
 
   }
+
+
+

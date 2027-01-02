@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+<base href="/">
 <script>if(/[?&]verify=/.test(location.search))document.documentElement.classList.add("bv-on")</script><style>.bv-on body>:not(#bv){visibility:hidden!important}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +9,10 @@
 <title>Debating Club of BUBT - Bangladesh University of Business and Technology</title>
 <meta name="description" content="Official website of the Debating Club of BUBT: events, committee, gallery and membership for debaters at Bangladesh University of Business and Technology.">
 <meta name="theme-color" content="#086b9e">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://www.bubtdc.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Debating Club of BUBT">
 <meta property="og:description" content="Events, committee, gallery and membership of the Debating Club of BUBT.">
-<meta property="og:image" content="https://www.bubtdc.com/assets/Logo/logo-512.png">
+<meta property="og:image" content="https://bubtdc.vercel.app/assets/Logo/logo-512.png">
 
 <!-- ========================================== -->
 <!-- [IMAGE] 1. FAVICON LOGO -->
@@ -500,13 +499,13 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   </div>
 
   <div class="nav-center" id="main-nav-links">
-    <a href="/" onclick="navigate('home'); return false;" id="nav-home" class="nav-link active-link">Home</a>
-    <a href="/events" onclick="navigate('events'); return false;" id="nav-events" class="nav-link">Events</a>
-    <a href="/committee" onclick="navigate('committee'); return false;" id="nav-committee" class="nav-link">Committee</a>
-    <a href="/alumni" onclick="navigate('alumni'); return false;" id="nav-alumni" class="nav-link">Alumni</a>
-    <a href="/stories" onclick="navigate('stories'); return false;" id="nav-stories" class="nav-link">Stories</a>
-    <a href="/gallery" onclick="navigate('gallery'); return false;" id="nav-gallery" class="nav-link">Gallery</a>
-    <a href="/contact" onclick="navigate('contact'); return false;" id="nav-contact" class="nav-link">Contact</a>
+    <a onclick="navigate('home')" id="nav-home" class="nav-link active-link">Home</a>
+    <a onclick="navigate('events')" id="nav-events" class="nav-link">Events</a>
+    <a onclick="navigate('committee')" id="nav-committee" class="nav-link">Committee</a>
+    <a onclick="navigate('alumni')" id="nav-alumni" class="nav-link">Alumni</a>
+    <a onclick="navigate('stories')" id="nav-stories" class="nav-link">Stories</a>
+    <a onclick="navigate('gallery')" id="nav-gallery" class="nav-link">Gallery</a>
+    <a onclick="navigate('contact')" id="nav-contact" class="nav-link">Contact</a>
   </div>
 
   <div class="nav-right">
@@ -603,8 +602,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
   <div id="mobile-menu" class="mobile-menu">
 
     <a
-      href="/"
-      onclick="navigate('home'); return false;"
+      onclick="navigate('home')"
       id="mob-nav-home"
       class="mobile-link active-link"
     >
@@ -613,8 +611,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </a>
 
     <a
-      href="/events"
-      onclick="navigate('events'); return false;"
+      onclick="navigate('events')"
       id="mob-nav-events"
       class="mobile-link"
     >
@@ -623,8 +620,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </a>
 
     <a
-      href="/committee"
-      onclick="navigate('committee'); return false;"
+      onclick="navigate('committee')"
       id="mob-nav-committee"
       class="mobile-link"
     >
@@ -632,13 +628,12 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
       Committee
     </a>
 
-    <a href="/alumni" onclick="navigate('alumni'); return false;" id="mob-nav-alumni" class="mobile-link"><i class="fa-solid fa-user-graduate" style="margin-right:8px;"></i> Alumni</a>
+    <a onclick="navigate('alumni')" id="mob-nav-alumni" class="mobile-link"><i class="fa-solid fa-user-graduate" style="margin-right:8px;"></i> Alumni</a>
 
-    <a href="/stories" onclick="navigate('stories'); return false;" id="mob-nav-stories" class="mobile-link"><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i> Stories</a>
+    <a onclick="navigate('stories')" id="mob-nav-stories" class="mobile-link"><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i> Stories</a>
 
     <a
-      href="/gallery"
-      onclick="navigate('gallery'); return false;"
+      onclick="navigate('gallery')"
       id="mob-nav-gallery"
       class="mobile-link"
     >
@@ -647,8 +642,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
     </a>
 
     <a
-      href="/contact"
-      onclick="navigate('contact'); return false;"
+      onclick="navigate('contact')"
       id="mob-nav-contact"
       class="mobile-link"
     >
@@ -4183,7 +4177,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- MAIN WEBSITE JAVASCRIPT -->
 <!-- ========================================== -->
-<script src="script-site-interactions.js?v=30"></script>
+<script src="script-site-interactions.js?v=20270102"></script>
 <script src="script-ticker-fix.js"></script>
 <script src="script-ux-polish.js"></script>
 
@@ -4191,7 +4185,7 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <!-- ========================================== -->
 <!-- FIREBASE APPLICATION LOGIC -->
 <!-- ========================================== -->
-<script type="module" src="script-firebase-portal.js?v=20261230d"></script>
+<script type="module" src="script-firebase-portal.js?v=20270102"></script>
 <script type="module" src="script-maintenance.js?v=20261206"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script type="module" src="script-certificate.js?v=20261230d"></script>
@@ -4363,7 +4357,6 @@ window.addEventListener('load',window.__hideSiteLoader);setTimeout(window.__hide
 <script id="bubtdc-admin-pro-layout-js" src="script-admin-pro-layout.js?v=31"></script>
 
 <script id="bubtdc-legacy-member-activation-ui" src="script-legacy-member-activation.js"></script>
-<script src="script-app-router.js?v=1"></script>
 
 
 
@@ -4682,25 +4675,12 @@ async function loadPublicStories() {
 $('voices-search').addEventListener('input',drawPublicStories);
 $('voices-category').addEventListener('change',drawPublicStories);
 
-function openStory(story, fromRoute = false) {
-  if (fromRoute !== true && window.BUBTDCRouter) {
-    const slug = String(story.slug || story.title || story.id).normalize('NFKD').toLowerCase()
-      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || String(story.id);
-    window.navigate(`/stories/${encodeURIComponent(slug)}?id=${encodeURIComponent(story.id)}`);
-    return;
-  }
+function openStory(story) {
   const root = $('voices-detail-root');
   const socials = `${httpsUrl(story.facebook)?`<a href="${esc(httpsUrl(story.facebook))}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i> Facebook</a>`:''} ${httpsUrl(story.linkedin)?`<a href="${esc(httpsUrl(story.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>`:''}`;
   root.innerHTML = `<div class="voice-modal-backdrop" role="presentation"><article class="voice-detail-modal" role="dialog" aria-modal="true" aria-labelledby="voice-detail-title"><button class="voice-detail-close" type="button" aria-label="Close story"><i class="fa-solid fa-xmark"></i></button><div class="voices-kicker"><i class="fa-solid fa-microphone-lines"></i> VOICES OF BUBTDC</div><div class="voice-card-meta" style="margin-top:13px"><span class="voice-pill">${esc(story.category)}</span>${story.featured?'<span class="voice-pill voice-featured">Featured story</span>':''}</div><h2 id="voice-detail-title">${esc(story.title)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;color:var(--text-muted);font-size:.76rem;margin-bottom:18px">${esc(story.name)} · ${esc(story.member_type)} · ${esc(story.active_period||'')}</div>${/^data:image\/jpeg;base64,/.test(story.photo||'')?`<img src="${esc(story.photo)}" alt="Story photo" style="width:100%;max-height:320px;object-fit:cover;border-radius:13px;margin-bottom:18px">`:''}<p>${esc(story.story)}</p><div style="display:flex;gap:15px;margin-top:15px;font-size:.8rem">${socials}</div></article></div>`;
   let onKey;
-  const close = () => {
-    root.innerHTML='';
-    if(onKey) document.removeEventListener('keydown',onKey);
-    if (!window.__bubtdcRouteApplying && /^\/stories\/[^/]+$/.test(window.location.pathname)) {
-      window.BUBTDCRouter?.closeDetail('/stories');
-    }
-  };
-  window.bubtdcCloseStoryDetail = close;
+  const close = () => { root.innerHTML=''; if(onKey) document.removeEventListener('keydown',onKey); };
   root.querySelector('.voice-detail-close').onclick = close;
   root.querySelector('.voice-modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)close();});
   onKey = e => { if(e.key==='Escape') close(); };
@@ -4930,14 +4910,10 @@ adminPanel?.addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-admin-panel="voices"]'))loadAdmin();});
 
-window.__bubtdcStoriesReady = loadPublicStories();
-window.bubtdcGetPublicStories = () => publishedStories;
-window.bubtdcOpenStoryById = (id, fromRoute = false) => {
-  const story = publishedStories.find(item => String(item.id) === String(id));
-  if (story) openStory(story, fromRoute === true);
-};
+loadPublicStories();
 
 </script>
+<script type="module" src="router.js?v=1"></script>
 </body>
 </html>
 
